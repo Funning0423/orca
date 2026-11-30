@@ -22657,6 +22657,19 @@
         "waitingForYou": "等待你處理",
         "waitingOn": "正在等待 {{computer}} 核准"
       },
+      "botConversation": {
+        "agent": "代理程式",
+        "earlier": "載入更早的 Bot 訊息",
+        "failed": "失敗",
+        "handoff": "交接",
+        "loading": "正在載入 Bot 訊息",
+        "participants": "參與成員",
+        "question": "提問",
+        "result": "結果",
+        "title": "Bot 協作",
+        "to": "傳給",
+        "unavailable": "目前無法讀取 Bot 訊息。"
+      },
       "dock": {
         "label": "訊息框和提示"
       },

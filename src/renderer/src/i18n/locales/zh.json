@@ -21539,6 +21539,19 @@
       "splitDown": "向下拆分",
       "newRowsAnnouncement": "你离开期间有新消息",
       "newRowsMarker": "新消息",
+      "botConversation": {
+        "agent": "智能体",
+        "earlier": "加载更早的 Bot 消息",
+        "failed": "失败",
+        "handoff": "交接",
+        "loading": "正在加载 Bot 消息",
+        "participants": "参与成员",
+        "question": "提问",
+        "result": "结果",
+        "title": "Bot 协作",
+        "to": "发给",
+        "unavailable": "暂时无法读取 Bot 消息。"
+      },
       "dock": {
         "label": "消息框和提示"
       },

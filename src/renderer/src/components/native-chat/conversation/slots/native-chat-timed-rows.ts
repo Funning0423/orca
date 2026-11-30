@@ -4,13 +4,19 @@ import { stageBesideStreamedText } from '../../../../../../shared/agent-session/
 import type { NativeChatTranscriptSlot } from './native-chat-transcript-slots'
 import { anchorNativeChatTimedRows } from '../../../../../../shared/native-chat/transcript/native-chat-timed-row-anchors'
 
-export type NativeChatTimedRow = { key: string; at: number; node: React.ReactNode }
+export type NativeChatTimedRow = {
+  key: string
+  at: number
+  node: React.ReactNode
+  showBeforeFirst?: true
+}
 
 export type NativeChatTimedRowPlacement = {
   /** Keyed by message id: the rows drawn after that message, oldest first. */
   afterMessage: ReadonlyMap<string, readonly NativeChatTimedRow[]>
   /** Rows in a conversation with no dated message, drawn at its end. */
   unplaced: readonly NativeChatTimedRow[]
+  leading: readonly NativeChatTimedRow[]
 }
 
 // Separators no key or message id contains.
@@ -49,6 +55,7 @@ export function useNativeChatTimedRows(
     const byKey = new Map(rows.map((row) => [row.key, row]))
     const afterMessage = new Map<string, NativeChatTimedRow[]>()
     const unplaced: NativeChatTimedRow[] = []
+    const leading: NativeChatTimedRow[] = []
     for (const [key, messageId] of anchors.split(ROW).map((entry) => entry.split(FIELD))) {
       const row = byKey.get(key)
       if (!row) {
@@ -56,10 +63,12 @@ export function useNativeChatTimedRows(
       }
       if (messageId) {
         afterMessage.set(messageId, [...(afterMessage.get(messageId) ?? []), row])
+      } else if (row.showBeforeFirst) {
+        leading.push(row)
       } else {
         unplaced.push(row)
       }
     }
-    return { afterMessage, unplaced }
+    return { afterMessage, unplaced, leading }
   }, [anchors, rows])
 }

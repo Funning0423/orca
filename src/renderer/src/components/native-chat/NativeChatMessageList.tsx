@@ -89,6 +89,7 @@ export function NativeChatMessageList({
   settledTurns,
   deliveryNotices,
   timedRows,
+  collaborationHeader,
   awaitingInput = null,
   turnActivity,
   stopping = false,
@@ -127,6 +128,7 @@ export function NativeChatMessageList({
   deliveryNotices?: ReadonlyMap<string, NativeChatDeliveryNotice>
   /** Rows that are not part of the conversation but happened during it, such as workers' approvals. */
   timedRows?: readonly NativeChatTimedRow[]
+  collaborationHeader?: React.ReactNode
   /** Set while the turn waits on the reader; the live activity line yields to it. */
   awaitingInput?: NativeChatAwaitingInput | null
   turnActivity?: NativeChatTurnActivity | null
@@ -392,6 +394,7 @@ export function NativeChatMessageList({
             ) : null}
             <div className={nativeChatTranscriptOuterClass(rail.visible, scope.inSheet)}>
               <NativeChatTranscriptColumn ref={measureContent}>
+                {collaborationHeader}
                 {scope.lead}
                 <NativeChatTranscriptItems
                   slots={slots}

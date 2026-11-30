@@ -55,6 +55,9 @@ export function NativeChatTranscriptItems({
       <NativeChatHeldTextSessionContext.Provider value={context.heldTextSession}>
         <NativeChatSaveFallbackContext.Provider value={context.savesAsRepliesGrow ?? false}>
           <NativeChatImageGallery loadedMessageIds={loadedMessageIds}>
+            {placed?.leading.map(({ key, node }) => (
+              <div key={key}>{node}</div>
+            ))}
             <div
               ref={sizerRef}
               data-native-chat-window

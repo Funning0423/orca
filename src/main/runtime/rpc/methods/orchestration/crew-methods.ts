@@ -17,11 +17,13 @@ import {
 
 let sequence = 0
 /** Run a stream until its client leaves; `start` returns the stream's stop. */
-async function streamUntilClosed(
+export async function streamUntilClosed(
   kind: string,
   { runtime, signal, connectionId, requestId }: RpcContext,
   emitEnd: () => void,
-  start: () => () => void
+  start: (
+    store: Awaited<ReturnType<RpcContext['runtime']['openAgentSessionRecordStore']>>
+  ) => () => void
 ): Promise<void> {
   if (signal?.aborted) {
     return
@@ -57,8 +59,9 @@ async function streamUntilClosed(
     release()
     return
   }
+  let store: Awaited<ReturnType<RpcContext['runtime']['openAgentSessionRecordStore']>>
   try {
-    await runtime.openAgentSessionRecordStore()
+    store = await runtime.openAgentSessionRecordStore()
   } catch (error) {
     if (released) {
       return
@@ -74,7 +77,7 @@ async function streamUntilClosed(
   await new Promise<void>((resolve) => {
     finish = resolve
     try {
-      stop = start()
+      stop = start(store)
     } catch (error) {
       endOnRelease = false
       release()

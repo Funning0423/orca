@@ -3,12 +3,12 @@
  *  dated. A row older than every loaded message waits for the history it belongs to. */
 export function anchorNativeChatTimedRows(
   dated: readonly { id: string; at: number }[],
-  rows: readonly { key: string; at: number }[]
+  rows: readonly { key: string; at: number; showBeforeFirst?: true }[]
 ): [key: string, messageId: string | null][] {
   return rows
     .toSorted((a, b) => a.at - b.at)
     .flatMap((row): [string, string | null][] => {
       const anchor = dated.findLast((message) => message.at <= row.at)?.id ?? null
-      return anchor === null && dated.length > 0 ? [] : [[row.key, anchor]]
+      return anchor === null && dated.length > 0 && !row.showBeforeFirst ? [] : [[row.key, anchor]]
     })
 }

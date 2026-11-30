@@ -22,6 +22,8 @@ export type BotConversationEvent = {
   runId: string
   threadId: string
   replyTo: string | null
+  outcome: 'succeeded' | 'failed' | null
+  order: { source: 0 | 1; position: number }
 }
 
 const BotConversationCursor = lazyZodSchema(() =>

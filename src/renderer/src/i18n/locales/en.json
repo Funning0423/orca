@@ -23163,6 +23163,19 @@
         "waitingForYou": "Waiting for you",
         "waitingOn": "Waiting for approval on {{computer}}"
       },
+      "botConversation": {
+        "agent": "Agent",
+        "earlier": "Load earlier Bot messages",
+        "failed": "Failed",
+        "handoff": "Handoff",
+        "loading": "Loading Bot messages",
+        "participants": "Participants",
+        "question": "Question",
+        "result": "Result",
+        "title": "Bot conversation",
+        "to": "To",
+        "unavailable": "Bot messages are unavailable."
+      },
       "dock": {
         "label": "Message box and prompts"
       },

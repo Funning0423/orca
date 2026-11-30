@@ -15,7 +15,7 @@ import { structuredMailSource } from './structured-mail/structured-mail-source'
 
 const PAGE_SIZE = 100
 
-type ConversationScope = {
+export type BotConversationScope = {
   chatId: OrcaSessionId
   addressId: OrcaSessionId
   worktreeId: string
@@ -39,6 +39,7 @@ type EventRow = Cursor &
     | 'created_at'
   > & {
     kind: BotConversationEvent['kind']
+    outcome: BotConversationEvent['outcome']
     own_from: number
     own_to: number
     text: string
@@ -81,7 +82,8 @@ const EVENT_PAGE_SQL = `
       COALESCE(m.reply_to, q.message_id) AS reply_to,
       CASE WHEN f.id IS NOT NULL THEN 'result'
         WHEN m.type = 'handoff' THEN 'handoff' WHEN m.type = 'question' THEN 'question'
-        WHEN m.reply_to IS NOT NULL OR q.message_id IS NOT NULL THEN 'reply' ELSE 'message' END AS kind
+        WHEN m.reply_to IS NOT NULL OR q.message_id IS NOT NULL THEN 'reply' ELSE 'message' END AS kind,
+      CASE json_extract(f.payload, '$.outcome') WHEN 'failed' THEN 'failed' WHEN 'succeeded' THEN 'succeeded' END AS outcome
     FROM mail JOIN messages m USING (sequence)
     LEFT JOIN question_threads q ON q.message_id = m.thread_id AND q.answer_message_id = m.id
     LEFT JOIN attempt_observation_facts f ON m.type = 'worker_done' AND f.id = 'worker_report:' || m.id
@@ -94,7 +96,7 @@ const EVENT_PAGE_SQL = `
     UNION ALL
     SELECT 'dispatch:' || d.id, d.run_id, s.address, 'dispatch:' || d.id, 'dispatch', NULL, NULL,
       d.created_at, 1, 0, 0, d.rowid, NULL, COALESCE(t.task_title, t.display_name, ''),
-      'dispatch:' || d.id, NULL, 'handoff'
+      'dispatch:' || d.id, NULL, 'handoff', NULL
     FROM scope s JOIN dispatch_contexts d ON d.creator_orca_session_id IN (s.chat_id, s.address_id)
     JOIN worker_dispatches w ON w.dispatch_id = d.id
     JOIN tasks t ON t.id = d.task_id
@@ -102,7 +104,7 @@ const EVENT_PAGE_SQL = `
     UNION ALL
     SELECT 'dispatch:' || d.dispatch_id, d.run_id, s.address, 'dispatch:' || d.dispatch_id,
       'dispatch', NULL, NULL, d.created_at, 1, 0, 0, d.rowid, d.agent,
-      COALESCE(t.task_title, t.display_name, ''), 'dispatch:' || d.dispatch_id, NULL, 'handoff'
+      COALESCE(t.task_title, t.display_name, ''), 'dispatch:' || d.dispatch_id, NULL, 'handoff', NULL
     FROM scope s JOIN remote_dispatches d ON d.creator_orca_session_id IN (s.chat_id, s.address_id)
     JOIN tasks t ON t.id = d.task_id
     WHERE d.asker_proven = 1 AND d.worker_state IS NOT NULL
@@ -134,7 +136,7 @@ function party(sender: AgentMessageSender): BotConversationParty {
 
 export function readBotConversationEvents(
   db: OrchestrationDb,
-  scope: ConversationScope,
+  scope: BotConversationScope,
   snapshot: SenderSnapshotResolver,
   before?: Cursor
 ): BotConversationEventPage {
@@ -186,7 +188,9 @@ export function readBotConversationEvents(
         worktreeId: scope.worktreeId,
         runId: row.run_id,
         threadId: row.thread_id ?? row.id,
-        replyTo: row.reply_to ?? null
+        replyTo: row.reply_to ?? null,
+        outcome: row.outcome,
+        order: { source: row.source, position: row.position }
       }
     }),
     nextBefore: oldest

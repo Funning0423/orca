@@ -2026,6 +2026,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.approvalAnswer': ApprovalAnswerParams,
   'orchestration.ask': AskParams,
   'orchestration.botConversationRead': BotConversationReadParams,
+  'orchestration.botConversationSubscribe': BotConversationReadParams,
   'orchestration.callerShow': null,
   'orchestration.check': CheckParams,
   'orchestration.crewSubscribe': CrewSubscribeParams,
