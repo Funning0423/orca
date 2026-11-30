@@ -32,7 +32,10 @@ import type { Bot } from '../../../../shared/bot-types'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
-import { getActiveSidebarWorkspaceId } from '../../../../shared/workspace/identity/workspace-scope'
+import {
+  folderWorkspaceKey,
+  getActiveSidebarWorkspaceId
+} from '../../../../shared/workspace/identity/workspace-scope'
 import {
   buildBotWorkerOwners,
   resolveSidebarRevealTarget,
@@ -166,12 +169,22 @@ function targetFrom(
     state.activeWorkspaceKey,
     state.activeWorktreeId
   )
+  const frontTab = selectFrontTab(state)
+  const activeHostId = state.activeWorkspaceExecutionHostId ?? null
+  const onBotHomeChat =
+    frontTab?.contentType === 'agent-session' &&
+    bots.some(
+      (bot) =>
+        bot.chatSessionId === frontTab.entityId &&
+        folderWorkspaceKey(bot.folderWorkspaceId) === activeWorkspaceId &&
+        (!activeHostId || bot.hostId === activeHostId)
+    )
   return resolveSidebarRevealTarget({
     ...ownerInputs(state, statuses, bots, groups),
     activeView: state.activeView,
     activeWorkspaceId,
-    activeHostId: state.activeWorkspaceExecutionHostId ?? null,
-    frontTab: selectFrontTab(state),
+    activeHostId,
+    frontTab: onBotHomeChat ? null : frontTab,
     activeIsArchived: activeWorkspaceId ? activeIsArchived(state, activeWorkspaceId) : false
   })
 }

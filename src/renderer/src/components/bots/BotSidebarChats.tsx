@@ -2,19 +2,15 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 
 import { useShallow } from 'zustand/react/shallow'
 import { AttachedWorktreeCards } from '@/components/sidebar/AttachedWorktreeCards'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
-import { openBotHomeTab } from '@/lib/bot-catalog'
 import { formatShortTimeAgo } from '@/lib/time-format/short-time-ago'
 import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store'
 import type { Bot } from '../../../../shared/bot-types'
-import {
-  botChatFoldKey,
-  chatFoldSummary,
-  type BotChatTreeChat
-} from '../../../../shared/bots/bot-chat-tree'
+import { botChatFoldKey, chatFoldSummary } from '../../../../shared/bots/bot-chat-tree'
 import {
   botLiveWorkspaceIds,
-  botSidebarListedChats
+  botSidebarListedChats,
+  isBotSidebarHomeChat
 } from '../../../../shared/bots/bot-sidebar-chat-groups'
 import {
   botSidebarWorkerPagingLabel,
@@ -71,6 +67,7 @@ export function BotSidebarChats({
 }): React.JSX.Element {
   const t = useTranslate()
   const { chats, workspaceChats } = tree
+  const homeChatId = chats.find((chat) => isBotSidebarHomeChat(chat, bot.chatSessionId))?.chatId
   // Only this bot's chats' folds, so a fold anywhere else re-renders nothing here.
   // Only the chats it lists, keyed once per chat list, not on every store write the selector runs for.
   const listed = useMemo(() => botSidebarListedChats(chats), [chats])
@@ -85,11 +82,16 @@ export function BotSidebarChats({
       chats,
       workspaces,
       workspaceChats,
-      foldOf: (chatId) => foldById.get(chatId),
+      foldOf: (chatId) => (chatId === homeChatId ? 'open' : foldById.get(chatId)),
       stepsOf: (chatId) => steps[chatId] ?? 0,
       activeLineId: activeLine?.id ?? null
     })
-  }, [chats, listed, workspaceChats, workspaces, folds, steps, activeLine])
+  }, [chats, listed, workspaceChats, workspaces, folds, steps, activeLine, homeChatId])
+  const homeView = view.chats.find(({ chat }) => chat.chatId === homeChatId)
+  const sideViews = useMemo(
+    () => view.chats.filter(({ chat }) => chat.chatId !== homeChatId),
+    [view.chats, homeChatId]
+  )
   // A reveal of a worker line under a folded chat opens that chat, once per request.
   const reveal = useBotsRevealRequest(botSidebarEntryKey(bot))
   const revealWorker = reveal?.target.hostDown ? undefined : reveal?.target.worker
@@ -134,7 +136,7 @@ export function BotSidebarChats({
   const { recent, older } = useBotSidebarOlderChats({
     bot,
     entryKey: botSidebarEntryKey(bot),
-    views: view.chats,
+    views: sideViews,
     readChats: chats,
     workspaces: allWorkspaces,
     workspaceChats,
@@ -235,6 +237,16 @@ export function BotSidebarChats({
   return (
     // `contents`, so the rows stay the parent's flex children; it only watches the pointer and focus.
     <div ref={holdRef} className="contents" {...holdHandlers}>
+      {homeView?.open ? (
+        <BotChatWorkerLines
+          bot={bot}
+          view={homeView}
+          notes={notes}
+          lineageChildrenByParentIdentity={lineageChildrenByParentIdentity}
+          onStep={(next) => onStep(homeView.chat.chatId, next)}
+          onOpen={onOpen}
+        />
+      ) : null}
       {rows}
       {view.stray.length > 0 ? (
         <AttachedWorktreeCards
@@ -261,10 +273,6 @@ function olderRowView(chatView: BotSidebarChatView<Worktree>): BotSidebarChatVie
     paging: null,
     trailing: at > 0 ? { kind: 'time', at } : null
   }
-}
-
-function chatTitle(t: ReturnType<typeof useTranslate>, chat: BotChatTreeChat): string {
-  return chat.origin === 'home' ? t('bots.chats.home', 'Home Chat') : chat.title
 }
 
 function trailingText(t: Translate, trailing: BotSidebarChatTrailing | null): string | null {
@@ -298,9 +306,9 @@ function BotSidebarChat({
   onOpen: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const { chat, foldable, open, lines, paging, steps } = view
+  const { chat, foldable, open } = view
   const { active, toggle, highlight } = useBotChatPress(bot, chat.chatId)
-  const title = chatTitle(t, chat)
+  const title = chat.title
   const label = useBotChatLabel(chat, title)
   const trailing = trailingText(t, view.trailing)
   // A press only switches to the chat; only the chevron shows or hides its workers. Pressed while
@@ -312,11 +320,7 @@ function BotSidebarChat({
     if (active) {
       highlight()
     }
-    if (chat.origin === 'home') {
-      void openBotHomeTab(bot)
-    } else {
-      openBotSession(bot, chat.chatId)
-    }
+    openBotSession(bot, chat.chatId)
   }
 
   return (
@@ -371,30 +375,55 @@ function BotSidebarChat({
       </BotChatContextMenu>
       {open ? (
         <div className="ml-3 flex flex-col gap-1">
-          <AttachedWorktreeCards
-            roots={lines}
+          <BotChatWorkerLines
+            bot={bot}
+            view={view}
+            notes={notes}
             lineageChildrenByParentIdentity={lineageChildrenByParentIdentity}
-            compactLine
-            lineOwnerHostId={bot.hostId}
-            lineNotes={notes}
+            onStep={onStep}
             onOpen={onOpen}
-          />
-          <BotChatPaging
-            more={
-              paging
-                ? [
-                    {
-                      label: botSidebarWorkerPagingLabel(t, paging),
-                      onClick: () => onStep(steps + 1)
-                    }
-                  ]
-                : []
-            }
-            onFewer={steps > 0 ? () => onStep(0) : null}
-            className="pr-2 pb-1 pl-1"
           />
         </div>
       ) : null}
     </div>
+  )
+}
+
+function BotChatWorkerLines({
+  bot,
+  view: { lines, paging, steps },
+  notes,
+  lineageChildrenByParentIdentity,
+  onStep,
+  onOpen
+}: {
+  bot: Bot
+  view: BotSidebarChatView<Worktree>
+  notes: ReadonlyMap<string, string>
+  lineageChildrenByParentIdentity: ReadonlyMap<string, Worktree[]>
+  onStep: (steps: number) => void
+  onOpen: () => void
+}): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <>
+      <AttachedWorktreeCards
+        roots={lines}
+        lineageChildrenByParentIdentity={lineageChildrenByParentIdentity}
+        compactLine
+        lineOwnerHostId={bot.hostId}
+        lineNotes={notes}
+        onOpen={onOpen}
+      />
+      <BotChatPaging
+        more={
+          paging
+            ? [{ label: botSidebarWorkerPagingLabel(t, paging), onClick: () => onStep(steps + 1) }]
+            : []
+        }
+        onFewer={steps > 0 ? () => onStep(0) : null}
+        className="pr-2 pb-1 pl-1"
+      />
+    </>
   )
 }

@@ -1,6 +1,8 @@
 import { Fragment, type ComponentType, type JSX } from 'react'
+import { Kanban } from 'lucide-react'
 import { useAppStore } from '@/store'
 import {
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
@@ -35,6 +37,8 @@ import { SidebarGroupByToggle } from './SidebarGroupByToggle'
 import { HideBotCreatedFilterRow } from '@/components/bots/HideBotCreatedFilterRow'
 import { selectDrawsNewWorktreeCards } from '@/store/appearance/worktree-card-style'
 import { trackWorktreeCardStyleChanged } from '../../workspace-card/template/worktree-card-style-telemetry'
+import { RevealCurrentWorkspaceMenuItem } from '../navigation/ScrollToCurrentWorkspaceToolbarButton'
+import { TOGGLE_WORKSPACE_BOARD_EVENT } from '../../workspace-board/surface/useWorkspaceBoardPanel'
 
 const getAppStoreState = (): ReturnType<typeof useAppStore.getState> => useAppStore.getState()
 
@@ -216,6 +220,7 @@ export function WorkspaceOptionsMenuItems({
 }: {
   preserveWorkspaceBoardOpen?: boolean
 }): JSX.Element {
+  const t = useTranslate()
   const repoCount = useAppStore((s) => s.repos.length)
   const groupBy = useAppStore((s) => s.groupBy)
   const showSleepingWorkspaces = useAppStore((s) => s.showSleepingWorkspaces)
@@ -236,6 +241,15 @@ export function WorkspaceOptionsMenuItems({
 
   return (
     <>
+      <RevealCurrentWorkspaceMenuItem />
+      <DropdownMenuItem
+        data-workspace-board-trigger=""
+        onSelect={() => window.dispatchEvent(new CustomEvent(TOGGLE_WORKSPACE_BOARD_EVENT))}
+      >
+        <Kanban />
+        {t('auto.components.sidebar.SidebarToolbar.49f62c5665', 'Workspace board')}
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
       {sections.map(({ section, options }, index) => (
         <Fragment key={section}>
           {index > 0 && <DropdownMenuSeparator />}

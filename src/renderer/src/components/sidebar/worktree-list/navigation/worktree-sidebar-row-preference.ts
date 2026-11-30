@@ -10,6 +10,7 @@ import type {
   PinnedWorktreeDisplayPolicy,
   WorktreeRow
 } from '../../../../../../shared/sidebar-list/row-types'
+import { getRowWorktreeItem } from '../listing/renderable-rows'
 
 export function getPreferredWorktreeRows(
   rows: readonly WorktreeRow[],
@@ -69,8 +70,9 @@ function forEachRenderedWorkspaceRow(
     if (hasPinned) {
       nonPinnedIdentities = new Set<string>()
       for (const row of rows) {
-        if (row.type === 'item' && row.sectionKey !== PINNED_GROUP_KEY) {
-          nonPinnedIdentities.add(getWorktreeHostIdentity(row.worktree))
+        const item = getRowWorktreeItem(row)
+        if (item && item.sectionKey !== PINNED_GROUP_KEY) {
+          nonPinnedIdentities.add(getWorktreeHostIdentity(item.worktree))
         }
       }
     }
@@ -78,11 +80,12 @@ function forEachRenderedWorkspaceRow(
 
   const emitted = new Set<string>()
   for (const row of rows) {
-    if (row.type === 'item') {
-      const identity = getWorktreeHostIdentity(row.worktree)
+    const item = getRowWorktreeItem(row)
+    if (item) {
+      const identity = getWorktreeHostIdentity(item.worktree)
       if (
         nonPinnedIdentities !== null &&
-        row.sectionKey === PINNED_GROUP_KEY &&
+        item.sectionKey === PINNED_GROUP_KEY &&
         nonPinnedIdentities.has(identity)
       ) {
         continue
@@ -91,7 +94,7 @@ function forEachRenderedWorkspaceRow(
         continue
       }
       emitted.add(identity)
-      visitItem(row)
+      visitItem(item)
     } else if (row.type === 'folder-workspace') {
       visitFolderWorkspace(row)
     }

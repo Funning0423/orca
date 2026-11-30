@@ -3,7 +3,6 @@ import {
   getRootProjectHeaderOccurrenceKey
 } from '../drag/root-project-header-drop'
 import React from 'react'
-import { ChevronDown } from 'lucide-react'
 import { ProjectHeaderHostLabel, ProjectHeaderHostTooltip } from './ProjectHeaderHostLabel'
 import type { VirtualItem } from '@tanstack/react-virtual'
 import { cn } from '@/lib/class-names'
@@ -25,7 +24,7 @@ import { translateWorkspaceStatusHeaderLabel } from '../../workspace-status/pres
 import { getVirtualRowTransform } from '../viewport/virtual-rows'
 import { getSidebarHeaderVisual } from './header-visuals'
 import { resolveProjectGroupHeaderColor } from './project-header-color'
-import { ProjectHeaderActions } from './ProjectHeaderActions'
+import { ProjectHeaderActions, ProjectHeaderCollapseButton } from './ProjectHeaderActions'
 import {
   getProjectGroupHeaderPaddingLeft,
   WORKTREE_SECTION_HEADER_PADDING_LEFT
@@ -43,11 +42,7 @@ import {
   RepoHeaderCreateWorkspaceButton,
   RepoHeaderProjectActionsMenu
 } from './repo-header-project-actions'
-import {
-  handleRepoHeaderCollapseAffordancePointerDown,
-  shouldIgnoreRepoHeaderToggle,
-  toggleSectionHeaderCollapse
-} from './header-event-guards'
+import { shouldIgnoreRepoHeaderToggle, toggleSectionHeaderCollapse } from './header-event-guards'
 import { getWorktreeOptionId } from './option-dom'
 import type { SectionHeaderRowContext } from './section-header-row-context'
 import type { Translate } from '@/i18n/use-translate'
@@ -61,10 +56,12 @@ export function renderWorktreeSectionHeaderRow(
     hasStickyHost: boolean
     hasHeaderTopSpacing: boolean
     measureVirtualRowElement: (element: HTMLDivElement | null) => void
+    renderPrimaryCheckout?: (label: string) => React.JSX.Element
   },
   t?: Translate
 ): React.JSX.Element {
   const { ctx, row, vItem, isActiveStickyHeader } = args
+  const merged = Boolean(row.primaryCheckout)
   const { headerDrag } = ctx
   const isRepoHeader = ctx.groupBy === 'repo' && row.repo !== undefined
   const isProjectGroupHeader = ctx.groupBy === 'repo' && row.projectGroup !== undefined
@@ -124,12 +121,11 @@ export function renderWorktreeSectionHeaderRow(
       : (headerDrag.sidebarProjectGroupHeaderIdsByBucket.get(projectGroupHeaderBucketKey)?.length ??
           0) > 1)
   )
-  const isDraggingThis =
-    headerDrag.canReorderRepoHeaders &&
-    headerDrag.repoDrag.state.draggingRepoId === projectIdForHeader
-  const isDraggingThisProjectGroup =
-    headerDrag.canReorderProjectGroupHeaders &&
-    headerDrag.projectGroupDrag.state.draggingGroupId === projectGroupDragIdForHeader
+  const isDragging =
+    (headerDrag.canReorderRepoHeaders &&
+      headerDrag.repoDrag.state.draggingRepoId === projectIdForHeader) ||
+    (headerDrag.canReorderProjectGroupHeaders &&
+      headerDrag.projectGroupDrag.state.draggingGroupId === projectGroupDragIdForHeader)
   const headerWorkspaceStatus =
     ctx.groupBy === 'workspace-status'
       ? getWorkspaceStatusFromGroupKey(row.key, ctx.workspaceStatuses)
@@ -197,10 +193,10 @@ export function renderWorktreeSectionHeaderRow(
       <ProjectHeaderHostTooltip label={label} context={hostContext}>
         <div
           id={getWorktreeOptionId(row.key)}
-          role="button"
-          tabIndex={0}
-          aria-label={hostContext ? `${label} — ${hostContext.label}` : undefined}
-          aria-expanded={showHeaderCollapseAffordance ? !isHeaderCollapsed : undefined}
+          role={merged ? undefined : 'button'}
+          tabIndex={merged ? undefined : 0}
+          aria-label={!merged && hostContext ? `${label} — ${hostContext.label}` : undefined}
+          aria-expanded={!merged && showHeaderCollapseAffordance ? !isHeaderCollapsed : undefined}
           data-root-project-header-key={rootProjectHeaderKey}
           data-root-project-header-host={rootProjectHeaderKey ? (row.hostId ?? '') : undefined}
           data-root-project-header-section-end={
@@ -218,7 +214,6 @@ export function renderWorktreeSectionHeaderRow(
               ? headerDrag.repoHeaderSectionEndByRepoId.get(projectIdForHeader)
               : undefined
           }
-          // Padding remains a drag handle; only the title shows grab so action buttons never inherit it.
           data-repo-header-drag-handle={isDraggableRepoHeader ? '' : undefined}
           data-project-group-header-id={projectGroupDragIdForHeader}
           data-project-group-header-index={projectGroupHeaderIndex}
@@ -237,8 +232,7 @@ export function renderWorktreeSectionHeaderRow(
             !(isDraggableRepoHeader || isDraggableProjectGroupHeader) && 'cursor-pointer',
             ctx.highlightedRevealRowKey === row.key &&
               'rounded-md bg-worktree-sidebar-accent ring-1 ring-worktree-sidebar-ring/50',
-            (isDraggingThis || isDraggingThisProjectGroup) &&
-              'bg-accent/80 ring-1 ring-ring/40 shadow-md rounded-md scale-[1.01]',
+            isDragging && 'bg-accent/80 ring-1 ring-ring/40 shadow-md rounded-md scale-[1.01]',
             headerWorkspaceStatus &&
               ctx.dragOverStatus === headerWorkspaceStatus &&
               'rounded-md bg-worktree-sidebar-accent ring-1 ring-worktree-sidebar-ring/40',
@@ -275,7 +269,13 @@ export function renderWorktreeSectionHeaderRow(
           }
           onPointerDown={
             isDraggableRepoHeader && headerRepo
-              ? (event) => headerDrag.repoDrag.onHandlePointerDown(event, headerRepo)
+              ? (event) => {
+                  if (
+                    !(event.target instanceof Element && event.target.closest('[data-worktree-id]'))
+                  ) {
+                    headerDrag.repoDrag.onHandlePointerDown(event, headerRepo)
+                  }
+                }
               : isDraggableProjectGroupHeader && projectGroupDragIdForHeader
                 ? (event) =>
                     headerDrag.projectGroupDrag.onHandlePointerDown(
@@ -285,12 +285,24 @@ export function renderWorktreeSectionHeaderRow(
                 : undefined
           }
           onClick={(event) => {
-            if (!shouldIgnoreRepoHeaderToggle(event)) {
+            if (shouldIgnoreRepoHeaderToggle(event)) {
+              return
+            }
+            if (
+              merged &&
+              event.target instanceof Element &&
+              event.target.closest('[data-worktree-id]')
+            ) {
+              return
+            }
+            if (merged && !event.altKey) {
+              event.currentTarget.querySelector<HTMLElement>('[data-worktree-id]')?.click()
+            } else {
               toggleHeader(event)
             }
           }}
           onKeyDown={(e) => {
-            if (shouldIgnoreRepoHeaderToggle(e)) {
+            if (merged || shouldIgnoreRepoHeaderToggle(e)) {
               return
             }
             if (e.key === 'Enter' || e.key === ' ') {
@@ -305,15 +317,17 @@ export function renderWorktreeSectionHeaderRow(
             data-project-group-header-drag-handle={isDraggableProjectGroupHeader ? '' : undefined}
             className={cn(
               'flex min-w-0 flex-1 items-center gap-1.5 self-stretch',
-              hostContext && 'can-hover:pr-18',
-              (isDraggableRepoHeader || isDraggableProjectGroupHeader) &&
+              hostContext && !merged && 'can-hover:pr-18',
+              !merged &&
+                (isDraggableRepoHeader || isDraggableProjectGroupHeader) &&
                 'cursor-grab active:cursor-grabbing'
             )}
           >
             <div
               className={cn(
                 'flex size-4 shrink-0 items-center justify-center rounded-[4px]',
-                repoHeaderColor ? 'text-muted-foreground' : headerVisual.tone
+                repoHeaderColor ? 'text-muted-foreground' : headerVisual.tone,
+                merged && isDraggableRepoHeader && 'cursor-grab active:cursor-grabbing'
               )}
             >
               {row.repo && repoHeaderColor ? (
@@ -330,34 +344,24 @@ export function renderWorktreeSectionHeaderRow(
               )}
             </div>
 
-            <div className="min-w-0 flex-1">
-              <div className="flex min-w-0 items-center gap-1.5">
+            <div className="flex min-w-0 flex-1 items-center gap-1.5">
+              {args.renderPrimaryCheckout?.(label) ?? (
                 <div className="min-w-0 truncate text-[13px] font-semibold leading-4">{label}</div>
-                {hostContext ? <ProjectHeaderHostLabel context={hostContext} /> : null}
-                <RepoForkIndicator upstream={row.repo?.upstream} />
-                <FolderPathStatusIndicator status={projectGroupPathStatus} />
-                {isRepoHeader ? <RepoScanUnavailableIndicator repo={row.repo!} /> : null}
-              </div>
+              )}
+              {hostContext ? <ProjectHeaderHostLabel context={hostContext} /> : null}
+              <RepoForkIndicator upstream={row.repo?.upstream} />
+              <FolderPathStatusIndicator status={projectGroupPathStatus} />
+              {isRepoHeader ? <RepoScanUnavailableIndicator repo={row.repo!} /> : null}
             </div>
           </div>
 
           <ProjectHeaderActions>
             {showHeaderCollapseAffordance ? (
-              <div
-                className="flex size-5 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground"
-                data-repo-header-collapse-affordance=""
-                aria-hidden
-                onPointerDown={handleRepoHeaderCollapseAffordancePointerDown}
-                onClick={(event) => {
-                  event.preventDefault()
-                  event.stopPropagation()
-                  toggleHeader(event)
-                }}
-              >
-                <ChevronDown
-                  className={cn('size-3.5 transition-transform', isHeaderCollapsed && '-rotate-90')}
-                />
-              </div>
+              <ProjectHeaderCollapseButton
+                label={label}
+                collapsed={isHeaderCollapsed}
+                onToggle={toggleHeader}
+              />
             ) : null}
 
             {isProjectGroupHeader && !row.repo && projectGroupIdForHeader ? (

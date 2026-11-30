@@ -57,7 +57,8 @@ export function renderWorktreeItemRow(
   ctx: WorktreeItemRowContext,
   itemRow: WorktreeItemRow,
   frame: LineageRowFrame,
-  forceActiveSurface = false
+  forceActiveSurface = false,
+  projectLabel?: string
 ): React.JSX.Element {
   const { left: surfaceInset, right, contentIndent: cardContentIndent } = frame
   const worktreeDragGroupKey = ctx.groupKeyByRowKey.get(itemRow.rowKey)
@@ -76,6 +77,7 @@ export function renderWorktreeItemRow(
       key={itemRow.rowKey}
       id={getWorktreeOptionId(itemRow.rowKey)}
       role="option"
+      aria-label={projectLabel}
       aria-selected={isMultiSelected}
       aria-current={isActiveWorktree ? 'page' : undefined}
       data-worktree-id={itemRow.worktree.id}
@@ -88,6 +90,8 @@ export function renderWorktreeItemRow(
       className={cn(
         // Why: don't transition 'transform' — it lags/flashes when TanStack Virtual repositions adjacent rows.
         'relative transition-[opacity,filter] duration-150 ease-out',
+        projectLabel &&
+          'min-w-0 flex-1 rounded-md focus-visible:outline-2 focus-visible:outline-ring',
         ctx.worktreeDragState.draggingWorktreeId === worktreeIdentity &&
           // Why: the fixed drag preview is the affordance; a translucent source row would bleed through sticky headers/footers.
           'pointer-events-none opacity-0'
@@ -96,6 +100,20 @@ export function renderWorktreeItemRow(
         ctx.highlightedRevealRowKey === itemRow.rowKey ? 'true' : undefined
       }
       onClick={forwardOptionPressToCardSurface}
+      onKeyDown={
+        projectLabel
+          ? (event) => {
+              if (
+                event.target instanceof HTMLElement &&
+                event.target.dataset.worktreeTitleInlineRename === '' &&
+                (event.key === 'Enter' || event.key === ' ')
+              ) {
+                event.preventDefault()
+                event.currentTarget.click()
+              }
+            }
+          : undefined
+      }
       onClickCapture={ctx.onRowClickCapture}
       onPointerDown={(event) => {
         ctx.onRowPointerDown(event, itemRow.worktree, itemRow.rowKey)
@@ -108,6 +126,8 @@ export function renderWorktreeItemRow(
       <WorktreeCard
         worktree={itemRow.worktree}
         repo={itemRow.repo}
+        projectLabel={projectLabel}
+        compactLine={Boolean(projectLabel)}
         isActive={isActiveWorktree}
         isCurrentWorktree={ctx.currentWorktreeId === itemRow.worktree.id}
         // Why: a child-active parent should look active without the active-card side effects (e.g. SSH reconnect UI).

@@ -3,7 +3,7 @@ import { useAppStore } from '@/store'
 import { useOrcaWindowForegroundFocused } from '@/attention/use-orca-window-foreground-focused'
 import { selectRailPageHidesWorkspaceList } from '@/components/app-rail/app-rail-layout'
 
-export const WORKSPACE_BOARD_MOVED_HINT_STORAGE_KEY = 'orca.workspaceBoardMovedHintSeen.v1'
+export const WORKSPACE_BOARD_MOVED_HINT_STORAGE_KEY = 'orca.workspaceBoardMovedHintSeen.v2'
 export const WORKSPACE_BOARD_MOVED_HINT_DURATION_MS = 12000
 // Covers the bubble's fade-out (tooltip exit animations run 150 ms) so no hover label opens under it.
 export const WORKSPACE_BOARD_MOVED_HINT_EXIT_MS = 200
@@ -45,13 +45,14 @@ export type WorkspaceBoardMovedHint = {
  * sidebar unmounts it, which marks the hint seen. With the app rail, a rail page (Tasks, ...) keeps the
  * toolbar mounted but hides the list, so the hint also waits for (and yields to) a visible list.
  */
-export function useWorkspaceBoardMovedHint(): WorkspaceBoardMovedHint {
+export function useWorkspaceBoardMovedHint(available: boolean): WorkspaceBoardMovedHint {
   const [phase, setPhase] = React.useState<MovedHintPhase>('pending')
   const phaseRef = React.useRef(phase)
   const persistedUIReady = useAppStore((state) => state.persistedUIReady)
   const boardUsedBeforeLaunch = useAppStore((state) => state.workspaceBoardUsedBeforeLaunch)
   const windowFocused = useOrcaWindowForegroundFocused(phase === 'idle')
-  const listVisible = !useAppStore(selectRailPageHidesWorkspaceList)
+  const listHidden = useAppStore(selectRailPageHidesWorkspaceList)
+  const listVisible = available && !listHidden
 
   React.useEffect(() => {
     phaseRef.current = phase

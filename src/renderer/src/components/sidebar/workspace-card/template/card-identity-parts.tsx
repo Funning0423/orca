@@ -15,6 +15,7 @@ import {
 } from '../identity/worktree-card-header-items'
 import { WorktreeCardNotificationsMutedBadge } from '../identity/WorktreeCardNotificationsMutedBadge'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
+import { cn } from '@/lib/class-names'
 
 const LazyAutoNameFailedIndicator = lazyWithRetry(
   () =>
@@ -62,12 +63,13 @@ function CardTitle({
   return (
     <WorktreeTitleInlineRename
       displayName={card.visibleCardTitle}
+      titleText={card.projectLabel}
+      titleWrapper={props.tooltip === false ? withoutTitleTooltip : undefined}
       disabled={card.isDeleting || affiliateListMode}
       showUnreadEmphasis={card.showUnreadEmphasis || rolledUpUnread}
       dimReadTitle={props.dimWhenRead === true && !card.isActiveSurface}
-      className="text-[13px] leading-5"
+      className={cn('text-[13px] leading-5', card.projectLabel && 'font-semibold')}
       editingClassName="flex-1"
-      titleWrapper={props.tooltip === false ? withoutTitleTooltip : undefined}
       onEditingChange={affiliateListMode ? undefined : card.setTitleRenaming}
       onRename={card.handleRenameTitle}
       beginEditing={!affiliateListMode && card.shouldBeginRename}
@@ -120,7 +122,7 @@ export const CARD_IDENTITY_PARTS = {
   )),
   TitleStatus: part([], () => <WorktreeCardTitleStatus />),
   RepoChip: part(['hasHoverDetails'], (props, _children, card) =>
-    card.repo ? (
+    card.repo && !card.projectLabel ? (
       <WorktreeCardRepoChip
         repo={card.repo}
         card={card}
@@ -146,10 +148,14 @@ export const CARD_IDENTITY_PARTS = {
       </React.Suspense>
     ) : null
   ),
-  PrimaryBadge: part(['hasHoverDetails'], (props, _children, card) => (
-    <WorktreeCardPrimaryBadge card={card} hasHoverDetails={props.hasHoverDetails === true} />
-  )),
-  PrimaryStar: part([], () => <WorktreeCardPrimaryStar />),
+  PrimaryBadge: part(['hasHoverDetails'], (props, _children, card) =>
+    card.projectLabel ? null : (
+      <WorktreeCardPrimaryBadge card={card} hasHoverDetails={props.hasHoverDetails === true} />
+    )
+  ),
+  PrimaryStar: part([], (_props, _children, card) =>
+    card.projectLabel ? null : <WorktreeCardPrimaryStar />
+  ),
   SparseBadge: part(['hasHoverDetails'], (props, _children, card) => (
     <WorktreeCardSparseBadge
       card={card}

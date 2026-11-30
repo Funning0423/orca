@@ -5,6 +5,8 @@ import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { useAppStore } from '@/store/index'
 import { SidebarOptionsPopover } from './SidebarOptionsPopover'
 import { useWorkspaceOptionsFilterBadge } from './use-workspace-options-filter-badge'
+import { useWorkspaceBoardMovedHint } from '../../chrome/use-workspace-board-moved-hint'
+import { WorkspaceBoardMovedHint } from '../../chrome/WorkspaceBoardMovedHint'
 
 const WorkspaceOptionsMenuItems = lazy(() =>
   import('./workspace-options-menu-items').then((module) => ({
@@ -35,50 +37,74 @@ const SidebarWorkspaceOptionsMenu = React.memo(function SidebarWorkspaceOptionsM
   useUiLanguageRevision()
   const { hasAnyFilter, activeFilterCount } = useWorkspaceOptionsFilterBadge()
   const keptHintOpen = useAppStore((s) => s.worktreeCardsIntroKeptHintOpen)
+  const movedHint = useWorkspaceBoardMovedHint(!keptHintOpen)
+  const movedHintId = React.useId()
+  const triggerRef = React.useRef<HTMLButtonElement>(null)
 
   return (
-    <SidebarOptionsPopover
-      ariaLabel={
-        hasAnyFilter
-          ? t(
-              'auto.components.sidebar.SidebarWorkspaceOptionsMenu.optionsActiveFilters',
-              'Workspace options ({{count}} filters active)',
-              {
-                count: activeFilterCount,
-                defaultValue_one: 'Workspace options ({{count}} filter active)'
-              }
-            )
-          : t('auto.components.sidebar.SidebarWorkspaceOptionsMenu.9919ae1082', 'Workspace options')
-      }
-      tooltip={
-        hasAnyFilter
-          ? t(
-              'auto.components.sidebar.SidebarWorkspaceOptionsMenu.optionsFilterCount',
-              'Workspace options ({{count}} filters)',
-              {
-                count: activeFilterCount,
-                defaultValue_one: 'Workspace options ({{count}} filter)'
-              }
-            )
-          : t('auto.components.sidebar.SidebarWorkspaceOptionsMenu.9919ae1082', 'Workspace options')
-      }
-      activeFilterCount={activeFilterCount}
-      preserveWorkspaceBoardOpen={preserveWorkspaceBoardOpen}
-      onMenuOpenChange={onMenuOpenChange}
-      hint={{
-        open: keptHintOpen,
-        onDismiss: dismissKeptHint,
-        content: keptHintOpen ? (
-          <Suspense fallback={null}>
-            <LazyWorktreeCardsKeptHintContent />
-          </Suspense>
-        ) : null
-      }}
-    >
-      <Suspense fallback={null}>
-        <WorkspaceOptionsMenuItems preserveWorkspaceBoardOpen={preserveWorkspaceBoardOpen} />
-      </Suspense>
-    </SidebarOptionsPopover>
+    <>
+      <SidebarOptionsPopover
+        triggerRef={triggerRef}
+        triggerDescriptionId={movedHint.showing ? movedHintId : undefined}
+        tooltipSuppressed={movedHint.labelSuppressed}
+        ariaLabel={
+          hasAnyFilter
+            ? t(
+                'auto.components.sidebar.SidebarWorkspaceOptionsMenu.optionsActiveFilters',
+                'Workspace options ({{count}} filters active)',
+                {
+                  count: activeFilterCount,
+                  defaultValue_one: 'Workspace options ({{count}} filter active)'
+                }
+              )
+            : t(
+                'auto.components.sidebar.SidebarWorkspaceOptionsMenu.9919ae1082',
+                'Workspace options'
+              )
+        }
+        tooltip={
+          hasAnyFilter
+            ? t(
+                'auto.components.sidebar.SidebarWorkspaceOptionsMenu.optionsFilterCount',
+                'Workspace options ({{count}} filters)',
+                {
+                  count: activeFilterCount,
+                  defaultValue_one: 'Workspace options ({{count}} filter)'
+                }
+              )
+            : t(
+                'auto.components.sidebar.SidebarWorkspaceOptionsMenu.9919ae1082',
+                'Workspace options'
+              )
+        }
+        activeFilterCount={activeFilterCount}
+        preserveWorkspaceBoardOpen={preserveWorkspaceBoardOpen}
+        onMenuOpenChange={(open) => {
+          if (open) {
+            movedHint.hide()
+          }
+          onMenuOpenChange?.(open)
+        }}
+        hint={{
+          open: keptHintOpen,
+          onDismiss: dismissKeptHint,
+          content: keptHintOpen ? (
+            <Suspense fallback={null}>
+              <LazyWorktreeCardsKeptHintContent />
+            </Suspense>
+          ) : null
+        }}
+      >
+        <Suspense fallback={null}>
+          <WorkspaceOptionsMenuItems preserveWorkspaceBoardOpen={preserveWorkspaceBoardOpen} />
+        </Suspense>
+      </SidebarOptionsPopover>
+      {movedHint.listVisible ? (
+        <WorkspaceBoardMovedHint id={movedHintId} open={movedHint.showing} anchorRef={triggerRef}>
+          {t('sidebar.workspaceBoard.movedToOptions', 'Workspace board is in Workspace options')}
+        </WorkspaceBoardMovedHint>
+      ) : null}
+    </>
   )
 })
 

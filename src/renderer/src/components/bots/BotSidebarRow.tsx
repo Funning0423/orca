@@ -98,6 +98,7 @@ export function BotSidebarRow({
         <div
           data-worktree-card-surface="true"
           data-worktree-card-active={isActive ? 'primary' : undefined}
+          aria-current={isActive ? 'true' : undefined}
           aria-expanded={expanded}
           data-project-group-header-drag-handle={dragHandle ? '' : undefined}
           className={cn(

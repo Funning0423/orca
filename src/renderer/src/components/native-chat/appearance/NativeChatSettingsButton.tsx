@@ -8,13 +8,20 @@ import {
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '../../ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip'
 import { getChatWidthOptions } from '../../settings/appearance/chat/chat-appearance-search'
 import { writeNativeChatAppearance } from './native-chat-appearance-write'
 
-export function NativeChatSettingsButton(): React.JSX.Element {
+export function NativeChatSettingsButton({
+  actions,
+  splitTourTarget = false
+}: {
+  actions?: React.ReactNode
+  splitTourTarget?: boolean
+}): React.JSX.Element {
   const t = useTranslate()
   const width = useAppStore((state) => state.settings?.nativeChatAppearance?.width ?? 'comfortable')
   const label = t('components.native-chat.settings', 'Chat settings')
@@ -29,6 +36,7 @@ export function NativeChatSettingsButton(): React.JSX.Element {
               variant="pane-title"
               size="icon-xs"
               aria-label={label}
+              data-contextual-tour-target={splitTourTarget ? 'chat-pane-split-target' : undefined}
               onClick={(event) => event.stopPropagation()}
             >
               <Settings className="size-3" />
@@ -40,6 +48,8 @@ export function NativeChatSettingsButton(): React.JSX.Element {
         </TooltipContent>
       </Tooltip>
       <DropdownMenuContent align="end" onClick={(event) => event.stopPropagation()}>
+        {actions}
+        {actions ? <DropdownMenuSeparator /> : null}
         <DropdownMenuLabel>{t('settings.appearance.chat.width', 'Width')}</DropdownMenuLabel>
         <DropdownMenuRadioGroup value={width}>
           {getChatWidthOptions(t).map((option) => (

@@ -1,6 +1,7 @@
 import { Crosshair } from 'lucide-react'
 import React from 'react'
 import { Button } from '@/components/ui/button'
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import { requestScrollToCurrentWorkspaceReveal } from '@/lib/workspace/navigation/scroll-to-current-workspace-status'
@@ -24,6 +25,23 @@ function useReasonText(reason: SidebarRevealNoneReason | null): string | null {
     case 'bot-hidden':
       return t('sidebar.revealCurrent.botHidden', 'This bot is paused and hidden by Bot options')
   }
+}
+
+export function RevealCurrentWorkspaceMenuItem(): React.JSX.Element {
+  const t = useTranslate()
+  const reason = useReasonText(useSidebarRevealUnavailableReason())
+  return (
+    <DropdownMenuItem
+      disabled={reason !== null}
+      onSelect={() => requestScrollToCurrentWorkspaceReveal()}
+    >
+      <Crosshair />
+      <span className="flex min-w-0 flex-col">
+        {t('sidebar.revealCurrent.label', 'Reveal current')}
+        {reason ? <span className="text-2xs">{reason}</span> : null}
+      </span>
+    </DropdownMenuItem>
+  )
 }
 
 /** Shows what is in front in the sidebar, in Projects or in Bots; off, with its reason, when nothing lists it. */

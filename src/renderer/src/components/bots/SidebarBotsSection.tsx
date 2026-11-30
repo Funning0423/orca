@@ -13,6 +13,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { updateBot, useBotHomeWorkspaces, useBots } from '@/lib/bot-catalog'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store'
+import { selectFrontTab } from '@/store/slices/tabs/active-tab-selection'
 import { cn } from '@/lib/class-names'
 import { BOTS_GROUP_KEY } from '../../../../shared/sidebar-list/sections/group-keys'
 import {
@@ -67,6 +68,11 @@ export function SidebarBotsSection({
       ? null
       : getActiveSidebarWorkspaceId(s.activeWorkspaceKey, s.activeWorktreeId)
   )
+  const activeHomeSessionId = useAppStore((s) => {
+    const tab = selectFrontTab(s)
+    return tab?.contentType === 'agent-session' ? tab.entityId : null
+  })
+  const activeHostId = useAppStore((s) => s.activeWorkspaceExecutionHostId)
   const groups = useBotGroups()
   const folderWorkspaces = useBotHomeWorkspaces(bots, groups)
   const activeRoomId = useAppStore(selectActiveBotGroupRoomId)
@@ -312,7 +318,11 @@ export function SidebarBotsSection({
                       <BotSidebarEntry
                         bot={entry.bot}
                         home={entry.home}
-                        isActive={activeWorkspaceId === folderWorkspaceKey(entry.home.id)}
+                        isActive={
+                          activeWorkspaceId === folderWorkspaceKey(entry.home.id) &&
+                          (!activeHostId || activeHostId === entry.bot.hostId) &&
+                          entry.bot.chatSessionId === activeHomeSessionId
+                        }
                         onOpen={onOpenBot}
                         drag={entryDrag}
                         beginRename={pendingRenameKey === entry.id}

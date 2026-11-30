@@ -15,7 +15,11 @@ import {
 } from '../../../../../../shared/worktree/host-qualified-identity'
 import type { RenderRow } from '../listing/render-row'
 import type { PinnedWorktreeDisplayPolicy } from '../../../../../../shared/sidebar-list/row-types'
-import { isPinnedWorktreeRow, type WorktreeItemRow } from '../listing/renderable-rows'
+import {
+  getRowWorktreeItem,
+  isPinnedWorktreeRow,
+  type WorktreeItemRow
+} from '../listing/renderable-rows'
 
 export function getRenderRowSidebarKey(row: RenderRow): string | null {
   if (row.type === 'header') {
@@ -43,7 +47,7 @@ export function rowKeyMatchesRenderRow(row: RenderRow, rowKey: string): boolean 
   if (row.type === 'folder-workspace' && rowKey === folderWorkspaceKey(row.folderWorkspace.id)) {
     return true
   }
-  return getRenderRowSidebarKey(row) === rowKey
+  return getRenderRowSidebarKey(row) === rowKey || getRowWorktreeItem(row)?.rowKey === rowKey
 }
 
 function itemMatchesWorktree(
@@ -75,7 +79,7 @@ export function renderRowContainsWorktree(
           composeWorktreeHostIdentity(executionHostId, worktreeId))
     )
   }
-  return row.type === 'item' && itemMatchesWorktree(row, worktreeId, executionHostId)
+  return getRenderRowWorktreeItem(row, worktreeId, executionHostId) !== null
 }
 
 export function getRenderRowWorktreeItem(
@@ -83,7 +87,8 @@ export function getRenderRowWorktreeItem(
   worktreeId: string,
   executionHostId?: ExecutionHostId
 ): WorktreeItemRow | null {
-  return row.type === 'item' && itemMatchesWorktree(row, worktreeId, executionHostId) ? row : null
+  const item = getRowWorktreeItem(row)
+  return item && itemMatchesWorktree(item, worktreeId, executionHostId) ? item : null
 }
 
 // Prefer the worktree's natural group row over its pinned duplicate when both are rendered.
@@ -131,11 +136,8 @@ export function findPreferredRenderRowIndexForWorktreeIdentity(
     if (row.type === 'folder-workspace') {
       continue
     }
-    const itemRows = row.type === 'item' ? [row] : []
-    const itemRow = itemRows.find(
-      (candidate) => getWorktreeHostIdentity(candidate.worktree) === identity
-    )
-    if (!itemRow) {
+    const itemRow = getRowWorktreeItem(row)
+    if (!itemRow || getWorktreeHostIdentity(itemRow.worktree) !== identity) {
       continue
     }
     if (fallbackIndex === -1) {

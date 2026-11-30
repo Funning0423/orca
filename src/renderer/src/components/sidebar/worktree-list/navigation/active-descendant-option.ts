@@ -2,7 +2,7 @@ import { getFolderWorkspaceHostIdentity } from '../../../../../../shared/folder-
 import type { RenderRow } from '../listing/render-row'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import type { PinnedWorktreeDisplayPolicy } from '../../../../../../shared/sidebar-list/row-types'
-import { isPinnedWorktreeRow } from '../listing/renderable-rows'
+import { getRowWorktreeItem, isPinnedWorktreeRow } from '../listing/renderable-rows'
 import { getRenderRowWorktreeItem, renderRowContainsWorktree } from './render-row-lookup'
 import { getWorktreeOptionId } from '../rows/option-dom'
 
@@ -14,8 +14,9 @@ export function getRenderRowOptionId(
   if (!row) {
     return undefined
   }
-  if (row.type === 'item') {
-    return getWorktreeOptionId(row.rowKey)
+  const item = getRowWorktreeItem(row)
+  if (item) {
+    return getWorktreeOptionId(item.rowKey)
   }
   if (row.type === 'folder-workspace') {
     return getWorktreeOptionId(getFolderWorkspaceHostIdentity(row.folderWorkspace))

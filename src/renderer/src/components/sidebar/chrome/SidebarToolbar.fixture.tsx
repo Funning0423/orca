@@ -1,8 +1,8 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import SidebarToolbar from './SidebarToolbar'
+import SidebarWorkspaceOptionsMenu from '../worktree-list/controls/SidebarWorkspaceOptionsMenu'
 
-const HINT_SEEN_KEY = 'orca.workspaceBoardMovedHintSeen.v1'
+const HINT_SEEN_KEY = 'orca.workspaceBoardMovedHintSeen.v2'
 const ELIGIBLE_STORE = {
   persistedUIReady: true,
   featureInteractions: { 'workspace-board': { firstInteractedAt: 1, interactionCount: 1 } },
@@ -26,7 +26,7 @@ function SidebarFooter({
           style={{ width }}
         >
           <div className="relative mt-auto shrink-0">
-            <SidebarToolbar workspaceBoardOpen={false} onWorkspaceBoardToggle={() => {}} />
+            <SidebarWorkspaceOptionsMenu />
           </div>
         </div>
         <div className="h-full flex-1 bg-background" />

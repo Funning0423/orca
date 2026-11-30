@@ -130,6 +130,7 @@ export function renderWorktreeVirtualRow(
   }
 
   if (row.type === 'header') {
+    const { primaryCheckout } = row
     return renderWorktreeSectionHeaderRow(
       {
         ctx: ctx.header,
@@ -142,7 +143,17 @@ export function renderWorktreeVirtualRow(
           index: vItem.index,
           firstHeaderIndex: ctx.firstHeaderIndex
         }),
-        measureVirtualRowElement: ctx.measureVirtualRowElement
+        measureVirtualRowElement: ctx.measureVirtualRowElement,
+        renderPrimaryCheckout: primaryCheckout
+          ? (label) =>
+              renderWorktreeItemRow(
+                ctx.item,
+                primaryCheckout,
+                ctx.projection.frames[vItem.index],
+                false,
+                label
+              )
+          : undefined
       },
       t
     )

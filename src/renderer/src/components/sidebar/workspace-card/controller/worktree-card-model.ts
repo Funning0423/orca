@@ -19,6 +19,7 @@ export type ActiveSurfaceVariant = 'primary' | 'secondary'
 export type WorktreeCardProps = {
   worktree: Worktree
   repo: Repo | undefined
+  projectLabel?: string
   isActive: boolean
   isCurrentWorktree?: boolean
   isActiveSurface?: boolean

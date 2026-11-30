@@ -4,7 +4,11 @@ import type { ExecutionHostId } from '../../../../../../shared/execution-host/ex
 import { composeWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
 import type { HostSectionRow } from '../../../../../../shared/sidebar-list/hosts/host-section-rows'
 import type { PinnedWorktreeDisplayPolicy } from '../../../../../../shared/sidebar-list/row-types'
-import { isPinnedWorktreeRow, type WorktreeItemRow } from '../listing/renderable-rows'
+import {
+  getRowWorktreeItem,
+  isPinnedWorktreeRow,
+  type WorktreeItemRow
+} from '../listing/renderable-rows'
 
 // The clicked occurrence owns the primary active surface; other rendered copies stay secondary.
 export function usePrimaryActiveWorktreeRow(args: {
@@ -41,13 +45,15 @@ export function usePrimaryActiveWorktreeRow(args: {
     const stillPrimary =
       current !== null &&
       current.worktreeIdentity === activeIdentity &&
-      rows.some(
-        (row) =>
-          row.type === 'item' &&
+      rows.some((entry) => {
+        const row = getRowWorktreeItem(entry)
+        return (
+          row &&
           composeWorktreeHostIdentity(row.worktree.hostId, row.worktree.id) ===
             current.worktreeIdentity &&
           row.rowKey === current.rowKey
-      )
+        )
+      })
     if (current !== null && !stillPrimary) {
       setPrimaryActiveWorktreeRow(null)
     }
@@ -73,14 +79,14 @@ export function usePrimaryActiveWorktreeRow(args: {
 
   const handleImmediateWorktreeRowActivate = useCallback(
     (worktreeId: string, rowKey: string | undefined): void => {
-      const row = rowsRef.current.find(
-        (candidate) =>
-          candidate.type === 'item' &&
-          candidate.worktree.id === worktreeId &&
-          candidate.rowKey === rowKey
-      )
+      const row = rowsRef.current
+        .map(getRowWorktreeItem)
+        .find(
+          (candidate) =>
+            candidate && candidate.worktree.id === worktreeId && candidate.rowKey === rowKey
+        )
       setPrimaryActiveWorktreeRow(
-        rowKey && row?.type === 'item'
+        rowKey && row
           ? {
               worktreeIdentity: composeWorktreeHostIdentity(row.worktree.hostId, worktreeId),
               rowKey

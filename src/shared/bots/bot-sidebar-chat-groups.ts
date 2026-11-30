@@ -7,6 +7,10 @@ export function botSidebarListedChats(chats: readonly BotChatTreeChat[]): BotCha
   return chats.filter((chat) => !chat.closed && chat.tab !== false)
 }
 
+export function isBotSidebarHomeChat(chat: BotChatTreeChat, homeSessionId: string | null): boolean {
+  return !chat.closed && (chat.origin === 'home' || chat.chatId === homeSessionId)
+}
+
 /** The sidebar's chats (those with an open tab) in the panel's order, each with the bot workspaces its
  *  workers have, live ones first. One no chat has goes under Home Chat; one whose chat has no tab is left out. */
 export function groupBotWorkspacesByChat<T extends { id: string }>(

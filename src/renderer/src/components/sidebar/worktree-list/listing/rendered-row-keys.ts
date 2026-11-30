@@ -9,7 +9,7 @@ export function hasRenderedSidebarRowKey(
   for (let i = 0; i < sectionRows.length; i += 1) {
     const row = sectionRows[i]
     if (row.type === 'header') {
-      if (row.key === rowKey) {
+      if (row.key === rowKey || row.primaryCheckout?.rowKey === rowKey) {
         return true
       }
     } else if (row.type === 'item') {
@@ -42,6 +42,9 @@ export function collectRenderedSidebarRowKeys(sectionRows: readonly HostSectionR
   for (const row of sectionRows) {
     if (row.type === 'header') {
       keys.add(row.key)
+      if (row.primaryCheckout) {
+        keys.add(row.primaryCheckout.rowKey)
+      }
     } else if (row.type === 'item') {
       keys.add(row.rowKey)
     } else if (row.type === 'folder-workspace') {

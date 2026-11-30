@@ -1,13 +1,15 @@
 import React, { useEffect, useId } from 'react'
 import { ChevronDown, Server } from 'lucide-react'
+import { toast } from 'sonner'
 import StatusIndicator from '@/components/sidebar/workspace-card/surface/StatusIndicator'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
-import { openBotHome, updateBot } from '@/lib/bot-catalog'
+import { openBotHome, openBotHomeTab, updateBot } from '@/lib/bot-catalog'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useBotUpNextUnseen } from '@/lib/bot-up-next-unseen'
 import { cn } from '@/lib/class-names'
 import { getWorktreeStatusLabel } from '@/lib/workspace/activity/worktree-status'
 import type { Bot } from '../../../../shared/bot-types'
+import type { BotChatTreeChat } from '../../../../shared/bots/bot-chat-tree'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import { botErrorMessage } from './bot-presentation'
 import {
@@ -26,6 +28,7 @@ import { BotUpNextCount } from './BotUpNextCount'
 import { revealBotUpNext } from './bot-up-next-reveal'
 import { setBotPurpose } from './bot-purpose-cache'
 import { botSidebarEntryKey } from './bot-sidebar-entry-keys'
+import { openBotChatTab } from './bot-session-open'
 
 type BotRowFold = {
   folded: boolean
@@ -37,6 +40,7 @@ type BotRowFold = {
 type BotRowProps = {
   bot: Bot
   home: FolderWorkspace
+  homeChat?: BotChatTreeChat
   isActive: boolean
   onOpen: () => void
   /** The fold toggle for a bot with workspaces. */
@@ -50,6 +54,7 @@ type BotRowProps = {
 export function BotRow({
   bot,
   home,
+  homeChat,
   isActive,
   onOpen,
   fold = null,
@@ -60,8 +65,14 @@ export function BotRow({
   const t = useTranslate()
   const intlLocale = useIntlLocale()
   const details = useBotRowDetails(bot, home)
-  const { workspaceId, status, hostLabel, offline, description, line, limit, now } = details
-  const isUnread = home.isUnread && !offline
+  const { workspaceId, hostLabel, offline, description, line, limit, now } = details
+  const status =
+    homeChat?.live === 'needs-you'
+      ? 'permission'
+      : homeChat?.live === 'replying' && details.status !== 'permission'
+        ? 'working'
+        : details.status
+  const isUnread = (home.isUnread || homeChat?.unread === true) && !offline
   const upNextNew = useBotUpNextUnseen(bot)
   const age = offline ? null : botRowLineAge(line, now)
   const hostPill = hostLabel ? <BotRowHostIcon label={hostLabel} /> : null
@@ -75,7 +86,7 @@ export function BotRow({
   // Opening never unfolds; only the chevron folds. A double-click's second click renames, a held key repeats.
   const open = (event: { detail: number; repeat?: boolean }): void => {
     if (!(event.detail > 1 || event.repeat)) {
-      openBotFromSidebar(bot, onOpen)
+      void openBotFromSidebar(bot, onOpen)
     }
   }
   return (
@@ -119,7 +130,8 @@ export function BotRow({
                 <BotUpNextCount
                   count={upNextNew}
                   onReveal={() => {
-                    if (openBotFromSidebar(bot, onOpen)) {
+                    if (openBotHome(bot)) {
+                      onOpen()
                       revealBotUpNext(bot.id)
                     }
                   }}
@@ -152,9 +164,14 @@ export function BotRow({
   )
 }
 
-/** Opens the bot's home as clicking its sidebar row does; false when its home can't open yet. */
-export function openBotFromSidebar(bot: Bot, onOpened: () => void): boolean {
-  if (!openBotHome(bot)) {
+export async function openBotFromSidebar(bot: Bot, onOpened: () => void): Promise<boolean> {
+  const opened = await (
+    bot.chatSessionId ? openBotChatTab(bot, bot.chatSessionId) : openBotHomeTab(bot)
+  ).catch((error: unknown) => {
+    toast.error(botErrorMessage(error))
+    return false
+  })
+  if (!opened) {
     return false
   }
   onOpened()
@@ -162,7 +179,8 @@ export function openBotFromSidebar(bot: Bot, onOpened: () => void): boolean {
 }
 
 export function openBotHomePanelFromSidebar(bot: Bot, onOpened: () => void): void {
-  if (openBotFromSidebar(bot, onOpened)) {
+  if (openBotHome(bot)) {
+    onOpened()
     revealBotHome()
   }
 }

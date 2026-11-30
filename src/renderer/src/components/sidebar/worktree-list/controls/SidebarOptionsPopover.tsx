@@ -26,6 +26,9 @@ export function SidebarOptionsPopover({
   preserveWorkspaceBoardOpen = false,
   onMenuOpenChange,
   hint,
+  triggerRef,
+  triggerDescriptionId,
+  tooltipSuppressed = false,
   children
 }: {
   ariaLabel: string
@@ -34,6 +37,9 @@ export function SidebarOptionsPopover({
   preserveWorkspaceBoardOpen?: boolean
   onMenuOpenChange?: (open: boolean) => void
   hint?: SidebarOptionsHint
+  triggerRef?: React.Ref<HTMLButtonElement>
+  triggerDescriptionId?: string
+  tooltipSuppressed?: boolean
   children: React.ReactNode
 }): React.JSX.Element {
   const [open, setOpen] = useState(false)
@@ -66,11 +72,13 @@ export function SidebarOptionsPopover({
             <DropdownMenuTrigger asChild>
               <PopoverAnchor asChild>
                 <Button
+                  ref={triggerRef}
                   variant="ghost"
                   size="icon-xs"
                   type="button"
                   className="relative text-muted-foreground"
                   aria-label={ariaLabel}
+                  {...(triggerDescriptionId ? { 'aria-describedby': triggerDescriptionId } : {})}
                   data-workspace-board-preserve-open={preserveOpen}
                 >
                   <SlidersHorizontal className="size-3.5" strokeWidth={2.25} />
@@ -79,9 +87,11 @@ export function SidebarOptionsPopover({
               </PopoverAnchor>
             </DropdownMenuTrigger>
           </TooltipTrigger>
-          <TooltipContent side="bottom" sideOffset={6}>
-            {tooltip}
-          </TooltipContent>
+          {tooltipSuppressed ? null : (
+            <TooltipContent side="bottom" sideOffset={6}>
+              {tooltip}
+            </TooltipContent>
+          )}
         </Tooltip>
         {hasOpened ? (
           <DropdownMenuContent

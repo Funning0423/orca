@@ -50,6 +50,8 @@ export type GroupHeaderRow = {
   hostWorktreeCounts?: ReadonlyMap<ExecutionHostId, number>
   hostWorktreeIds?: ReadonlyMap<ExecutionHostId, readonly string[]>
   worktreeIds?: readonly string[]
+  /** Desktop project row that also presents its primary checkout. */
+  primaryCheckout?: WorktreeRow
 }
 
 export type WorktreeRow = {

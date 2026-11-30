@@ -22,7 +22,10 @@ export function useBotChatPress(
   const homeKey = useMemo(() => folderWorkspaceKey(bot.folderWorkspaceId), [bot.folderWorkspaceId])
   const setBotChatFold = useAppStore((s) => s.setBotChatFold)
   const active = useAppStore((s) => {
-    if ((s.activeWorkspaceKey ?? s.activeWorktreeId) !== homeKey) {
+    if (
+      (s.activeWorkspaceKey ?? s.activeWorktreeId) !== homeKey ||
+      (s.activeWorkspaceExecutionHostId && s.activeWorkspaceExecutionHostId !== bot.hostId)
+    ) {
       return false
     }
     const tab = selectFrontTab(s)

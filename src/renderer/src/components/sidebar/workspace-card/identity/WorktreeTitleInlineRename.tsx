@@ -31,6 +31,7 @@ export function isWorktreeTitleTruncated(
 
 type WorktreeTitleInlineRenameProps = {
   displayName: string
+  titleText?: string
   disabled?: boolean
   showUnreadEmphasis?: boolean
   dimReadTitle?: boolean
@@ -49,6 +50,7 @@ type WorktreeTitleInlineRenameProps = {
 
 export function WorktreeTitleInlineRename({
   displayName,
+  titleText = displayName,
   disabled = false,
   showUnreadEmphasis = false,
   dimReadTitle = false,
@@ -106,7 +108,7 @@ export function WorktreeTitleInlineRename({
   )
 
   // Re-key only the display title for measurement; sharing the key would remount/reselect an active editor on unread changes.
-  const titleElementKey = `${displayName}:${showUnreadEmphasis ? 'unread' : 'read'}`
+  const titleElementKey = `${titleText}:${showUnreadEmphasis ? 'unread' : 'read'}`
 
   const setEditingMode = useCallback(
     (nextEditing: boolean) => {
@@ -215,7 +217,7 @@ export function WorktreeTitleInlineRename({
           {t('auto.components.sidebar.WorktreeTitleInlineRename.2f42ae024f', 'Unread:')}
         </span>
       )}
-      {displayName}
+      {titleText}
     </span>
   )
 

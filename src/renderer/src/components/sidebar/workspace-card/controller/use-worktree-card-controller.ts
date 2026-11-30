@@ -183,6 +183,7 @@ export function useWorktreeCardController(props: ResolvedWorktreeCardProps) {
     ...foundation,
     ...review,
     ...linked,
+    projectLabel: props.projectLabel,
     setTitleRenaming,
     detailsHoverControl,
     autoNameFailure,

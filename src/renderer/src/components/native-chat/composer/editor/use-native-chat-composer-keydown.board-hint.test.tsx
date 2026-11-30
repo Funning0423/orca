@@ -5,7 +5,7 @@ import { act, cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useAppStore } from '@/store'
-import SidebarToolbar from '../../../sidebar/chrome/SidebarToolbar'
+import SidebarWorkspaceOptionsMenu from '../../../sidebar/worktree-list/controls/SidebarWorkspaceOptionsMenu'
 import { useNativeChatComposerKeyDown } from './use-native-chat-composer-keydown'
 
 beforeEach(() => {
@@ -52,7 +52,7 @@ it('stops a running turn on Escape while the "board moved" hint shows', () => {
   render(
     <StrictMode>
       <TooltipProvider>
-        <SidebarToolbar workspaceBoardOpen={false} onWorkspaceBoardToggle={() => {}} />
+        <SidebarWorkspaceOptionsMenu />
         <Composer interrupt={interrupt} />
       </TooltipProvider>
     </StrictMode>
@@ -60,7 +60,7 @@ it('stops a running turn on Escape while the "board moved" hint shows', () => {
   // Matches the hint bubble, or the forced-open tooltip it replaced.
   const hint = Array.from(
     document.querySelectorAll('[data-workspace-board-moved-hint], [data-slot="tooltip-content"]')
-  ).find((bubble) => bubble.textContent?.includes('Workspace board moved to the bottom bar'))
+  ).find((bubble) => bubble.textContent?.includes('Workspace board is in Workspace options'))
   expect(hint).toBeDefined()
   expect(hint?.getAttribute('data-state')).not.toBe('closed')
 

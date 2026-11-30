@@ -24,7 +24,11 @@ import { ROOT_PROJECT_GROUP_HEADER_BUCKET } from '@/components/sidebar/worktree-
 import { BotRow } from './BotRow'
 import { BotSidebarChats } from './BotSidebarChats'
 import { botListsUnderRow } from '../../../../shared/bots/bot-sidebar-tree'
-import { useBotOwnChatTree } from './use-bot-chat-tree'
+import {
+  botSidebarListedChats,
+  isBotSidebarHomeChat
+} from '../../../../shared/bots/bot-sidebar-chat-groups'
+import { useBotOwnChatTree, type BotChatTree } from './use-bot-chat-tree'
 import { botSidebarEntryKey } from './bot-sidebar-entry-keys'
 import { useBotHostOffline } from '@/lib/bot-host-views'
 import { useBotWorkspaceOrder } from './use-bot-workspace-order'
@@ -76,6 +80,9 @@ export function BotSidebarEntry({
   const frameDrag = drag && offline ? { ...drag, onPointerDown: ignorePointerDown } : drag
   const groupKey = getLineageGroupKey(folderWorkspaceKey(home.id))
   const folded = useAppStore((s) => s.collapsedGroups.has(groupKey))
+  const showChildren = botListsUnderRow({ folded, hostDown: offline })
+  const chatTree = useBotOwnChatTree(showChildren ? bot : null)
+  const homeChat = chatTree.chats.find((chat) => isBotSidebarHomeChat(chat, bot.chatSessionId))
   const toggleCollapsedGroup = useAppStore((s) => s.toggleCollapsedGroup)
   const newCardStyle = useAppStore(selectDrawsNewWorktreeCards)
   // Full-page Tasks/Activity views have no open workspace line, as in AttachedWorktreeCards.
@@ -141,6 +148,7 @@ export function BotSidebarEntry({
       <BotRow
         bot={bot}
         home={home}
+        homeChat={homeChat}
         isActive={isActive}
         onOpen={onOpen}
         dragHandle={drag !== undefined && !offline}
@@ -159,7 +167,7 @@ export function BotSidebarEntry({
         }
       />
       {/* Folded, the bot reads nothing from its host. */}
-      {!botListsUnderRow({ folded, hostDown: offline }) ? null : (
+      {!showChildren ? null : (
         <div
           className={cn(
             // Nested workspace rows' spacing, so a selected row's highlight clears its neighbours.
@@ -174,6 +182,7 @@ export function BotSidebarEntry({
         >
           <BotSidebarList
             bot={bot}
+            chatTree={chatTree}
             workspaces={workspaces}
             allWorkspaces={ordered}
             lineageChildrenByParentIdentity={lineageChildrenByParentIdentity}
@@ -191,6 +200,7 @@ export function BotSidebarEntry({
  *  Nothing until the first read lands, so the workers never flash unfolded before their folded chats. */
 function BotSidebarList({
   bot,
+  chatTree,
   workspaces,
   allWorkspaces,
   lineageChildrenByParentIdentity,
@@ -199,6 +209,7 @@ function BotSidebarList({
   onOpen
 }: {
   bot: Bot
+  chatTree: BotChatTree
   workspaces: Worktree[]
   /** Every worker line, sleeping ones too, for what the fold of old chats must see. */
   allWorkspaces: readonly Worktree[]
@@ -208,13 +219,15 @@ function BotSidebarList({
   onOpen: () => void
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const chatTree = useBotOwnChatTree(bot)
   const entryKey = botSidebarEntryKey(bot)
+  const hasSideChats = botSidebarListedChats(chatTree.chats).some(
+    (chat) => !isBotSidebarHomeChat(chat, bot.chatSessionId)
+  )
   useEffect(() => {
     if (chatTree.state === 'ready') {
-      setBotSidebarChildren(entryKey, { chats: chatTree.chats.length > 0 })
+      setBotSidebarChildren(entryKey, { chats: hasSideChats })
     }
-  }, [entryKey, chatTree.state, chatTree.chats.length])
+  }, [entryKey, chatTree.state, hasSideChats])
   const {
     showAllWorkspaces,
     toggleWorkspaces,
