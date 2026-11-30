@@ -105,7 +105,7 @@ export function AttachedWorktreeCards({
         isActive={isActive}
         isActiveSurface={!affiliateListMode && isActive}
         onWorktreeCardClick={onOpen}
-        hideRepoBadge={false}
+        hideRepoBadge={compactLine}
         showProjectName={showProjectName}
         compactLine={compactLine}
         // A bot's line is its own rename target, apart from the same worktree's card elsewhere.

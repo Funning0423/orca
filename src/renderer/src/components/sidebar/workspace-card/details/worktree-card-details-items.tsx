@@ -9,6 +9,7 @@ import { WorktreeCardMetaBadges } from '../metadata/WorktreeCardMetaBadges'
 import { WorktreeCardPortsDetails, WorktreeCardPortsTrigger } from './WorktreeCardPorts'
 import type { WorktreeCardController } from '../controller/use-worktree-card-controller'
 import { WorktreeCardLineActivity } from './worktree-card-line-activity'
+import { WorktreeCardRepoChip } from '../identity/worktree-card-header-items'
 
 /** Ports and linked-item badges; the new card style leaves the review to the status lane.
  *  Why an element, not a component: hover triggers merge their props onto this exact div. */
@@ -173,6 +174,15 @@ export function WorktreeCardIdentityHover({
                 runtimeOwnerEnvironmentId={worktree.runtimeOwnerEnvironmentId}
                 workspaceMenuEnabled={!affiliateListMode}
               />
+            ) : null}
+            {card.compactLine && card.hideRepoBadge && repo && !affiliateListMode ? (
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <WorktreeCardRepoChip
+                  repo={repo}
+                  onPeekOpenChange={hoverControl.handleProjectPeekOpenChange}
+                />
+                <span className="truncate">{repo.displayName}</span>
+              </div>
             ) : null}
             {workspacePorts.length > 0 ? <WorktreeCardPortsDetails ports={workspacePorts} /> : null}
           </>

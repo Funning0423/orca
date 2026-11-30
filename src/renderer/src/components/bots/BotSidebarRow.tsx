@@ -45,6 +45,7 @@ export type BotSidebarRowProps = {
   onBeginRenameConsumed?: () => void
   /** How long ago its newest line happened. */
   age: string | null
+  hideAge?: boolean
   /** The second line, under the name. */
   line: React.ReactNode
   /** A column after both lines at the row's right edge, such as the fold toggle's strip. Given one,
@@ -75,6 +76,7 @@ export function BotSidebarRow({
   beginRename = false,
   onBeginRenameConsumed,
   age,
+  hideAge = false,
   line,
   trailing = null,
   hoverDetails,
@@ -169,7 +171,13 @@ export function BotSidebarRow({
                     />
                     <WorktreeCardNotificationsMutedBadge worktreeId={workspaceId} />
                     {age ? (
-                      <span className="ml-auto shrink-0 text-3xs leading-none text-muted-foreground tabular-nums">
+                      <span
+                        className={
+                          hideAge
+                            ? 'sr-only'
+                            : 'ml-auto shrink-0 text-3xs leading-none text-muted-foreground tabular-nums'
+                        }
+                      >
                         {age}
                       </span>
                     ) : null}

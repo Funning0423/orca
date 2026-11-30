@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 
-type WorktreeCardDetailMenu = 'issue' | 'review' | 'link-actions'
+type WorktreeCardDetailMenu = 'issue' | 'review' | 'link-actions' | 'project-peek'
 
 export function useWorktreeCardDetailsHoverControl() {
   const [open, setOpen] = useState(false)
@@ -110,6 +110,7 @@ export function useWorktreeCardDetailsHoverControl() {
     handleIssueMenuOpenChange: (next: boolean) => setDetailMenuOpen('issue', next),
     handleReviewMenuOpenChange: (next: boolean) => setDetailMenuOpen('review', next),
     handleLinkActionsOpenChange: (next: boolean) => setDetailMenuOpen('link-actions', next),
+    handleProjectPeekOpenChange: (next: boolean) => setDetailMenuOpen('project-peek', next),
     referencePeekOpen,
     handleReferencePeekOpenChange,
     holdOpenUntilRefocus,

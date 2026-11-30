@@ -57,6 +57,7 @@ import {
   WorkerDockStop,
   WorkerDockSubscribe
 } from '../orchestration/dock/worker-dock'
+import { BotConversationReadParams } from '../orchestration/mailbox/bot-conversation-events'
 import {
   CrewSubscribeParams,
   WorkerApprovalsSubscribeParams,
@@ -2024,6 +2025,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orcad.terminalCensus': OrcadTerminalCensusParamsSchema,
   'orchestration.approvalAnswer': ApprovalAnswerParams,
   'orchestration.ask': AskParams,
+  'orchestration.botConversationRead': BotConversationReadParams,
   'orchestration.callerShow': null,
   'orchestration.check': CheckParams,
   'orchestration.crewSubscribe': CrewSubscribeParams,

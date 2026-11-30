@@ -18,17 +18,20 @@ import { DetachedHeadIcon } from './worktree-card-glyphs'
 export function WorktreeCardRepoChip({
   repo,
   card,
-  hasHoverDetails = false
+  hasHoverDetails = false,
+  onPeekOpenChange
 }: {
   repo: Repo
   card?: IdentityBadgeProps['card']
   hasHoverDetails?: boolean
+  onPeekOpenChange?: (open: boolean) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const hover = card ? identityIndicatorHoverHandlers({ card, hasHoverDetails }) : null
   const editorOpenRef = React.useRef(false)
   const handleEditorOpenChange = (open: boolean): void => {
     editorOpenRef.current = open
+    onPeekOpenChange?.(open)
     // The editor replaces the card details while it's open.
     if (open) {
       hover?.onPointerEnter()

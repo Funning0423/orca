@@ -115,8 +115,8 @@ export function BotRow({
         }
       }}
       age={age}
+      hideAge
       line={
-        // Time by the name, Up next count under it; both end where the fold strip starts.
         line || description || fold || upNextNew > 0 || hostPill || offline ? (
           <BotRowLineView
             line={line}
