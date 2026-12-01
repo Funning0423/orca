@@ -513,6 +513,13 @@ module.exports = {
         'orca_menu_dead_key.node'
       )
       await signMacStandaloneHelper(menuDeadKeyAddon, 'Menu dead-key guard', context.packager)
+      const liquidGlassAddon = buildMacNativeAddon(
+        resourcesDir,
+        architecture,
+        'macos-liquid-glass',
+        'orca_liquid_glass.node'
+      )
+      await signMacStandaloneHelper(liquidGlassAddon, 'Liquid glass backdrop', context.packager)
       const version = context.packager.appInfo.version
       let commit = process.env.ORCA_BUILD_COMMIT || process.env.GITHUB_SHA || 'unknown'
       if (commit === 'unknown') {

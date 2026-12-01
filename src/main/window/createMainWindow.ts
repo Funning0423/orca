@@ -13,7 +13,11 @@ import {
   resolveLiquidGlassBackground,
   resolveWindowMaterial
 } from '../../shared/app-lifecycle/windows/window-material'
-import { windowMaterialOptions } from './presentation/window-material-options'
+import {
+  CLEAR_WINDOW_BACKGROUND,
+  windowMaterialOptions
+} from './presentation/window-material-options'
+import { isMacLiquidGlassSupported } from './presentation/macos-liquid-glass'
 import {
   installMainWindowMaterial,
   opaqueWindowBackground
@@ -132,6 +136,7 @@ export function createMainWindow(
     nativeTheme.prefersReducedTransparency,
     windowMaterial
   )
+  const nativeLiquidGlass = liquidGlass && isMacLiquidGlassSupported()
 
   const pumpHiddenFrames = shouldPumpHiddenWindowFrames(process.env, process.platform)
   const mainWindow = new BrowserWindow({
@@ -146,11 +151,13 @@ export function createMainWindow(
     acceptFirstMouse: true,
     // Save menu-bar space on Windows/Linux; Alt reveals it and macOS uses the system menu.
     autoHideMenuBar: true,
-    ...windowMaterialOptions(
-      liquidGlass ? 'blur' : windowMaterial,
-      process.platform,
-      opaqueWindowBackground()
-    ),
+    ...(nativeLiquidGlass
+      ? { backgroundColor: CLEAR_WINDOW_BACKGROUND }
+      : windowMaterialOptions(
+          liquidGlass ? 'blur' : windowMaterial,
+          process.platform,
+          opaqueWindowBackground()
+        )),
     // Electron holds this setting for effect views added after a live toggle.
     ...(process.platform === 'darwin' && windowMaterial !== 'translucent'
       ? { visualEffectState: 'active' }

@@ -4798,12 +4798,33 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   background-color: transparent;
 }
 
-/* One continuous high-translucency glass column from the left titlebar through the sidebar prevents double seams. */
+/* Merged single-worktree project rows: apply one unified flat pill across the repo icon and label. */
+[data-repo-header-id]:has([data-worktree-card-active='primary']) {
+  margin-inline: 6px;
+  width: calc(100% - 12px);
+  padding-inline: 6px !important;
+  min-height: 30px;
+  border-radius: var(--radius-lg);
+  background: var(
+    --worktree-sidebar-active,
+    color-mix(in srgb, var(--worktree-sidebar-foreground) 7.5%, transparent)
+  );
+}
+
+[data-repo-header-id]:has([data-worktree-card-active='primary'])
+  [data-worktree-card-surface][data-worktree-card-active='primary'] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* One continuous crystal-clear glass column from the left titlebar through the sidebar over native NSGlassEffectView(.clear). */
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   [data-app-left-column][data-sidebar-open] {
-  background-color: color-mix(in srgb, var(--worktree-sidebar) 40%, transparent);
-  backdrop-filter: blur(30px) saturate(180%);
-  --worktree-sidebar-accent: rgb(255 255 255 / 0.58);
+  background-color: rgb(255 255 255 / 0.14);
+  backdrop-filter: blur(28px) saturate(165%);
+  --worktree-sidebar-accent: rgb(0 0 0 / 0.065);
+  --worktree-sidebar-active: rgb(0 0 0 / 0.08);
   --muted-foreground: rgb(15 17 22 / 0.72);
 }
 
@@ -4811,10 +4832,17 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
     [data-theme-background]
   )
   [data-app-left-column][data-sidebar-open] {
-  background-color: color-mix(in srgb, var(--worktree-sidebar) 44%, transparent);
-  backdrop-filter: blur(30px) saturate(175%);
-  --worktree-sidebar-accent: rgb(255 255 255 / 0.14);
-  --muted-foreground: rgb(255 255 255 / 0.76);
+  background-color: rgb(12 13 18 / 0.22);
+  backdrop-filter: blur(28px) saturate(165%);
+  --worktree-sidebar-accent: rgb(255 255 255 / 0.11);
+  --worktree-sidebar-active: rgb(255 255 255 / 0.14);
+  --muted-foreground: rgb(255 255 255 / 0.78);
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-app-left-column][data-sidebar-open]
+  [data-worktree-sticky-header-active] {
+  background-color: transparent;
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
@@ -4828,15 +4856,15 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   [data-app-left-column][data-sidebar-open]
   [data-sidebar-search-trigger] {
-  background-color: rgb(255 255 255 / 0.34);
+  background-color: rgb(255 255 255 / 0.28);
   color: rgb(15 17 22 / 0.74);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.62);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.48);
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   [data-app-left-column][data-sidebar-open]
   [data-sidebar-search-trigger]:hover {
-  background-color: rgb(255 255 255 / 0.48);
+  background-color: rgb(255 255 255 / 0.42);
 }
 
 :root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
@@ -4845,7 +4873,7 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   [data-app-left-column][data-sidebar-open]
   [data-sidebar-search-trigger] {
   background-color: rgb(255 255 255 / 0.09);
-  color: rgb(255 255 255 / 0.76);
+  color: rgb(255 255 255 / 0.78);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14);
 }
 
@@ -4855,6 +4883,18 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   [data-app-left-column][data-sidebar-open]
   [data-sidebar-search-trigger]:hover {
   background-color: rgb(255 255 255 / 0.14);
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-bots-onboarding-card] {
+  --bots-onboarding-card: rgb(255 255 255 / 0.46);
+}
+
+:root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
+    [data-theme-background]
+  )
+  [data-bots-onboarding-card] {
+  --bots-onboarding-card: rgb(255 255 255 / 0.08);
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
@@ -4869,38 +4909,51 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   .titlebar-left-floating {
-  background-color: color-mix(in srgb, var(--worktree-sidebar) 56%, transparent);
-  backdrop-filter: blur(24px) saturate(170%);
-}
-
-/* Subtle specular elevation on active sidebar rows over clear glass without hard box borders. */
-:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
-  [data-sidebar-content-shell]
-  :is(
-    [data-worktree-card-surface][data-worktree-card-active='primary'],
-    [data-worktree-family-segment='primary'],
-    [data-bot-row-active='true']
-  ) {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.65),
-    0 1px 4px -1px rgb(0 0 0 / 0.08);
+  background-color: rgb(255 255 255 / 0.36);
+  backdrop-filter: blur(24px) saturate(165%);
 }
 
 :root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
     [data-theme-background]
   )
-  [data-sidebar-content-shell]
-  :is(
-    [data-worktree-card-surface][data-worktree-card-active='primary'],
-    [data-worktree-family-segment='primary'],
-    [data-bot-row-active='true']
-  ) {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.14),
-    0 2px 8px -2px rgb(0 0 0 / 0.36);
+  .titlebar-left-floating {
+  background-color: rgb(16 17 22 / 0.48);
 }
 
-/* Right reading stage: calmer glass veil across drag strip, tab strip, and inline fixture chat canvas. */
+/* Unified translucent multi-tab strip: no opaque gray/white patchwork boxes or grid hairlines. */
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
+    [data-theme-background]
+  ) {
+  --tab-bar: transparent;
+  --tab-active: rgb(255 255 255 / 0.42);
+  --tab-inactive: transparent;
+}
+
+:root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
+    [data-theme-background]
+  ) {
+  --tab-bar: transparent;
+  --tab-active: rgb(255 255 255 / 0.12);
+  --tab-inactive: transparent;
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  .group\/tab-group:not([data-split-group])
+  > [data-tab-group-strip-id]
+  .terminal-tab-strip {
+  border-right-color: transparent;
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  .group\/tab-group:not([data-split-group])
+  > [data-tab-group-strip-id]
+  [data-testid='sortable-tab'] {
+  border-color: transparent;
+  border-radius: var(--radius-md);
+  margin-block: 2px;
+}
+
+/* Right reading stage: airy translucent paper veil over native clear glass while keeping CJK crisp. */
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   :is(
     .group\/tab-group:not([data-split-group]):has([data-native-chat-root]),
@@ -4908,8 +4961,8 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
     .group\/tab-group:not([data-split-group]):not(:has([data-native-chat-root]))
       > [data-tab-group-strip-id]
   ) {
-  background-color: color-mix(in srgb, var(--chat-canvas, var(--background)) 87%, transparent);
-  backdrop-filter: blur(24px) saturate(135%);
+  background-color: color-mix(in srgb, var(--chat-canvas, var(--background)) 68%, transparent);
+  backdrop-filter: blur(22px) saturate(130%);
 }
 
 :root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
@@ -4921,8 +4974,8 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
     .group\/tab-group:not([data-split-group]):not(:has([data-native-chat-root]))
       > [data-tab-group-strip-id]
   ) {
-  background-color: color-mix(in srgb, var(--chat-canvas, var(--background)) 82%, transparent);
-  backdrop-filter: blur(24px) saturate(135%);
+  background-color: color-mix(in srgb, var(--chat-canvas, var(--background)) 64%, transparent);
+  backdrop-filter: blur(22px) saturate(130%);
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
@@ -4931,16 +4984,38 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   background: transparent;
 }
 
+/* Right sidebar utility drawer harmonizes with left glass instead of forming an opaque wall. */
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  :is([data-right-sidebar-panel], [data-right-sidebar-activity-bar]) {
+  background-color: rgb(255 255 255 / 0.42);
+  backdrop-filter: blur(24px) saturate(145%);
+}
+
+:root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
+    [data-theme-background]
+  )
+  :is([data-right-sidebar-panel], [data-right-sidebar-activity-bar]) {
+  background-color: rgb(16 17 22 / 0.48);
+  backdrop-filter: blur(24px) saturate(145%);
+}
+
 /* Non-chat pages stay readable over vibrancy; structured/room chat hosts stay transparent so overlay chat paints one veil. */
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   [data-tab-group-body-id]:not([data-translucent-tab-body]):not([data-chat-tab-body]) {
-  background-color: color-mix(in srgb, var(--background) 88%, transparent);
+  background-color: color-mix(in srgb, var(--background) 78%, transparent);
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   [data-orca-status-bar] {
-  background: color-mix(in srgb, var(--worktree-sidebar) 56%, transparent);
+  background: rgb(255 255 255 / 0.34);
   backdrop-filter: blur(20px) saturate(150%);
+}
+
+:root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
+    [data-theme-background]
+  )
+  [data-orca-status-bar] {
+  background: rgb(14 15 20 / 0.42);
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -4966,6 +5041,12 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
 
   :root[data-liquid-glass-background='glass'] [data-orca-status-bar] {
     background: var(--bg-titlebar, var(--card));
+    backdrop-filter: none;
+  }
+
+  :root[data-liquid-glass-background='glass']
+    :is([data-right-sidebar-panel], [data-right-sidebar-activity-bar]) {
+    background-color: var(--sidebar);
     backdrop-filter: none;
   }
 }
@@ -5014,7 +5095,9 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   [data-app-left-column][data-sidebar-open],
   .group\/tab-group:not([data-split-group]):has([data-native-chat-root]),
   [data-workspace-sidebar-seam] > .workspace-tab-drag-strip,
-  .group\/tab-group > [data-tab-group-strip-id] {
+  .group\/tab-group > [data-tab-group-strip-id],
+  [data-right-sidebar-panel],
+  [data-right-sidebar-activity-bar] {
     backdrop-filter: none;
   }
 

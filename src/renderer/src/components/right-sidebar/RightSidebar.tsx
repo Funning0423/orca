@@ -317,11 +317,9 @@ function RightSidebarInner(): React.JSX.Element {
         )}
       >
         <div
+          data-right-sidebar-panel=""
           className="flex flex-col flex-1 min-w-0 bg-sidebar overflow-hidden"
           {...seamBand}
-          style={{
-            borderLeft: rightSidebarOpen ? '1px solid var(--sidebar-border)' : 'none'
-          }}
         >
           {activityBarPosition === 'top' ? (
             <RightSidebarTopActivityBar
@@ -340,7 +338,7 @@ function RightSidebarInner(): React.JSX.Element {
             />
           ) : (
             /* The 40px activity bar absorbs part of the 138px window-control overlay; inset the header by the remaining 98px. */
-            <div className="flex h-(--app-header-height) min-h-(--app-header-height) items-center justify-between border-b border-border px-3 right-sidebar-header-side-inset right-sidebar-header-drag">
+            <div className="flex h-(--app-header-height) min-h-(--app-header-height) items-center justify-between px-3 right-sidebar-header-side-inset right-sidebar-header-drag">
               <span className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-wider text-foreground">
                 {orderedItems.find((item) => item.id === effectiveTab)?.title ?? ''}
               </span>
@@ -369,7 +367,10 @@ function RightSidebarInner(): React.JSX.Element {
               onContextMenu={contextPlugin.onContextMenu}
               onPointerDown={contextPlugin.onPointerDown}
             >
-              <div className="flex flex-col items-center w-10 min-w-[40px] bg-sidebar border-l border-border side-activity-bar-windows-inset">
+              <div
+                data-right-sidebar-activity-bar=""
+                className="flex flex-col items-center w-10 min-w-[40px] bg-sidebar side-activity-bar-windows-inset"
+              >
                 <TooltipProvider>
                   <SortableContext
                     items={visibleItems.map((item) => item.id)}

@@ -202,9 +202,9 @@
   )
   [data-native-chat-root] {
   --chat-pane: transparent;
-  background-color: color-mix(in srgb, var(--chat-canvas) 87%, transparent);
+  background-color: color-mix(in srgb, var(--chat-canvas) 68%, transparent);
   background-image: none;
-  backdrop-filter: blur(24px) saturate(135%);
+  backdrop-filter: blur(22px) saturate(130%);
 }
 
 :root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
@@ -217,7 +217,7 @@
     .group\/tab-group[data-split-group]
   )
   [data-native-chat-root] {
-  background-color: color-mix(in srgb, var(--chat-canvas) 82%, transparent);
+  background-color: color-mix(in srgb, var(--chat-canvas) 64%, transparent);
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
@@ -238,7 +238,7 @@
   background-color: color-mix(
     in srgb,
     var(--chat-source-foreground) 4.5%,
-    color-mix(in srgb, var(--chat-canvas) 92%, transparent)
+    color-mix(in srgb, var(--chat-canvas) 84%, transparent)
   );
   border-color: color-mix(in srgb, var(--chat-source-foreground) 8%, transparent);
   box-shadow:
@@ -256,7 +256,7 @@
   background-color: color-mix(
     in srgb,
     var(--chat-source-foreground) 7.5%,
-    color-mix(in srgb, var(--chat-canvas) 90%, transparent)
+    color-mix(in srgb, var(--chat-canvas) 82%, transparent)
   );
   border-color: color-mix(in srgb, var(--chat-source-foreground) 10%, transparent);
   box-shadow:
@@ -266,7 +266,7 @@
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   .native-chat-composer-floating {
-  background: color-mix(in srgb, var(--chat-composer-surface) 90%, transparent);
+  background: color-mix(in srgb, var(--chat-composer-surface) 82%, transparent);
   border-color: color-mix(in srgb, var(--chat-source-foreground) 10%, transparent);
   backdrop-filter: blur(22px) saturate(150%);
   box-shadow:
@@ -285,7 +285,7 @@
   background: color-mix(
     in srgb,
     var(--chat-source-foreground) 6.5%,
-    color-mix(in srgb, var(--chat-canvas) 88%, transparent)
+    color-mix(in srgb, var(--chat-canvas) 80%, transparent)
   );
   border-color: color-mix(in srgb, var(--chat-source-foreground) 12%, transparent);
   box-shadow:

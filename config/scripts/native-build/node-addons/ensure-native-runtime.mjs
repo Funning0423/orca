@@ -65,6 +65,7 @@ if (runtime === 'node') {
   ensureElectronRuntime()
   if (process.platform === 'darwin') {
     ensureMacMenuDeadKeyAddon()
+    ensureMacLiquidGlassAddon()
   }
 } else {
   console.error(
@@ -96,6 +97,30 @@ function ensureMacMenuDeadKeyAddon() {
     buildMacNativeAddon(dirname(addon), process.arch, 'macos-menu-dead-key', basename(addon))
   } catch (error) {
     console.warn('[native-runtime] Could not build the macOS menu dead-key guard:', error)
+  }
+}
+
+function ensureMacLiquidGlassAddon() {
+  const sourceDir = resolve(projectDir, 'native/macos-liquid-glass')
+  const addon = resolve(projectDir, 'out/native/orca_liquid_glass.node')
+  const expectedArch = process.arch === 'x64' ? 'x86_64' : process.arch
+  const sourcesChangedAt = Math.max(
+    ...['binding.gyp', 'liquid-glass.m'].map((file) => statSync(resolve(sourceDir, file)).mtimeMs)
+  )
+  const current =
+    existsSync(addon) &&
+    statSync(addon).mtimeMs >= sourcesChangedAt &&
+    spawnSync('/usr/bin/lipo', [addon, '-verify_arch', expectedArch]).status === 0
+  if (current) {
+    return
+  }
+  try {
+    const {
+      buildMacNativeAddon
+    } = require('../../desktop-distribution/macos/build-macos-native-addon.cjs')
+    buildMacNativeAddon(dirname(addon), process.arch, 'macos-liquid-glass', basename(addon))
+  } catch (error) {
+    console.warn('[native-runtime] Could not build the macOS liquid glass addon:', error)
   }
 }
 

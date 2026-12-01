@@ -6,6 +6,7 @@ import {
 } from '../../../shared/app-lifecycle/windows/window-material'
 import type { NativeSettingsProjection } from '../../core-desktop/native-settings-projection'
 import { CLEAR_WINDOW_BACKGROUND, MAC_BLUR_VIBRANCY } from './window-material-options'
+import { isMacLiquidGlassSupported, setMacWindowLiquidGlass } from './macos-liquid-glass'
 
 const legacyBlurSuppression = new WeakMap<BrowserWindow, (suppressed: boolean) => void>()
 
@@ -22,8 +23,14 @@ export function installMainWindowMaterial(
   if (process.platform !== 'darwin') {
     return
   }
+  const nativeGlassAvailable = isMacLiquidGlassSupported()
   let glass = initialGlass
-  let glassOrLegacyBlur = initialGlass || legacy === 'blur'
+  let nativeGlassActive = initialGlass && nativeGlassAvailable
+  if (nativeGlassActive) {
+    nativeGlassActive = setMacWindowLiquidGlass(window, true)
+  }
+  let vibrancyActive =
+    (initialGlass && !nativeGlassActive) || (legacy === 'blur' && !nativeGlassActive)
   let background =
     initialGlass || legacy !== 'off' ? CLEAR_WINDOW_BACKGROUND : opaqueWindowBackground()
   let legacySuppressed = false
@@ -39,18 +46,36 @@ export function installMainWindowMaterial(
     const settings = settingsSource?.getSettings()
     const reduced = nativeTheme.prefersReducedTransparency || settings?.reduceVisualEffects === true
     const nextGlass = resolveLiquidGlassBackground(settings, process.platform, reduced, legacy)
-    const nextBlur = nextGlass || (!reduced && legacy === 'blur' && !legacySuppressed)
+    const nextNativeGlass = nextGlass && nativeGlassAvailable
+    const nextVibrancy =
+      (nextGlass && !nextNativeGlass) ||
+      (!nextNativeGlass && !reduced && legacy === 'blur' && !legacySuppressed)
     const nextBackground =
-      nextBlur || (!reduced && legacy !== 'off')
+      nextNativeGlass || nextVibrancy || (!reduced && legacy !== 'off')
         ? CLEAR_WINDOW_BACKGROUND
         : opaqueWindowBackground()
+    if (nextNativeGlass !== nativeGlassActive) {
+      if (nextNativeGlass) {
+        if (vibrancyActive) {
+          window.setVibrancy(null)
+          vibrancyActive = false
+        }
+        nativeGlassActive = setMacWindowLiquidGlass(window, true)
+      } else {
+        setMacWindowLiquidGlass(window, false)
+        nativeGlassActive = false
+      }
+    }
     if (nextBackground !== background) {
       window.setBackgroundColor(nextBackground)
       background = nextBackground
     }
-    if (nextBlur !== glassOrLegacyBlur) {
-      window.setVibrancy(nextBlur ? MAC_BLUR_VIBRANCY : null)
-      glassOrLegacyBlur = nextBlur
+    const resolvedVibrancy =
+      (nextGlass && !nativeGlassActive) ||
+      (!nativeGlassActive && !reduced && legacy === 'blur' && !legacySuppressed)
+    if (resolvedVibrancy !== vibrancyActive) {
+      window.setVibrancy(resolvedVibrancy ? MAC_BLUR_VIBRANCY : null)
+      vibrancyActive = resolvedVibrancy
     }
     if (nextGlass !== glass) {
       glass = nextGlass
