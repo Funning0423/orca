@@ -1,5 +1,5 @@
 import { withShortcutHint } from '@/lib/keyboard/with-shortcut-hint'
-import { PanelsTopLeft } from 'lucide-react'
+import { PanelLeftClose, PanelsTopLeft } from 'lucide-react'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
@@ -18,7 +18,7 @@ import { scrollStripSidewaysOnWheel } from '../tab-bar/strip/tab-strip-scroll-me
 import { StatusBarVisibilityMenu } from './composition/StatusBarVisibilityMenu'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { GitBlameStatusSegment } from './GitBlameStatusSegment'
-import { useStatusBarDocked } from './status-bar-dock-mode'
+import { setStatusBarDocked, useStatusBarDocked } from './status-bar-dock-mode'
 import { SidebarStatusSummaryMenu } from '../sidebar/chrome/SidebarStatusSummaryMenu'
 
 const PetStatusSegment = lazyWithRetry(() =>
@@ -166,6 +166,23 @@ export function StatusBarSurface({
 
       {/* Why outside the scrolling strip: resume and updates must stay in view at any width. */}
       <StatusBarAttentionPill />
+
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            type="button"
+            data-status-bar-fold-sidebar=""
+            className="inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground"
+            aria-label={t('statusBar.foldIntoSidebar', 'Fold into sidebar')}
+            onClick={() => setStatusBarDocked(false)}
+          >
+            <PanelLeftClose className="size-3.5" aria-hidden />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="top" sideOffset={6}>
+          {t('statusBar.foldIntoSidebar', 'Fold into sidebar')}
+        </TooltipContent>
+      </Tooltip>
 
       <StatusBarVisibilityMenu controller={controller} />
     </div>

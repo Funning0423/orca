@@ -162,6 +162,8 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   ) : (
     <NativeChatComposerPrimaryButton
       data-native-chat-critical-action={stops ? 'stop' : undefined}
+      data-composer-send-action={stops ? 'stop' : 'send'}
+      size="compact"
       focusComposer={focusComposer}
       aria-label={
         stops
@@ -175,9 +177,9 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
       variant={stops ? 'secondary' : 'default'}
     >
       {stops ? (
-        <Square className="size-4 fill-current" />
+        <Square className="size-2.5 fill-current" />
       ) : (
-        <ArrowUp className="size-[18px]" strokeWidth={2} />
+        <ArrowUp className="size-3.5" strokeWidth={2.2} />
       )}
     </NativeChatComposerPrimaryButton>
   )
@@ -296,6 +298,8 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
         steerPreview && !editSession && (steerPreview === 'steer-queued' || !sendDisabled) ? (
           <NativeChatComposerPrimaryButton
             data-native-chat-steer-preview={steerPreview}
+            data-composer-send-action="send"
+            size="compact"
             aria-label={steerPreviewLabel}
             onClick={(event) => {
               // As Send: the action can change between a double-click's presses (Steer, then Steer queued).
@@ -305,9 +309,9 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
             }}
           >
             {steerPreview === 'queue' ? (
-              <ListEnd className="size-[18px]" strokeWidth={1.9} />
+              <ListEnd className="size-3.5" strokeWidth={2} />
             ) : (
-              <CornerDownRight className="size-[18px]" strokeWidth={1.9} />
+              <CornerDownRight className="size-3.5" strokeWidth={2} />
             )}
           </NativeChatComposerPrimaryButton>
         ) : sendHint ? (

@@ -74,28 +74,15 @@ export function NativeChatComposerWorkspacePopover({
             <Button
               type="button"
               variant="ghost-muted"
-              size="toolbar"
+              size="icon-sm"
               data-composer-workspace-trigger=""
               aria-label={ariaLabel}
-              className="max-w-44"
             >
               {identity ? (
-                <GitBranch className="size-4 shrink-0" strokeWidth={1.8} aria-hidden />
+                <GitBranch className="size-[18px] shrink-0" strokeWidth={1.85} aria-hidden />
               ) : (
-                <Folder className="size-4 shrink-0" strokeWidth={1.8} aria-hidden />
+                <Folder className="size-[18px] shrink-0" strokeWidth={1.85} aria-hidden />
               )}
-              {compactLabel ? (
-                <span
-                  data-composer-label=""
-                  className={
-                    identity
-                      ? 'min-w-0 truncate font-mono text-xs'
-                      : 'min-w-0 truncate text-xs font-normal'
-                  }
-                >
-                  {compactLabel}
-                </span>
-              ) : null}
             </Button>
           </PopoverTrigger>
         </TooltipTrigger>
