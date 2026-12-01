@@ -71,6 +71,7 @@ export type MessageRowProps = {
   previousTodoWrite?: NativeChatToolCallBlock
   previousUpdatePlan?: NativeChatToolCallBlock
   revealedDiff?: NativeChatDiffReveal
+  hideConsolidatedToolRun?: boolean
   expandSignal: boolean
   activeTurnIsWorking?: boolean
   /** This row's tool run is the turn's last, so it is the one still live. */

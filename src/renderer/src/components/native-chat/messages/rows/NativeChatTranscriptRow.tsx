@@ -40,6 +40,7 @@ export type NativeChatTranscriptRowContext = {
   actionablePromptIds?: readonly string[] | undefined
   expandSignal: boolean
   revealedDiff: NativeChatDiffReveal | null
+  consolidatedToolRunMessageIds?: ReadonlySet<string>
   taskListPredecessors: ReadonlyMap<string, NativeChatTaskListPredecessors>
   expandedTurnIds: ReadonlySet<string>
   /** The conversation's newest turn, the only one an agent that forks at its tip can fork. */
@@ -235,6 +236,7 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
               ? (context.revealedDiff ?? undefined)
               : undefined
           }
+          hideConsolidatedToolRun={context.consolidatedToolRunMessageIds?.has(message.id) === true}
           expandSignal={context.expandSignal}
           activeTurnIsWorking={slot.activeTurnIsWorking}
           trailingRun={slot.trailingRun}

@@ -153,6 +153,9 @@ function toolRunProps(
   content: ReturnType<typeof deriveNativeChatRowContent>,
   run: ReturnType<typeof useNativeChatWorkRun>
 ): React.ComponentProps<typeof NativeChatToolRun> | null {
+  if (props.hideConsolidatedToolRun) {
+    return null
+  }
   if (
     !run &&
     content.tools.length === 0 &&

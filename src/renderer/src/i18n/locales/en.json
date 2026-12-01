@@ -22038,6 +22038,13 @@
       "railNoMatches": "No messages match",
       "railTickLabel": "Message {{index}} of {{count}}: {{text}}",
       "railMatchCount": "{{count}} of {{total}}",
+      "sessionActivity": {
+        "button": "Activity",
+        "close": "Close activity",
+        "loadEarlier": "Load earlier activity",
+        "label": "Session activity",
+        "stepFallback": "Step {{index}}"
+      },
       "prompt": {
         "collapse": "Collapse",
         "expand": "Expand"

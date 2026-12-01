@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
+import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { copyChatMathSelection } from '../comment-markdown/chat-markdown-math-selection'
 import { NativeChatJumpToLatest } from './viewport/scroll/NativeChatJumpToLatest'
@@ -24,6 +25,7 @@ export function NativeChatTranscriptViewport({
   overlays,
   label,
   memoryKey,
+  reserveTitleSpace,
   children
 }: {
   scrollRef: Ref<HTMLDivElement>
@@ -39,6 +41,7 @@ export function NativeChatTranscriptViewport({
   label?: string
   /** This transcript within its chat tab, for disclosures that outlive a released view. */
   memoryKey?: string
+  reserveTitleSpace?: boolean
   children: ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
@@ -47,7 +50,12 @@ export function NativeChatTranscriptViewport({
     <NativeChatDisclosureContext.Provider value={disclosures}>
       <NativeChatForwardedGestureContext.Provider value={forwardedGesture}>
         {/* Never shorter than the worker chip that sits on its end (0 without one). */}
-        <div className="relative min-h-[var(--native-chat-worker-chip-room,0px)] flex-1">
+        <div
+          className={cn(
+            'relative min-h-[var(--native-chat-worker-chip-room,0px)] flex-1',
+            reserveTitleSpace && 'pt-[calc(var(--orca-pane-title-height)+var(--spacing))]'
+          )}
+        >
           <div
             ref={scrollRef}
             {...scrollerProps}
