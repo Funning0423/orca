@@ -151,8 +151,8 @@
 
 /* Uniform 28px circular frosted glass pills across ALL composer toolbar controls (+, shield, branch,
    model selector, context ring, mic, send/stop) so every icon shares identical diameter and tactile weight. */
-.native-chat-composer-floating [data-composer-control] [data-slot='button'][data-size='icon-sm'],
-.native-chat-composer-floating [data-composer-control] [data-slot='button'][data-size='icon-xs'],
+.native-chat-composer-floating [data-composer-control] button[data-size='icon-sm'],
+.native-chat-composer-floating [data-composer-control] button[data-size='icon-xs'],
 .native-chat-composer-floating [data-composer-control] [data-native-chat-context-usage],
 .native-chat-composer-floating [data-composer-send-action] {
   width: 28px;
@@ -163,14 +163,8 @@
   border-radius: 9999px;
 }
 
-.native-chat-composer-floating
-  [data-composer-control]
-  [data-slot='button'][data-size='icon-sm']
-  svg,
-.native-chat-composer-floating
-  [data-composer-control]
-  [data-slot='button'][data-size='icon-xs']
-  svg,
+.native-chat-composer-floating [data-composer-control] button[data-size='icon-sm'] svg,
+.native-chat-composer-floating [data-composer-control] button[data-size='icon-xs'] svg,
 .native-chat-composer-floating [data-composer-send-action='send'] svg {
   width: 15px;
   height: 15px;
@@ -181,9 +175,7 @@
   height: 16px;
 }
 
-.native-chat-composer-floating
-  [data-composer-control]
-  [data-slot='button']:not([data-composer-send-action]),
+.native-chat-composer-floating [data-composer-control] button:not([data-composer-send-action]),
 .native-chat-composer-floating [data-composer-control] [data-native-chat-context-usage],
 .native-chat-composer-floating [data-composer-send-action='stop'] {
   border-radius: 9999px;
@@ -200,7 +192,7 @@
 
 .native-chat-composer-floating
   [data-composer-control]
-  [data-slot='button']:not([data-composer-send-action]):hover,
+  button:not([data-composer-send-action]):hover,
 .native-chat-composer-floating [data-composer-control] [data-native-chat-context-usage]:hover,
 .native-chat-composer-floating [data-composer-send-action='stop']:hover {
   background: linear-gradient(180deg, rgb(255 255 255 / 0.92), rgb(236 241 250 / 0.78));
@@ -209,7 +201,9 @@
 
 .native-chat-composer-floating
   [data-composer-control]
-  [data-slot='button']:not([data-size='icon-sm']):not([data-size='icon-xs']) {
+  button:not([data-size='icon-sm']):not([data-size='icon-xs']):not(
+    [data-native-chat-context-usage]
+  ) {
   height: 28px;
   padding-inline: 10px;
 }
@@ -217,13 +211,13 @@
 .dark
   .native-chat-composer-floating
   [data-composer-control]
-  [data-slot='button']:not([data-composer-send-action]),
+  button:not([data-composer-send-action]),
 .dark .native-chat-composer-floating [data-composer-control] [data-native-chat-context-usage],
 .dark .native-chat-composer-floating [data-composer-send-action='stop'],
 .native-chat-appearance[data-native-chat-scheme='dark']
   .native-chat-composer-floating
   [data-composer-control]
-  [data-slot='button']:not([data-composer-send-action]),
+  button:not([data-composer-send-action]),
 .native-chat-appearance[data-native-chat-scheme='dark']
   .native-chat-composer-floating
   [data-composer-control]
@@ -241,13 +235,13 @@
 .dark
   .native-chat-composer-floating
   [data-composer-control]
-  [data-slot='button']:not([data-composer-send-action]):hover,
+  button:not([data-composer-send-action]):hover,
 .dark .native-chat-composer-floating [data-composer-control] [data-native-chat-context-usage]:hover,
 .dark .native-chat-composer-floating [data-composer-send-action='stop']:hover,
 .native-chat-appearance[data-native-chat-scheme='dark']
   .native-chat-composer-floating
   [data-composer-control]
-  [data-slot='button']:not([data-composer-send-action]):hover,
+  button:not([data-composer-send-action]):hover,
 .native-chat-appearance[data-native-chat-scheme='dark']
   .native-chat-composer-floating
   [data-composer-control]
