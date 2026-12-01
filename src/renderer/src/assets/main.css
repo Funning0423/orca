@@ -4818,11 +4818,11 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   box-shadow: none;
 }
 
-/* One continuous crystal-clear glass column from the left titlebar through the sidebar over native NSGlassEffectView(.clear). */
+/* One continuous real-time translucent glass column over macOS behind-window HUD vibrancy (no muddy tint or chroma shift). */
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   [data-app-left-column][data-sidebar-open] {
-  background-color: rgb(255 255 255 / 0.14);
-  backdrop-filter: blur(28px) saturate(165%);
+  background-color: rgb(255 255 255 / 0.06);
+  backdrop-filter: blur(24px);
   --worktree-sidebar-accent: rgb(0 0 0 / 0.065);
   --worktree-sidebar-active: rgb(0 0 0 / 0.08);
   --muted-foreground: rgb(15 17 22 / 0.72);
@@ -4832,8 +4832,8 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
     [data-theme-background]
   )
   [data-app-left-column][data-sidebar-open] {
-  background-color: rgb(12 13 18 / 0.22);
-  backdrop-filter: blur(28px) saturate(165%);
+  background-color: rgb(10 12 16 / 0.12);
+  backdrop-filter: blur(24px);
   --worktree-sidebar-accent: rgb(255 255 255 / 0.11);
   --worktree-sidebar-active: rgb(255 255 255 / 0.14);
   --muted-foreground: rgb(255 255 255 / 0.78);
@@ -4953,7 +4953,7 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   margin-block: 2px;
 }
 
-/* Right reading stage: airy translucent paper veil over native clear glass while keeping CJK crisp. */
+/* Right reading stage: airy neutral translucent paper veil over live behind-window glass while keeping CJK crisp. */
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   :is(
     .group\/tab-group:not([data-split-group]):has([data-native-chat-root]),
@@ -4961,8 +4961,8 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
     .group\/tab-group:not([data-split-group]):not(:has([data-native-chat-root]))
       > [data-tab-group-strip-id]
   ) {
-  background-color: color-mix(in srgb, var(--chat-canvas, var(--background)) 68%, transparent);
-  backdrop-filter: blur(22px) saturate(130%);
+  background-color: color-mix(in srgb, var(--chat-canvas, var(--background)) 66%, transparent);
+  backdrop-filter: blur(20px);
 }
 
 :root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
@@ -4974,8 +4974,8 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
     .group\/tab-group:not([data-split-group]):not(:has([data-native-chat-root]))
       > [data-tab-group-strip-id]
   ) {
-  background-color: color-mix(in srgb, var(--chat-canvas, var(--background)) 64%, transparent);
-  backdrop-filter: blur(22px) saturate(130%);
+  background-color: color-mix(in srgb, var(--chat-canvas, var(--background)) 62%, transparent);
+  backdrop-filter: blur(20px);
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
@@ -4987,16 +4987,16 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
 /* Right sidebar utility drawer harmonizes with left glass instead of forming an opaque wall. */
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   :is([data-right-sidebar-panel], [data-right-sidebar-activity-bar]) {
-  background-color: rgb(255 255 255 / 0.42);
-  backdrop-filter: blur(24px) saturate(145%);
+  background-color: rgb(255 255 255 / 0.36);
+  backdrop-filter: blur(20px);
 }
 
 :root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
     [data-theme-background]
   )
   :is([data-right-sidebar-panel], [data-right-sidebar-activity-bar]) {
-  background-color: rgb(16 17 22 / 0.48);
-  backdrop-filter: blur(24px) saturate(145%);
+  background-color: rgb(14 15 20 / 0.44);
+  backdrop-filter: blur(20px);
 }
 
 /* Non-chat pages stay readable over vibrancy; structured/room chat hosts stay transparent so overlay chat paints one veil. */
