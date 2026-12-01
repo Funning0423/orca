@@ -317,6 +317,8 @@ function RightSidebarInner(): React.JSX.Element {
         )}
       >
         <div
+          data-right-sidebar-shell=""
+          data-right-sidebar-open={rightSidebarOpen ? 'true' : 'false'}
           data-right-sidebar-panel=""
           className="flex flex-col flex-1 min-w-0 bg-sidebar overflow-hidden"
           {...seamBand}
@@ -349,16 +351,16 @@ function RightSidebarInner(): React.JSX.Element {
           )}
 
           {panelContent}
-
-          <div
-            ref={resizeHandleRef}
-            className={cn(
-              'absolute top-0 left-0 w-1 h-full cursor-col-resize hover:bg-ring/20 data-[gutter-hover]:bg-ring/20 data-[seam-hover]:bg-ring/20 active:bg-ring/30 transition-colors z-10',
-              isResizing && 'bg-ring/30'
-            )}
-            onMouseDown={onResizeStart}
-          />
         </div>
+
+        <div
+          ref={resizeHandleRef}
+          className={cn(
+            'absolute top-0 left-0 w-1.5 h-full cursor-col-resize hover:bg-ring/20 data-[gutter-hover]:bg-ring/20 data-[seam-hover]:bg-ring/20 active:bg-ring/30 transition-colors z-10',
+            isResizing && 'bg-ring/30'
+          )}
+          onMouseDown={onResizeStart}
+        />
 
         {activityBarPosition === 'side' && (
           <ContextMenu onOpenChange={setSideContextMenuOpen}>

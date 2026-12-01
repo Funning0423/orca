@@ -256,6 +256,7 @@ export function AppWorkspaceShell(props: {
                 {/* Match the open sidebar header’s alignment to prevent toggle jitter. */}
                 {showsFloatingRightSidebarToggle(layout) && (
                   <div
+                    data-floating-right-sidebar-toggle=""
                     className="absolute top-0 z-10 flex h-(--app-header-height) items-center"
                     style={
                       {
