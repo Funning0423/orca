@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <path
+    d="M66 90 L114 128 L66 166"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="20"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <line
+    x1="130"
+    y1="166"
+    x2="192"
+    y2="166"
+    stroke="#60a5fa"
+    stroke-width="20"
+    stroke-linecap="round"
+  />
+</svg>

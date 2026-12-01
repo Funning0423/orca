@@ -8,6 +8,13 @@ import { app, BrowserWindow, nativeImage } from 'electron'
 import classicIcon from '../../../../resources/icon.png?asset'
 import classicDevIcon from '../../../../resources/icon-dev.png?asset'
 import classicDevMacIcon from '../../../../resources/icon-dev-mac.png?asset'
+import {
+  createClassicMacIconImage,
+  getClassicMacIconPath,
+  MAC_DOCK_ICON_CLEAR_SCRIPT,
+  MAC_DOCK_ICON_SCRIPT,
+  trackMacAdaptiveClassicIcon
+} from './mac-adaptive-classic-icon'
 import watercolorIcon from '../../../../resources/app-icons/orca-watercolor.png?asset'
 import watercolorMacIcon from '../../../../resources/app-icons/orca-watercolor-mac.png?asset'
 import watercolorMacDockIcon from '../../../../resources/app-icons/orca-watercolor-mac.png?asset&asarUnpack'
@@ -51,25 +58,6 @@ type PersistMacDockIconOptions = {
   platform?: NodeJS.Platform
 }
 
-const MAC_DOCK_ICON_SCRIPT = [
-  'use framework "AppKit"',
-  'use scripting additions',
-  'set appPath to system attribute "ORCA_APP_BUNDLE_PATH"',
-  'set iconPath to system attribute "ORCA_APP_ICON_PATH"',
-  "set image to current application's NSImage's alloc()'s initWithContentsOfFile:iconPath",
-  'if image is missing value then error "Orca app icon image could not be loaded"',
-  "set ok to current application's NSWorkspace's sharedWorkspace()'s setIcon:image forFile:appPath options:0",
-  'if ok is false then error "Orca app icon could not be persisted"'
-]
-
-const MAC_DOCK_ICON_CLEAR_SCRIPT = [
-  'use framework "AppKit"',
-  'use scripting additions',
-  'set appPath to system attribute "ORCA_APP_BUNDLE_PATH"',
-  "set ok to current application's NSWorkspace's sharedWorkspace()'s setIcon:(missing value) forFile:appPath options:0",
-  'if ok is false then error "Orca app icon could not be cleared"'
-]
-
 const MAC_DOCK_ICON_COMMAND_TIMEOUT_MS = 10_000
 const MAC_DOCK_ICON_COMMAND_FALLBACK_MS = 1_000
 
@@ -87,9 +75,13 @@ export function getAppIconPath(value: unknown): string {
   const iconId = normalizeAppIconId(value)
   if (iconId === CUSTOM_APP_ICON_ID) {
     // A missing import (removed file, copied settings) falls back instead of showing a blank tile.
-    return hasCustomAppIcon() ? getCustomAppIconPath() : APP_ICON_PATHS.classic
+    return hasCustomAppIcon()
+      ? getCustomAppIconPath()
+      : isMac
+        ? getClassicMacIconPath()
+        : APP_ICON_PATHS.classic
   }
-  return APP_ICON_PATHS[iconId]
+  return iconId === 'classic' && isMac ? getClassicMacIconPath() : APP_ICON_PATHS[iconId]
 }
 
 let customAppIconImageCache: { revision: number; image: Electron.NativeImage } | null = null
@@ -306,9 +298,10 @@ export function persistMacDockIcon(value: unknown, options: PersistMacDockIconOp
     }
     if (iconId === 'classic') {
       const cleared = await clearMacCustomIconMetadata(execFile, appBundlePath)
-      // Empty image reaches AppKit as nil, so the Dock draws the sharp bundle icns once no custom icon remains.
+      // Re-apply the appearance-matched Light/Dark Dock tile after clearing any stale custom Finder icon.
       if (cleared && generation === macDockIconPersistenceGeneration) {
-        app.dock?.setIcon(nativeImage.createEmpty())
+        const adaptiveImage = createClassicMacIconImage()
+        app.dock?.setIcon(adaptiveImage.isEmpty() ? nativeImage.createEmpty() : adaptiveImage)
       }
       return
     }
@@ -323,6 +316,7 @@ export function persistMacDockIcon(value: unknown, options: PersistMacDockIconOp
 }
 
 export function applyAppIcon(value: unknown): void {
+  trackMacAdaptiveClassicIcon(value)
   const image = createAppIconImage(value)
   if (image.isEmpty()) {
     return
