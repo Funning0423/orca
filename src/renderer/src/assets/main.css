@@ -5143,12 +5143,29 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   [data-right-sidebar-shell][data-right-sidebar-open='true'] {
   position: relative;
   isolation: isolate;
+  --sidebar: transparent;
   margin: 6px 6px 6px 2px;
   border-radius: 14px;
   overflow: hidden;
   background-color: rgb(255 255 255 / var(--liquid-glass-right-sidebar-alpha-light, 0.3));
   backdrop-filter: blur(var(--liquid-glass-css-blur, 14px));
   box-shadow: 0 8px 24px -16px rgb(0 0 0 / 0.16);
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-right-sidebar-shell][data-right-sidebar-open='true']
+  [data-bot-panel-sticky-header][data-scrolled-under]::before {
+  background-color: rgb(255 255 255 / 0.52);
+  backdrop-filter: blur(16px);
+}
+
+:root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
+    [data-theme-background]
+  )
+  [data-right-sidebar-shell][data-right-sidebar-open='true']
+  [data-bot-panel-sticky-header][data-scrolled-under]::before {
+  background-color: rgb(18 20 26 / 0.62);
+  backdrop-filter: blur(16px);
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
