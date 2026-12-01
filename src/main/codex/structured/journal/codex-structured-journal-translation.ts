@@ -1,6 +1,9 @@
 import { CODEX_RELAY_CONTINUATION_RETIRED } from '../../app-server/codex-relay-item-continuation'
 import { retireCodexRelayContinuation } from './codex-relay-continuation-retire'
-import { createCodexProviderActivityReader } from '../../../native-chat/agent-session-wire/providers/provider-frame-activity'
+import {
+  codexTurnActivity,
+  createCodexProviderActivityReader
+} from '../../../native-chat/agent-session-wire/providers/provider-frame-activity'
 import { recordCodexContextUsage } from './codex-context-usage'
 import { CODEX_TOKEN_USAGE_METHOD } from '../background-work/codex-subagent-activity'
 import {
@@ -94,12 +97,9 @@ function createCodexTranslation(
       return admission
     }
     const turnId = readCodexTurnId(event.params) ?? activeTurns.current(event.threadId)
-    if (!turnId) {
-      return admission
-    }
-    const text = readActivity(event.method, event.params)
-    if (text !== undefined) {
-      deps.sink.setActivity?.(text ? { turnId, text } : null)
+    const text = turnId ? readActivity(event.method, event.params) : undefined
+    if (turnId && text !== undefined) {
+      deps.sink.setActivity?.(codexTurnActivity(turnId, text, event.method, event.params))
     }
     return admission
   }

@@ -8,7 +8,11 @@ import { isNativeChatOrcaCard } from '../native-chat/native-chat-orca-card'
 import { nativeChatRowRendersContent } from '../native-chat/transcript/row-content/native-chat-row-content'
 import { nativeChatRowRendersProse } from '../native-chat/transcript/folding/native-chat-trailing-run'
 import { BOT_ITEM_MAIL_SENDER } from './bot-item-mail-sender'
-import type { BotItemNoteItem, BotItemNoteView } from './bot-item-note'
+import {
+  isRoutineBotItemActivityNote,
+  type BotItemNoteItem,
+  type BotItemNoteView
+} from './bot-item-note'
 
 /** Item mail ids: only Orca's item code mints one, as no send, ask or reply takes a caller's message id. */
 export const BOT_ITEM_MAIL_ID_PREFIX = 'msg_item_'
@@ -167,7 +171,13 @@ function foldOwnerMoves(messages: readonly NativeChatMessage[], out: NativeChatM
     const message = out[index]!
     const uid = ownerMoveOf(message)
     const leader = lead >= 0 ? out[lead]! : null
-    if (uid !== null && leader && ownerMoveOf(messages[lead]!) === uid && leader.botItemNote) {
+    if (
+      uid !== null &&
+      leader?.botItemNote &&
+      ownerMoveOf(messages[lead]!) === uid &&
+      isRoutineBotItemActivityNote(leader.botItemNote) ===
+        isRoutineBotItemActivityNote(message.botItemNote)
+    ) {
       const { run = [{ ...messages[lead]!.botItemNote! }], ...note } = leader.botItemNote
       out[lead] = { ...leader, botItemNote: { ...note, run: [...run, message.botItemNote!] } }
       out[index] = hidden(message)
@@ -199,7 +209,11 @@ function foldBotTurnNotes(
     const note = message.botItemNote
     if (note?.by === 'bot' && turn !== undefined) {
       const leader = lead >= 0 ? out[lead]! : null
-      if (leader?.botItemNote && turnKeys[lead] === turn) {
+      if (
+        leader?.botItemNote &&
+        turnKeys[lead] === turn &&
+        isRoutineBotItemActivityNote(leader.botItemNote) === isRoutineBotItemActivityNote(note)
+      ) {
         const entries = [...leader.botItemNote.entries, ...note.entries]
         const at = message.timestamp ?? leader.botItemNote.at
         const position = message.journalPosition ?? leader.botItemNote.position

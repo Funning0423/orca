@@ -47,6 +47,22 @@ export type BotItemNoteView = Omit<AgentJournalBotItemNoteItem, 'kind'> & {
   position?: AgentJournalPosition
 }
 
+export function isRoutineBotItemActivityNote(note?: BotItemNoteView): boolean {
+  return (
+    note !== undefined &&
+    (note.run ?? [note]).every((part) =>
+      part.entries.every(
+        (entry) =>
+          entry.event === 'edited' ||
+          (entry.event === 'status' &&
+            !entry.note?.trim() &&
+            entry.to !== 'waiting' &&
+            entry.to !== 'needs_you')
+      )
+    )
+  )
+}
+
 function statusOf(value: unknown, fallback: BotItemStatus): BotItemStatus {
   return BOT_ITEM_STATUSES.find((status) => status === value) ?? fallback
 }

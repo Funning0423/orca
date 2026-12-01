@@ -1,3 +1,4 @@
+import { isRoutineBotItemActivityNote } from '../../../../../../shared/bots/bot-item-note'
 import type {
   NativeChatBlock,
   NativeChatMessage
@@ -19,10 +20,15 @@ export type NativeChatSessionActivityEntry = {
   turnMessageId: string | null
   turnPromptLabel: string | null
   timestamp: number | null
-  blocks: NativeChatBlock[]
-  workRun: readonly NativeChatMessage[] | undefined
-  callCount: number
-}
+} & (
+  | {
+      kind: 'tool'
+      blocks: NativeChatBlock[]
+      workRun?: readonly NativeChatMessage[]
+      callCount: number
+    }
+  | { kind: 'notice'; messages: readonly NativeChatMessage[] }
+)
 
 export type NativeChatSessionActivityResult = {
   visibleSlots: NativeChatTranscriptSlot[]
@@ -30,6 +36,7 @@ export type NativeChatSessionActivityResult = {
   entries: readonly NativeChatSessionActivityEntry[]
   allBlocks: NativeChatBlock[]
   totalCallCount: number
+  totalNoticeCount: number
 }
 
 type ConsolidateOptions = {
@@ -58,9 +65,6 @@ function isOrdinarySucceededToolRun(
     return null
   }
   if (slot.message.role !== 'assistant' && slot.message.role !== 'tool' && !slot.workRun) {
-    return null
-  }
-  if (slot.activeTurnIsWorking) {
     return null
   }
   const members = slotMembers(slot)
@@ -109,6 +113,26 @@ function isOrdinarySucceededToolRun(
   return { blocks, callCount: header.callCount, hasInlineBody }
 }
 
+function routineNotice(message: NativeChatMessage): boolean {
+  if (
+    message.agentStart &&
+    message.agentFollowUp === 'reopened' &&
+    !message.agentHandoff &&
+    message.from
+  ) {
+    return true
+  }
+  return isRoutineBotItemActivityNote(message.botItemNote)
+}
+
+function activityNotice(slot: NativeChatMessageSlot): readonly NativeChatMessage[] | null {
+  if (!slot.drawsMessage || slot.receipt !== undefined) {
+    return null
+  }
+  const messages = slot.itemNotes ?? [slot.message]
+  return messages.every(routineNotice) ? messages : null
+}
+
 /**
  * Consolidate ordinary completed successful tool runs across a conversation into one ordered
  * activity list, keeping live runs, failures, interruptions, approvals, asks, viewed images,
@@ -125,7 +149,8 @@ export function consolidateNativeChatSessionActivity(
       consolidatedMessageIds: emptyIds,
       entries: [],
       allBlocks: [],
-      totalCallCount: 0
+      totalCallCount: 0,
+      totalNoticeCount: 0
     }
   }
 
@@ -134,6 +159,7 @@ export function consolidateNativeChatSessionActivity(
   const entries: NativeChatSessionActivityEntry[] = []
   const allBlocks: NativeChatBlock[] = []
   let totalCallCount = 0
+  let totalNoticeCount = 0
 
   const promptByTurn = new Map<string, { id: string; label: string | null }>()
   let lastUserPrompt: { id: string; label: string | null } | null = null
@@ -159,8 +185,9 @@ export function consolidateNativeChatSessionActivity(
       continue
     }
 
-    const consolidated = isOrdinarySucceededToolRun(slot, options.revealedDiff)
-    if (!consolidated) {
+    const notice = activityNotice(slot)
+    const consolidated = notice ? null : isOrdinarySucceededToolRun(slot, options.revealedDiff)
+    if (!consolidated && !notice) {
       visibleSlots.push(
         previousRemoved && slot.followsActivity ? { ...slot, followsActivity: undefined } : slot
       )
@@ -169,20 +196,29 @@ export function consolidateNativeChatSessionActivity(
     }
 
     const prompt = slot.turnKey === undefined ? lastUserPrompt : promptByTurn.get(slot.turnKey)
-    entries.push({
+    const item = {
       id: slot.message.id,
       turnKey: slot.turnKey,
       turnMessageId: prompt?.id ?? null,
       turnPromptLabel: prompt?.label ?? null,
-      timestamp: slot.message.timestamp,
-      blocks: consolidated.blocks,
-      workRun: slot.workRun,
-      callCount: consolidated.callCount
-    })
-    allBlocks.push(...consolidated.blocks)
-    totalCallCount += consolidated.callCount
+      timestamp: slot.message.timestamp
+    }
+    if (notice) {
+      entries.push({ ...item, kind: 'notice', messages: notice })
+      totalNoticeCount += notice.length
+    } else if (consolidated) {
+      entries.push({
+        ...item,
+        kind: 'tool',
+        blocks: consolidated.blocks,
+        workRun: slot.workRun,
+        callCount: consolidated.callCount
+      })
+      allBlocks.push(...consolidated.blocks)
+      totalCallCount += consolidated.callCount
+    }
 
-    if (consolidated.hasInlineBody) {
+    if (consolidated?.hasInlineBody) {
       consolidatedMessageIds.add(slot.message.id)
       visibleSlots.push(
         previousRemoved && slot.followsActivity ? { ...slot, followsActivity: undefined } : slot
@@ -209,6 +245,7 @@ export function consolidateNativeChatSessionActivity(
     consolidatedMessageIds,
     entries,
     allBlocks,
-    totalCallCount
+    totalCallCount,
+    totalNoticeCount
   }
 }

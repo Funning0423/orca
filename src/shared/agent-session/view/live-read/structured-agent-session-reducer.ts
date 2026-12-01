@@ -261,6 +261,7 @@ export function reduceStructuredAgentSession(
     restatesStructuredAgentSessionHostWork(event, state) &&
     activity?.turnId === state.activity?.turnId &&
     activity?.text === state.activity?.text &&
+    activity?.toolCallId === state.activity?.toolCallId &&
     promptSuggestion?.id === state.promptSuggestion?.id &&
     state.status === 'ready' &&
     state.error === undefined &&

@@ -15,6 +15,7 @@ import type { NativeChatTranscriptSlotsInput } from './native-chat-transcript-in
 import { createNativeChatStreamedTranscript } from './native-chat-transcript-streamed-slots'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import { useNativeChatWorkers } from '../../native-chat-workers-context'
+import { nativeChatTailAfterTools } from './native-chat-tool-tail-activity'
 import { useNativeChatBotAnswers } from '../../messages/rows/native-chat-bot-answer-context'
 import {
   NO_LEAVING_TURNS,
@@ -37,6 +38,7 @@ export function useNativeChatTranscriptSlots({
     thinking: boolean
     stopping?: boolean
     activityText?: string | null
+    toolCallId?: string
   }
 }): {
   slots: NativeChatTranscriptSlot[]
@@ -169,5 +171,5 @@ export function useNativeChatTranscriptSlots({
     leaving: leavingTurnKeys,
     setLeaving: setLeavingTurnKeys
   })
-  return { slots, forkPoint, liveLine }
+  return { slots, forkPoint, liveLine: nativeChatTailAfterTools(liveLine, slots, line.toolCallId) }
 }

@@ -165,7 +165,8 @@ export function NativeChatMessageList({
       tailRow,
       thinking: turnStatuses.active?.thinking === true,
       stopping,
-      activityText: turnActivity?.text
+      activityText: turnActivity?.text,
+      toolCallId: turnActivity?.toolCallId
     }
   })
   const { slots: allSlots, liveLine } = transcript

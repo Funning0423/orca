@@ -11,6 +11,8 @@ import { NativeChatHeaderSlotContext } from '../../pane/actions/native-chat-head
 import { useNativeChatTranscriptInteractive } from '../../conversation/projection/NativeChatContextClearFade'
 import type { NativeChatTaskListPredecessors } from '../../../../../../shared/native-chat/input/task-lists/native-chat-task-list-history'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
+import { NativeChatBotItemNoteRow } from '../../bot-items/NativeChatBotItemNoteRow'
+import { NativeChatAgentMessageCard } from '../../messages/rows/NativeChatAgentMessageCard'
 import { NativeChatToolRun } from './NativeChatToolRun'
 import { nativeChatToolRunSentence } from './native-chat-tool-run-label'
 import { useNativeChatWorkRun } from './use-native-chat-work-run'
@@ -19,7 +21,9 @@ import type {
   NativeChatSessionActivityResult
 } from './native-chat-session-activity'
 
-function SessionActivityRunItem({
+const keepActivityInView = (): void => {}
+
+function SessionActivityItem({
   entry,
   index,
   predecessors,
@@ -34,7 +38,7 @@ function SessionActivityRunItem({
 }): React.JSX.Element {
   const t = useTranslate()
   const locale = useIntlLocale()
-  const run = useNativeChatWorkRun(entry.workRun, {
+  const run = useNativeChatWorkRun(entry.kind === 'tool' ? entry.workRun : undefined, {
     revealedDiff: undefined,
     activeTurnIsWorking: false
   })
@@ -77,18 +81,38 @@ function SessionActivityRunItem({
         {timeText ? <span className="shrink-0 tabular-nums">{timeText}</span> : null}
       </div>
       <div className="pl-2">
-        <NativeChatToolRun
-          blocks={run?.blocks ?? entry.blocks}
-          asides={run?.asides}
-          previousTodoWrite={predecessors?.todowrite}
-          previousUpdatePlan={predecessors?.update_plan}
-          followsProse={false}
-          expandSignal={false}
-          activeTurnIsWorking={false}
-          trailing={false}
-          disclosureId={`activity:${entry.id}`}
-          runtimeContext={runtimeContext}
-        />
+        {entry.kind === 'notice' ? (
+          entry.messages.map((message) =>
+            message.botItemNote ? (
+              <NativeChatBotItemNoteRow
+                key={message.id}
+                note={message.botItemNote}
+                timestamp={message.timestamp ?? undefined}
+              />
+            ) : message.from ? (
+              <NativeChatAgentMessageCard
+                key={message.id}
+                message={message}
+                from={message.from}
+                runtimeContext={runtimeContext}
+                onRefolded={keepActivityInView}
+              />
+            ) : null
+          )
+        ) : (
+          <NativeChatToolRun
+            blocks={run?.blocks ?? entry.blocks}
+            asides={run?.asides}
+            previousTodoWrite={predecessors?.todowrite}
+            previousUpdatePlan={predecessors?.update_plan}
+            followsProse={false}
+            expandSignal={false}
+            activeTurnIsWorking={false}
+            trailing={false}
+            disclosureId={`activity:${entry.id}`}
+            runtimeContext={runtimeContext}
+          />
+        )}
       </div>
     </div>
   )
@@ -127,12 +151,18 @@ export const NativeChatSessionActivityButton = memo(function NativeChatSessionAc
 
   const label = t('components.native-chat.sessionActivity.label', 'Session activity')
   const buttonLabel = t('components.native-chat.sessionActivity.button', 'Activity')
+  const count = activity.totalCallCount + activity.totalNoticeCount
   const countLabel =
-    summary ??
-    t('components.native-chat.tool.callCount', '{{count}} tool calls', {
-      count: activity.totalCallCount,
-      defaultValue_one: '{{count}} tool call'
-    })
+    activity.totalNoticeCount > 0
+      ? t('components.native-chat.sessionActivity.recordCount', '{{count}} activity records', {
+          count,
+          defaultValue_one: '{{count}} activity record'
+        })
+      : (summary ??
+        t('components.native-chat.tool.callCount', '{{count}} tool calls', {
+          count: activity.totalCallCount,
+          defaultValue_one: '{{count}} tool call'
+        }))
   const tooltipLabel = `${label} · ${countLabel}`
   const canOpen = listEnabled && interactive
 
@@ -159,7 +189,7 @@ export const NativeChatSessionActivityButton = memo(function NativeChatSessionAc
             >
               <Layers className="size-4" strokeWidth={1.8} aria-hidden />
               <span>{buttonLabel}</span>
-              <span className="tabular-nums opacity-75">{activity.totalCallCount}</span>
+              <span className="tabular-nums opacity-75">{count}</span>
             </Button>
           </PopoverTrigger>
         </TooltipTrigger>
@@ -219,7 +249,7 @@ export const NativeChatSessionActivityButton = memo(function NativeChatSessionAc
               </div>
             ) : null}
             {activity.entries.map((entry, index) => (
-              <SessionActivityRunItem
+              <SessionActivityItem
                 key={entry.id}
                 entry={entry}
                 index={index}

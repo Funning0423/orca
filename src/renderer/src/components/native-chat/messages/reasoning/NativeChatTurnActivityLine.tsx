@@ -20,6 +20,7 @@ import {
   NativeChatReasoningChevron
 } from './NativeChatReasoningDisclosure'
 import { useNativeChatDisclosure } from '../disclosure/native-chat-disclosure-store'
+import { nativeChatProviderActivityText } from './native-chat-provider-activity-text'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 
 // Literal keys with literal fallbacks: a dynamic key registers no catalog reference.
@@ -48,7 +49,10 @@ export function NativeChatTurnActivityLine({
 }): React.JSX.Element {
   const t = useTranslate()
   const resolved = describeNativeChatActiveTurnLabel(line)
-  const label = resolved.source === 'activity' ? resolved.text : statusLabel(resolved.key, t)
+  const label =
+    resolved.source === 'activity'
+      ? nativeChatProviderActivityText(resolved.text, t)
+      : statusLabel(resolved.key, t)
   const { reasoning } = line
   // The finished row reads this key too, so a block opened here lands open once it ends.
   const disclosureKey = reasoning

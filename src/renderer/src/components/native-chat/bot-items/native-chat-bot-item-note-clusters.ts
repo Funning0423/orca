@@ -4,6 +4,7 @@
 // mounts only the notes near the view (a busy bot's hidden quiet turns join its notes across turns);
 // how close those slots sit is `markNativeChatActivityJoins`'s.
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
+import { isRoutineBotItemActivityNote } from '../../../../../shared/bots/bot-item-note'
 import { botItemNoteIsQuiet } from '../../../../../shared/bots/bot-item-note-lines'
 import type { NativeChatRowTypography } from '../viewport/virtualization/native-chat-row-height-estimate'
 import { NATIVE_CHAT_ACTIVITY_ROW_GAP_PX } from '../conversation/slots/native-chat-activity-row-joins'
@@ -69,7 +70,13 @@ export function nativeChatBotItemNoteClusters(
       result.push(slot)
       continue
     }
-    if (members.length === MAX_NATIVE_CHAT_ITEM_NOTE_CLUSTER) {
+    const first = members[0]
+    if (
+      members.length === MAX_NATIVE_CHAT_ITEM_NOTE_CLUSTER ||
+      (first &&
+        isRoutineBotItemActivityNote(first.message.botItemNote) !==
+          isRoutineBotItemActivityNote(slot.message.botItemNote))
+    ) {
       flush()
     }
     members.push(slot)

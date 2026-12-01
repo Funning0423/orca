@@ -8,7 +8,9 @@ import {
   formatActiveToolLabel
 } from '../../tools/native-chat-tool-activity'
 
-export type NativeChatTurnActivity = { kind: 'description'; text: string }
+export const NATIVE_CHAT_COMMAND_ACTIVITY = 'Running a command'
+
+export type NativeChatTurnActivity = { kind: 'description'; text: string; toolCallId?: string }
 
 function activityLine(text: string): string | null {
   let end = text.length
@@ -97,7 +99,16 @@ export function selectStructuredAgentTurnActivity(
   })
   // Root-scoped: a subagent's tool label must not suppress the parent's own line.
   const turnItems = items.slice(Math.max(0, turnStartIndex)).filter(isRootAgentJournalItem)
+  const { toolCallId } = providerActivity
+  if (toolCallId) {
+    const call = turnItems.findLast(
+      (item) => item.body.kind === 'tool-call' && item.body.callId === toolCallId
+    )?.body
+    if (call?.kind === 'tool-call' && call.state !== undefined && call.state !== 'running') {
+      return null
+    }
+  }
   return repeatsRecentToolLabel(text, recentToolActivityLabels(turnItems))
     ? null
-    : { kind: 'description', text }
+    : { kind: 'description', text, ...(toolCallId && { toolCallId }) }
 }

@@ -3,6 +3,7 @@ import type {
   NativeChatBlock,
   NativeChatMessage
 } from '../../../../../../shared/native-chat/native-chat-types'
+import { nativeChatTailAfterTools } from '../../conversation/slots/native-chat-tool-tail-activity'
 import { buildNativeChatTranscriptSlots } from '../../conversation/slots/native-chat-transcript-slots'
 import { DEFAULT_ROW_TYPOGRAPHY } from '../../viewport/virtualization/native-chat-row-height-estimate'
 import { consolidateNativeChatSessionActivity } from './native-chat-session-activity'
@@ -124,7 +125,9 @@ describe('consolidateNativeChatSessionActivity', () => {
       'Check sidebar layout',
       'Check composer surface'
     ])
-    expect(result.entries.map((entry) => entry.callCount)).toEqual([3, 3])
+    expect(
+      result.entries.flatMap((entry) => (entry.kind === 'tool' ? [entry.callCount] : []))
+    ).toEqual([3, 3])
     expect(result.totalCallCount).toBe(6)
     expect(
       result.visibleSlots.map((slot) => (slot.kind === 'message' ? slot.message.id : slot.agentId))
@@ -331,4 +334,85 @@ describe('consolidateNativeChatSessionActivity', () => {
     expect(result.entries).toHaveLength(0)
     expect(result.visibleSlots).toHaveLength(slots.length)
   })
+})
+
+it('uses a matching foreground command row for activity and preserves distinct progress', () => {
+  const active = toolMsg('current', 'git status', 1_000, { state: 'running', toolName: 'shell' })
+  const slots = buildSlots([userMsg('u1', 'Review state', 0), active], ['u1', 'u1'], {
+    isWorking: true,
+    liveTurnKey: 'u1'
+  })
+  const command = {
+    activityText: 'Running a command',
+    thinking: false,
+    stopping: false,
+    reasoning: null
+  }
+  expect(nativeChatTailAfterTools(command, slots, 'call-current')).toBeNull()
+  expect(nativeChatTailAfterTools(command, slots)).toBeNull()
+  expect(nativeChatTailAfterTools(command, slots, 'call-next')).toBe(command)
+  expect(nativeChatTailAfterTools(command, [])).toBe(command)
+  const composing = { ...command, activityText: 'Preparing the change summary' }
+  expect(nativeChatTailAfterTools(composing, slots)).toBe(composing)
+  const stopping = { ...command, stopping: true }
+  expect(nativeChatTailAfterTools(stopping, slots, 'call-current')).toBe(stopping)
+})
+
+it('moves settled work and historical routine Bot records while retaining actionable rows', () => {
+  const note = (id: string, to: 'working' | 'needs_you' | 'done'): NativeChatMessage => ({
+    ...replyMsg(id, '', 2_000),
+    role: 'system',
+    botItemNote: {
+      noteId: id,
+      by: 'bot',
+      entries: [
+        {
+          uid: 'item',
+          number: 1,
+          title: 'Verify the fixture',
+          event: 'status',
+          from: 'planned',
+          to,
+          status: to
+        }
+      ]
+    }
+  })
+  const reopened: NativeChatMessage = {
+    ...replyMsg('reopen', 'Open existing worker to check output', 4_000),
+    role: 'system',
+    agentStart: true,
+    agentFollowUp: 'reopened',
+    from: { kind: 'agent', senders: [], orchestration: null }
+  }
+  const handoff = { ...reopened, id: 'handoff', agentHandoff: true as const }
+  const slots = buildSlots(
+    [
+      userMsg('u1', 'Verify the fixture', 0),
+      toolMsg('completed', 'git status', 1_000),
+      note('update', 'working'),
+      note('blocked', 'needs_you'),
+      note('settled', 'done'),
+      reopened,
+      handoff,
+      toolMsg('running', 'git log', 5_000, { state: 'running' })
+    ],
+    ['u1', 'u1', 'u1', 'u1', 'u1', 'u1', 'u1', 'u1'],
+    { isWorking: true, liveTurnKey: 'u1' }
+  )
+
+  const result = consolidateNativeChatSessionActivity(slots, { enabled: true, revealedDiff: null })
+  expect(result.entries.map((entry) => entry.id)).toEqual([
+    'completed',
+    'update',
+    'settled',
+    'reopen'
+  ])
+  expect(result.totalCallCount).toBe(1)
+  expect(result.totalNoticeCount).toBe(3)
+  expect(
+    result.visibleSlots.flatMap((slot) =>
+      slot.kind === 'message' && slot.drawsMessage ? [slot.message.id] : []
+    )
+  ).toEqual(['u1', 'blocked', 'handoff', 'running'])
 })

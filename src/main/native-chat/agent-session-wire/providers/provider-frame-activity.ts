@@ -1,5 +1,8 @@
+import type { AgentSessionTurnActivity } from '../../../../shared/agent-session/agent-session-wire'
 import { normalizeOptionalField } from '../../../../shared/agent-status/contracts/agent-status-field-normalization'
 import { formatNativeChatDuration } from '../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
+
+import { NATIVE_CHAT_COMMAND_ACTIVITY } from '../../../../shared/native-chat/transcript/turns/native-chat-turn-activity'
 
 export const MAX_PROVIDER_ACTIVITY_LENGTH = 160
 export const PROVIDER_COMPACTING_ACTIVITY = 'Compacting the conversation'
@@ -60,7 +63,7 @@ const CODEX_ITEM_ACTIVITY: Readonly<Record<string, string>> = {
   agentMessage: 'Drafting a response',
   plan: 'Updating the plan',
   reasoning: 'Thinking through the request',
-  commandExecution: 'Running a command',
+  commandExecution: NATIVE_CHAT_COMMAND_ACTIVITY,
   fileChange: 'Editing files',
   mcpToolCall: 'Using an external tool',
   dynamicToolCall: 'Using an external tool',
@@ -74,6 +77,21 @@ const CODEX_ITEM_ACTIVITY: Readonly<Record<string, string>> = {
   exitedReviewMode: 'Reviewing changes',
   contextCompaction: PROVIDER_COMPACTING_ACTIVITY,
   hookPrompt: 'Processing workspace guidance'
+}
+
+export function codexTurnActivity(
+  turnId: string,
+  text: string | null,
+  method: string,
+  payload: unknown
+): AgentSessionTurnActivity | null {
+  if (!text) {
+    return null
+  }
+  const item = record(record(payload)?.item)
+  const toolCallId =
+    method === 'item/started' && item?.type === 'commandExecution' ? stringField(item, 'id') : null
+  return { turnId, text, ...(toolCallId && { toolCallId }) }
 }
 
 export function codexProviderFrameActivity(
