@@ -287,7 +287,6 @@ type AppearancePaneSearchOptions = {
   showDesktopThemeImports?: boolean
   showSystemTray?: boolean
   showMenuBarIcon?: boolean
-  showLiquidGlassBackground?: boolean
   showTilingWindowMode?: boolean
   showWorkspaceCardLayout?: boolean
 }
@@ -298,7 +297,7 @@ export function getAppearancePaneSearchEntries(
   return [
     ...getAppearanceSectionEntries(),
     ...getThemeEntries(),
-    ...getLiquidGlassBackgroundEntries(options),
+    ...getLiquidGlassBackgroundEntries(),
     ...getCodeEditorThemeEntries(),
     ...(SHOW_UI_LANGUAGE_SETTING ? getLanguageEntries() : []),
     ...getTypographyEntries(),

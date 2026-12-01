@@ -16,7 +16,7 @@ import {
   FIXTURE_WORKER_WORKTREE,
   type ActiveWindowMode
 } from './native-chat-active-window-data'
-import { ActiveWindowScene } from './NativeChatActiveWindow.fixture'
+import { ActiveWindowScene } from './NativeChatActiveWindowScene.fixture-support'
 
 const FICTIONAL_COLOR_BLOCK_BACKDROP = [
   'radial-gradient(circle at 10% 16%, #38bdf8 0%, transparent 36%)',

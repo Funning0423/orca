@@ -21,7 +21,8 @@ export default function TabGroupSplitLayout({
         /* Keep the 4px drag strip outside resize panes to align the 36px header; tonal contrast separates the sidebar without a hairline. */
         <div
           ref={setDragRootNode}
-          className="workspace-sidebar-seam flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden"
+          data-workspace-sidebar-seam=""
+          className="flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden"
         >
           <div
             className="workspace-tab-drag-strip h-[4px] shrink-0 bg-tab-bar"
