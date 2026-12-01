@@ -176,7 +176,7 @@ export function BotRowLineView({
   trailing?: React.ReactNode
 }): React.JSX.Element {
   return (
-    <div className="flex min-w-0 items-center gap-1.5 text-xs leading-4 text-muted-foreground">
+    <div className="flex min-w-0 items-center gap-1.5 text-[12.5px] leading-4 text-muted-foreground">
       {leading}
       {/* No title: the row's hover card shows the whole line. */}
       <span className={cn('min-w-0 flex-1 truncate', unread && 'text-foreground')}>
@@ -224,14 +224,15 @@ export function BotRowLineText({
       <>
         <BotRowPlaceLabel place={line.place} />
         {' · '}
-        {line.text}
+        {stripInlineMarkdownForToc(line.text)}
       </>
     )
   }
   if (line?.kind === 'replying' && line.place) {
     return <ReplyingAtLabel place={line.place} />
   }
-  return <>{line ? lineText(t, line, now) : (fallback ?? '')}</>
+  const text = line ? lineText(t, line, now) : (fallback ?? '')
+  return <>{line?.kind === 'activity' ? stripInlineMarkdownForToc(text) : text}</>
 }
 
 /** The hover card's copy of the row's line, whole and with markdown stripped. */

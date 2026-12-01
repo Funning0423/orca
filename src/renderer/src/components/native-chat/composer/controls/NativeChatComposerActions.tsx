@@ -174,7 +174,11 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
       onClick={handleCriticalAction}
       variant={stops ? 'secondary' : 'default'}
     >
-      {stops ? <Square className="size-3.5 fill-current" /> : <ArrowUp className="size-4" />}
+      {stops ? (
+        <Square className="size-4 fill-current" />
+      ) : (
+        <ArrowUp className="size-[18px]" strokeWidth={2} />
+      )}
     </NativeChatComposerPrimaryButton>
   )
 
@@ -301,9 +305,9 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
             }}
           >
             {steerPreview === 'queue' ? (
-              <ListEnd className="size-4" />
+              <ListEnd className="size-[18px]" strokeWidth={1.9} />
             ) : (
-              <CornerDownRight className="size-4" />
+              <CornerDownRight className="size-[18px]" strokeWidth={1.9} />
             )}
           </NativeChatComposerPrimaryButton>
         ) : sendHint ? (

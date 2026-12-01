@@ -31189,5 +31189,9 @@
     "itemNeedsYou": "需要你",
     "accessContextExpires": "访问请求 · {{source}} · {{left}} 后过期",
     "toDo": "待办"
+  },
+  "statusBar": {
+    "dockBottomBar": "停靠到底部状态栏",
+    "foldIntoSidebar": "收纳到侧栏底部"
   }
 }

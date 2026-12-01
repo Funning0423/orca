@@ -92,16 +92,16 @@ export function SidebarAppNavigationMenu(): React.JSX.Element {
             <Button
               type="button"
               variant="ghost-muted"
-              size="icon-xs"
+              size="icon-sm"
               data-sidebar-app-nav-trigger=""
               aria-label={label}
               className="relative"
             >
-              <LayoutGrid className="size-3.5" aria-hidden />
+              <LayoutGrid className="size-[18px]" strokeWidth={1.8} aria-hidden />
               {hasActivity ? (
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute top-0.5 right-0.5 size-1.5 rounded-full bg-unread ring-1 ring-worktree-sidebar"
+                  className="pointer-events-none absolute top-1 right-1 size-1.5 rounded-full bg-unread ring-1 ring-worktree-sidebar"
                 />
               ) : null}
             </Button>

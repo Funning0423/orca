@@ -346,10 +346,10 @@ export function renderWorktreeSectionHeaderRow(
 
             <div className="flex min-w-0 flex-1 items-center gap-1.5">
               {args.renderPrimaryCheckout?.(label) ?? (
-                <div className="min-w-0 truncate text-[13px] font-semibold leading-4">{label}</div>
+                <div className="min-w-0 truncate text-[14px] font-semibold leading-5">{label}</div>
               )}
               {hostContext ? <ProjectHeaderHostLabel context={hostContext} /> : null}
-              <RepoForkIndicator upstream={row.repo?.upstream} />
+              <RepoForkIndicator upstream={row.repo?.upstream} revealOnHover />
               <FolderPathStatusIndicator status={projectGroupPathStatus} />
               {isRepoHeader ? <RepoScanUnavailableIndicator repo={row.repo!} /> : null}
             </div>

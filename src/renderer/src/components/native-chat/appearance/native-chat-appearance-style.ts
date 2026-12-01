@@ -55,14 +55,14 @@ export function nativeChatColumnWidthBucket(width: number | null | undefined): n
 const NATIVE_CHAT_SYSTEM_FONT_FAMILY =
   '-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif'
 
-/** 20px at the default 13px, rounded so lines land on whole pixels at every size. */
+/** 27px at the default 16px (1.6875x) for fatigue-free long CJK & bilingual prose, rounded to whole px. */
 function nativeChatLineHeightPx(fontSize: number): number {
-  return Math.round((fontSize * 20) / 13)
+  return Math.round(fontSize * 1.6875)
 }
 
-/** Labels, icons and spacing keep their 14px size at the 13px default; elsewhere they match Text size. */
+/** UI controls keep a crisp 14px (4px spacing grid) at the 16px default, scaling smoothly if the user zooms text. */
 function nativeChatUiFontSize(fontSize: number): number {
-  return fontSize === DEFAULT_NATIVE_CHAT_FONT_SIZE ? 14 : Math.max(12, Math.min(20, fontSize))
+  return Math.max(12, Math.min(18, Math.round((fontSize * 14) / DEFAULT_NATIVE_CHAT_FONT_SIZE)))
 }
 
 export function usesNativeChatSystemFont(
@@ -100,11 +100,14 @@ export function selectNativeChatAppearanceSettings(
   }
 }
 
-/** Body text mix: 88% at 100; 50 and 150 keep their earlier ends. */
+/** Body text mix: deeper editorial ink (92% light / 91% dark) at 100 while preserving contrast range. */
 export function nativeChatContrastMix(contrast: number, light: boolean): number {
   const value = Number.isFinite(contrast) ? Math.min(150, Math.max(50, contrast)) : 100
-  const lowest = light ? 64 : 56
-  return value < 100 ? 88 - ((100 - value) * (88 - lowest)) / 50 : 88 + ((value - 100) * 12) / 50
+  const base = light ? 92 : 91
+  const lowest = light ? 66 : 58
+  return value < 100
+    ? base - ((100 - value) * (base - lowest)) / 50
+    : base + ((value - 100) * (100 - base)) / 50
 }
 
 /** Chat surfaces in the terminal's colors; the app theme already paints them under Match Terminal. */
@@ -197,25 +200,26 @@ export function nativeChatAppearanceStyle(
   const uiFontSize = matching
     ? Math.max(12, Math.min(20, fontSize))
     : nativeChatUiFontSize(fontSize)
-  const maxWidthPx = width === 'wide' ? 960 : width === 'full' ? Number.POSITIVE_INFINITY : 736
+  const maxWidthPx = width === 'wide' ? 960 : width === 'full' ? Number.POSITIVE_INFINITY : 704
   const measuredWidth = nativeChatColumnWidthBucket(measuredColumnWidthPx)
   const columnWidthPx = Math.min(
-    measuredWidth ? measuredWidth : width === 'wide' ? 960 : 736,
+    measuredWidth ? measuredWidth : width === 'wide' ? 960 : 704,
     maxWidthPx
   )
   const font = buildFontFamily(settings?.terminalFontFamily ?? '')
   const codeFont = matching ? font : resolveEditorFontStack(settings)
+  const lineHeightPx = nativeChatLineHeightPx(fontSize)
   const style: NativeChatAppearanceStyle = {
     '--chat-font-size': `${fontSize}px`,
     '--chat-ui-font-size': `${uiFontSize}px`,
-    '--chat-line-height': `${nativeChatLineHeightPx(fontSize)}px`,
+    '--chat-line-height': `${lineHeightPx}px`,
     '--chat-code-font-size': `${codeFontSize}px`,
-    '--chat-content-max-width': width === 'full' ? 'none' : width === 'wide' ? '60rem' : '46rem',
+    '--chat-content-max-width': width === 'full' ? 'none' : width === 'wide' ? '60rem' : '44rem',
     '--chat-inline-code-ratio': `${codeFontSize / fontSize}em`,
-    '--chat-estimated-line-height': (22 * fontSize) / DEFAULT_NATIVE_CHAT_FONT_SIZE,
+    '--chat-estimated-line-height': lineHeightPx,
     '--chat-estimated-chars-per-line': Math.max(
       1,
-      Math.floor((((96 * columnWidthPx) / 736) * 14) / fontSize)
+      Math.floor((((82 * columnWidthPx) / 704) * DEFAULT_NATIVE_CHAT_FONT_SIZE) / fontSize)
     ),
     '--chat-estimated-spacing-scale': uiFontSize / 14,
     '--chat-code-font-family': codeFont,

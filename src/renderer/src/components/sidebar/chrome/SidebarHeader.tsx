@@ -102,7 +102,7 @@ const SidebarHeader = React.memo(function SidebarHeader({
       titleAccessory={
         <div
           ref={projectsCollapseTarget}
-          className="relative flex shrink-0 items-center empty:hidden"
+          className="relative flex shrink-0 items-center transition-opacity duration-150 empty:hidden can-hover:opacity-0 group-hover/sidebar-header:opacity-100 group-focus-within/sidebar-header:opacity-100"
         />
       }
 

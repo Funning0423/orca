@@ -57,10 +57,16 @@ const WINDOW_FRAME_STYLE: React.CSSProperties & Record<'--app-header-height', st
 
 function ActiveWindowScene({
   mode,
-  tab
+  tab,
+  fontSize,
+  codeFontSize,
+  draft = ''
 }: {
   mode: ActiveWindowMode
   tab: Tab & { contentType: 'agent-session' }
+  fontSize?: number
+  codeFontSize?: number
+  draft?: string
 }): React.JSX.Element {
   const layout = useAppChromeLayout()
   const [headerSlot, setHeaderSlot] = useState<HTMLDivElement | null>(null)
@@ -166,7 +172,11 @@ function ActiveWindowScene({
             <div
               data-native-chat-root="true"
               className="native-chat-appearance relative flex min-h-0 flex-1 flex-col bg-chat-canvas"
-              style={nativeChatAppearanceStyle({})}
+              style={nativeChatAppearanceStyle(
+                fontSize !== undefined || codeFontSize !== undefined
+                  ? { nativeChatAppearance: { fontSize, codeFontSize } }
+                  : {}
+              )}
             >
               <NativeChatHeaderSlotContext value={headerSlotValue}>
                 <NativeChatPaneHeader
@@ -200,9 +210,9 @@ function ActiveWindowScene({
                     </div>
                   ) : null}
                   <NativeChatComposerField
-                    draftScopeKey={`fixture:active-window:${mode}`}
+                    draftScopeKey={`fixture:active-window:${mode}:${fontSize ?? 'default'}`}
                     textareaRef={{ current: null }}
-                    draft=""
+                    draft={draft}
                     disabled={false}
                     hasPty
                     canSend
@@ -256,7 +266,15 @@ function ActiveWindowScene({
 
 function windowFixture(
   mode: ActiveWindowMode,
-  options: { reduceEffects?: boolean; clickSelector?: string; keyOpenSelector?: string } = {}
+  options: {
+    width?: number
+    fontSize?: number
+    codeFontSize?: number
+    draft?: string
+    reduceEffects?: boolean
+    clickSelector?: string
+    keyOpenSelector?: string
+  } = {}
 ) {
   const worktreeId =
     mode === 'botHome'
@@ -273,7 +291,11 @@ function windowFixture(
     contentType: 'agent-session',
     agentSessionAgent: 'claude',
     label:
-      mode === 'botHome' ? 'Home' : mode === 'worker' ? 'centered-chat-worker' : 'orca-ui · trunk',
+      mode === 'botHome'
+        ? '主聊天'
+        : mode === 'worker'
+          ? 'chinese_typography_workspace_review'
+          : 'orca-studio-desktop · trunk',
     customLabel: null,
     color: null,
     sortOrder: 0,
@@ -283,7 +305,7 @@ function windowFixture(
   const activeKey =
     mode === 'botHome' ? folderWorkspaceKey('fw-atlas') : worktreeWorkspaceKey(worktreeId)
   return defineFixture({
-    width: 1180,
+    width: options.width ?? 1180,
     store: {
       activeView: 'terminal',
       sidebarOpen: true,
@@ -324,7 +346,15 @@ function windowFixture(
       }))
       stubBots([...FIXTURE_BOTS])
     },
-    render: () => <ActiveWindowScene mode={mode} tab={tab} />,
+    render: () => (
+      <ActiveWindowScene
+        mode={mode}
+        tab={tab}
+        fontSize={options.fontSize}
+        codeFontSize={options.codeFontSize}
+        draft={options.draft}
+      />
+    ),
     interact:
       options.clickSelector || options.keyOpenSelector
         ? (frame) => {
@@ -343,15 +373,29 @@ function windowFixture(
   })
 }
 
-export const botHome = windowFixture('botHome')
+export const botHome = windowFixture('botHome', {
+  draft: '请继续核对侧栏长名称留白与中文长段阅读节奏。'
+})
 export const workerChat = windowFixture('worker')
 export const projectChat = windowFixture('project')
+export const narrowWindow = windowFixture('botHome', {
+  width: 820,
+  draft: '窄窗下核对中文排版与按钮热区。'
+})
+export const customUserFontSize = windowFixture('botHome', {
+  fontSize: 19,
+  codeFontSize: 16,
+  draft: '用户自定义 19px 字号偏好保持生效。'
+})
 export const reducedTransparency = windowFixture('botHome', { reduceEffects: true })
 export const workspacePopoverOpen = windowFixture('project', {
   clickSelector: '[data-composer-workspace-trigger]'
 })
 export const turnOutlineOpen = windowFixture('botHome', {
   clickSelector: '[data-native-chat-outline-trigger]'
+})
+export const sessionActivityOpen = windowFixture('botHome', {
+  clickSelector: '[data-native-chat-session-activity-trigger]'
 })
 export const sidebarNavOpen = windowFixture('botHome', {
   keyOpenSelector: '[data-sidebar-app-nav-trigger]'

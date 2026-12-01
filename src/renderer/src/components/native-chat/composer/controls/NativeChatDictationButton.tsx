@@ -58,7 +58,11 @@ export function NativeChatDictationButton({
           }}
           className="pointer-coarse:size-11"
         >
-          {isDictating ? <Square className="size-3.5 fill-current" /> : <Mic className="size-4" />}
+          {isDictating ? (
+            <Square className="size-4 fill-current" />
+          ) : (
+            <Mic className="size-[18px]" strokeWidth={1.85} />
+          )}
         </Button>
       </TooltipTrigger>
       <TooltipContent side="top" sideOffset={4}>

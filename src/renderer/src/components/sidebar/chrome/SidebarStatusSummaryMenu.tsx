@@ -63,16 +63,16 @@ export function SidebarStatusSummaryMenu({
             <Button
               type="button"
               variant="ghost-muted"
-              size="icon-xs"
+              size="icon-sm"
               data-sidebar-status-trigger=""
               aria-label={label}
               className="relative"
             >
-              <Activity className="size-3.5" aria-hidden />
+              <Activity className="size-[18px]" strokeWidth={1.8} aria-hidden />
               {showDot ? (
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute top-0.5 right-0.5 size-1.5 rounded-full bg-annotation-highlight ring-1 ring-worktree-sidebar"
+                  className="pointer-events-none absolute top-1 right-1 size-1.5 rounded-full bg-annotation-highlight ring-1 ring-worktree-sidebar"
                 />
               ) : null}
             </Button>

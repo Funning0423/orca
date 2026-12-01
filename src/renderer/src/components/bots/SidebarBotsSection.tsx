@@ -217,7 +217,9 @@ export function SidebarBotsSection({
         }}
         titleAccessory={
           !collapsed && collapseAll && !searchOpen ? (
-            <BotsCollapseAllButton collapseAll={collapseAll} />
+            <div className="flex shrink-0 items-center transition-opacity duration-150 can-hover:opacity-0 group-hover/sidebar-header:opacity-100 group-focus-within/sidebar-header:opacity-100">
+              <BotsCollapseAllButton collapseAll={collapseAll} />
+            </div>
           ) : null
         }
         summary={

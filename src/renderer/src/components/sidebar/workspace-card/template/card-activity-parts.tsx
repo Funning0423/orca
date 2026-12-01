@@ -67,12 +67,12 @@ export const CARD_ACTIVITY_PARTS = {
       className={props.tight === true ? '-mt-1' : 'mt-0'}
     />
   )),
-  LineAgents: part([], (_props, _children, card) => (
-    <WorktreeCardLineAgents worktreeId={card.worktree.id} />
-  )),
-  LineAgentMore: part([], (_props, _children, card) => (
-    <WorktreeCardLineAgentMore worktreeId={card.worktree.id} />
-  )),
+  LineAgents: part([], (_props, _children, card) =>
+    card.projectLabel ? null : <WorktreeCardLineAgents worktreeId={card.worktree.id} />
+  ),
+  LineAgentMore: part([], (_props, _children, card) =>
+    card.projectLabel ? null : <WorktreeCardLineAgentMore worktreeId={card.worktree.id} />
+  ),
   RemoteBranchConflict: part([], (_props, _children, { remoteBranchConflict }) =>
     remoteBranchConflict ? (
       <WorktreeCardRemoteBranchConflict

@@ -41,8 +41,8 @@ export type NativeChatRowTypography = {
   spacingScale: number
 }
 export const DEFAULT_ROW_TYPOGRAPHY: NativeChatRowTypography = {
-  lineHeightPx: 22,
-  charsPerLine: 96,
+  lineHeightPx: 27,
+  charsPerLine: 82,
   spacingScale: 1
 }
 const PROSE_MIN_LINES = 1

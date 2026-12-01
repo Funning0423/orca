@@ -129,6 +129,7 @@ export function BotRow({
               upNextNew > 0 && !offline ? (
                 <BotUpNextCount
                   count={upNextNew}
+                  quiet={line?.kind === 'needYouElsewhere' || status === 'permission'}
                   onReveal={() => {
                     if (openBotHome(bot)) {
                       onOpen()
@@ -147,6 +148,7 @@ export function BotRow({
             botName={bot.name}
             fold={fold}
             working={!offline && status === 'working'}
+            lineAnnouncesAttention={line?.kind === 'needYouElsewhere' || status === 'permission'}
           />
         ) : null
       }
@@ -205,37 +207,35 @@ function BotRowHostIcon({ label }: { label: string }): React.JSX.Element {
 function BotRowFoldToggle({
   botName,
   fold,
-  working
+  working,
+  lineAnnouncesAttention = false
 }: {
   botName: string
   fold: BotRowFold
   /** The bot itself is working: the row's working mark sits here, on the strip. */
   working: boolean
+  /** True when the row's second line already states pending attention, preventing duplicate marks. */
+  lineAnnouncesAttention?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const statusId = useId()
   const { folded, counts } = fold
   const live = folded ? botFoldLiveStatus(counts) : null
-  // One mark: a folded workspace's ask outranks the bot's own work, which outranks the rest.
-  const mark = live === 'permission' ? live : working ? 'working' : live
+  // One mark: avoid repeating a permission glyph when the second line already spells out pending items.
+  const rawMark = live === 'permission' ? live : working ? 'working' : live
+  const mark = rawMark === 'permission' && lineAnnouncesAttention ? null : rawMark
   const label = folded
     ? t('bots.chats.unfold', 'Unfold {{name}}', { name: botName })
     : t('bots.chats.fold', 'Fold {{name}}', { name: botName })
   return (
-    // The row's whole right edge, top to bottom, so it is easy to hit; a folded summary widens it
-    // leftward.
+    // Keep the fold target compact when no live mark sits beside it so long Bot names get more room.
     <button
       type="button"
       className={cn(
         FOLD_TOGGLE_CLASS,
-        // Negative margins cancel the row's padding so the strip spans its full height and right
-        // edge; the row's rounded overflow clips its corners.
-        '-mt-1.25 -mr-1.5 -mb-1.25 min-w-10 gap-0.5 self-stretch rounded-none px-1.5 text-xs tabular-nums',
-        'focus-visible:ring-2 focus-visible:ring-inset',
-        // A narrow row keeps more width for the name and time where a pointer can hover: a compact
-        // strip, still a 24px target, whose size never changes, so hover and focus never move the
-        // row's text. Touch keeps the full strip.
-        'can-hover:pointer-fine:@max-[15rem]/bot-row:min-w-6 can-hover:pointer-fine:@max-[15rem]/bot-row:px-1'
+        '-mt-1.25 -mr-1.5 -mb-1.25 gap-0.5 self-stretch rounded-none text-xs tabular-nums',
+        mark ? 'min-w-9 px-1.5' : 'min-w-6 px-1',
+        'focus-visible:ring-2 focus-visible:ring-inset'
       )}
       aria-label={label}
       aria-describedby={mark === 'working' ? statusId : undefined}
@@ -246,8 +246,6 @@ function BotRowFoldToggle({
       }}
       onKeyDown={(event) => event.stopPropagation()}
     >
-      {/* Folded, only its most urgent live workspace's status: a bare count of every workspace it
-          ever made said nothing at a glance. Folded or not, the bot's own work shows here too. */}
       {mark === 'working' ? (
         <span id={statusId} className="sr-only">
           {getWorktreeStatusLabel(mark)}
@@ -261,10 +259,9 @@ function BotRowFoldToggle({
       <span className="flex size-4 items-center justify-center">
         <ChevronDown
           className={cn(
-            'size-3.5 transition-transform',
-            folded
-              ? '-rotate-90'
-              : "can-hover:opacity-0 group-hover/bot-row:opacity-100 [[class~='group/bot-row']:has(:focus-visible)_&]:opacity-100"
+            'size-3.5 transition-[transform,opacity] duration-150',
+            folded && '-rotate-90',
+            "can-hover:opacity-0 group-hover/bot-row:opacity-100 [[class~='group/bot-row']:has(:focus-visible)_&]:opacity-100"
           )}
         />
       </span>

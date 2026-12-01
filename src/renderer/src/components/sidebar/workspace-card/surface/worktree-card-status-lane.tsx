@@ -26,7 +26,7 @@ export function WorktreeCardStatusLane({
   return (
     <div
       className={cn(
-        'flex shrink-0 justify-center',
+        'flex shrink-0 justify-center empty:hidden',
         card.newCardStyle ? 'mr-1 w-5 items-center' : 'items-start pt-[2px]',
         card.affiliateListMode && 'px-1'
       )}
@@ -46,6 +46,7 @@ export function WorktreeCardStatusLane({
         newCardStyle={card.newCardStyle}
         hasBranchIdentity={Boolean(card.branchIdentityDisplay)}
         reviewStale={reviewStale}
+        hideQuietStatus={Boolean(card.projectLabel)}
       />
     </div>
   )

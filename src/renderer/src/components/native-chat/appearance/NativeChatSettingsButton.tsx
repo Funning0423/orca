@@ -34,12 +34,12 @@ export function NativeChatSettingsButton({
             <Button
               type="button"
               variant="ghost-muted"
-              size="icon-xs"
+              size="icon-sm"
               aria-label={label}
               data-contextual-tour-target={splitTourTarget ? 'chat-pane-split-target' : undefined}
               onClick={(event) => event.stopPropagation()}
             >
-              <MoreHorizontal className="size-3.5" />
+              <MoreHorizontal className="size-[18px]" strokeWidth={1.8} />
             </Button>
           </DropdownMenuTrigger>
         </TooltipTrigger>

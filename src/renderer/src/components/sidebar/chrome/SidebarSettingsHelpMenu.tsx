@@ -47,14 +47,13 @@ export function SidebarSettingsHelpMenu(): React.JSX.Element {
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
-            variant="ghost"
-            size="icon-xs"
+            variant="ghost-muted"
+            size="icon-sm"
             type="button"
             aria-label={t('auto.components.sidebar.SidebarSettingsHelpMenu.a428c25998', 'Settings')}
-            className="text-muted-foreground"
             onClick={openSettingsPage}
           >
-            <Settings className="size-3.5" />
+            <Settings className="size-[18px]" strokeWidth={1.8} />
           </Button>
         </TooltipTrigger>
         <TooltipContent side="top" sideOffset={4} className="flex items-center gap-1.5">
@@ -67,13 +66,12 @@ export function SidebarSettingsHelpMenu(): React.JSX.Element {
         milestones={milestones}
         trigger={
           <Button
-            variant="ghost"
-            size="icon-xs"
+            variant="ghost-muted"
+            size="icon-sm"
             type="button"
             aria-label={t('auto.components.sidebar.SidebarSettingsHelpMenu.2991a0106c', 'Help')}
-            className="text-muted-foreground"
           >
-            <CircleHelp className="size-3.5" />
+            <CircleHelp className="size-[18px]" strokeWidth={1.8} />
           </Button>
         }
       />

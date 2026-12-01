@@ -151,15 +151,15 @@ export const NativeChatSessionActivityButton = memo(function NativeChatSessionAc
             <Button
               type="button"
               variant="ghost-muted-disclosure"
-              size="xs"
+              size="toolbar"
               data-native-chat-session-activity-trigger=""
               aria-label={tooltipLabel}
               disabled={!canOpen}
               onClick={(event) => event.stopPropagation()}
             >
-              <Layers aria-hidden />
+              <Layers className="size-4" strokeWidth={1.8} aria-hidden />
               <span>{buttonLabel}</span>
-              <span className="tabular-nums opacity-70">{activity.totalCallCount}</span>
+              <span className="tabular-nums opacity-75">{activity.totalCallCount}</span>
             </Button>
           </PopoverTrigger>
         </TooltipTrigger>

@@ -74,22 +74,22 @@ export function NativeChatComposerWorkspacePopover({
             <Button
               type="button"
               variant="ghost-muted"
-              size="xs"
+              size="toolbar"
               data-composer-workspace-trigger=""
               aria-label={ariaLabel}
-              className="max-w-36"
+              className="max-w-44"
             >
               {identity ? (
-                <GitBranch className="size-3.5 shrink-0" aria-hidden />
+                <GitBranch className="size-4 shrink-0" strokeWidth={1.8} aria-hidden />
               ) : (
-                <Folder className="size-3.5 shrink-0" aria-hidden />
+                <Folder className="size-4 shrink-0" strokeWidth={1.8} aria-hidden />
               )}
               {compactLabel ? (
                 <span
                   data-composer-label=""
                   className={
                     identity
-                      ? 'min-w-0 truncate font-mono text-2xs'
+                      ? 'min-w-0 truncate font-mono text-xs'
                       : 'min-w-0 truncate text-xs font-normal'
                   }
                 >

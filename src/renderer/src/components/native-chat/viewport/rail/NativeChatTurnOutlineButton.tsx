@@ -72,7 +72,7 @@ export const NativeChatTurnOutlineButton = memo(function NativeChatTurnOutlineBu
             <Button
               type="button"
               variant="ghost-muted"
-              size="icon-xs"
+              size="icon-sm"
               data-native-chat-outline-trigger=""
               aria-label={label}
               aria-keyshortcuts="Alt+ArrowDown"
@@ -91,7 +91,7 @@ export const NativeChatTurnOutlineButton = memo(function NativeChatTurnOutlineBu
                 }
               }}
             >
-              <ListTree className="size-3.5" aria-hidden />
+              <ListTree className="size-[18px]" strokeWidth={1.8} aria-hidden />
             </Button>
           </PopoverTrigger>
         </TooltipTrigger>

@@ -92,7 +92,7 @@ export function NativeChatAssistantMessageRow({
       data-native-chat-message-id={showControls && words.length > 0 ? message.id : undefined}
       data-native-chat-message-tone={isSystem ? 'faint' : undefined}
       className={cn(
-        'group relative max-w-full select-text text-sm leading-relaxed text-chat-foreground',
+        'group relative max-w-full select-text text-sm text-chat-foreground',
         isSystem && 'text-xs text-chat-foreground-faint'
       )}
     >

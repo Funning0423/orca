@@ -24,7 +24,7 @@ export function NativeChatAttachButton({
           onClick={onAttach}
           className="pointer-coarse:size-11"
         >
-          <Plus className="size-4" />
+          <Plus className="size-[18px]" strokeWidth={1.9} />
         </Button>
       </TooltipTrigger>
       <TooltipContent side="top" sideOffset={4}>

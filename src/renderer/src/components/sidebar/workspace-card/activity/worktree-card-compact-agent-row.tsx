@@ -188,7 +188,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
   const timestamp = shortTime ? (
     <span
       className={cn(
-        'shrink-0 text-[10px] tabular-nums',
+        'shrink-0 text-[11px] tabular-nums',
         highlighted ? 'text-foreground/70' : 'text-muted-foreground/60'
       )}
     >
@@ -260,7 +260,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
           />
           {!hideIcon && (
             <span className="inline-flex shrink-0" title={formatAgentTypeLabel(agent.agentType)}>
-              <AgentTypeIcon agentType={agent.agentType} size={13} />
+              <AgentTypeIcon agentType={agent.agentType} size={14} />
             </span>
           )}
           {modelChip ? (
@@ -304,11 +304,11 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
     <div
       draggable={false}
       className={cn(
-        'compact-agent-row agent-disclosure-row group/compact-agent-row min-w-0 cursor-pointer rounded-sm px-1 text-[11px] leading-none',
+        'compact-agent-row agent-disclosure-row group/compact-agent-row min-w-0 cursor-pointer rounded-sm px-1 text-[13px] leading-5',
         'text-muted-foreground worktree-agent-row-hover',
         hasChildDisclosure && 'worktree-agent-lineage-parent-row',
         isLineageChild && 'worktree-agent-lineage-child-row',
-        'flex h-6 items-center gap-1',
+        'flex h-7 items-center gap-1.5',
         highlighted && 'bg-worktree-sidebar-accent',
         sendTargetStatus === 'sending' && 'cursor-progress opacity-75',
         sendTargetStatus === 'disabled' && 'cursor-default opacity-60'

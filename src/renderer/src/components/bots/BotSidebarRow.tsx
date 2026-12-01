@@ -152,7 +152,7 @@ export function BotSidebarRow({
                       displayName={name}
                       showUnreadEmphasis={isUnread}
                       dimReadTitle
-                      className="text-[13px] leading-5"
+                      className="text-[14px] font-medium leading-5"
                       editingClassName="flex-1"
                       onEditingChange={(editing) => {
                         setRenaming(editing)

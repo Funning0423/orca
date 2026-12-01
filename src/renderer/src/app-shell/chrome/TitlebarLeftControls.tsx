@@ -158,7 +158,7 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
                   onClick={() => window.api.ui.popupMenu()}
                   {...keepPaneFocusPressProps}
                 >
-                  <MoreHorizontal size={14} />
+                  <MoreHorizontal size={18} strokeWidth={1.8} />
                 </button>
               </TooltipTrigger>
               <TooltipContent side="bottom" sideOffset={6}>
@@ -203,7 +203,7 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
                 {...keepPaneFocusPressProps}
                 aria-label={t('auto.App.e4b9e7dff7', 'Toggle sidebar')}
               >
-                <SidebarToggleIcon side="left" size={16} />
+                <SidebarToggleIcon side="left" size={18} />
               </button>
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={6}>
@@ -227,7 +227,7 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
                 ref={backButtonRef}
                 aria-label={t('auto.App.064bd07810', 'Go back')}
               >
-                <ArrowLeft size={12} />
+                <ArrowLeft size={16} strokeWidth={1.8} />
               </button>
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={6}>
@@ -245,7 +245,7 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
                 ref={forwardButtonRef}
                 aria-label={t('auto.App.cf9099fe98', 'Go forward')}
               >
-                <ArrowRight size={12} />
+                <ArrowRight size={16} strokeWidth={1.8} />
               </button>
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={6}>

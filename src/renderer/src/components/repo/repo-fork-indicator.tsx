@@ -8,10 +8,12 @@ import { useTranslate } from '@/i18n/use-translate'
 /** Show fork identity only after resolving an upstream, with its owner/repo tooltip. */
 export function RepoForkIndicator({
   upstream,
-  className
+  className,
+  revealOnHover = false
 }: {
   upstream: GitHubRepositoryIdentity | null | undefined
   className?: string
+  revealOnHover?: boolean
 }): React.JSX.Element | null {
   const t = useTranslate()
   if (!upstream) {
@@ -24,7 +26,12 @@ export function RepoForkIndicator({
     <Tooltip>
       <TooltipTrigger asChild>
         <span
-          className={cn('inline-flex shrink-0 items-center text-muted-foreground', className)}
+          className={cn(
+            'inline-flex shrink-0 items-center text-muted-foreground',
+            revealOnHover &&
+              'transition-opacity duration-150 can-hover:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100',
+            className
+          )}
           aria-label={label}
         >
           <GitFork className="size-3" aria-hidden="true" />

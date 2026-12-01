@@ -55,6 +55,8 @@ type WorktreeCardStatusSlotProps = {
   branchIdentityLabel?: string
   /** The review status is the last known one (its WSL host is off). */
   reviewStale?: boolean
+  /** Suppress quiet normal/healthy dots on merged project rows so long project names keep full width. */
+  hideQuietStatus?: boolean
   className?: string
 }
 
@@ -146,6 +148,7 @@ export function WorktreeCardStatusSlot({
   hasBranchIdentity = false,
   branchIdentityLabel,
   reviewStale = false,
+  hideQuietStatus = false,
   className
 }: WorktreeCardStatusSlotProps): React.JSX.Element | null {
   const t = useTranslate()
@@ -258,6 +261,19 @@ export function WorktreeCardStatusSlot({
   const unreadActionEnabled = showUnreadAction && !newCardStyle
 
   if (!showStatus && !unreadActionEnabled) {
+    return null
+  }
+
+  // On merged project rows whose project icon is already shown, omit quiet normal dots when nothing needs attention.
+  if (
+    hideQuietStatus &&
+    !isUnread &&
+    !isSleeping &&
+    !vmState &&
+    prDisplay === null &&
+    !collectionChecks &&
+    QUIET_REVIEW_REPLACEABLE_STATUSES.has(status)
+  ) {
     return null
   }
 

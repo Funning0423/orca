@@ -1035,6 +1035,10 @@
           "workspacesMatch_one": "{{matchCount}} of {{count}} workspace matches",
           "workspacesMatch_other": "{{matchCount}} of {{count}} workspaces match"
         },
+        "WorktreeCard": {
+          "4f964d5e8c": "sparse",
+          "7d517f82e2": "primary"
+        },
         "WorktreeCardPorts": {
           "livePorts_one": "{{count}} live port",
           "livePorts_other": "{{count}} live ports"

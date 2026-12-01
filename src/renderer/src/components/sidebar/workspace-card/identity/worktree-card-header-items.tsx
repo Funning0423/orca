@@ -4,7 +4,6 @@ import { FolderMinus, House, Server, ServerOff, Star, Trash2 } from 'lucide-reac
 import { ProjectPeekPopover } from '@/components/repo/project-peek/ProjectPeekPopover'
 import { RepoMark } from '@/components/repo/RepoMark'
 import { DetachedHeadBadge } from '@/components/source-control/DetachedHeadBadge'
-import { Badge } from '@/components/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -178,19 +177,10 @@ export function WorktreeCardPrimaryBadge(props: IdentityBadgeProps): React.JSX.E
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        {card.newCardStyle ? (
-          renderIdentityIcon(
-            props,
-            t('auto.components.sidebar.WorktreeCard.0d224eff10', 'Primary worktree'),
-            <House className="size-3" aria-hidden="true" />
-          )
-        ) : (
-          <Badge
-            variant="outline"
-            className="h-[16px] px-1.5 text-[10px] font-medium rounded shrink-0 leading-none text-foreground/70 border-foreground/20 bg-foreground/[0.06]"
-          >
-            {t('auto.components.sidebar.WorktreeCard.7d517f82e2', 'primary')}
-          </Badge>
+        {renderIdentityIcon(
+          props,
+          t('auto.components.sidebar.WorktreeCard.7d517f82e2', 'primary'),
+          <House className="size-3.5" aria-hidden="true" />
         )}
       </TooltipTrigger>
       <TooltipContent
@@ -236,19 +226,10 @@ export function WorktreeCardSparseBadge({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        {card.newCardStyle ? (
-          renderIdentityIcon(
-            { card, hasHoverDetails },
-            t('fileExplorer.root.sparseStatus', 'Sparse checkout'),
-            <FolderMinus className="size-3.5" aria-hidden="true" />
-          )
-        ) : (
-          <Badge
-            variant="outline"
-            className="h-[16px] px-1.5 text-[10px] font-medium rounded shrink-0 leading-none text-amber-700 dark:text-amber-300 border-amber-500/30 bg-amber-500/5"
-          >
-            {t('auto.components.sidebar.WorktreeCard.4f964d5e8c', 'sparse')}
-          </Badge>
+        {renderIdentityIcon(
+          { card, hasHoverDetails },
+          t('auto.components.sidebar.WorktreeCard.4f964d5e8c', 'sparse'),
+          <FolderMinus className="size-3.5" aria-hidden="true" />
         )}
       </TooltipTrigger>
       <TooltipContent

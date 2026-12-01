@@ -3,11 +3,11 @@ import type { NativeChatProviderChoices } from './native-chat-providers'
 export type NativeChatAppearanceSettings = {
   /** Absent: the system UI font while the IDE font is the default, else the IDE font. */
   fontFamily?: string
-  /** Chat text size in px, 12–20; absent = 13. Explicit 14 was stored as absent before 13. */
+  /** Chat text size in px, 12–20; absent = 16. */
   fontSize?: number
-  /** Code text size in px, 10–18; absent = 12. */
+  /** Code text size in px, 10–18; absent = 14. */
   codeFontSize?: number
-  /** Transcript and composer width; absent = comfortable (46rem). */
+  /** Transcript and composer width; absent = comfortable (44rem). */
   width?: 'comfortable' | 'wide' | 'full'
   /** Chat contrast, 50–150; absent = 100. */
   contrast?: number
@@ -72,8 +72,8 @@ export function nativeChatShowsCiResultLines(
   return settings?.nativeChatCiResultLines !== false
 }
 
-export const DEFAULT_NATIVE_CHAT_FONT_SIZE = 13
-export const DEFAULT_NATIVE_CHAT_CODE_FONT_SIZE = 12
+export const DEFAULT_NATIVE_CHAT_FONT_SIZE = 16
+export const DEFAULT_NATIVE_CHAT_CODE_FONT_SIZE = 14
 export const DEFAULT_NATIVE_CHAT_CONTRAST = 100
 
 function normalizeSize(value: unknown, min: number, max: number, fallback: number): number {
@@ -100,7 +100,7 @@ export function normalizeNativeChatAppearanceSettings(
     'codeFontSize' in value ? value.codeFontSize : undefined,
     10,
     18,
-    12
+    DEFAULT_NATIVE_CHAT_CODE_FONT_SIZE
   )
   const contrast = normalizeSize('contrast' in value ? value.contrast : undefined, 50, 150, 100)
   const matchTerminalInterface =
