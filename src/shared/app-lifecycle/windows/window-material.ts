@@ -2,17 +2,50 @@
 export type WindowMaterial = 'off' | 'translucent' | 'blur'
 
 const WINDOW_MATERIAL_ARGUMENT_PREFIX = '--orca-window-material='
+export const LIQUID_GLASS_BACKGROUND_ARGUMENT = '--orca-liquid-glass-background'
+export const LIQUID_GLASS_BACKGROUND_CHANNEL = 'window:liquid-glass-background'
 
 export type WindowMaterialSettings = {
   /** Main-window backdrop shown through translucent terminals; creation-time, so changes need a restart. */
   windowMaterial?: WindowMaterial
   /** Legacy switch, read only when `windowMaterial` is unset (see windowMaterialPreference). */
   windowBackgroundBlur?: boolean
+  /** Main window's desktop chrome; separate from the terminal's backdrop and opacity. */
+  liquidGlassBackground?: boolean
   /** Drops modal/backdrop blur and the window material for remote or GPU-less sessions (#20936). */
   reduceVisualEffects?: boolean
 }
 
 type WindowMaterialInputs = WindowMaterialSettings & { terminalBackgroundOpacity?: number }
+
+export function normalizeLiquidGlassBackground(value: unknown): boolean | undefined {
+  return typeof value === 'boolean' ? value : undefined
+}
+
+/** The old inherited blur=false default cannot distinguish a user's choice. An explicit Opaque can. */
+export function liquidGlassBackgroundPreference(settings: WindowMaterialSettings): boolean {
+  return (
+    normalizeLiquidGlassBackground(settings.liquidGlassBackground) ??
+    settings.windowMaterial !== 'off'
+  )
+}
+
+/** An explicitly unblurred legacy window is created transparent, which precludes macOS vibrancy. */
+export function resolveLiquidGlassBackground(
+  settings: WindowMaterialSettings | undefined,
+  platform: NodeJS.Platform,
+  prefersReducedTransparency: boolean,
+  windowMaterial: WindowMaterial
+): boolean {
+  return (
+    platform === 'darwin' &&
+    settings !== undefined &&
+    settings.reduceVisualEffects !== true &&
+    !prefersReducedTransparency &&
+    windowMaterial !== 'translucent' &&
+    liquidGlassBackgroundPreference(settings)
+  )
+}
 
 function isWindowMaterial(value: unknown): value is WindowMaterial {
   return value === 'off' || value === 'translucent' || value === 'blur'

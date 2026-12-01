@@ -71,6 +71,9 @@ export function updateSettings(
     // Every writer (settings, Ghostty import) mirrors the legacy switch an older Orca reads after rollback.
     sanitizedUpdates.windowBackgroundBlur = windowMaterial !== 'off'
   }
+  if (typeof updates.liquidGlassBackground !== 'boolean') {
+    delete sanitizedUpdates.liquidGlassBackground
+  }
   // Normalize at the store boundary so every writer rejects truthy non-booleans.
   if ('minimizeToTrayOnClose' in updates) {
     sanitizedUpdates.minimizeToTrayOnClose = updates.minimizeToTrayOnClose === true

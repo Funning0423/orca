@@ -1,20 +1,80 @@
-import type { BrowserWindow } from 'electron'
-import type { WindowMaterial } from '../../../shared/app-lifecycle/windows/window-material'
-import { MAC_BLUR_VIBRANCY } from './window-material-options'
+import { nativeTheme, type BrowserWindow } from 'electron'
+import {
+  LIQUID_GLASS_BACKGROUND_CHANNEL,
+  resolveLiquidGlassBackground,
+  type WindowMaterial
+} from '../../../shared/app-lifecycle/windows/window-material'
+import type { NativeSettingsProjection } from '../../core-desktop/native-settings-projection'
+import { CLEAR_WINDOW_BACKGROUND, MAC_BLUR_VIBRANCY } from './window-material-options'
 
-const createdMaterials = new WeakMap<BrowserWindow, WindowMaterial>()
+const legacyBlurSuppression = new WeakMap<BrowserWindow, (suppressed: boolean) => void>()
 
-export function rememberWindowMaterial(window: BrowserWindow, material: WindowMaterial): void {
-  createdMaterials.set(window, material)
+export function opaqueWindowBackground(): string {
+  return nativeTheme.shouldUseDarkColors ? '#0a0a0a' : '#ffffff'
 }
 
-/** Drops macOS vibrancy while an opaque theme image covers it (#8482); `transparent` and Windows acrylic stay. */
-export function setWindowMaterialSuppressed(window: BrowserWindow, suppressed: boolean): void {
-  if (
-    process.platform === 'darwin' &&
-    createdMaterials.get(window) === 'blur' &&
-    !window.isDestroyed()
-  ) {
-    window.setVibrancy(suppressed ? null : MAC_BLUR_VIBRANCY)
+export function installMainWindowMaterial(
+  window: BrowserWindow,
+  settingsSource: NativeSettingsProjection | null,
+  legacy: WindowMaterial,
+  initialGlass: boolean
+): void {
+  if (process.platform !== 'darwin') {
+    return
   }
+  let glass = initialGlass
+  let glassOrLegacyBlur = initialGlass || legacy === 'blur'
+  let background =
+    initialGlass || legacy !== 'off' ? CLEAR_WINDOW_BACKGROUND : opaqueWindowBackground()
+  let legacySuppressed = false
+  const publish = (): void => {
+    if (!window.webContents.isDestroyed()) {
+      window.webContents.send(LIQUID_GLASS_BACKGROUND_CHANNEL, glass)
+    }
+  }
+  const sync = (): void => {
+    if (window.isDestroyed()) {
+      return
+    }
+    const settings = settingsSource?.getSettings()
+    const reduced = nativeTheme.prefersReducedTransparency || settings?.reduceVisualEffects === true
+    const nextGlass = resolveLiquidGlassBackground(settings, process.platform, reduced, legacy)
+    const nextBlur = nextGlass || (!reduced && legacy === 'blur' && !legacySuppressed)
+    const nextBackground =
+      nextBlur || (!reduced && legacy !== 'off')
+        ? CLEAR_WINDOW_BACKGROUND
+        : opaqueWindowBackground()
+    if (nextBackground !== background) {
+      window.setBackgroundColor(nextBackground)
+      background = nextBackground
+    }
+    if (nextBlur !== glassOrLegacyBlur) {
+      window.setVibrancy(nextBlur ? MAC_BLUR_VIBRANCY : null)
+      glassOrLegacyBlur = nextBlur
+    }
+    if (nextGlass !== glass) {
+      glass = nextGlass
+      publish()
+    }
+  }
+  if (legacy === 'blur') {
+    legacyBlurSuppression.set(window, (suppressed) => {
+      legacySuppressed = suppressed
+      sync()
+    })
+  }
+  const unsubscribe = settingsSource?.onSettingsChanged(sync)
+  nativeTheme.on('updated', sync)
+  window.on('focus', sync)
+  window.webContents.on('dom-ready', publish)
+  window.once('closed', () => {
+    unsubscribe?.()
+    nativeTheme.removeListener('updated', sync)
+    legacyBlurSuppression.delete(window)
+  })
+}
+
+/** Keep the terminal's legacy background suppression independent of the shell preference. */
+export function setWindowMaterialSuppressed(window: BrowserWindow, suppressed: boolean): void {
+  legacyBlurSuppression.get(window)?.(suppressed)
 }

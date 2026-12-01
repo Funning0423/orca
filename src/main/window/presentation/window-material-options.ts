@@ -6,7 +6,7 @@ type WindowMaterialOptions = Pick<
   'backgroundColor' | 'transparent' | 'vibrancy' | 'visualEffectState' | 'backgroundMaterial'
 >
 
-const CLEAR = '#00000000'
+export const CLEAR_WINDOW_BACKGROUND = '#00000000'
 
 export const MAC_BLUR_VIBRANCY = 'under-window'
 
@@ -23,12 +23,16 @@ export function windowMaterialOptions(
     // Why no `transparent` with vibrancy: it suppresses the effect view and forces full-window alpha compositing (#8482).
     // Why active: the default follows focus and turns into a flat gray fill whenever Orca is unfocused.
     return material === 'blur'
-      ? { backgroundColor: CLEAR, vibrancy: MAC_BLUR_VIBRANCY, visualEffectState: 'active' }
-      : { backgroundColor: CLEAR, transparent: true }
+      ? {
+          backgroundColor: CLEAR_WINDOW_BACKGROUND,
+          vibrancy: MAC_BLUR_VIBRANCY,
+          visualEffectState: 'active'
+        }
+      : { backgroundColor: CLEAR_WINDOW_BACKGROUND, transparent: true }
   }
   if (platform === 'win32') {
-    return { backgroundColor: CLEAR, backgroundMaterial: 'acrylic' }
+    return { backgroundColor: CLEAR_WINDOW_BACKGROUND, backgroundMaterial: 'acrylic' }
   }
   // Linux compositors (KWin, Mutter, Hyprland, picom) blend alpha windows and apply their own blur rules.
-  return { backgroundColor: CLEAR, transparent: true }
+  return { backgroundColor: CLEAR_WINDOW_BACKGROUND, transparent: true }
 }

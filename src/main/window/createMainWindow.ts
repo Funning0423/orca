@@ -9,10 +9,15 @@ import { getBrowserClientHostId } from '../browser/client-hosts/lifecycle/browse
 import { formatBrowserClientHostIdArgument } from '../../shared/browser/client-hosting/browser-client-host-id-argument'
 import {
   formatWindowMaterialArgument,
+  LIQUID_GLASS_BACKGROUND_ARGUMENT,
+  resolveLiquidGlassBackground,
   resolveWindowMaterial
 } from '../../shared/app-lifecycle/windows/window-material'
 import { windowMaterialOptions } from './presentation/window-material-options'
-import { rememberWindowMaterial } from './presentation/window-material-suppression'
+import {
+  installMainWindowMaterial,
+  opaqueWindowBackground
+} from './presentation/window-material-suppression'
 import { markSystemSessionEnding } from '../crash-reporting/process-exits/expected-teardown-state'
 import { recordDurableCrashBreadcrumb } from '../crash-reporting/breadcrumbs/durable-crash-breadcrumb'
 import { clearTrustedUIRendererWebContentsId, setTrustedUIRendererWebContentsId } from '../ipc/ui'
@@ -121,6 +126,12 @@ export function createMainWindow(
     { platform: process.platform, osRelease: release() },
     nativeTheme.prefersReducedTransparency
   )
+  const liquidGlass = resolveLiquidGlassBackground(
+    settings,
+    process.platform,
+    nativeTheme.prefersReducedTransparency,
+    windowMaterial
+  )
 
   const pumpHiddenFrames = shouldPumpHiddenWindowFrames(process.env, process.platform)
   const mainWindow = new BrowserWindow({
@@ -136,10 +147,14 @@ export function createMainWindow(
     // Save menu-bar space on Windows/Linux; Alt reveals it and macOS uses the system menu.
     autoHideMenuBar: true,
     ...windowMaterialOptions(
-      windowMaterial,
+      liquidGlass ? 'blur' : windowMaterial,
       process.platform,
-      nativeTheme.shouldUseDarkColors ? '#0a0a0a' : '#ffffff'
+      opaqueWindowBackground()
     ),
+    // Electron holds this setting for effect views added after a live toggle.
+    ...(process.platform === 'darwin' && windowMaterial !== 'translucent'
+      ? { visualEffectState: 'active' }
+      : {}),
     // Keep macOS traffic lights inset; hide Windows native chrome to avoid duplicate titlebars.
     titleBarStyle:
       process.platform === 'darwin'
@@ -167,12 +182,13 @@ export function createMainWindow(
       additionalArguments: [
         formatBrowserClientHostIdArgument(getBrowserClientHostId()),
         ...(windowMaterial === 'off' ? [] : [formatWindowMaterialArgument(windowMaterial)]),
+        ...(liquidGlass ? [LIQUID_GLASS_BACKGROUND_ARGUMENT] : []),
         ...(pumpHiddenFrames ? [formatHiddenWindowFramePumpArgument()] : []),
         ...wslHostsWindowArguments()
       ]
     }
   })
-  rememberWindowMaterial(mainWindow, windowMaterial)
+  installMainWindowMaterial(mainWindow, nativeSettings, windowMaterial, liquidGlass)
   mainWindow.setMaxListeners(WEB_CONTENTS_MAX_LISTENERS_PER_EVENT)
   mainWindow.webContents.setMaxListeners(WEB_CONTENTS_MAX_LISTENERS_PER_EVENT)
   const rendererWebContentsId = mainWindow.webContents.id

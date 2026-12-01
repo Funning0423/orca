@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { HIDDEN_WINDOW_FRAME_PUMP_STOP_CHANNEL } from '../shared/app-lifecycle/windows/hidden-window-frame-pump'
 import { installHiddenWindowFramePump } from './renderer/hidden-window-frame-pump'
+import { installLiquidGlassBackground } from './renderer/liquid-glass-background'
 import type { PreloadApi } from './api-types'
 import { installBrowserFindListener } from './renderer/renderer-runtime'
 import { appApi } from './api/app-bridge'
@@ -227,6 +228,7 @@ if (process.contextIsolated) {
   window.api = api
 }
 
+installLiquidGlassBackground(process.argv)
 installHiddenWindowFramePump(
   process.argv,
   (stop) => ipcRenderer.once(HIDDEN_WINDOW_FRAME_PUMP_STOP_CHANNEL, stop),
