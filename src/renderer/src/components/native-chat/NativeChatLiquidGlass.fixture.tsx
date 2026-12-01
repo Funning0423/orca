@@ -1,4 +1,4 @@
-import { createActiveWindowFixture } from './native-chat-active-window-fixture-factory'
+import { createActiveWindowFixture } from './native-chat-active-window-factory.test-fixture'
 
 const GLASS_DRAFT = '核对无边框双区层次：左侧通透液态玻璃，右侧保持较高不透明度以便专注阅读。'
 

@@ -7,10 +7,7 @@ import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 
 const getLiquidGlassBackgroundEntryCatalog = createLocalizedCatalog((): SettingsSearchEntry[] => [
   {
-    title: translate(
-      'settings.appearance.liquidGlassBackground.title',
-      'Liquid Glass background'
-    ),
+    title: translate('settings.appearance.liquidGlassBackground.title', 'Liquid Glass background'),
     description: translate(
       'settings.appearance.liquidGlassBackground.description',
       'Use a translucent glass sidebar and calmer reading canvas over the desktop. Turn off for solid two-zone surfaces.'

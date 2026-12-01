@@ -1,4 +1,4 @@
-import { createActiveWindowFixture } from './native-chat-active-window-fixture-factory'
+import { createActiveWindowFixture } from './native-chat-active-window-factory.test-fixture'
 
 export const botHome = createActiveWindowFixture('botHome', {
   draft: '请继续核对侧栏长名称留白与中文长段阅读节奏。'

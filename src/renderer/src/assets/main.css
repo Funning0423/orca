@@ -4800,25 +4800,71 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
 /* One continuous high-translucency glass column from the left titlebar through the sidebar prevents double seams. */
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   [data-app-left-column][data-sidebar-open] {
-  background-color: color-mix(in srgb, var(--worktree-sidebar) 30%, transparent);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  --worktree-sidebar-accent: rgb(255 255 255 / 0.56);
+  background-color: color-mix(in srgb, var(--worktree-sidebar) 40%, transparent);
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  --worktree-sidebar-accent: rgb(255 255 255 / 0.58);
+  --muted-foreground: rgb(15 17 22 / 0.72);
 }
 
 :root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
     [data-theme-background]
   )
   [data-app-left-column][data-sidebar-open] {
-  background-color: color-mix(in srgb, var(--worktree-sidebar) 34%, transparent);
-  backdrop-filter: blur(28px) saturate(175%);
-  -webkit-backdrop-filter: blur(28px) saturate(175%);
-  --worktree-sidebar-accent: rgb(255 255 255 / 0.13);
+  background-color: color-mix(in srgb, var(--worktree-sidebar) 44%, transparent);
+  backdrop-filter: blur(30px) saturate(175%);
+  -webkit-backdrop-filter: blur(30px) saturate(175%);
+  --worktree-sidebar-accent: rgb(255 255 255 / 0.14);
+  --muted-foreground: rgb(255 255 255 / 0.76);
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   [data-app-left-column][data-sidebar-open]
-  :is(.titlebar-left:not(.titlebar-left-floating), [data-app-rail-nav], [data-sidebar-content-shell]) {
+  [data-worktree-sleeping-dim] {
+  color: color-mix(in oklab, var(--worktree-sidebar-foreground) 78%, transparent);
+  --foreground: color-mix(in oklab, var(--worktree-sidebar-foreground) 78%, transparent);
+  --muted-foreground: color-mix(in oklab, var(--worktree-sidebar-foreground) 64%, transparent);
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-app-left-column][data-sidebar-open]
+  [data-sidebar-search-trigger] {
+  background-color: rgb(255 255 255 / 0.34);
+  color: rgb(15 17 22 / 0.74);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.62);
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-app-left-column][data-sidebar-open]
+  [data-sidebar-search-trigger]:hover {
+  background-color: rgb(255 255 255 / 0.48);
+}
+
+:root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
+    [data-theme-background]
+  )
+  [data-app-left-column][data-sidebar-open]
+  [data-sidebar-search-trigger] {
+  background-color: rgb(255 255 255 / 0.09);
+  color: rgb(255 255 255 / 0.76);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14);
+}
+
+:root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
+    [data-theme-background]
+  )
+  [data-app-left-column][data-sidebar-open]
+  [data-sidebar-search-trigger]:hover {
+  background-color: rgb(255 255 255 / 0.14);
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-app-left-column][data-sidebar-open]
+  :is(
+    .titlebar-left:not(.titlebar-left-floating),
+    [data-app-rail-nav],
+    [data-sidebar-content-shell]
+  ) {
   background-color: transparent;
 }
 
@@ -4859,7 +4905,7 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
 /* Right reading stage: single continuous calmer glass veil across top strip and chat canvas for CJK legibility. */
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   .group\/tab-group:not([data-split-group]):has([data-native-chat-root]) {
-  background-color: color-mix(in srgb, var(--chat-canvas, var(--background)) 84%, transparent);
+  background-color: color-mix(in srgb, var(--chat-canvas, var(--background)) 87%, transparent);
   backdrop-filter: blur(24px) saturate(135%);
   -webkit-backdrop-filter: blur(24px) saturate(135%);
 }
