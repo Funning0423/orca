@@ -233,21 +233,39 @@ export function SidebarBotsSection({
           collapsed ? null : (
             <>
               {hasEntries ? (
-                <BotSidebarSearchButton
-                  open={searchOpen}
-                  buttonRef={search.buttonRef}
-                  onToggle={search.toggleOpen}
-                />
+                <div
+                  className={cn(
+                    'flex shrink-0 items-center gap-0.5 transition-opacity duration-150',
+                    searchOpen
+                      ? 'opacity-100'
+                      : 'opacity-0 group-hover/sidebar-header:opacity-100 group-focus-within/sidebar-header:opacity-100 has-[[aria-expanded="true"]]:opacity-100'
+                  )}
+                >
+                  <BotSidebarSearchButton
+                    open={searchOpen}
+                    buttonRef={search.buttonRef}
+                    onToggle={search.toggleOpen}
+                  />
+                  <BotSidebarOptionsMenu />
+                </div>
               ) : null}
-              {hasEntries ? <BotSidebarOptionsMenu /> : null}
-              <BotSidebarNewMenu
-                open={newMenuOpen}
-                onOpenChange={setNewMenuOpen}
-                canCreateGroup={bots.length >= 2}
-                onNewBot={openNewBot}
-                onImport={() => setImportOpen(true)}
-                onNewGroup={() => setEditingGroup('new')}
-              />
+              <div
+                className={cn(
+                  'inline-flex shrink-0 transition-opacity duration-150',
+                  newMenuOpen
+                    ? 'opacity-100'
+                    : 'opacity-55 group-hover/sidebar-header:opacity-100 group-focus-within/sidebar-header:opacity-100'
+                )}
+              >
+                <BotSidebarNewMenu
+                  open={newMenuOpen}
+                  onOpenChange={setNewMenuOpen}
+                  canCreateGroup={bots.length >= 2}
+                  onNewBot={openNewBot}
+                  onImport={() => setImportOpen(true)}
+                  onNewGroup={() => setEditingGroup('new')}
+                />
+              </div>
             </>
           )
         }

@@ -114,31 +114,41 @@ export function SidebarHeaderActions({
   )
 
   return (
-    <div className="flex shrink-0 items-center gap-1" data-sidebar-header-actions="">
+    <div className="flex shrink-0 items-center gap-0.5" data-sidebar-header-actions="">
       <div
-        ref={activityOptionsTarget}
-        // The inbox adds Mark all read beside its options, so its slot grows with them.
         className={
           inboxShowing
-            ? 'flex h-6 shrink-0 items-center gap-1'
-            : 'flex size-6 shrink-0 items-center'
+            ? 'flex shrink-0 items-center gap-1'
+            : 'flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity duration-150 group-hover/sidebar-header:opacity-100 group-focus-within/sidebar-header:opacity-100 has-[[aria-expanded="true"]]:opacity-100 has-[[data-active-filter]]:opacity-100'
         }
       >
-        {agentsViewActive ? null : (
-          <SidebarWorkspaceOptionsMenu
-            preserveWorkspaceBoardOpen
-            onMenuOpenChange={(open) => updateMenuOpen('options', open)}
-          />
-        )}
-      </div>
-      {inboxShowing ? null : (
-        <>
+        <div
+          ref={activityOptionsTarget}
+          // The inbox adds Mark all read beside its options, so its slot grows with them.
+          className={
+            inboxShowing
+              ? 'flex h-6 shrink-0 items-center gap-1'
+              : 'flex size-6 shrink-0 items-center'
+          }
+        >
+          {agentsViewActive ? null : (
+            <SidebarWorkspaceOptionsMenu
+              preserveWorkspaceBoardOpen
+              onMenuOpenChange={(open) => updateMenuOpen('options', open)}
+            />
+          )}
+        </div>
+        {inboxShowing ? null : (
           <AddProjectButton
             preserveWorkspaceBoardOpen
             onMenuOpenChange={(open) => updateMenuOpen('addProject', open)}
           />
+        )}
+      </div>
+      {inboxShowing ? null : (
+        <div className="inline-flex shrink-0 opacity-55 transition-opacity duration-150 group-hover/sidebar-header:opacity-100 group-focus-within/sidebar-header:opacity-100">
           <NewWorkspaceButton preserveWorkspaceBoardOpen />
-        </>
+        </div>
       )}
     </div>
   )

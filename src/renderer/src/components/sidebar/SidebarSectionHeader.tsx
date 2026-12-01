@@ -104,7 +104,7 @@ export function SidebarSectionHeader({
         <span
           // Truncate localized titles because fixed-width actions cannot shrink inside the short header row.
           className={cn(
-            'min-w-0 truncate select-none pr-0.5 text-xs font-semibold text-muted-foreground/80',
+            'min-w-0 truncate select-none pr-0.5 text-xs font-medium text-muted-foreground/75',
             showChevron ? 'pl-0' : 'pl-2',
             fold && 'pointer-events-none'
           )}
@@ -115,7 +115,7 @@ export function SidebarSectionHeader({
         {titleAccessory}
         {summary}
       </div>
-      {actions == null ? null : <div className="flex shrink-0 items-center gap-1">{actions}</div>}
+      {actions == null ? null : <div className="flex shrink-0 items-center gap-0.5">{actions}</div>}
     </div>
   )
 }

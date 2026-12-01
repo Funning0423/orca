@@ -46,7 +46,7 @@ import { useNativeChatTranscriptScroll } from './viewport/scroll/use-native-chat
 import { useNativeChatOlderHistoryAutoload } from './viewport/history/use-native-chat-older-history-autoload'
 import { NativeChatOlderHistoryRow } from './viewport/history/NativeChatOlderHistoryRow'
 import { useNativeChatMessageRail } from './viewport/rail/use-native-chat-message-rail'
-import { NativeChatMessageRail } from './viewport/rail/NativeChatMessageRail'
+import { NativeChatTurnOutlineButton } from './viewport/rail/NativeChatTurnOutlineButton'
 import type { NativeChatRailOutlineEntry } from './viewport/rail/native-chat-message-rail-items'
 import {
   useNativeChatNavigation,
@@ -316,7 +316,6 @@ export function NativeChatMessageList({
     scrollToBottom
   })
   const { beginNavigation, jumpToLatest } = navigation
-  const railRef = useRef<HTMLDivElement | null>(null)
   const onReaderScroll = useCallback(() => {
     beginNavigation()
     recordReaderScroll()
@@ -372,14 +371,10 @@ export function NativeChatMessageList({
             memoryKey={transcriptKey}
             overlays={
               <>
-                <NativeChatMessageRail
+                <NativeChatTurnOutlineButton
                   key={session.transcriptIdentity ?? session.sessionId}
                   rail={rail}
-                  railRef={railRef}
-                  scrollRef={scrollRef}
                   onSelect={navigation.selectRailItem}
-                  onReaderScroll={readerInput.railWheel}
-                  pendingId={navigation.pendingRailId}
                   listEnabled={isVisible}
                 />
                 <NativeChatNewRowsAnnouncement marked={newRows.marker !== undefined} />
@@ -392,7 +387,7 @@ export function NativeChatMessageList({
                 loadingEarlier={loadingEarlier}
               />
             ) : null}
-            <div className={nativeChatTranscriptOuterClass(rail.visible, scope.inSheet)}>
+            <div className={nativeChatTranscriptOuterClass(false, scope.inSheet)}>
               <NativeChatTranscriptColumn ref={measureContent}>
                 {collaborationHeader}
                 {scope.lead}

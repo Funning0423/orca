@@ -1,4 +1,4 @@
-import { Activity, Blocks, GitCommitHorizontal, Plug, Server } from 'lucide-react'
+import { Activity, Blocks, GitCommitHorizontal, PanelBottomClose, Plug, Server } from 'lucide-react'
 import React from 'react'
 import {
   DropdownMenu,
@@ -19,6 +19,7 @@ import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { ClaudeIcon, MiniMaxIcon, OpenAIIcon, OpenCodeGoIcon } from '../accounts/provider-icons'
 import { useTranslate } from '@/i18n/use-translate'
 import { isStatusBarItemAvailable } from './status-bar-agent-gating'
+import { setStatusBarDocked } from '../status-bar-dock-mode'
 import type { StatusBarController } from './use-status-bar-controller'
 
 export function StatusBarVisibilityMenu({
@@ -213,6 +214,11 @@ export function StatusBarVisibilityMenu({
             </DropdownMenuItem>
           </>
         ) : null}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => setStatusBarDocked(false)}>
+          <PanelBottomClose className="size-3.5" />
+          {t('statusBar.foldIntoSidebar', 'Fold into sidebar')}
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )

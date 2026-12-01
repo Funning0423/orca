@@ -7,6 +7,7 @@ import { cn } from '@/lib/class-names'
 import { NativeChatComposerMenus } from '../pickers/NativeChatComposerMenus'
 import { NativeChatComposerActions } from '../controls/NativeChatComposerActions'
 import { NativeChatComposerNotices } from '../controls/NativeChatComposerNotices'
+import { NativeChatComposerWorkspacePopover } from '../controls/NativeChatComposerWorkspacePopover'
 import { NativeChatImageAttachmentPreview } from '../../attachments/chips/NativeChatImageAttachmentPreview'
 
 import { useNativeChatComposerDraftUnsaved } from '../../drafts/use-native-chat-draft-unsaved'
@@ -79,6 +80,8 @@ export function NativeChatComposerField({
   goalMode,
   agent,
   launchPrompt,
+  workspaceContext,
+  workspaceControl,
   workspaceFooter,
   sideChat
 }: NativeChatComposerFieldProps): React.JSX.Element {
@@ -193,9 +196,12 @@ export function NativeChatComposerField({
   return (
     <div
       data-composer-field={launch ? undefined : ''}
-      className={cn(!launch && '@container/composer-field shrink-0', docked && 'bg-chat-pane')}
+      className={cn(
+        !launch && '@container/composer-field shrink-0',
+        docked && 'native-chat-composer-dock-shell'
+      )}
     >
-      <div className={docked ? 'native-chat-composer-gutter pt-2 pb-4' : undefined}>
+      <div className={docked ? 'native-chat-composer-gutter pt-2 pb-4 sm:pb-5' : undefined}>
         <div
           className={cn('relative w-full', docked && 'mx-auto max-w-(--chat-content-max-width)')}
         >
@@ -229,9 +235,13 @@ export function NativeChatComposerField({
             data-native-chat-dock-pinned={launch ? undefined : ''}
             className={cn(
               // Use a constant container border so focus changes cannot flash it.
-              'group/composer border p-1.5 shadow-xs',
+              'group/composer border',
               // Inside the queue card, no rounder than the card around it.
-              editSession ? 'rounded-lg' : 'rounded-xl',
+              editSession
+                ? 'rounded-lg p-1.5 shadow-xs'
+                : launch
+                  ? 'rounded-xl p-1.5 shadow-xs'
+                  : 'native-chat-composer-floating rounded-[22px] px-2.5 pt-2 pb-1.5',
               !launch && 'native-chat-composer-card',
               launch
                 ? 'border-foreground/10 bg-background dark:bg-foreground/[0.04]'
@@ -348,6 +358,15 @@ export function NativeChatComposerField({
                 focusComposer={focusComposer}
                 onExitGoalMode={goalMode?.active ? exitGoalMode : undefined}
                 launchPrompt={launch}
+                workspaceControl={
+                  workspaceControl ??
+                  (workspaceContext ? (
+                    <NativeChatComposerWorkspacePopover
+                      {...workspaceContext}
+                      focusComposer={focusComposer}
+                    />
+                  ) : undefined)
+                }
                 {...(agent ? { agent } : {})}
               />
             </div>

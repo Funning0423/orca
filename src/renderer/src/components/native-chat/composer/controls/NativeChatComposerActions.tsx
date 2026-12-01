@@ -67,6 +67,8 @@ export type NativeChatComposerActionsProps = {
   agent?: string
   /** A launch prompt: Attach and dictation are its only controls; launching is the panel's. */
   launchPrompt?: boolean
+  /** Compact trigger opening the relocated workspace/branch context popover. */
+  workspaceControl?: React.ReactNode
 }
 
 // Memoized: typing re-renders the composer per keystroke, and these controls rarely change with it.
@@ -98,7 +100,8 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   contextUsage,
   focusComposer,
   agent,
-  launchPrompt = false
+  launchPrompt = false,
+  workspaceControl
 }: NativeChatComposerActionsProps): React.JSX.Element {
   const t = useTranslate()
   useUiLanguageRevision()
@@ -209,6 +212,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
         />
       )
     },
+    ...(workspaceControl ? [{ id: 'workspace', priority: 3, content: workspaceControl }] : []),
     ...(mode
       ? [
           {

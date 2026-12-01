@@ -25,12 +25,15 @@ export function NativeChatComposerWorkspace({
   terminalTabId,
   structuredTransport,
   pendingCreationId,
-  isWorking = false
+  isWorking = false,
+  layout = 'strip'
 }: {
   terminalTabId: string
   pendingCreationId?: string
   structuredTransport?: NativeChatComposerWorkspaceTarget
   isWorking?: boolean
+  /** Vertical panel inside the workspace popover vs. legacy horizontal strip. */
+  layout?: 'strip' | 'panel'
 }): React.JSX.Element {
   const t = useTranslate()
   const { worktreeId, runtimeEnvironmentId } = structuredTransport ?? {}
@@ -122,6 +125,85 @@ export function NativeChatComposerWorkspace({
         </TooltipContent>
       </Tooltip>
     ) : null
+
+  if (layout === 'panel') {
+    return (
+      <div className="flex flex-col gap-2.5 text-xs text-muted-foreground">
+        <div className="text-2xs font-medium tracking-wide uppercase text-muted-foreground">
+          {t('components.native-chat.composerWorkspace.contextLabel', 'Workspace context')}
+        </div>
+        {hostId ? (
+          <div className="flex min-w-0 items-center gap-2 text-popover-foreground">
+            <Server className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+            {hostId === 'local' ? (
+              <LocalMachineName name={machine ?? ''} />
+            ) : (
+              <span className="min-w-0 truncate text-xs" title={machine}>
+                {machine}
+              </span>
+            )}
+          </div>
+        ) : null}
+        {checkout ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                className="w-full justify-start"
+                aria-label={t(
+                  'components.native-chat.composerWorkspace.copyIdentity',
+                  'Copy {{value0}}',
+                  { value0: checkout }
+                )}
+                onClick={() => void copyValue(checkout)}
+              >
+                <Folder className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                <span className="min-w-0 flex-1 truncate text-xs">{checkout}</span>
+                {kindLabel ? (
+                  <span className="shrink-0 text-2xs font-normal text-muted-foreground">
+                    {kindLabel}
+                  </span>
+                ) : null}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="top" sideOffset={4}>
+              {path}
+            </TooltipContent>
+          </Tooltip>
+        ) : null}
+        {identity ? (
+          <div className="flex min-w-0 items-center">
+            {identity.kind === 'branch' &&
+            rowWorktreeId &&
+            repoId &&
+            hostId &&
+            path &&
+            parseExecutionHostId(hostId)?.kind !== 'ssh' ? (
+              <NativeChatComposerBranchPicker
+                worktreeId={rowWorktreeId}
+                worktreePath={path}
+                hostId={hostId}
+                repoId={repoId}
+                branch={identity.branchName}
+                turnActive={isWorking}
+                textClassName={FOOTER_TEXT}
+                onCopyBranch={() => void copyValue(identity.branchName)}
+                fallback={copyIdentityButton}
+              />
+            ) : (
+              copyIdentityButton
+            )}
+          </div>
+        ) : null}
+        <div className="flex flex-wrap items-center gap-2 empty:hidden">
+          <NativeChatSlackMirrorItem />
+          <NativeChatAntigravityAuthChip textClassName={FOOTER_TEXT} />
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="@container mt-1 flex h-5.5 shrink-0 min-w-0 items-center gap-1.5 px-3 text-2xs text-chat-foreground-faint">

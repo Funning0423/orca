@@ -34,6 +34,9 @@ export function useAppChromeLayout() {
   const isFullScreen = useAppStore((s) => s.isFullScreen)
   const settings = useAppStore((s) => s.settings)
   const appRailVisible = useAppStore(selectAppRailVisible)
+  // Fold the far-left vertical rail into the quiet single-column sidebar while Chat/Workspaces is open.
+  const appRailFoldedIntoSidebar =
+    appRailVisible && sidebarOpen && !listHiddenByRailPage && activeView === 'terminal'
   const activePendingCreationId = useAppStore((s) => s.activePendingCreationId)
   // Booleans only: App owns this hook, and raw active ids would re-render the whole app on every workspace switch.
   const { hasActiveWorktree, hasTabBar, activeTabCanExpand, effectiveActiveTabExpanded } =
@@ -122,11 +125,13 @@ export function useAppChromeLayout() {
     activeView,
     activePendingCreationId,
     activeTabCanExpand,
+    appRailFoldedIntoSidebar,
     appRailVisible,
     // Tab strips start right of the rail, so they only reserve the header's overhang past it.
-    collapsedSidebarHeaderWidth: appRailVisible
-      ? Math.max(0, collapsedSidebarHeaderWidth - APP_RAIL_WIDTH)
-      : collapsedSidebarHeaderWidth,
+    collapsedSidebarHeaderWidth:
+      appRailVisible && !appRailFoldedIntoSidebar
+        ? Math.max(0, collapsedSidebarHeaderWidth - APP_RAIL_WIDTH)
+        : collapsedSidebarHeaderWidth,
     creationLayoutActive,
     hasActiveWorktree,
     isFullScreen,

@@ -10,9 +10,10 @@
   max-width: calc(100% - 10rem);
   height: 32px;
   padding: 0 12px 0 4px;
-  border: 0;
+  border: 1px solid color-mix(in srgb, var(--popover-foreground) 8%, transparent);
   border-radius: 9999px;
-  background: var(--notice-surface);
+  background: color-mix(in srgb, var(--notice-surface) 82%, transparent);
+  backdrop-filter: blur(12px);
   color: var(--popover-foreground);
   box-shadow: var(--bot-home-banner-shadow);
   font-family: var(--font-sans);
@@ -26,6 +27,24 @@
 [data-bot-home-banner]:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+
+:root[data-reduce-effects] [data-bot-home-banner] {
+  background: var(--notice-surface);
+  backdrop-filter: none;
+}
+
+@media (prefers-contrast: more) {
+  [data-bot-home-banner] {
+    background: var(--notice-surface);
+    border-color: color-mix(in srgb, var(--popover-foreground) 40%, transparent);
+  }
+}
+
+@media (forced-colors: active) {
+  [data-bot-home-banner] {
+    border: 1px solid ButtonBorder;
+  }
 }
 
 [data-bot-home-banner-name] {

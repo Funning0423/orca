@@ -32,6 +32,7 @@ export function NativeChatRailMessagePanel({
   activeId,
   mode,
   focusRequest,
+  embedded = false,
   onPick,
   onEscape,
   onPromote,
@@ -48,6 +49,8 @@ export function NativeChatRailMessagePanel({
   activeId: string | null
   mode: NativeChatRailListMode
   focusRequest: number
+  /** Mounted inside a popover instead of floating beside the edge tick rail. */
+  embedded?: boolean
   onPick: (id: string) => void
   onEscape: () => void
   onPromote: () => void
@@ -219,8 +222,12 @@ export function NativeChatRailMessagePanel({
         onEscape()
       }}
       className={cn(
-        MENU_SURFACE_CLASS,
-        'absolute top-1/2 right-[44px] z-20 flex max-h-[60%] w-[300px] -translate-y-1/2 flex-col rounded-[10px] p-0'
+        embedded
+          ? 'flex max-h-[360px] w-full flex-col p-0'
+          : [
+              MENU_SURFACE_CLASS,
+              'absolute top-1/2 right-[44px] z-20 flex max-h-[60%] w-[300px] -translate-y-1/2 flex-col rounded-[10px] p-0'
+            ]
       )}
     >
       <div className="relative m-2 mb-0 flex shrink-0 items-center gap-2">

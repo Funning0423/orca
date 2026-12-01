@@ -22709,6 +22709,7 @@
       },
       "settings": "Chat settings",
       "composerWorkspace": {
+        "contextLabel": "Workspace context",
         "copyFailed": "Failed to copy",
         "copyIdentity": "Copy {{value0}}",
         "detachedCommit": "Commit {{head}} (not a branch)",
@@ -31621,6 +31622,8 @@
     "toDo": "To do"
   },
   "statusBar": {
+    "dockBottomBar": "Dock bottom bar",
+    "foldIntoSidebar": "Fold into sidebar",
     "attention": {
       "agents": "Agents",
       "updates": "Updates",

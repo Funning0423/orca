@@ -119,17 +119,20 @@ const SidebarHeader = React.memo(function SidebarHeader({
             >
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <span className="inline-flex shrink-0">
+                  <span
+                    className={cn(
+                      'inline-flex shrink-0 transition-opacity duration-150',
+                      agentsViewActive
+                        ? 'opacity-100'
+                        : 'opacity-0 group-hover/sidebar-header:opacity-100 group-focus-within/sidebar-header:opacity-100 has-[span:not(:empty)]:opacity-100'
+                    )}
+                  >
                     <PopoverAnchor asChild>
                       <Button
                         type="button"
                         variant="ghost-muted"
                         size="icon-xs"
-                        className={cn(
-                          'relative',
-                          agentsViewActive &&
-                            'bg-foreground/10 text-foreground hover:bg-foreground/15 dark:hover:bg-foreground/15'
-                        )}
+                        className="relative"
                         aria-label={activityLabel}
                         aria-pressed={agentsViewActive}
                         aria-describedby={activityBadgeId}

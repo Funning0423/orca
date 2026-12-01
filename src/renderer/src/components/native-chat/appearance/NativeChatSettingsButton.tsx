@@ -1,4 +1,4 @@
-import { Settings } from 'lucide-react'
+import { MoreHorizontal } from 'lucide-react'
 import { useAppStore } from '../../../store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../ui/button'
@@ -33,13 +33,13 @@ export function NativeChatSettingsButton({
           <DropdownMenuTrigger asChild>
             <Button
               type="button"
-              variant="pane-title"
+              variant="ghost-muted"
               size="icon-xs"
               aria-label={label}
               data-contextual-tour-target={splitTourTarget ? 'chat-pane-split-target' : undefined}
               onClick={(event) => event.stopPropagation()}
             >
-              <Settings className="size-3" />
+              <MoreHorizontal className="size-3.5" />
             </Button>
           </DropdownMenuTrigger>
         </TooltipTrigger>

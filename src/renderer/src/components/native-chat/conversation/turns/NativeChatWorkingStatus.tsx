@@ -97,8 +97,8 @@ export function NativeChatWorkingStatus({
   ) : null
   // `tabular-nums`: the live clock reflows its own label every second otherwise.
   const className = cn(
-    'flex min-h-8 items-center gap-1 text-sm text-chat-foreground-faint tabular-nums',
-    !actions && (compactionBelow ? '-mb-2' : 'border-b border-border')
+    'flex min-h-8 items-center gap-1.5 text-sm text-chat-foreground-faint tabular-nums',
+    !actions && compactionBelow && '-mb-2'
   )
   const caret =
     workedSeconds != null && onToggleExpanded ? (
@@ -127,7 +127,7 @@ export function NativeChatWorkingStatus({
         data-native-chat-turn-status="settled"
         className={cn(
           className,
-          'w-full text-left hover:text-chat-foreground-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring'
+          'w-fit max-w-full rounded-lg px-1.5 -mx-1.5 py-0.5 text-left transition-colors hover:bg-chat-foreground/5 hover:text-chat-foreground-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring'
         )}
         aria-label={bot ? `${bot.name}, ${label}, ${detailsLabel}` : detailsLabel}
         aria-expanded={expanded}
@@ -158,12 +158,7 @@ export function NativeChatWorkingStatus({
       </div>
     )
   return actions ? (
-    <div
-      className={cn(
-        'flex min-h-8 items-center gap-2',
-        compactionBelow ? '-mb-2' : 'border-b border-border'
-      )}
-    >
+    <div className={cn('flex min-h-8 items-center gap-2', compactionBelow && '-mb-2')}>
       <div className="min-w-0 flex-1">{line}</div>
       {actions}
     </div>

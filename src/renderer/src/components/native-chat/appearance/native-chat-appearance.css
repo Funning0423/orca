@@ -115,8 +115,120 @@
   padding-inline: clamp(
     0px,
     calc((100cqi - var(--composer-atomic-width) - 2px) / 4),
-    calc(var(--spacing) * 1.5)
+    calc(var(--spacing) * 2.5)
   );
+}
+
+/* Subtle atmospheric stage depth on the right chat canvas; left sidebar stays flat and blended. */
+[data-native-chat-root].native-chat-appearance {
+  background-image: radial-gradient(
+    76% 42% at 50% 0%,
+    color-mix(in srgb, var(--chat-source-foreground) 2.2%, transparent),
+    transparent
+  );
+}
+
+.native-chat-composer-dock-shell {
+  background: linear-gradient(to top, var(--chat-pane) 76%, transparent);
+}
+
+/* Tactile floating glass composer surface derived from chat tokens so light, dark, and plugin themes stay legible. */
+.native-chat-composer-floating {
+  background: color-mix(in srgb, var(--chat-composer-surface) 84%, transparent);
+  border-color: color-mix(in srgb, var(--chat-source-foreground) 11%, transparent);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    0 12px 32px -14px rgb(0 0 0 / 0.13),
+    0 2px 8px -2px rgb(0 0 0 / 0.05),
+    inset 0 1px 0 color-mix(in srgb, var(--chat-canvas) 82%, white);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.native-chat-composer-floating:focus-within {
+  border-color: color-mix(in srgb, var(--chat-source-foreground) 19%, transparent);
+  box-shadow:
+    0 14px 36px -14px rgb(0 0 0 / 0.16),
+    0 3px 10px -2px rgb(0 0 0 / 0.06),
+    inset 0 1px 0 color-mix(in srgb, var(--chat-canvas) 86%, white);
+}
+
+.dark .native-chat-composer-floating,
+.native-chat-appearance[data-native-chat-scheme='dark'] .native-chat-composer-floating {
+  background: color-mix(
+    in srgb,
+    var(--chat-source-foreground) 6%,
+    color-mix(in srgb, var(--chat-canvas) 82%, transparent)
+  );
+  border-color: color-mix(in srgb, var(--chat-source-foreground) 13%, transparent);
+  box-shadow:
+    0 16px 40px -14px rgb(0 0 0 / 0.56),
+    0 3px 10px -2px rgb(0 0 0 / 0.34),
+    inset 0 1px 0 color-mix(in srgb, var(--chat-source-foreground) 10%, transparent);
+}
+
+.dark .native-chat-composer-floating:focus-within,
+.native-chat-appearance[data-native-chat-scheme='dark']
+  .native-chat-composer-floating:focus-within {
+  border-color: color-mix(in srgb, var(--chat-source-foreground) 22%, transparent);
+  box-shadow:
+    0 18px 44px -14px rgb(0 0 0 / 0.64),
+    0 4px 12px -2px rgb(0 0 0 / 0.4),
+    inset 0 1px 0 color-mix(in srgb, var(--chat-source-foreground) 14%, transparent);
+}
+
+/* Reduced Transparency: solid opaque composer surface, crisp edge, no backdrop blur or canvas wash. */
+:root[data-reduce-effects] [data-native-chat-root].native-chat-appearance {
+  background-image: none;
+}
+
+:root[data-reduce-effects] .native-chat-composer-floating {
+  background: var(--chat-composer-surface);
+  border-color: color-mix(in srgb, var(--chat-source-foreground) 18%, transparent);
+  backdrop-filter: none;
+  box-shadow: 0 2px 8px -2px rgb(0 0 0 / 0.08);
+}
+
+:root[data-reduce-effects].dark .native-chat-composer-floating,
+:root[data-reduce-effects]
+  .native-chat-appearance[data-native-chat-scheme='dark']
+  .native-chat-composer-floating {
+  background: color-mix(in srgb, var(--chat-source-foreground) 6.5%, var(--chat-canvas));
+  border-color: color-mix(in srgb, var(--chat-source-foreground) 22%, transparent);
+  box-shadow: 0 4px 14px -4px rgb(0 0 0 / 0.42);
+}
+
+/* Increased Contrast & Forced Colors: unmistakable solid edges for composer, user bubbles, and disclosures. */
+@media (prefers-contrast: more) {
+  [data-native-chat-root].native-chat-appearance {
+    background-image: none;
+  }
+
+  .native-chat-composer-floating {
+    background: var(--chat-composer-surface);
+    border-width: 1.5px;
+    border-color: color-mix(in srgb, var(--chat-source-foreground) 50%, transparent);
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  .native-chat-user-bubble {
+    border-color: color-mix(in srgb, var(--chat-source-foreground) 38%, transparent);
+  }
+}
+
+@media (forced-colors: active) {
+  .native-chat-composer-floating {
+    background: Canvas;
+    border: 1.5px solid ButtonBorder;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  .native-chat-user-bubble {
+    border: 1px solid CanvasText;
+  }
 }
 
 @media (width >= 40rem) {

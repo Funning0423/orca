@@ -14,6 +14,7 @@ import type { NativeChatComposerGoalMode } from './composer/submit/use-native-ch
 import type { NativeChatFollowUpBehavior } from '../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
 import type { NativeChatSteerChordPreview } from '../../../../shared/native-chat/input/composer/use-native-chat-steer-chord-preview'
 import type { NativeChatComposerImageAttachment } from './attachments/chips/native-chat-image-attachment'
+import type { NativeChatComposerWorkspaceTarget } from './composer/controls/native-chat-composer-workspace'
 import type { NativeChatOptionPickerRequest } from './session/options/controls/native-chat-option-picker-request'
 
 export type NativeChatComposerFieldProps = {
@@ -87,6 +88,12 @@ export type NativeChatComposerFieldProps = {
   goalMode?: NativeChatComposerGoalMode
   agent?: string
   launchPrompt?: { placeholder: string }
+  workspaceContext?: {
+    terminalTabId: string
+    structuredTransport?: NativeChatComposerWorkspaceTarget
+    isWorking?: boolean
+  }
+  workspaceControl?: React.ReactNode
   workspaceFooter?: React.ReactNode
   /** Send opens `/btw` and `/side` drafts as side chats here. */
   sideChat?: boolean

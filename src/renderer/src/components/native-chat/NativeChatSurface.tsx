@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { cn } from '@/lib/class-names'
 import { LinkActionPopover } from '@/components/link-actions/LinkActionPopover'
 import { NATIVE_CHAT_APPEARANCE_ROOT_CLASS } from './appearance/native-chat-appearance-style'
+import { NativeChatHeaderSlotContext } from './pane/actions/native-chat-header-slot-context'
 import { NativeChatFindBar } from './viewport/find/NativeChatFindBar'
 import { NativeChatFindQueryContext } from './viewport/find/native-chat-find-query'
 import { NativeChatSessionHistoryScopeContext } from './native-chat-session-history-scope'
@@ -34,6 +35,11 @@ export function NativeChatSurface({
     linkActionRequest,
     closeLinkActions
   } = surface
+  const [headerSlot, setHeaderSlot] = useState<HTMLDivElement | null>(null)
+  const headerSlotValue = useMemo(
+    () => ({ slot: headerSlot, setSlot: setHeaderSlot }),
+    [headerSlot]
+  )
   return (
     <div
       ref={rootRef}
@@ -50,13 +56,15 @@ export function NativeChatSurface({
       style={appearance}
       data-native-chat-scheme={appearance.colorScheme}
     >
-      <NativeChatLinkClickContext value={onLinkClick}>
-        <NativeChatSessionHistoryScopeContext.Provider value={sessionHistory}>
-          <NativeChatFindQueryContext value={find.isOpen ? find.query : ''}>
-            {children}
-          </NativeChatFindQueryContext>
-        </NativeChatSessionHistoryScopeContext.Provider>
-      </NativeChatLinkClickContext>
+      <NativeChatHeaderSlotContext value={headerSlotValue}>
+        <NativeChatLinkClickContext value={onLinkClick}>
+          <NativeChatSessionHistoryScopeContext.Provider value={sessionHistory}>
+            <NativeChatFindQueryContext value={find.isOpen ? find.query : ''}>
+              {children}
+            </NativeChatFindQueryContext>
+          </NativeChatSessionHistoryScopeContext.Provider>
+        </NativeChatLinkClickContext>
+      </NativeChatHeaderSlotContext>
 
       {menu}
       <LinkActionPopover request={linkActionRequest} onClose={closeLinkActions} />

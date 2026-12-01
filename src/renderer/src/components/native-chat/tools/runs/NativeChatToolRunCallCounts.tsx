@@ -1,3 +1,4 @@
+import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { NATIVE_CHAT_TOOL_ACTIVITY_COPY } from '../../../../../../shared/native-chat/tools/native-chat-tool-activity'
 
@@ -48,7 +49,12 @@ export function NativeChatToolRunCallCounts({
     <span className="flex h-[1lh] shrink-0 items-center">
       <span
         aria-label={marks.map((mark) => mark.label).join(', ')}
-        className="shrink-0 font-sans text-xs tabular-nums text-chat-foreground-faint transition-colors group-hover/tool-run:text-chat-foreground"
+        className={cn(
+          'shrink-0 font-sans text-xs tabular-nums transition-colors',
+          failed > 0
+            ? 'font-medium text-destructive'
+            : 'text-chat-foreground-faint group-hover/tool-run:text-chat-foreground'
+        )}
       >
         <span aria-hidden> · </span>
         {marks.map((mark) => mark.text).join(', ')}

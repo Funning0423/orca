@@ -6,7 +6,7 @@ export function BotHomeTabAccent(): React.JSX.Element {
     <span
       aria-hidden
       data-bot-home-accent=""
-      className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-[2px] bg-theme-accent"
+      className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-[2px] bg-theme-accent group-data-[single-tab]/tab-strip:hidden [[data-split-group]_[data-single-tab]_&]:block"
     />
   )
 }

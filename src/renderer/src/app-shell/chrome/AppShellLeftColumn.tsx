@@ -10,7 +10,9 @@ type LeftColumnLayout = Pick<
   | 'listHiddenByRailPage'
   | 'leftTitlebarChromeLayout'
   | 'leftSidebarStyle'
->
+> & {
+  appRailFoldedIntoSidebar?: boolean
+}
 
 /**
  * The left titlebar, the optional app rail and the workspace list.
@@ -35,6 +37,7 @@ export function AppShellLeftColumn({
   list: React.ReactNode
 }): React.JSX.Element {
   const railOn = layout.appRailVisible
+  const showVerticalRail = railOn && !layout.appRailFoldedIntoSidebar
   const { shouldMount, isFloating } = layout.leftTitlebarChromeLayout
   const listInColumn = layout.showSidebar && (railOn || shouldMount)
   const listDirect = layout.showSidebar && !railOn && !shouldMount
@@ -87,7 +90,7 @@ export function AppShellLeftColumn({
         }
       >
         {header}
-        {railOn ? (
+        {showVerticalRail ? (
           // One stable position across views so a page switch never remounts the rail and drops keyboard focus.
           <div key="app-rail" className="flex min-h-0 shrink-0 flex-col">
             {/* The left titlebar covers this gap so the traffic-light row spans rail and list. */}
