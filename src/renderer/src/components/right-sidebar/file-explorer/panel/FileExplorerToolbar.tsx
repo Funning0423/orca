@@ -70,7 +70,7 @@ export function FileExplorerToolbar({
   return (
     <div className="flex h-8 min-h-8 items-center gap-2 border-b border-border px-2">
       <span
-        className="min-w-0 flex-1 truncate text-xs font-medium text-foreground"
+        className="min-w-0 flex-1 truncate text-[13px] font-semibold text-foreground"
         title={repoName}
       >
         {repoName}
@@ -99,7 +99,7 @@ export function FileExplorerToolbar({
               onCollapseAll()
             }}
           >
-            <ListCollapse className="size-3" />
+            <ListCollapse className="size-3.5" />
           </Button>
         </TooltipTrigger>
         <TooltipContent side="bottom" sideOffset={4}>
@@ -131,9 +131,9 @@ export function FileExplorerToolbar({
             }}
           >
             {refresh.showRefreshSpinner ? (
-              <Loader2 className="size-3 animate-spin" />
+              <Loader2 className="size-3.5 animate-spin" />
             ) : (
-              <RefreshCw className="size-3" />
+              <RefreshCw className="size-3.5" />
             )}
           </Button>
         </TooltipTrigger>
@@ -155,7 +155,7 @@ export function FileExplorerToolbar({
                   'More Explorer Actions'
                 )}
               >
-                <Ellipsis className="size-3" />
+                <Ellipsis className="size-3.5" />
               </Button>
             </DropdownMenuTrigger>
           </TooltipTrigger>

@@ -204,11 +204,23 @@
   --chat-pane: transparent;
   background-color: color-mix(
     in srgb,
-    var(--chat-canvas) var(--liquid-glass-stage-mix-light, 62%),
+    var(--chat-canvas) var(--liquid-glass-stage-mix-light, 66%),
     transparent
   );
   background-image: none;
   backdrop-filter: blur(var(--liquid-glass-css-blur, 14px));
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-native-chat-root]
+  > * {
+  --muted-foreground: rgb(18 22 30 / 0.8);
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-native-chat-root]
+  svg.lucide {
+  stroke-width: 2;
 }
 
 :root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
@@ -223,9 +235,17 @@
   [data-native-chat-root] {
   background-color: color-mix(
     in srgb,
-    var(--chat-canvas) var(--liquid-glass-stage-mix-dark, 58%),
+    var(--chat-canvas) var(--liquid-glass-stage-mix-dark, 63%),
     transparent
   );
+}
+
+:root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
+    [data-theme-background]
+  )
+  [data-native-chat-root]
+  > * {
+  --muted-foreground: rgb(236 240 248 / 0.84);
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])

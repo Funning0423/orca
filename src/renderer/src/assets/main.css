@@ -4823,9 +4823,13 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   [data-app-left-column][data-sidebar-open] {
   background-color: rgb(255 255 255 / var(--liquid-glass-left-alpha-light, 0.08));
   backdrop-filter: blur(var(--liquid-glass-css-blur, 14px));
-  --worktree-sidebar-accent: rgb(0 0 0 / 0.065);
-  --worktree-sidebar-active: rgb(0 0 0 / 0.08);
-  --muted-foreground: rgb(15 17 22 / 0.72);
+  --foreground: rgb(12 14 18);
+  --worktree-sidebar-foreground: rgb(12 14 18);
+  --sidebar-foreground: rgb(12 14 18);
+  --worktree-sidebar-accent: rgb(0 0 0 / 0.075);
+  --worktree-sidebar-active: rgb(0 0 0 / 0.11);
+  --muted-foreground: rgb(15 18 24 / 0.82);
+  text-shadow: 0 0.5px 0 rgb(255 255 255 / 0.28);
   transition:
     color 160ms ease,
     background-color 160ms ease;
@@ -4837,9 +4841,30 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   [data-app-left-column][data-sidebar-open] {
   background-color: rgb(10 12 16 / var(--liquid-glass-left-alpha-dark, 0.1));
   backdrop-filter: blur(var(--liquid-glass-css-blur, 14px));
-  --worktree-sidebar-accent: rgb(255 255 255 / 0.11);
-  --worktree-sidebar-active: rgb(255 255 255 / 0.14);
-  --muted-foreground: rgb(255 255 255 / 0.78);
+  --foreground: rgb(250 251 254);
+  --worktree-sidebar-foreground: rgb(250 251 254);
+  --sidebar-foreground: rgb(250 251 254);
+  --worktree-sidebar-accent: rgb(255 255 255 / 0.12);
+  --worktree-sidebar-active: rgb(255 255 255 / 0.16);
+  --muted-foreground: rgb(245 247 252 / 0.86);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.32);
+}
+
+/* Strengthen thin monochrome Lucide icons on glass so symbols stay crisp without altering colored artwork. */
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  :is(
+    [data-app-left-column][data-sidebar-open],
+    [data-app-page-column] [data-tab-group-strip-id],
+    [data-right-sidebar-shell][data-right-sidebar-open='true']
+  )
+  svg.lucide {
+  stroke-width: 2.05;
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-app-left-column][data-sidebar-open]
+  .titlebar-icon-button:disabled {
+  opacity: 0.65;
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
@@ -4906,19 +4931,20 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
     [data-reduce-effects]
   ):not([data-theme-background])
   [data-app-left-column][data-sidebar-open] {
-  color: rgb(245 247 250);
-  --foreground: rgb(245 247 250);
-  --worktree-sidebar-foreground: rgb(245 247 250);
-  --sidebar-foreground: rgb(245 247 250);
-  --muted-foreground: rgb(245 247 250 / 0.78);
-  --worktree-sidebar-accent: rgb(255 255 255 / 0.13);
-  --worktree-sidebar-active: rgb(255 255 255 / 0.19);
-  --accent: rgb(255 255 255 / 0.14);
-  --accent-foreground: rgb(245 247 250);
-  --border: rgb(255 255 255 / 0.18);
-  --input: rgb(255 255 255 / 0.22);
-  --primary: rgb(245 247 250);
-  --primary-foreground: rgb(18 20 26);
+  color: rgb(250 251 254);
+  --foreground: rgb(250 251 254);
+  --worktree-sidebar-foreground: rgb(250 251 254);
+  --sidebar-foreground: rgb(250 251 254);
+  --muted-foreground: rgb(245 247 252 / 0.88);
+  --worktree-sidebar-accent: rgb(255 255 255 / 0.14);
+  --worktree-sidebar-active: rgb(255 255 255 / 0.21);
+  --accent: rgb(255 255 255 / 0.15);
+  --accent-foreground: rgb(250 251 254);
+  --border: rgb(255 255 255 / 0.22);
+  --input: rgb(255 255 255 / 0.26);
+  --primary: rgb(250 251 254);
+  --primary-foreground: rgb(16 18 24);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.34);
 }
 
 :root[data-liquid-glass-background='glass'][data-liquid-glass-sidebar-ink='light']:not(
@@ -4926,9 +4952,9 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   ):not([data-theme-background])
   [data-app-left-column][data-sidebar-open]
   [data-sidebar-search-trigger] {
-  background-color: rgb(255 255 255 / 0.15);
-  color: rgb(245 247 250 / 0.84);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22);
+  background-color: rgb(255 255 255 / 0.17);
+  color: rgb(250 251 254 / 0.9);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.26);
 }
 
 :root[data-liquid-glass-background='glass'][data-liquid-glass-sidebar-ink='light']:not(
@@ -4936,7 +4962,7 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   ):not([data-theme-background])
   [data-app-left-column][data-sidebar-open]
   [data-sidebar-search-trigger]:hover {
-  background-color: rgb(255 255 255 / 0.22);
+  background-color: rgb(255 255 255 / 0.24);
 }
 
 :root[data-liquid-glass-background='glass'][data-liquid-glass-sidebar-ink='light']:not(
@@ -4944,27 +4970,28 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   ):not([data-theme-background])
   [data-app-left-column][data-sidebar-open]
   [data-bots-onboarding-card] {
-  --bots-onboarding-card: rgb(255 255 255 / 0.13);
-  --background: rgb(255 255 255 / 0.12);
+  --bots-onboarding-card: rgb(255 255 255 / 0.14);
+  --background: rgb(255 255 255 / 0.13);
 }
 
 :root[data-liquid-glass-background='glass'][data-liquid-glass-sidebar-ink='dark']:not(
     [data-reduce-effects]
   ):not([data-theme-background])
   [data-app-left-column][data-sidebar-open] {
-  color: rgb(22 24 29);
-  --foreground: rgb(22 24 29);
-  --worktree-sidebar-foreground: rgb(22 24 29);
-  --sidebar-foreground: rgb(22 24 29);
-  --muted-foreground: rgb(22 24 29 / 0.72);
-  --worktree-sidebar-accent: rgb(0 0 0 / 0.075);
-  --worktree-sidebar-active: rgb(0 0 0 / 0.11);
-  --accent: rgb(0 0 0 / 0.08);
-  --accent-foreground: rgb(22 24 29);
-  --border: rgb(0 0 0 / 0.14);
-  --input: rgb(0 0 0 / 0.16);
-  --primary: rgb(22 24 29);
+  color: rgb(12 14 18);
+  --foreground: rgb(12 14 18);
+  --worktree-sidebar-foreground: rgb(12 14 18);
+  --sidebar-foreground: rgb(12 14 18);
+  --muted-foreground: rgb(14 17 24 / 0.84);
+  --worktree-sidebar-accent: rgb(0 0 0 / 0.085);
+  --worktree-sidebar-active: rgb(0 0 0 / 0.125);
+  --accent: rgb(0 0 0 / 0.09);
+  --accent-foreground: rgb(12 14 18);
+  --border: rgb(0 0 0 / 0.16);
+  --input: rgb(0 0 0 / 0.18);
+  --primary: rgb(14 16 22);
   --primary-foreground: rgb(250 250 252);
+  text-shadow: 0 0.5px 0 rgb(255 255 255 / 0.3);
 }
 
 :root[data-liquid-glass-background='glass'][data-liquid-glass-sidebar-ink='dark']:not(
@@ -4972,9 +4999,9 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   ):not([data-theme-background])
   [data-app-left-column][data-sidebar-open]
   [data-sidebar-search-trigger] {
-  background-color: rgb(255 255 255 / 0.34);
-  color: rgb(22 24 29 / 0.76);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.52);
+  background-color: rgb(255 255 255 / 0.42);
+  color: rgb(14 17 24 / 0.86);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.58);
 }
 
 :root[data-liquid-glass-background='glass'][data-liquid-glass-sidebar-ink='dark']:not(
@@ -5098,6 +5125,8 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   margin: 6px 6px 6px 2px;
   border-radius: 14px;
   overflow: hidden;
+  --foreground: rgb(12 14 19);
+  --muted-foreground: rgb(18 22 30 / 0.82);
   box-shadow: 0 8px 24px -16px rgb(0 0 0 / 0.16);
 }
 
@@ -5116,6 +5145,8 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
     [data-theme-background]
   )
   [data-app-page-column] {
+  --foreground: rgb(248 250 252);
+  --muted-foreground: rgb(236 240 248 / 0.86);
   box-shadow: 0 10px 28px -16px rgb(0 0 0 / 0.44);
 }
 
@@ -5144,18 +5175,35 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   position: relative;
   isolation: isolate;
   --sidebar: transparent;
+  --foreground: rgb(10 12 17);
+  --sidebar-foreground: rgb(10 12 17);
+  --muted-foreground: rgb(15 19 27 / 0.84);
+  --git-decoration-ignored: rgb(24 28 38 / 0.68);
   margin: 6px 6px 6px 2px;
   border-radius: 14px;
   overflow: hidden;
-  background-color: rgb(255 255 255 / var(--liquid-glass-right-sidebar-alpha-light, 0.3));
+  background-color: rgb(255 255 255 / var(--liquid-glass-right-sidebar-alpha-light, 0.48));
   backdrop-filter: blur(var(--liquid-glass-css-blur, 14px));
+  text-shadow: 0 0.5px 0 rgb(255 255 255 / 0.28);
   box-shadow: 0 8px 24px -16px rgb(0 0 0 / 0.16);
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   [data-right-sidebar-shell][data-right-sidebar-open='true']
+  [data-file-explorer-row] {
+  font-weight: 450;
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-right-sidebar-shell][data-right-sidebar-open='true']
+  button[aria-disabled='true'] {
+  opacity: 0.64;
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-right-sidebar-shell][data-right-sidebar-open='true']
   [data-bot-panel-sticky-header][data-scrolled-under]::before {
-  background-color: rgb(255 255 255 / 0.52);
+  background-color: rgb(255 255 255 / 0.56);
   backdrop-filter: blur(16px);
 }
 
@@ -5164,7 +5212,7 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   )
   [data-right-sidebar-shell][data-right-sidebar-open='true']
   [data-bot-panel-sticky-header][data-scrolled-under]::before {
-  background-color: rgb(18 20 26 / 0.62);
+  background-color: rgb(18 20 26 / 0.66);
   backdrop-filter: blur(16px);
 }
 
@@ -5183,8 +5231,13 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
     [data-theme-background]
   )
   [data-right-sidebar-shell][data-right-sidebar-open='true'] {
-  background-color: rgb(14 15 20 / var(--liquid-glass-right-sidebar-alpha-dark, 0.36));
+  --foreground: rgb(248 250 252);
+  --sidebar-foreground: rgb(248 250 252);
+  --muted-foreground: rgb(236 240 248 / 0.86);
+  --git-decoration-ignored: rgb(220 226 238 / 0.72);
+  background-color: rgb(14 15 20 / var(--liquid-glass-right-sidebar-alpha-dark, 0.52));
   backdrop-filter: blur(var(--liquid-glass-css-blur, 14px));
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.28);
   box-shadow: 0 10px 28px -16px rgb(0 0 0 / 0.44);
 }
 

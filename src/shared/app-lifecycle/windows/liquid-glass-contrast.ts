@@ -42,10 +42,10 @@ export function resolveLiquidGlassSurfaceProfile(translucency: number): LiquidGl
     nativeBlurRadius: roundTo(5 + frost * 25, 1),
     leftAlphaLight: roundTo(0.02 + frostCurve * 0.66, 3),
     leftAlphaDark: roundTo(0.04 + frostCurve * 0.64, 3),
-    stageMixLight: Math.round(48 + frost * 42),
-    stageMixDark: Math.round(44 + frost * 44),
-    rightSidebarAlphaLight: roundTo(0.14 + frost * 0.6, 3),
-    rightSidebarAlphaDark: roundTo(0.18 + frost * 0.6, 3),
+    stageMixLight: Math.round(56 + frost * 34),
+    stageMixDark: Math.round(52 + frost * 36),
+    rightSidebarAlphaLight: roundTo(0.34 + frost * 0.46, 3),
+    rightSidebarAlphaDark: roundTo(0.38 + frost * 0.44, 3),
     cssBlurPx: Math.round(8 + frost * 20)
   }
 }
