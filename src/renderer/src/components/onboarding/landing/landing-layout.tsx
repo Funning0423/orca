@@ -1,6 +1,7 @@
 import { ShortcutKeyCombo } from '../../ui/ShortcutKeyCombo'
 import type { ShortcutKeyComboDetails } from '@/lib/keyboard/useShortcutLabel'
-import logo from '../../../../../../resources/logo.svg'
+import promptLightIconUrl from '../../../../../../resources/app-icons/orca-prompt-light-mac.png?url'
+import promptDarkIconUrl from '../../../../../../resources/app-icons/orca-prompt-dark-mac.png?url'
 import { useTranslate } from '@/i18n/use-translate'
 
 export type LandingShortcutItem = {
@@ -16,14 +17,16 @@ export function LandingBrand(): React.JSX.Element {
   const t = useTranslate()
   return (
     <>
-      <div
-        className="flex items-center justify-center size-20 rounded-2xl border border-border/80 shadow-lg shadow-black/40"
-        style={{ backgroundColor: '#12181e' }}
-      >
+      <div className="flex size-20 items-center justify-center">
         <img
-          src={logo}
+          src={promptLightIconUrl}
           alt={t('auto.components.Landing.520304a067', 'Orca logo')}
-          className="size-12"
+          className="size-20 object-contain drop-shadow-[0_10px_24px_rgba(0,0,0,0.14)] dark:hidden"
+        />
+        <img
+          src={promptDarkIconUrl}
+          alt={t('auto.components.Landing.520304a067', 'Orca logo')}
+          className="hidden size-20 object-contain drop-shadow-[0_12px_28px_rgba(0,0,0,0.45)] dark:block"
         />
       </div>
       <h1 className="text-4xl font-bold text-foreground tracking-tight">

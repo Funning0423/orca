@@ -1023,6 +1023,7 @@
         }
       },
       "appIcon": {
+        "adaptiveHint": "Automatically switches between white (Light) and black (Dark) with macOS appearance.",
         "importCustom": "Custom…",
         "replaceCustom": "Replace custom icon…",
         "removeCustom": "Remove custom icon",
@@ -31666,6 +31667,7 @@
   },
   "statusBar": {
     "dockBottomBar": "Dock bottom bar",
+    "dockBottomBarDescription": "Show the status bar across the bottom of the window. Turn off to keep status and usage neatly folded into the sidebar footer.",
     "foldIntoSidebar": "Fold into sidebar",
     "attention": {
       "agents": "Agents",

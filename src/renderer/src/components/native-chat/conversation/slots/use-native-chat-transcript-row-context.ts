@@ -1,19 +1,26 @@
 import { useMemo } from 'react'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
+import { agentTypeToIconAgent } from '../../../../../../shared/agent-status/presentation/agent-type-icon-agent'
 import type { NativeChatLiveSession } from '../../session/terminal/read/native-chat-live-session-contract'
 import type { NativeChatTranscriptRowContext } from '../../messages/rows/NativeChatTranscriptRow'
 import type { StructuredAgentSessionHostWork } from '../../session/structured/use-structured-agent-session-transport-state'
 
 type NativeChatTranscriptRowContextInput = Omit<
   NativeChatTranscriptRowContext,
-  'agentName' | 'actionablePromptIds' | 'timedRows' | 'heldTextSession' | 'savesAsRepliesGrow'
+  | 'agentName'
+  | 'sessionAgent'
+  | 'activeModelLabel'
+  | 'actionablePromptIds'
+  | 'timedRows'
+  | 'heldTextSession'
+  | 'savesAsRepliesGrow'
 > & {
-  session: Pick<NativeChatLiveSession, 'agent' | 'sessionId'>
+  session: Pick<NativeChatLiveSession, 'agent' | 'sessionId' | 'activeModelLabel'>
   hostWork: StructuredAgentSessionHostWork | undefined
 }
 
 export function useNativeChatTranscriptRowContext({
-  session: { agent, sessionId },
+  session: { agent, sessionId, activeModelLabel },
   turnBot,
   hostWork,
   expandSignal,
@@ -34,6 +41,8 @@ export function useNativeChatTranscriptRowContext({
   return useMemo<NativeChatTranscriptRowContext>(
     () => ({
       turnBot,
+      sessionAgent: agentTypeToIconAgent(agent) ?? undefined,
+      activeModelLabel,
       agentName: structuredAgentLabel(agent),
       heldTextSession: sessionId ?? undefined,
       savesAsRepliesGrow: agent === 'claude' || agent === 'codex',
@@ -57,6 +66,7 @@ export function useNativeChatTranscriptRowContext({
       agent,
       sessionId,
       turnBot,
+      activeModelLabel,
       hostWork,
       expandSignal,
       consolidatedToolRunMessageIds,

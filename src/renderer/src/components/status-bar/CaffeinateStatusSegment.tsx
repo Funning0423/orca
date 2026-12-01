@@ -63,7 +63,11 @@ function tooltipLabel(mode: ComputerAwakeMode, active: boolean, t: Translate = t
   )
 }
 
-export function CaffeinateStatusSegment(): React.JSX.Element | null {
+export function CaffeinateStatusSegment({
+  nestedInMenu = false
+}: {
+  nestedInMenu?: boolean
+} = {}): React.JSX.Element | null {
   const t = useTranslate()
   const blocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.keepAwake)
   const settings = useAppStore((state) => state.settings)
@@ -136,10 +140,12 @@ export function CaffeinateStatusSegment(): React.JSX.Element | null {
       </Tooltip>
       <DropdownMenuContent
         {...STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS}
+        data-nested-status-overlay={nestedInMenu ? '' : undefined}
         side="top"
-        align="end"
+        align={nestedInMenu ? 'start' : 'end'}
         sideOffset={8}
-        className="w-64"
+        collisionPadding={12}
+        className={nestedInMenu ? 'z-[80] w-64' : 'w-64'}
       >
         <DropdownMenuLabel className="flex items-center justify-between gap-3">
           <span>{title}</span>

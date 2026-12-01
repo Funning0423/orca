@@ -212,6 +212,7 @@ export function AppearancePane({
             <AppIconSelector
               value={normalizeAppIconId(settings.appIcon)}
               onChange={(appIcon) => updateSettings({ appIcon })}
+              systemPrefersDark={systemPrefersDark}
             />
           </SearchableSetting>
         </SettingsGroup>

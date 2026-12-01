@@ -44,6 +44,8 @@ export type NativeChatLiveSession = NativeChatSession & {
   trimHistory?: () => void
   /** Use raw read phase for history decisions; a working hook can hide loading in session status. */
   readPhase: ReadState['phase']
+  /** Human-readable active model label for this session, when reported by option snapshots. */
+  activeModelLabel?: string
   /** True only when caught up to host state; terminal-backed reads cannot prove what arrived while hidden. */
   readCurrent?: boolean
 }

@@ -88,6 +88,22 @@ export function SidebarStatusSummaryMenu({
         sideOffset={8}
         variant="picker"
         className="w-[420px] max-w-[calc(100vw-1rem)]"
+        onPointerDownOutside={(event) => {
+          if (
+            event.target instanceof Element &&
+            event.target.closest('[data-nested-status-overlay]')
+          ) {
+            event.preventDefault()
+          }
+        }}
+        onInteractOutside={(event) => {
+          if (
+            event.target instanceof Element &&
+            event.target.closest('[data-nested-status-overlay]')
+          ) {
+            event.preventDefault()
+          }
+        }}
       >
         {rosterProviders.length > 0 ? (
           <UsageRosterPanel
@@ -150,7 +166,7 @@ export function SidebarStatusSummaryMenu({
           </div>
         )}
         <div className="flex flex-wrap items-center gap-2 border-t border-border/70 px-3 py-2 text-xs">
-          {!isPairedWebClientWindow() ? <CaffeinateStatusSegment /> : null}
+          {!isPairedWebClientWindow() ? <CaffeinateStatusSegment nestedInMenu /> : null}
           {showFloatingTerminalToggle ? (
             <Button
               type="button"
@@ -165,7 +181,7 @@ export function SidebarStatusSummaryMenu({
               <span>{floatingTerminalActionLabel}</span>
             </Button>
           ) : null}
-          <StatusBarAttentionPill />
+          <StatusBarAttentionPill nestedInMenu />
           <Button
             type="button"
             variant="ghost-muted"

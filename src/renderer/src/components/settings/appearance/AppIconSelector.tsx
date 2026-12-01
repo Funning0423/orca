@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import type React from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { toast } from 'sonner'
-import classicIconUrl from '../../../../../../resources/icon.png?url'
+import classicLightIconUrl from '../../../../../../resources/app-icons/orca-prompt-light-mac.png?url'
+import classicDarkIconUrl from '../../../../../../resources/app-icons/orca-prompt-dark-mac.png?url'
 import watercolorIconUrl from '../../../assets/app-icons/orca-watercolor-preview.webp?url'
 import blueIconUrl from '../../../assets/app-icons/orca-blue-preview.webp?url'
 import {
@@ -23,7 +24,7 @@ import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 
 const APP_ICON_URLS = {
-  classic: classicIconUrl,
+  classic: classicLightIconUrl,
   watercolor: watercolorIconUrl,
   blue: blueIconUrl
 } satisfies Record<BuiltInAppIconId, string>
@@ -33,6 +34,7 @@ const BUILT_IN_APP_ICON_IDS: readonly AppIconId[] = APP_ICON_OPTIONS.map((option
 type AppIconSelectorProps = {
   value: AppIconId
   onChange: (value: AppIconId) => void
+  systemPrefersDark?: boolean
 }
 
 function getOffsetIcon(options: readonly AppIconId[], value: AppIconId, offset: -1 | 1): AppIconId {
@@ -106,7 +108,11 @@ function IconCycleButton({ label, onClick, children }: IconCycleButtonProps): Re
   )
 }
 
-export function AppIconSelector({ value, onChange }: AppIconSelectorProps): React.JSX.Element {
+export function AppIconSelector({
+  value,
+  onChange,
+  systemPrefersDark = false
+}: AppIconSelectorProps): React.JSX.Element {
   const t = useTranslate()
   // Web clients have no local Dock or taskbar to apply an imported file to.
   const canUseCustomIcon = !isWebClientLocation()
@@ -138,7 +144,13 @@ export function AppIconSelector({ value, onChange }: AppIconSelectorProps): Reac
   const builtInSelection = normalized === CUSTOM_APP_ICON_ID ? DEFAULT_APP_ICON_ID : normalized
   const showsCustom = normalized === CUSTOM_APP_ICON_ID && customPreviewUrl !== null
   const selected = showsCustom ? CUSTOM_APP_ICON_ID : builtInSelection
-  const selectedUrl = showsCustom ? customPreviewUrl : APP_ICON_URLS[builtInSelection]
+  const selectedUrl = showsCustom
+    ? customPreviewUrl
+    : builtInSelection === 'classic'
+      ? systemPrefersDark
+        ? classicDarkIconUrl
+        : classicLightIconUrl
+      : APP_ICON_URLS[builtInSelection]
 
   const importCustomIcon = async (): Promise<void> => {
     try {
@@ -177,11 +189,44 @@ export function AppIconSelector({ value, onChange }: AppIconSelectorProps): Reac
         >
           <ChevronLeft className="size-4" />
         </IconCycleButton>
-        <img
-          src={selectedUrl}
-          alt={t('auto.components.settings.AppIconSelector.415fa76f64', 'Selected app icon')}
-          className="size-24 rounded-2xl object-contain"
-        />
+        {selected === 'classic' ? (
+          <div className="flex items-center gap-3">
+            <div className="flex flex-col items-center gap-1">
+              <img
+                src={classicLightIconUrl}
+                alt={t('auto.components.settings.AppIconSelector.415fa76f64', 'Selected app icon')}
+                className={`size-20 rounded-2xl object-contain transition-transform ${
+                  !systemPrefersDark
+                    ? 'ring-2 ring-foreground/20 ring-offset-2 ring-offset-background'
+                    : 'opacity-85'
+                }`}
+              />
+              <span className="text-[11px] text-muted-foreground">
+                {t('auto.components.settings.AppearanceInterfaceSection.lightTheme', 'Light theme')}
+              </span>
+            </div>
+            <div className="flex flex-col items-center gap-1">
+              <img
+                src={classicDarkIconUrl}
+                alt={t('auto.components.settings.AppIconSelector.415fa76f64', 'Selected app icon')}
+                className={`size-20 rounded-2xl object-contain transition-transform ${
+                  systemPrefersDark
+                    ? 'ring-2 ring-foreground/25 ring-offset-2 ring-offset-background'
+                    : 'opacity-85'
+                }`}
+              />
+              <span className="text-[11px] text-muted-foreground">
+                {t('auto.components.settings.AppearanceInterfaceSection.darkTheme', 'Dark theme')}
+              </span>
+            </div>
+          </div>
+        ) : (
+          <img
+            src={selectedUrl}
+            alt={t('auto.components.settings.AppIconSelector.415fa76f64', 'Selected app icon')}
+            className="size-24 rounded-2xl object-contain"
+          />
+        )}
         <IconCycleButton
           label={t('auto.components.settings.AppIconSelector.d5a112dc9b', 'Next icon')}
           onClick={() => onChange(getOffsetIcon(options, selected, 1))}
@@ -189,6 +234,14 @@ export function AppIconSelector({ value, onChange }: AppIconSelectorProps): Reac
           <ChevronRight className="size-4" />
         </IconCycleButton>
       </div>
+      {selected === 'classic' ? (
+        <p className="text-center text-xs text-muted-foreground">
+          {t(
+            'settings.appearance.appIcon.adaptiveHint',
+            'Automatically switches between white (Light) and black (Dark) with macOS appearance.'
+          )}
+        </p>
+      ) : null}
       {canUseCustomIcon ? (
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => void importCustomIcon()}>

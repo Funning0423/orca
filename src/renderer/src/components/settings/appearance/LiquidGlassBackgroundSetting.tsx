@@ -70,7 +70,7 @@ export function LiquidGlassBackgroundSetting({
           onChange={() => updateSettings({ liquidGlassBackground: !checked })}
         />
         {checked ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 pl-0.5 pt-0.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5 pb-1 pl-0.5">
             <div className="min-w-0 space-y-0.5">
               <div className="text-xs font-medium text-foreground">{translucencyTitle}</div>
               <p className="text-xs text-muted-foreground">

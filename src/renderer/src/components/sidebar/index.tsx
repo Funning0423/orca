@@ -234,7 +234,11 @@ function Sidebar({
     </SidebarBotsSplit>
   ) : null
   const projectsSection = (
-    <React.Fragment key="projects">
+    <div
+      key="projects"
+      data-sidebar-projects-module=""
+      className={cn('flex min-h-0 flex-col', !projectsCollapsed && 'flex-1')}
+    >
       <SidebarHeader
         activityInbox={activityInbox}
         activityBadgeTarget={setAgentBadgeTarget}
@@ -292,7 +296,7 @@ function Sidebar({
           {projectsCollapsed ? null : <HiddenProjectsSection />}
         </>
       )}
-    </React.Fragment>
+    </div>
   )
 
   return (

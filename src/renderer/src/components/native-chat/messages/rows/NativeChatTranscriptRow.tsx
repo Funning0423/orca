@@ -1,4 +1,5 @@
 import type { BotChatIdentity } from '../../../bots/use-bot-chat-identity'
+import type { TerminalAgent } from '../../../../../../shared/agent-status/identity/terminal-agent'
 import { memo, useContext } from 'react'
 import { cn } from '@/lib/class-names'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
@@ -31,6 +32,8 @@ import type { NativeChatNewRowsMarkerState } from '../../viewport/new-rows/nativ
 /** Memoize shared context so unchanged rows keep their props during transcript updates. */
 export type NativeChatTranscriptRowContext = {
   turnBot?: BotChatIdentity | null
+  sessionAgent?: TerminalAgent
+  activeModelLabel?: string
   agentName?: string
   /** The chat this transcript shows, so its replies draw at once only text their own chat held. */
   heldTextSession?: string
@@ -118,7 +121,8 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
   context,
   newRowsMarker,
   newRowsMarkerBelow = false,
-  joinsActivityAbove = false
+  joinsActivityAbove = false,
+  startsAssistantGroup = false
 }: {
   slot: NativeChatTranscriptSlot
   context: NativeChatTranscriptRowContext
@@ -128,6 +132,8 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
   newRowsMarkerBelow?: boolean
   /** Opens 4 px below the row above's activity row (`nativeChatSlotJoinsActivityAbove`). */
   joinsActivityAbove?: boolean
+  /** First drawn assistant message in its turn: renders the flush-left model speaker header once. */
+  startsAssistantGroup?: boolean
 }): React.JSX.Element {
   // Offered only on the conversation's own turn-opening prompts (`nativeChatRowOffersRewind`).
   const rewind = useContext(NativeChatRewindContext)
@@ -228,6 +234,10 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
         <MessageRow
           message={message}
           agentName={context.agentName}
+          sessionAgent={context.sessionAgent}
+          activeModelLabel={context.activeModelLabel}
+          turnBot={context.turnBot}
+          startsAssistantGroup={startsAssistantGroup}
           previousTodoWrite={predecessors?.todowrite}
           previousUpdatePlan={predecessors?.update_plan}
           revealedDiff={

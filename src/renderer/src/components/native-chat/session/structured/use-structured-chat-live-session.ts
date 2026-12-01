@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { resolveActiveSessionModelLabel } from '../../messages/rows/NativeChatSpeakerHeader'
 import type { NativeChatLiveSession } from '../terminal/read/native-chat-live-session-contract'
 import type { useStructuredAgentSession } from './use-structured-agent-session'
 import type { structuredChatHistoryPhase } from '../status/native-chat-view-state'
@@ -18,6 +19,7 @@ type StructuredChatController = Pick<
   | 'trimHistory'
   | 'readCurrent'
   | 'contextClear'
+  | 'optionSnapshot'
 >
 
 /** Keep the shared transcript loading until structured history is known. */
@@ -59,6 +61,7 @@ export function useStructuredChatLiveSession(
             ? 'error'
             : 'ready',
       readCurrent: controller.readCurrent,
+      activeModelLabel: resolveActiveSessionModelLabel(controller.optionSnapshot),
       conversationKey: controller.contextClear.conversationKey
     }),
     [controller, historyPhase, agent, sessionId, hostReachable]

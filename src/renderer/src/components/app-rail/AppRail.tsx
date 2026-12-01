@@ -296,7 +296,7 @@ export function AppRail({
         onKeyDownCapture={handleKeyDown}
         onFocus={handleFocus}
       >
-        <div className="flex flex-col items-center gap-2.5">
+        <div data-app-rail-group="primary" className="flex flex-col items-center gap-2.5">
           <RailItem tooltip={workspacesLabel}>
             <AppRailButton
               itemId="workspaces"
@@ -361,7 +361,7 @@ export function AppRail({
             <AppRailCustomizeMenu rows={customizeRows} tabStop={tabStopItem === 'customize'} />
           )}
         </div>
-        <div className="flex flex-col items-center gap-2.5">
+        <div data-app-rail-group="account" className="flex flex-col items-center gap-2.5">
           <AppRailAccountMenu
             help={help}
             milestones={milestones}

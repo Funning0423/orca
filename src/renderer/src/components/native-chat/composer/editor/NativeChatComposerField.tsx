@@ -200,7 +200,7 @@ export function NativeChatComposerField({
         docked && 'native-chat-composer-dock-shell'
       )}
     >
-      <div className={docked ? 'native-chat-composer-gutter pt-2 pb-4 sm:pb-5' : undefined}>
+      <div className={docked ? 'native-chat-composer-gutter pt-1.5 pb-3 sm:pb-3.5' : undefined}>
         <div
           className={cn('relative w-full', docked && 'mx-auto max-w-(--chat-content-max-width)')}
         >
@@ -240,7 +240,7 @@ export function NativeChatComposerField({
                 ? 'rounded-lg p-1.5 shadow-xs'
                 : launch
                   ? 'rounded-xl p-1.5 shadow-xs'
-                  : 'native-chat-composer-floating rounded-[22px] px-2.5 pt-2 pb-1.5',
+                  : 'native-chat-composer-floating rounded-[18px] px-2.5 pt-1.5 pb-1.5',
               !launch && 'native-chat-composer-card',
               launch
                 ? 'border-foreground/10 bg-background dark:bg-foreground/[0.04]'
@@ -304,14 +304,14 @@ export function NativeChatComposerField({
               // Let layout handle wrapping and touch targets; scroll after eight lines (a launch prompt: one line growing to six; a queued edit: one line growing to eight) without JavaScript measurement.
               // An empty launch prompt also grows to fit a wrapping placeholder: a paragraph-wide float that keeps its height, with a zero-width margin box so the caret line stays put.
               className={cn(
-                'w-full bg-transparent px-2.5 py-1.5 text-sm outline-none',
+                'w-full bg-transparent px-2 py-1 text-sm outline-none',
                 launch
                   ? 'min-h-7 max-h-[calc(6lh+0.5rem)] text-foreground placeholder:text-muted-foreground [&_p.is-editor-empty:only-child]:before:!h-auto [&_p.is-editor-empty:only-child]:before:w-full [&_p.is-editor-empty:only-child]:before:mr-[-100%]'
                   : 'max-h-[calc(8lh+0.5rem)] text-chat-foreground-strong placeholder:text-chat-foreground-faint [[data-native-chat-dock-fit~=composer]_[data-native-chat-dock]:has([data-native-chat-question-card])_&]:max-h-[calc(3lh+0.5rem)]',
                 !launch &&
                   (editSession
                     ? 'min-h-7 pointer-coarse:min-h-11'
-                    : 'min-h-12 pointer-coarse:min-h-14'),
+                    : 'min-h-9 pointer-coarse:min-h-12'),
                 'overflow-y-auto scrollbar-sleek',
                 // Why: the editor is a contenteditable, which `:disabled` never matches.
                 '[&[contenteditable=false]]:cursor-not-allowed [&[contenteditable=false]]:opacity-50'

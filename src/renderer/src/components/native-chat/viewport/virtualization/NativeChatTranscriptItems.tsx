@@ -9,6 +9,7 @@ import { nativeChatSlotKey } from '../../conversation/slots/native-chat-transcri
 import type { NativeChatTranscriptSlot } from '../../conversation/slots/native-chat-transcript-slots'
 import { nativeChatSlotLeavesWhole } from '../../conversation/slots/native-chat-quiet-turn-rows'
 import { nativeChatSlotJoinsActivityAbove } from '../../conversation/slots/native-chat-activity-row-joins'
+import { isNativeChatOrcaCard } from '../../../../../../shared/native-chat/native-chat-orca-card'
 import {
   useNativeChatTimedRows,
   type NativeChatTimedRow
@@ -22,6 +23,40 @@ import {
   useNativeChatReplyReveals
 } from '../../markdown/native-chat-reply-reveals'
 import { NativeChatImageGallery } from '../../media/images/gallery/NativeChatImageGallery'
+
+function slotStartsAssistantGroup(
+  slots: readonly NativeChatTranscriptSlot[],
+  index: number
+): boolean {
+  const slot = slots[index]
+  if (
+    !slot ||
+    slot.kind !== 'message' ||
+    !slot.drawsMessage ||
+    slot.leaving === 'row' ||
+    slot.receipt ||
+    slot.message.role !== 'assistant' ||
+    isNativeChatOrcaCard(slot.message)
+  ) {
+    return false
+  }
+  for (let i = index - 1; i >= 0; i -= 1) {
+    const prev = slots[i]
+    if (!prev || prev.kind !== 'message' || !prev.drawsMessage || prev.leaving === 'row') {
+      continue
+    }
+    if (slot.turnKey !== undefined && prev.turnKey !== slot.turnKey) {
+      return true
+    }
+    if (prev.message.role === 'assistant' && !prev.receipt && !isNativeChatOrcaCard(prev.message)) {
+      return false
+    }
+    if (slot.turnKey === undefined) {
+      return true
+    }
+  }
+  return true
+}
 
 /** Mounted rows own their height; only unloaded gaps use cached measurements. */
 export function NativeChatTranscriptItems({
@@ -98,6 +133,7 @@ export function NativeChatTranscriptItems({
                           markerKey: newRowsMarker?.key,
                           leavesWhole
                         })}
+                        startsAssistantGroup={slotStartsAssistantGroup(slots, item.index)}
                       />
                     </div>
                   </Fragment>

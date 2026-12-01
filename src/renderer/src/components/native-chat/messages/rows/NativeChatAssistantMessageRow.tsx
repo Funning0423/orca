@@ -21,6 +21,7 @@ import { NativeChatForkAction } from '../actions/NativeChatForkAction'
 import type { useNativeChatWorkRun } from '../../tools/runs/use-native-chat-work-run'
 import { useTranslate } from '@/i18n/use-translate'
 import { NativeChatGalleryMessageContext } from '../../media/images/gallery/native-chat-image-gallery-context'
+import { NativeChatSpeakerHeader } from './NativeChatSpeakerHeader'
 
 function messageIsStreaming(
   message: NativeChatMessage,
@@ -51,6 +52,11 @@ export function NativeChatAssistantMessageRow({
   const t = useTranslate()
   const {
     message,
+    agentName,
+    sessionAgent,
+    activeModelLabel,
+    turnBot,
+    startsAssistantGroup = false,
     activeTurnIsWorking,
     trailingRun,
     continuesTurn = false,
@@ -85,6 +91,8 @@ export function NativeChatAssistantMessageRow({
     (words.length > 0 || hasImages) &&
     activeTurnIsWorking !== true
 
+  const showSpeakerHeader = startsAssistantGroup && !isSystem && !inSheet
+
   return (
     <div
       ref={rowRef}
@@ -96,6 +104,14 @@ export function NativeChatAssistantMessageRow({
         isSystem && 'text-xs text-chat-foreground-faint'
       )}
     >
+      {showSpeakerHeader ? (
+        <NativeChatSpeakerHeader
+          agent={sessionAgent}
+          modelLabel={activeModelLabel}
+          agentName={agentName}
+          turnBot={turnBot}
+        />
+      ) : null}
       <NativeChatImageAttachments
         blocks={prose}
         runtimeContext={runtimeContext}

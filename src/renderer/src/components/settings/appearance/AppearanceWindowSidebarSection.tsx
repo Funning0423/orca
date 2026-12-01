@@ -13,6 +13,7 @@ import {
   SettingsSwitchRow
 } from '../form-controls/SettingsFormControls'
 import { useAvailableStatusBarToggles } from '../../status-bar/composition/use-available-status-bar-toggles'
+import { StatusBarDockSetting } from './StatusBarDockSetting'
 import { getLayoutEntries, getFollowSymlinkedDirectoriesEntry } from './appearance-search'
 import {
   getSidebarEntries,
@@ -158,6 +159,7 @@ export function AppearanceWindowSidebarSection({
         <SettingsRow label={statusBarTitle} description={statusBarDescription} control={null} />
         {showStatusBarControls ? (
           <SettingsGroupNestedRows>
+            <StatusBarDockSetting />
             <SearchableSetting
               id={USAGE_PERCENTAGE_DISPLAY_SETTING_ID}
               title={usagePercentageDisplayEntry.title}

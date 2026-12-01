@@ -12,7 +12,7 @@ import {
 
 // The hook's numeric size; 0 renders the class's default 40% cap.
 const DEFAULT_CAP = 0
-const PROJECTS_LIST_SELECTOR = ':scope > [data-sidebar-projects-list]'
+const PROJECTS_LIST_SELECTOR = '[data-sidebar-projects-list]'
 // Classic scrollbars would widen a list's rows whenever the split lets it stop overflowing.
 const SPLIT_SCROLL_GUTTER = '[&_.worktree-sidebar-scrollbar]:[scrollbar-gutter:stable]'
 

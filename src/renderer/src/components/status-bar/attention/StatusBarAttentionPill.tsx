@@ -171,12 +171,14 @@ function OpenablePill({
   input,
   headline,
   dot,
-  handlers
+  handlers,
+  nestedInMenu = false
 }: {
   input: StatusBarAttentionInput
   headline: AttentionHeadline
   dot: boolean
   handlers: StatusBarAttentionHandlers
+  nestedInMenu?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const [open, setOpen] = useState(false)
@@ -311,12 +313,14 @@ function OpenablePill({
           }
         }}
         {...STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS}
+        data-nested-status-overlay={nestedInMenu ? '' : undefined}
         side="top"
-        align="end"
-        sideOffset={6}
+        align={nestedInMenu ? 'start' : 'end'}
+        sideOffset={nestedInMenu ? 8 : 6}
+        collisionPadding={12}
         aria-label={t('statusBar.attention.popoverLabel', 'Agents and updates')}
         // Hidden, not closed, under a dialog it opened, so the dialog is never covered.
-        className={`w-80 max-w-[calc(100vw-1rem)] ${modalOpen ? 'invisible' : ''}`}
+        className={`w-80 max-w-[calc(100vw-1rem)] ${nestedInMenu ? 'z-[80]' : ''} ${modalOpen ? 'invisible' : ''}`}
       >
         {/* Why a wrapper: the popover owns its own styling; the scroll box lives inside it. */}
         <div className="max-h-[min(32rem,var(--radix-popover-content-available-height))] overflow-y-auto scrollbar-sleek">
@@ -338,17 +342,25 @@ function OpenablePill({
  *  attention never reopens it on its own. */
 export function StatusBarAttentionPillPresenter({
   input,
-  handlers
+  handlers,
+  nestedInMenu = false
 }: {
   input: StatusBarAttentionInput
   handlers: StatusBarAttentionHandlers
+  nestedInMenu?: boolean
 }): React.JSX.Element | null {
   const { headline, dot } = summarizeAttention(
     input.hosts.map((host) => host.summary),
     input.cliFact ? [...input.notices, input.cliFact] : input.notices
   )
   return headline ? (
-    <OpenablePill input={input} headline={headline} dot={dot} handlers={handlers} />
+    <OpenablePill
+      input={input}
+      headline={headline}
+      dot={dot}
+      handlers={handlers}
+      nestedInMenu={nestedInMenu}
+    />
   ) : null
 }
 
@@ -408,12 +420,17 @@ export function attentionHandlers(
 }
 
 /** Replaces the resume and update status items. */
-export function StatusBarAttentionPill(): React.JSX.Element | null {
+export function StatusBarAttentionPill({
+  nestedInMenu = false
+}: {
+  nestedInMenu?: boolean
+} = {}): React.JSX.Element | null {
   const attention = useStatusBarAttention()
   return (
     <StatusBarAttentionPillPresenter
       input={attention}
       handlers={attentionHandlers(attention.hosts, attention.cliGroups)}
+      nestedInMenu={nestedInMenu}
     />
   )
 }

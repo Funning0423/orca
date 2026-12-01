@@ -29,6 +29,8 @@ import { nativeChatMessageRowBlocks } from './native-chat-message-row-words'
 import { ProviderFrameRow } from '../diagnostics/NativeChatProviderDetails'
 import type { NativeChatDiffReveal } from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
+import type { BotChatIdentity } from '../../../bots/use-bot-chat-identity'
+import type { TerminalAgent } from '../../../../../../shared/agent-status/identity/terminal-agent'
 import {
   NativeChatWorkRunStreamedContext,
   useNativeChatWorkRun,
@@ -68,6 +70,10 @@ export type NativeChatDeliveryNotice =
 export type MessageRowProps = {
   message: NativeChatMessage
   agentName?: string
+  sessionAgent?: TerminalAgent
+  activeModelLabel?: string
+  turnBot?: BotChatIdentity | null
+  startsAssistantGroup?: boolean
   previousTodoWrite?: NativeChatToolCallBlock
   previousUpdatePlan?: NativeChatToolCallBlock
   revealedDiff?: NativeChatDiffReveal
