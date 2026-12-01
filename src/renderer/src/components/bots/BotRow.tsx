@@ -1,11 +1,9 @@
 import React, { useEffect, useId } from 'react'
-import { ChevronDown, Server } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { toast } from 'sonner'
 import StatusIndicator from '@/components/sidebar/workspace-card/surface/StatusIndicator'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { openBotHome, openBotHomeTab, updateBot } from '@/lib/bot-catalog'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { useBotUpNextUnseen } from '@/lib/bot-up-next-unseen'
 import { cn } from '@/lib/class-names'
 import { getWorktreeStatusLabel } from '@/lib/workspace/activity/worktree-status'
 import type { Bot } from '../../../../shared/bot-types'
@@ -18,14 +16,12 @@ import {
 } from '../../../../shared/bots/bot-sidebar-workspaces'
 import { BotAvatar } from './BotAvatar'
 import { FOLD_TOGGLE_CLASS } from './BotChatRowControls'
-import { botRowLineAge, BotRowLineView } from './BotRowActivityLine'
+import { botRowLineAge } from './BotRowActivityLine'
 import { BotRowMenuFooter, BotRowMenuItems } from './BotRowContextMenu'
 import { BotSidebarRow } from './BotSidebarRow'
 import { revealBotHome } from './BotHoverNeedsYou'
 import { BotHoverDetails, useBotRowDetails } from './BotHoverDetails'
 import { usageLimitStopBadgeTip } from './BotUsageLimitMark'
-import { BotUpNextCount } from './BotUpNextCount'
-import { revealBotUpNext } from './bot-up-next-reveal'
 import { setBotPurpose } from './bot-purpose-cache'
 import { botSidebarEntryKey } from './bot-sidebar-entry-keys'
 import { openBotChatTab } from './bot-session-open'
@@ -65,7 +61,7 @@ export function BotRow({
   const t = useTranslate()
   const intlLocale = useIntlLocale()
   const details = useBotRowDetails(bot, home)
-  const { workspaceId, hostLabel, offline, description, line, limit, now } = details
+  const { workspaceId, offline, description, line, limit, now } = details
   const status =
     homeChat?.live === 'needs-you'
       ? 'permission'
@@ -73,9 +69,7 @@ export function BotRow({
         ? 'working'
         : details.status
   const isUnread = (home.isUnread || homeChat?.unread === true) && !offline
-  const upNextNew = useBotUpNextUnseen(bot)
   const age = offline ? null : botRowLineAge(line, now)
-  const hostPill = hostLabel ? <BotRowHostIcon label={hostLabel} /> : null
   // The Bots search matches purposes from what each listed row shows; it never reads SOUL.md.
   const purposeKey = botSidebarEntryKey(bot)
   useEffect(() => {
@@ -91,7 +85,7 @@ export function BotRow({
   }
   return (
     <BotSidebarRow
-      avatar={<BotAvatar bot={bot} className="size-8 rounded-md text-sm" />}
+      avatar={<BotAvatar bot={bot} className="size-5 rounded-[5px] text-xs" />}
       name={bot.name}
       workspaceId={workspaceId}
       hostId={bot.hostId}
@@ -115,33 +109,8 @@ export function BotRow({
         }
       }}
       age={age}
-      hideAge
-      line={
-        line || description || fold || upNextNew > 0 || hostPill || offline ? (
-          <BotRowLineView
-            line={line}
-            fallback={description}
-            unread={isUnread}
-            now={now}
-            disconnected={offline}
-            leading={hostPill}
-            trailing={
-              upNextNew > 0 && !offline ? (
-                <BotUpNextCount
-                  count={upNextNew}
-                  quiet={line?.kind === 'needYouElsewhere' || status === 'permission'}
-                  onReveal={() => {
-                    if (openBotHome(bot)) {
-                      onOpen()
-                      revealBotUpNext(bot.id)
-                    }
-                  }}
-                />
-              ) : null
-            }
-          />
-        ) : null
-      }
+      hideAge={Boolean(fold)}
+      line={null}
       trailing={
         fold ? (
           <BotRowFoldToggle
@@ -187,23 +156,6 @@ export function openBotHomePanelFromSidebar(bot: Bot, onOpened: () => void): voi
   }
 }
 
-/** A paired server's bot: a glyph on its second line, the server's name in its tooltip, so the
- *  line keeps its width for what the bot is doing. */
-function BotRowHostIcon({ label }: { label: string }): React.JSX.Element {
-  const t = useTranslate()
-  const tip = t('bots.row.runsOn', 'Runs on {{host}}', { host: label })
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <span role="img" aria-label={tip} className="flex shrink-0 items-center">
-          <Server className="size-3" aria-hidden="true" />
-        </span>
-      </TooltipTrigger>
-      <TooltipContent side="bottom">{tip}</TooltipContent>
-    </Tooltip>
-  )
-}
-
 function BotRowFoldToggle({
   botName,
   fold,
@@ -233,7 +185,7 @@ function BotRowFoldToggle({
       type="button"
       className={cn(
         FOLD_TOGGLE_CLASS,
-        '-mt-1.25 -mr-1.5 -mb-1.25 gap-0.5 self-stretch rounded-none text-xs tabular-nums',
+        '-mr-2 gap-0.5 self-stretch rounded-none text-xs tabular-nums',
         mark ? 'min-w-9 px-1.5' : 'min-w-6 px-1',
         'focus-visible:ring-2 focus-visible:ring-inset'
       )}

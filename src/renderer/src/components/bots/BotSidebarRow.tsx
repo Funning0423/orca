@@ -107,7 +107,7 @@ export function BotSidebarRow({
             WORKTREE_CARD_SURFACE_CLASS_NAME,
             // A two-line workspace card's padding, so bots sit as tight as Projects' rows.
             // A size container: the fold strip slims down in a narrow sidebar.
-            'group/bot-row @container/bot-row flex items-center pt-1.25 pb-1.25 pl-1.25',
+            'group/bot-row @container/bot-row flex h-8 items-center pl-[5px]',
             !isActive && 'worktree-sidebar-card-hover',
             dimmed && 'opacity-60'
           )}
@@ -152,7 +152,7 @@ export function BotSidebarRow({
                       displayName={name}
                       showUnreadEmphasis={isUnread}
                       dimReadTitle
-                      className="text-[14px] font-medium leading-5"
+                      className="text-[14px] font-semibold leading-5"
                       editingClassName="flex-1"
                       onEditingChange={(editing) => {
                         setRenaming(editing)

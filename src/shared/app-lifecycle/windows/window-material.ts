@@ -5,6 +5,7 @@ const WINDOW_MATERIAL_ARGUMENT_PREFIX = '--orca-window-material='
 export const LIQUID_GLASS_BACKGROUND_ARGUMENT = '--orca-liquid-glass-background'
 export const LIQUID_GLASS_BACKGROUND_CHANNEL = 'window:liquid-glass-background'
 export const LIQUID_GLASS_SIDEBAR_INK_CHANNEL = 'window:liquid-glass-sidebar-ink'
+export const LIQUID_GLASS_FOOTER_INK_CHANNEL = 'window:liquid-glass-footer-ink'
 export const LIQUID_GLASS_SIDEBAR_WIDTH_CHANNEL = 'window:liquid-glass-sidebar-width'
 export const DEFAULT_LIQUID_GLASS_TRANSLUCENCY = 0.7
 

@@ -55,12 +55,12 @@ export function nativeChatColumnWidthBucket(width: number | null | undefined): n
 const NATIVE_CHAT_SYSTEM_FONT_FAMILY =
   '-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif'
 
-/** 27px at the default 16px (1.6875x) for fatigue-free long CJK & bilingual prose, rounded to whole px. */
+/** 22px at the default 13px (1.6875x) for crisp CJK & bilingual body text under 14px titles. */
 function nativeChatLineHeightPx(fontSize: number): number {
   return Math.round(fontSize * 1.6875)
 }
 
-/** UI controls keep a crisp 14px (4px spacing grid) at the 16px default, scaling smoothly if the user zooms text. */
+/** UI controls keep a crisp 14px (4px spacing grid) at the 13px default, scaling smoothly if the user zooms text. */
 function nativeChatUiFontSize(fontSize: number): number {
   return Math.max(12, Math.min(18, Math.round((fontSize * 14) / DEFAULT_NATIVE_CHAT_FONT_SIZE)))
 }

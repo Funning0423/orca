@@ -1,6 +1,6 @@
-export const SIDEBAR_TREE_INDENT = 18
-// Why: keeps project-grouped cards reading as children after the surface inset is subtracted.
-const PROJECT_WORKTREE_CARD_EXTRA_INDENT = 2
+export const SIDEBAR_TREE_INDENT = 0
+// Flat two-level sidebar grid: all project headers share one left axis, and child rows align under header titles.
+const PROJECT_WORKTREE_CARD_EXTRA_INDENT = 0
 // Why: seats full-row flush-card content under the group header; smaller pullback = more indent.
 export const FLUSH_CARD_CONTENT_PULLBACK = 4
 // Why: the new card's status lane is 8px wider than the legacy one; pulling back keeps titles aligned.
@@ -8,18 +8,17 @@ export const NEW_CARD_STYLE_STATUS_LANE_EXTRA_PULLBACK = 8
 // Why: keeps a zero-indent flush card off the sidebar edge.
 export const FLUSH_CARD_MIN_CONTENT_INSET = 2
 export const WORKTREE_CARD_SURFACE_MARGIN = 4
-// Why: level-1 lineage keeps the grouped-card anchor; deeper levels advance evenly, not cumulatively.
+// Flat two-level hierarchy avoids stair-stepped nested cards.
 export const LINEAGE_IMMEDIATE_PARENT_STEP =
   SIDEBAR_TREE_INDENT + PROJECT_WORKTREE_CARD_EXTRA_INDENT
 export const LINEAGE_NESTED_ROW_SURFACE_INSET = 0
-export const LINEAGE_CHILDREN_INLINE_OFFSET =
-  LINEAGE_IMMEDIATE_PARENT_STEP - FLUSH_CARD_MIN_CONTENT_INSET
-// Why: header icon+gap (22) vs. card margin+border+legacy lane+gap (23) minus pullback lands the title on the header label.
-const GROUPED_CARD_TITLE_HEADER_LABEL_OFFSET = 3
+export const LINEAGE_CHILDREN_INLINE_OFFSET = 0
+// Aligns child worktree titles directly under the 38px project-header text axis (4 + 1 + 7 + 24 + 2 = 38px).
+const GROUPED_CARD_TITLE_HEADER_LABEL_OFFSET = 9
 export const PROJECT_GROUP_HEADER_BASE_PADDING = 10
 // Why: shared with project headers so titles don't shift when grouping mode changes.
 export const WORKTREE_SECTION_HEADER_PADDING_LEFT = PROJECT_GROUP_HEADER_BASE_PADDING
-export const PROJECT_GROUP_HEADER_INDENT = 10
+export const PROJECT_GROUP_HEADER_INDENT = 0
 export const MAX_PROJECT_GROUP_HEADER_DEPTH = 6
 
 function clampDepth(depth: number): number {

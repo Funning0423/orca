@@ -3,11 +3,11 @@ import { nativeChatAppearanceStyle } from './native-chat-appearance-style'
 import { sanitizeBotSidebarStatusPreview } from '../../bots/bot-row-activity-line'
 
 describe('nativeChatAppearanceStyle typography & user preference invariants', () => {
-  it('defaults to 16px prose, 27px line-height (1.6875x), 14px code, and 44rem comfortable measure', () => {
+  it('defaults to 13px prose, 22px line-height (1.6875x), 12px code, and 44rem comfortable measure', () => {
     const style = nativeChatAppearanceStyle({ theme: 'light' })
-    expect(style['--chat-font-size']).toBe('16px')
-    expect(style['--chat-line-height']).toBe('27px')
-    expect(style['--chat-code-font-size']).toBe('14px')
+    expect(style['--chat-font-size']).toBe('13px')
+    expect(style['--chat-line-height']).toBe('22px')
+    expect(style['--chat-code-font-size']).toBe('12px')
     expect(style['--chat-ui-font-size']).toBe('14px')
     expect(style['--chat-content-max-width']).toBe('44rem')
     expect(style['--chat-foreground-mix']).toBe('92%')

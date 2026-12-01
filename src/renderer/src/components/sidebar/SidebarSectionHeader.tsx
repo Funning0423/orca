@@ -104,7 +104,7 @@ export function SidebarSectionHeader({
         <span
           // Truncate localized titles because fixed-width actions cannot shrink inside the short header row.
           className={cn(
-            'min-w-0 truncate select-none pr-0.5 text-[12.5px] font-medium text-muted-foreground/85',
+            'min-w-0 truncate select-none pr-0.5 text-[12px] font-semibold text-muted-foreground/85',
             showChevron ? 'pl-0' : 'pl-2',
             fold && 'pointer-events-none'
           )}

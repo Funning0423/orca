@@ -15,7 +15,7 @@ import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folde
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { BotAvatar } from './BotAvatar'
-import { botRowLineAge, BotHoverLatestLine, BotRowLineView } from './BotRowActivityLine'
+import { botRowLineAge, BotHoverLatestLine } from './BotRowActivityLine'
 import type { BotRowLine } from './bot-row-activity-line'
 import { botGroupStatus } from '../../../../shared/bots/bot-group-status'
 import { botGroupRowLine } from '../../../../shared/bots/bot-sidebar-entries'
@@ -66,8 +66,8 @@ export function BotGroupRow({
       avatar={
         <BotGroupFaces
           faces={botGroupFaces(members, (bot) => bot.id)}
-          className="size-8"
-          slot={32}
+          className="size-5"
+          slot={20}
         />
       }
       name={group.name}
@@ -94,7 +94,7 @@ export function BotGroupRow({
         }
       }}
       age={botRowLineAge(line, now)}
-      line={<BotRowLineView line={line} unread={home.isUnread} now={now} />}
+      line={null}
       hoverDetails={() => (
         <BotGroupHoverDetails
           group={group}

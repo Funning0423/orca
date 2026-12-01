@@ -1,6 +1,7 @@
 import { ipcMain, nativeTheme, type BrowserWindow, type IpcMainEvent } from 'electron'
 import {
   LIQUID_GLASS_BACKGROUND_CHANNEL,
+  LIQUID_GLASS_FOOTER_INK_CHANNEL,
   LIQUID_GLASS_SIDEBAR_INK_CHANNEL,
   LIQUID_GLASS_SIDEBAR_WIDTH_CHANNEL,
   liquidGlassTranslucencyPreference,
@@ -53,12 +54,15 @@ export function installMainWindowMaterial(
     initialGlass || legacy !== 'off' ? CLEAR_WINDOW_BACKGROUND : opaqueWindowBackground()
   let legacySuppressed = false
   let sampleWidth = DEFAULT_SIDEBAR_SAMPLE_WIDTH
-  let lastDesktopBrightness: number | null = null
-  let publishedInk: LiquidGlassSidebarInk | null = null
+  let lastSidebarBrightness: number | null = null
+  let lastFooterBrightness: number | null = null
+  let publishedSidebarInk: LiquidGlassSidebarInk | null = null
+  let publishedFooterInk: LiquidGlassSidebarInk | null = null
   let appliedBlurRadius = -1
   let appliedSampleWidth = -1
   let backdropControllerActive = false
-  const contrastTracker = createLiquidGlassContrastTracker()
+  const sidebarTracker = createLiquidGlassContrastTracker()
+  const footerTracker = createLiquidGlassContrastTracker()
 
   const currentSurface = () => {
     const settings = settingsSource?.getSettings()
@@ -69,49 +73,67 @@ export function installMainWindowMaterial(
     return { settings, profile, themeDark, leftAlpha }
   }
 
-  const publishInk = (ink: LiquidGlassSidebarInk | null): void => {
-    publishedInk = ink
+  const publishZoneInk = (
+    channel: typeof LIQUID_GLASS_SIDEBAR_INK_CHANNEL | typeof LIQUID_GLASS_FOOTER_INK_CHANNEL,
+    ink: LiquidGlassSidebarInk | null
+  ): void => {
+    if (channel === LIQUID_GLASS_SIDEBAR_INK_CHANNEL) {
+      publishedSidebarInk = ink
+    } else {
+      publishedFooterInk = ink
+    }
     if (!window.webContents.isDestroyed()) {
-      window.webContents.send(LIQUID_GLASS_SIDEBAR_INK_CHANNEL, ink)
+      window.webContents.send(channel, ink)
     }
   }
 
-  const recomputeInk = (forcePublish = false): void => {
+  const recomputeInks = (forcePublish = false): void => {
     if (!glass) {
-      if (publishedInk !== null || forcePublish) {
-        contrastTracker.reset()
-        publishInk(null)
+      if (publishedSidebarInk !== null || forcePublish) {
+        sidebarTracker.reset()
+        publishZoneInk(LIQUID_GLASS_SIDEBAR_INK_CHANNEL, null)
       }
-      return
-    }
-    if (lastDesktopBrightness === null) {
-      if (forcePublish && publishedInk !== null) {
-        publishInk(publishedInk)
+      if (publishedFooterInk !== null || forcePublish) {
+        footerTracker.reset()
+        publishZoneInk(LIQUID_GLASS_FOOTER_INK_CHANNEL, null)
       }
       return
     }
     const { leftAlpha, themeDark } = currentSurface()
-    const { ink, changed } = contrastTracker.consume(lastDesktopBrightness, leftAlpha, themeDark)
-    if (changed || publishedInk !== ink || forcePublish) {
-      publishInk(ink)
+    if (lastSidebarBrightness !== null) {
+      const { ink, changed } = sidebarTracker.consume(lastSidebarBrightness, leftAlpha, themeDark)
+      if (changed || publishedSidebarInk !== ink || forcePublish) {
+        publishZoneInk(LIQUID_GLASS_SIDEBAR_INK_CHANNEL, ink)
+      }
+    }
+    if (lastFooterBrightness !== null) {
+      const { ink, changed } = footerTracker.consume(lastFooterBrightness, leftAlpha, themeDark)
+      if (changed || publishedFooterInk !== ink || forcePublish) {
+        publishZoneInk(LIQUID_GLASS_FOOTER_INK_CHANNEL, ink)
+      }
     }
   }
 
-  const handleLuma = (brightness: number): void => {
+  const handleLuma = (brightness: number, zone = 0): void => {
     if (window.isDestroyed() || !glass) {
       return
     }
     if (!Number.isFinite(brightness) || brightness < 0 || brightness > 1) {
       return
     }
-    lastDesktopBrightness = brightness
-    recomputeInk()
+    if (zone === 1) {
+      lastFooterBrightness = brightness
+    } else {
+      lastSidebarBrightness = brightness
+    }
+    recomputeInks()
   }
 
   const publish = (): void => {
     if (!window.webContents.isDestroyed()) {
       window.webContents.send(LIQUID_GLASS_BACKGROUND_CHANNEL, glass)
-      window.webContents.send(LIQUID_GLASS_SIDEBAR_INK_CHANNEL, glass ? publishedInk : null)
+      window.webContents.send(LIQUID_GLASS_SIDEBAR_INK_CHANNEL, glass ? publishedSidebarInk : null)
+      window.webContents.send(LIQUID_GLASS_FOOTER_INK_CHANNEL, glass ? publishedFooterInk : null)
     }
   }
 
@@ -126,7 +148,8 @@ export function installMainWindowMaterial(
         backdropControllerActive = false
         appliedBlurRadius = -1
         appliedSampleWidth = -1
-        lastDesktopBrightness = null
+        lastSidebarBrightness = null
+        lastFooterBrightness = null
       }
       return
     }
@@ -183,7 +206,7 @@ export function installMainWindowMaterial(
     if (nextGlass) {
       syncBackdropController(true, profile.nativeBlurRadius)
     }
-    recomputeInk()
+    recomputeInks()
   }
 
   const handleSidebarWidth = (event: IpcMainEvent, width: unknown): void => {

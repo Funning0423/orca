@@ -114,7 +114,7 @@ const SidebarNav = React.memo(function SidebarNav() {
                 'Search worktrees and browser tabs'
               )
         }
-        className="group flex w-full items-center gap-2 rounded-lg bg-worktree-sidebar-foreground/[0.05] px-2.5 py-2 text-left text-[13.5px] font-normal tracking-tight text-worktree-sidebar-foreground/65 transition-colors hover:bg-worktree-sidebar-foreground/[0.08]"
+        className="group flex w-full items-center gap-2 rounded-lg bg-worktree-sidebar-foreground/[0.05] px-2.5 py-2 text-left text-[13px] font-normal tracking-tight text-worktree-sidebar-foreground/65 transition-colors hover:bg-worktree-sidebar-foreground/[0.08]"
       >
         <Search
           className={`size-[18px] shrink-0 ${SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME}`}

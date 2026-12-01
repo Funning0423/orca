@@ -33,7 +33,6 @@ export function NativeChatComposerField({
   hasPty,
   canSend,
   placeholderHint,
-  idleHint,
   promptSuggestion,
   autocomplete,
   mentionFiles,
@@ -300,7 +299,6 @@ export function NativeChatComposerField({
                         )
                       : (placeholderHint ??
                         suggestion ??
-                        idleHint ??
                         nativeChatComposerPlaceholder(hasPty, canSend, afterStop, t))
               }
               // Let layout handle wrapping and touch targets; scroll after eight lines (a launch prompt: one line growing to six; a queued edit: one line growing to eight) without JavaScript measurement.

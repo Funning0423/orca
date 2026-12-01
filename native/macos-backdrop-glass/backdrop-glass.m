@@ -5,24 +5,31 @@
 #include <stdlib.h>
 #include <string.h>
 
+typedef struct {
+  double brightness;
+  int zone;
+} OrcaLumaPayload;
+
 static void call_luma_js(napi_env env, napi_value js_cb, void *context, void *data) {
   (void)context;
-  double *boxed = (double *)data;
-  if (!boxed) {
+  OrcaLumaPayload *payload = (OrcaLumaPayload *)data;
+  if (!payload) {
     return;
   }
-  double value = *boxed;
-  free(boxed);
+  double value = payload->brightness;
+  int zone = payload->zone;
+  free(payload);
   if (env == NULL || js_cb == NULL) {
     return;
   }
   napi_value undefined_val = NULL;
-  napi_value arg = NULL;
+  napi_value args[2];
   if (napi_get_undefined(env, &undefined_val) != napi_ok ||
-      napi_create_double(env, value, &arg) != napi_ok) {
+      napi_create_double(env, value, &args[0]) != napi_ok ||
+      napi_create_int32(env, zone, &args[1]) != napi_ok) {
     return;
   }
-  napi_call_function(env, undefined_val, js_cb, 1, &arg, NULL);
+  napi_call_function(env, undefined_val, js_cb, 2, args, NULL);
 }
 
 static BOOL is_tint_layer_name(NSString *name) {
@@ -86,6 +93,9 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
 @property (nonatomic, assign) BOOL stripTint;
 @property (nonatomic, assign) BOOL active;
 @property (nonatomic, assign) BOOL retryPending;
+@property (nonatomic, assign) int activeZone;
+@property (nonatomic, assign) CFTimeInterval zoneSwitchTime;
+@property (nonatomic, strong) NSTimer *zoneTimer;
 @property (nonatomic, assign) napi_threadsafe_function lumaTsfn;
 @end
 
@@ -184,13 +194,17 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
     if (!_active || _lumaTsfn == NULL) {
       return;
     }
-    double *boxed = (double *)malloc(sizeof(double));
-    if (!boxed) {
+    if (CACurrentMediaTime() - _zoneSwitchTime < 0.09) {
       return;
     }
-    *boxed = brightness;
-    if (napi_call_threadsafe_function(_lumaTsfn, boxed, napi_tsfn_nonblocking) != napi_ok) {
-      free(boxed);
+    OrcaLumaPayload *payload = (OrcaLumaPayload *)malloc(sizeof(OrcaLumaPayload));
+    if (!payload) {
+      return;
+    }
+    payload->brightness = brightness;
+    payload->zone = _activeZone;
+    if (napi_call_threadsafe_function(_lumaTsfn, payload, napi_tsfn_nonblocking) != napi_ok) {
+      free(payload);
     }
   }
 }
@@ -278,17 +292,61 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
     backdrop.delegate = self;
     [backdrop setValue:@(YES) forKey:@"tracksLuma"];
     [backdrop setValue:@(YES) forKey:@"tracksLumaWhileHidden"];
-    [backdrop setValue:@(0.25) forKey:@"lumaUpdateRate"];
+    [backdrop setValue:@(0.18) forKey:@"lumaUpdateRate"];
+    _activeZone = 0;
+    _zoneSwitchTime = CACurrentMediaTime();
+    [self startZoneTimer];
+  }
+  [self applyZoneSubrectToBackdrop:backdrop];
+}
+
+- (void)applyZoneSubrectToBackdrop:(CALayer *)backdrop {
+  if (!backdrop) {
+    return;
   }
   CGRect bounds = backdrop.bounds;
-  if (bounds.size.width > 1 && bounds.size.height > 1) {
-    CGFloat w = _sampleWidth > 1 ? MIN((CGFloat)_sampleWidth, bounds.size.width) : bounds.size.width;
-    CGRect targetRect = CGRectMake(0, 0, w, bounds.size.height);
-    NSValue *prevVal = [backdrop valueForKey:@"lumaSubrect"];
-    if (!prevVal || !CGRectEqualToRect(prevVal.rectValue, targetRect)) {
-      [backdrop setValue:[NSValue valueWithRect:targetRect] forKey:@"lumaSubrect"];
-    }
+  if (bounds.size.width <= 1 || bounds.size.height <= 1) {
+    return;
   }
+  CGFloat w = _sampleWidth > 1 ? MIN((CGFloat)_sampleWidth, bounds.size.width) : bounds.size.width;
+  CGFloat footerH = MIN((CGFloat)52.0, bounds.size.height * 0.25);
+  BOOL flipped = backdrop.isGeometryFlipped;
+  CGRect targetRect;
+  if (_activeZone == 1) {
+    targetRect = flipped
+      ? CGRectMake(0, bounds.size.height - footerH, w, footerH)
+      : CGRectMake(0, 0, w, footerH);
+  } else {
+    CGFloat bodyH = MAX((CGFloat)1.0, bounds.size.height - footerH);
+    targetRect = flipped
+      ? CGRectMake(0, 0, w, bodyH)
+      : CGRectMake(0, footerH, w, bodyH);
+  }
+  NSValue *prevVal = [backdrop valueForKey:@"lumaSubrect"];
+  if (!prevVal || !CGRectEqualToRect(prevVal.rectValue, targetRect)) {
+    [backdrop setValue:[NSValue valueWithRect:targetRect] forKey:@"lumaSubrect"];
+  }
+}
+
+- (void)startZoneTimer {
+  if (_zoneTimer) {
+    return;
+  }
+  __weak typeof(self) weakSelf = self;
+  _zoneTimer = [NSTimer scheduledTimerWithTimeInterval:0.42
+                                               repeats:YES
+                                                 block:^(__unused NSTimer *timer) {
+                                                   OrcaBackdropGlassController *strongSelf = weakSelf;
+                                                   if (!strongSelf || !strongSelf.active || !strongSelf.backdropLayer) {
+                                                     return;
+                                                   }
+                                                   strongSelf.activeZone = strongSelf.activeZone == 0 ? 1 : 0;
+                                                   strongSelf.zoneSwitchTime = CACurrentMediaTime();
+                                                   [CATransaction begin];
+                                                   [CATransaction setDisableActions:YES];
+                                                   [strongSelf applyZoneSubrectToBackdrop:strongSelf.backdropLayer];
+                                                   [CATransaction commit];
+                                                 }];
 }
 
 - (BOOL)applyNow {
@@ -374,6 +432,10 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
 
 - (void)detach {
   _active = NO;
+  if (_zoneTimer) {
+    [_zoneTimer invalidate];
+    _zoneTimer = nil;
+  }
   for (id<NSObject> token in _observers) {
     [[NSNotificationCenter defaultCenter] removeObserver:token];
   }

@@ -39,12 +39,15 @@ type Props = {
   /** The card's host; local and remote copies can share a workspace ID, so activation must name it. */
   executionHostId?: ExecutionHostId
   className?: string
+  /** Collapse a single active session into its parent worktree row to avoid duplicate two-row cards. */
+  hideSingleRoot?: boolean
 }
 
 export default React.memo(function WorktreeCardAgents({
   worktreeId,
   executionHostId,
-  className
+  className,
+  hideSingleRoot = false
 }: Props) {
   const allRoots = useAgentPresentation(
     `roots\0${worktreeId}`,
@@ -58,6 +61,7 @@ export default React.memo(function WorktreeCardAgents({
       roots={roots}
       hostFiltered={roots !== allRoots}
       className={className}
+      hideSingleRoot={hideSingleRoot}
     />
   ) : null
 })
@@ -69,7 +73,8 @@ function WorktreeCardAgentsBody({
   executionHostId,
   roots,
   hostFiltered,
-  className
+  className,
+  hideSingleRoot
 }: Props & { roots: readonly string[]; hostFiltered: boolean }) {
   const t = useTranslate(),
     languageRevision = useUiLanguageRevision()
@@ -164,6 +169,9 @@ function WorktreeCardAgentsBody({
     }
     return undefined
   }, [compact, expansion.compactRootListExpanded])
+  if (hideSingleRoot && !targets && roots.length <= 1) {
+    return null
+  }
   return (
     <div
       ref={rootRef}
@@ -195,12 +203,11 @@ function WorktreeCardAgentsBody({
               keysToRender={roots}
               context={context}
               timerActive={expansion.compactRootListExpanded}
-              root
             />
           </CompactAgentExpansion>
         </div>
       ) : (
-        <AgentBranches keysToRender={roots} context={context} timerActive root />
+        <AgentBranches keysToRender={roots} context={context} timerActive />
       )}
     </div>
   )
@@ -208,24 +215,16 @@ function WorktreeCardAgentsBody({
 const AgentBranches = React.memo(function AgentBranches({
   keysToRender,
   context,
-  timerActive,
-  root = false
+  timerActive
 }: {
   keysToRender: readonly string[]
   context: BranchContext
   timerActive: boolean
-  root?: boolean
 }) {
   return (
     <>
       {keysToRender.map((key) => (
-        <AgentBranch
-          key={key}
-          paneKey={key}
-          context={context}
-          timerActive={timerActive}
-          root={root}
-        />
+        <AgentBranch key={key} paneKey={key} context={context} timerActive={timerActive} />
       ))}
     </>
   )
@@ -233,13 +232,11 @@ const AgentBranches = React.memo(function AgentBranches({
 const AgentBranch = React.memo(function AgentBranch({
   paneKey,
   context,
-  timerActive,
-  root
+  timerActive
 }: {
   paneKey: string
   context: BranchContext
   timerActive: boolean
-  root: boolean
 }) {
   const row = useWorktreeAgentRow(paneKey)
   const children = useAgentPresentation(
@@ -310,10 +307,11 @@ const AgentBranch = React.memo(function AgentBranch({
     />
   )
   return (
-    <div className={compact ? cn('min-w-0', root && 'ms-2') : undefined}>
+    <div className={compact ? 'min-w-0' : undefined}>
       {compact ? (
         <CompactAgentRow
           {...common}
+          showModel={false}
           parentConversationDescription={
             opensClaudeParentConversation(row)
               ? t('auto.lib.claudeAgentRowView.openParentConversation', 'Open parent conversation')

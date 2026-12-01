@@ -9,7 +9,7 @@ type ConfigureBackdropFn = (
   enabled: boolean,
   blurRadius: number,
   sampleWidth: number,
-  onLuma?: (brightness: number) => void
+  onLuma?: (brightness: number, zone: number) => void
 ) => boolean
 
 let cachedFn: ConfigureBackdropFn | null | undefined
@@ -51,7 +51,7 @@ export type MacBackdropGlassOptions = {
   enabled: boolean
   blurRadius: number
   sampleWidth: number
-  onLuma?: (brightness: number) => void
+  onLuma?: (brightness: number, zone: number) => void
 }
 
 export function configureMacBackdropGlass(

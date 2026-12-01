@@ -68,7 +68,11 @@ function CardTitle({
       disabled={card.isDeleting || affiliateListMode}
       showUnreadEmphasis={card.showUnreadEmphasis || rolledUpUnread}
       dimReadTitle={props.dimWhenRead === true && !card.isActiveSurface}
-      className={cn('text-[14px] leading-5', card.projectLabel && 'font-semibold')}
+      className={cn(
+        card.projectLabel
+          ? 'text-[14px] font-semibold leading-5'
+          : 'text-[13px] font-medium leading-5'
+      )}
       editingClassName="flex-1"
       onEditingChange={affiliateListMode ? undefined : card.setTitleRenaming}
       onRename={card.handleRenameTitle}

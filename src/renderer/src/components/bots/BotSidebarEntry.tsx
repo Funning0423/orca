@@ -41,10 +41,9 @@ import { getWorktreeHostIdentity } from '../../../../shared/worktree/host-qualif
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { useBotsRevealSettle } from './bots-sidebar-reveal-context'
 
-// The bot row's status lane and gap, so a line's status glyph lands under the bot's avatar.
-export const BOT_WORKSPACE_LINE_INDENT = 19
-// The new card style's wider lane; the line itself is always a Compact card.
-const BOT_WORKSPACE_LINE_INDENT_NEW_CARD_STYLE = 27
+// Aligns bot child rows directly under the 38px bot/project title axis with flat two-level rhythm.
+export const BOT_WORKSPACE_LINE_INDENT = 5
+const BOT_WORKSPACE_LINE_INDENT_NEW_CARD_STYLE = 5
 
 /** A bot's row with the workspaces its workers made, one Compact line each under the bot's avatar. */
 /** The Bots section's reorder, which measures each entry, workspaces included, by these attributes. */

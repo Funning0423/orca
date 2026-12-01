@@ -12,7 +12,7 @@ import { WorktreeCardTitleStatusProvider } from './worktree-card-title-status'
 
 /** Shape, inset and transitions every sidebar card row shares; inactive rows add `worktree-sidebar-card-hover`. */
 export const WORKTREE_CARD_SURFACE_CLASS_NAME =
-  'relative ml-1 cursor-pointer overflow-hidden rounded-lg border border-transparent pr-1.5 outline-none select-none transition-[background-color,border-color,opacity,box-shadow] duration-200'
+  'relative mx-1 cursor-pointer overflow-hidden rounded-lg border border-transparent pr-2 outline-none select-none transition-[background-color,border-color,opacity,box-shadow] duration-200'
 
 export function WorktreeCardSurface({ card }: { card: WorktreeCardController }): React.JSX.Element {
   const {
@@ -73,9 +73,9 @@ export function WorktreeCardSurface({ card }: { card: WorktreeCardController }):
       className={cn(
         WORKTREE_CARD_SURFACE_CLASS_NAME,
         'flex flex-col',
-        // A bot's line is as tall as its chat's row.
-        titleOnlyCard ? (card.compactLine ? 'py-px' : 'py-2') : 'pt-1.25 pb-1.5',
-        flushSurface && 'w-[calc(100%-0.25rem)]',
+        // Uniform symmetric single-line rhythm across projects and bots.
+        titleOnlyCard ? (card.compactLine ? 'py-1' : 'py-1.5') : 'py-1.5',
+        flushSurface && 'w-[calc(100%-0.5rem)]',
         // Navigation updates the live attribute before React; it must own the complete active style.
         isLineageDropTarget
           ? 'border-worktree-sidebar-foreground/40 bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground ring-1 ring-inset ring-worktree-sidebar-ring/60'

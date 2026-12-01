@@ -1,10 +1,7 @@
 import type { NativeChatAfterStopSend } from '../submit/native-chat-composer-target'
 import { translate } from '../../../../i18n/i18n'
 import type { Translate } from '../../../../i18n/use-translate'
-import {
-  NATIVE_CHAT_TURN_STATUS_COPY,
-  NATIVE_CHAT_COMPOSER_PLACEHOLDER
-} from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
+import { NATIVE_CHAT_TURN_STATUS_COPY } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
 
 export function nativeChatComposerPlaceholder(
   hasPty: boolean,
@@ -33,5 +30,6 @@ export function nativeChatComposerPlaceholder(
       NATIVE_CHAT_TURN_STATUS_COPY.sendAfterStop
     )
   }
-  return t('components.native-chat.composer.placeholder', NATIVE_CHAT_COMPOSER_PLACEHOLDER)
+  // Keep the idle composer clean; pre-input prompt suggestions still show when available.
+  return ''
 }

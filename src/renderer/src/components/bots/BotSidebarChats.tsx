@@ -341,7 +341,7 @@ function BotSidebarChat({
           tabIndex={0}
           aria-expanded={foldable ? open : undefined}
           className={cn(
-            'group/bot-chat flex h-6 min-w-0 cursor-pointer items-center gap-1.5 rounded-lg pr-0.5 pl-1.5 text-xs text-muted-foreground/80 outline-none hover:bg-worktree-sidebar-foreground/[0.05] focus-visible:ring-[3px] focus-visible:ring-ring/50',
+            'group/bot-chat flex h-7 min-w-0 cursor-pointer items-center gap-2 rounded-lg pr-0.5 pl-2.5 text-[13px] text-muted-foreground/80 outline-none hover:bg-worktree-sidebar-foreground/[0.05] focus-visible:ring-[3px] focus-visible:ring-ring/50',
             active && 'bg-worktree-sidebar-foreground/[0.07]'
           )}
           onClick={pressRow}
@@ -374,7 +374,7 @@ function BotSidebarChat({
         </div>
       </BotChatContextMenu>
       {open ? (
-        <div className="ml-3 flex flex-col gap-1">
+        <div className="flex flex-col gap-0.5">
           <BotChatWorkerLines
             bot={bot}
             view={view}

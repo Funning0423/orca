@@ -2,6 +2,7 @@ import { ipcRenderer } from 'electron'
 import {
   LIQUID_GLASS_BACKGROUND_ARGUMENT,
   LIQUID_GLASS_BACKGROUND_CHANNEL,
+  LIQUID_GLASS_FOOTER_INK_CHANNEL,
   LIQUID_GLASS_SIDEBAR_INK_CHANNEL,
   LIQUID_GLASS_SIDEBAR_WIDTH_CHANNEL
 } from '../../shared/app-lifecycle/windows/window-material'
@@ -12,6 +13,7 @@ export function installLiquidGlassBackground(argv: readonly string[]): void {
   }
   let enabled = argv.includes(LIQUID_GLASS_BACKGROUND_ARGUMENT)
   let sidebarInk: 'dark' | 'light' | null = null
+  let footerInk: 'dark' | 'light' | null = null
   let lastReportedWidth = 0
   let observedSidebar: Element | null = null
   let resizeObserver: ResizeObserver | null = null
@@ -26,6 +28,11 @@ export function installLiquidGlassBackground(argv: readonly string[]): void {
       root.dataset.liquidGlassSidebarInk = sidebarInk
     } else {
       delete root.dataset.liquidGlassSidebarInk
+    }
+    if (enabled && (footerInk === 'dark' || footerInk === 'light')) {
+      root.dataset.liquidGlassFooterInk = footerInk
+    } else {
+      delete root.dataset.liquidGlassFooterInk
     }
   }
 
@@ -88,11 +95,16 @@ export function installLiquidGlassBackground(argv: readonly string[]): void {
       enabled = value === true
       if (!enabled) {
         sidebarInk = null
+        footerInk = null
       }
       apply()
     })
     ipcRenderer.on(LIQUID_GLASS_SIDEBAR_INK_CHANNEL, (_event, value: unknown) => {
       sidebarInk = value === 'dark' || value === 'light' ? value : null
+      apply()
+    })
+    ipcRenderer.on(LIQUID_GLASS_FOOTER_INK_CHANNEL, (_event, value: unknown) => {
+      footerInk = value === 'dark' || value === 'light' ? value : null
       apply()
     })
   }

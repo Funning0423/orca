@@ -228,7 +228,7 @@ export function renderWorktreeSectionHeaderRow(
           data-workspace-status={headerWorkspaceStatus ?? undefined}
           data-workspace-pin-drop-target={isPinnedHeader ? '' : undefined}
           className={cn(
-            'group relative flex h-7 w-full items-center gap-1.5 pr-2 text-left transition-all',
+            'group relative flex h-8 w-full items-center gap-2 pr-2 text-left transition-all',
             !(isDraggableRepoHeader || isDraggableProjectGroupHeader) && 'cursor-pointer',
             ctx.highlightedRevealRowKey === row.key &&
               'rounded-md bg-worktree-sidebar-accent ring-1 ring-worktree-sidebar-ring/50',
@@ -316,7 +316,7 @@ export function renderWorktreeSectionHeaderRow(
             data-repo-header-drag-handle={isDraggableRepoHeader ? '' : undefined}
             data-project-group-header-drag-handle={isDraggableProjectGroupHeader ? '' : undefined}
             className={cn(
-              'flex min-w-0 flex-1 items-center gap-1.5 self-stretch',
+              'flex min-w-0 flex-1 items-center gap-2 self-stretch',
               hostContext && !merged && 'can-hover:pr-18',
               !merged &&
                 (isDraggableRepoHeader || isDraggableProjectGroupHeader) &&
@@ -325,7 +325,7 @@ export function renderWorktreeSectionHeaderRow(
           >
             <div
               className={cn(
-                'flex size-4 shrink-0 items-center justify-center rounded-[4px]',
+                'flex size-5 shrink-0 items-center justify-center rounded-[5px]',
                 repoHeaderColor ? 'text-muted-foreground' : headerVisual.tone,
                 merged && isDraggableRepoHeader && 'cursor-grab active:cursor-grabbing'
               )}

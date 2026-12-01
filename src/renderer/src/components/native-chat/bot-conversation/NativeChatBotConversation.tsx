@@ -66,8 +66,13 @@ function EventRow({ event, bots }: { event: BotConversationEvent; bots: readonly
     >
       <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs">
         <PartyAvatar party={author} bot={botFor(author)} />
-        <span className="font-semibold">{label(author)}</span>
-        <span className="inline-flex min-w-0 items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-muted-foreground">
+        <span data-bot-conversation-author="" className="font-semibold leading-5">
+          {label(author)}
+        </span>
+        <span
+          data-bot-conversation-recipient-pill=""
+          className="inline-flex min-w-0 items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-muted-foreground"
+        >
           <ArrowRight className="size-3 shrink-0" aria-hidden="true" />
           <span className="sr-only">{t('components.native-chat.botConversation.to', 'To')}</span>
           <span className="truncate">{label(recipient)}</span>
