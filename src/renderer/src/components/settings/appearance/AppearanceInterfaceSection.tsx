@@ -5,6 +5,8 @@ import { UIZoomControl } from './UIZoomControl'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { ReduceVisualEffectsSetting } from './ReduceVisualEffectsSetting'
 import { getReduceVisualEffectsEntries } from './appearance-reduce-visual-effects-search'
+import { LiquidGlassBackgroundSetting } from './LiquidGlassBackgroundSetting'
+import { getLiquidGlassBackgroundEntries } from './appearance-liquid-glass-background-search'
 import { SettingsGroupDisclosure } from '../section-layout/SettingsGroupDisclosure'
 import { SettingsSearchableSelect } from '../form-controls/SettingsSearchableSelect'
 import { useAppStore } from '../../../store/index'
@@ -103,6 +105,9 @@ export function AppearanceInterfaceSection({
   const typographyEntry = getTypographyEntries()[0]
   const zoomEntry = getZoomEntries()[0]
   const reduceVisualEffectsEntry = getReduceVisualEffectsEntries()[0]
+  const liquidGlassBackgroundEntry = getLiquidGlassBackgroundEntries({
+    showLiquidGlassBackground: true
+  })[0]
   const advancedEntries = [
     ...getTitlebarEntries(),
     ...getReduceVisualEffectsEntries(),
@@ -167,6 +172,15 @@ export function AppearanceInterfaceSection({
           />
         </SearchableSetting>
       ))}
+
+      {isDesktopMac ? (
+        <LiquidGlassBackgroundSetting
+          entry={liquidGlassBackgroundEntry}
+          settings={settings}
+          updateSettings={updateSettings}
+          forceVisible={forceVisiblePrimary}
+        />
+      ) : null}
 
       {editorThemeSlots.map((slot) => (
         <SearchableSetting

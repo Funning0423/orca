@@ -1,24 +1,14 @@
 import { useMemo, useState } from 'react'
 import { DndContext } from '@dnd-kit/core'
-import { defineFixture } from '../../component-fixtures/component-fixture'
-import { stubBots } from '../../component-fixtures/fixture-bots'
-import { useAppStore } from '@/store'
-import { getDefaultSettings } from '../../../../shared/orca-profiles/constants'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
-import { makeFolderWorkspace } from '@/store/folder-workspaces/folder-workspace.test-fixture'
-import {
-  folderWorkspaceKey,
-  worktreeWorkspaceKey
-} from '../../../../shared/workspace/identity/workspace-scope'
 import {
   buildActiveWindowMessages,
-  FIXTURE_BOT_HOME_ID,
-  FIXTURE_BOTS,
   FIXTURE_PROJECT_WORKTREE,
   FIXTURE_REPO,
   FIXTURE_WORKER_WORKTREE,
   type ActiveWindowMode
 } from './native-chat-active-window-data'
+import { createActiveWindowFixture } from './native-chat-active-window-fixture-factory'
 import { AppShellLeftColumn } from '@/app-shell/chrome/AppShellLeftColumn'
 import { TitlebarLeftControls } from '@/app-shell/chrome/TitlebarLeftControls'
 import { useAppChromeLayout } from '@/app-shell/chrome/use-app-chrome-layout'
@@ -55,7 +45,7 @@ const WINDOW_FRAME_STYLE: React.CSSProperties & Record<'--app-header-height', st
   '--app-header-height': '36px'
 }
 
-function ActiveWindowScene({
+export function ActiveWindowScene({
   mode,
   tab,
   fontSize,
@@ -131,7 +121,8 @@ function ActiveWindowScene({
     <ConfirmationDialogProvider>
       <DndContext>
         <div
-          className="flex h-[840px] w-full flex-row overflow-hidden rounded-xl border border-border bg-background text-foreground shadow-sm"
+          data-fixture-window-frame=""
+          className="flex h-[840px] w-full flex-row overflow-hidden rounded-2xl text-foreground shadow-[0_24px_60px_-18px_rgb(0_0_0/0.28)]"
           style={WINDOW_FRAME_STYLE}
         >
           <AppShellLeftColumn
@@ -142,7 +133,7 @@ function ActiveWindowScene({
           />
           <div className="group/tab-group relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
             <div
-              className="h-(--workspace-tab-row-height) shrink-0 border-b border-border bg-tab-bar"
+              className="h-(--workspace-tab-row-height) shrink-0 bg-tab-bar"
               data-tab-group-strip-id={tab.groupId}
             >
               <div className="@container/tab-strip flex h-full items-stretch px-2">
@@ -264,142 +255,33 @@ function ActiveWindowScene({
   )
 }
 
-function windowFixture(
-  mode: ActiveWindowMode,
-  options: {
-    width?: number
-    fontSize?: number
-    codeFontSize?: number
-    draft?: string
-    reduceEffects?: boolean
-    clickSelector?: string
-    keyOpenSelector?: string
-  } = {}
-) {
-  const worktreeId =
-    mode === 'botHome'
-      ? FIXTURE_BOT_HOME_ID
-      : mode === 'worker'
-        ? FIXTURE_WORKER_WORKTREE.id
-        : FIXTURE_PROJECT_WORKTREE.id
-  const tab: Tab & { contentType: 'agent-session' } = {
-    id: `tab-${mode}`,
-    entityId: mode === 'botHome' ? 'chat-atlas' : `session-${mode}`,
-    worktreeId,
-    executionHostId: 'local',
-    groupId: `group-${mode}`,
-    contentType: 'agent-session',
-    agentSessionAgent: 'claude',
-    label:
-      mode === 'botHome'
-        ? '主聊天'
-        : mode === 'worker'
-          ? 'chinese_typography_workspace_review'
-          : 'orca-studio-desktop · trunk',
-    customLabel: null,
-    color: null,
-    sortOrder: 0,
-    createdAt: 1,
-    isPinned: mode === 'botHome'
-  }
-  const activeKey =
-    mode === 'botHome' ? folderWorkspaceKey('fw-atlas') : worktreeWorkspaceKey(worktreeId)
-  return defineFixture({
-    width: options.width ?? 1180,
-    store: {
-      activeView: 'terminal',
-      sidebarOpen: true,
-      sidebarWidth: 280,
-      statusBarVisible: true,
-      workspaceSessionReady: true,
-      activeWorktreeId: worktreeId,
-      activeWorkspaceKey: activeKey,
-      repos: [FIXTURE_REPO],
-      worktreesByRepo: { [FIXTURE_REPO.id]: [FIXTURE_PROJECT_WORKTREE, FIXTURE_WORKER_WORKTREE] },
-      folderWorkspaces: FIXTURE_BOTS.map((entry) =>
-        makeFolderWorkspace({
-          id: entry.folderWorkspaceId,
-          projectGroupId: 'bots',
-          name: entry.name,
-          folderPath: `/fictional/bots/${entry.folder}`
-        })
-      ),
-      unifiedTabsByWorktree: { [worktreeId]: [tab] },
-      groupsByWorktree: {
-        [worktreeId]: [{ id: tab.groupId, worktreeId, activeTabId: tab.id, tabOrder: [tab.id] }]
-      },
-      activeGroupIdByWorktree: { [worktreeId]: tab.groupId },
-      layoutByWorktree: { [worktreeId]: { type: 'leaf', groupId: tab.groupId } }
-    },
-    setup: () => {
-      document.documentElement.toggleAttribute(
-        'data-reduce-effects',
-        Boolean(options.reduceEffects)
-      )
-      useAppStore.setState((state) => ({
-        settings: {
-          ...getDefaultSettings('/fictional/home'),
-          ...state.settings,
-          experimentalAppRail: true,
-          machineName: 'Fictional-Studio-Mac'
-        }
-      }))
-      stubBots([...FIXTURE_BOTS])
-    },
-    render: () => (
-      <ActiveWindowScene
-        mode={mode}
-        tab={tab}
-        fontSize={options.fontSize}
-        codeFontSize={options.codeFontSize}
-        draft={options.draft}
-      />
-    ),
-    interact:
-      options.clickSelector || options.keyOpenSelector
-        ? (frame) => {
-            const selector = options.clickSelector ?? options.keyOpenSelector!
-            const button = frame.querySelector<HTMLButtonElement>(selector)
-            if (!button) {
-              throw new Error(`Missing interactive control: ${selector}`)
-            }
-            if (options.keyOpenSelector) {
-              button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
-            } else {
-              button.click()
-            }
-          }
-        : undefined
-  })
-}
-
-export const botHome = windowFixture('botHome', {
+export const botHome = createActiveWindowFixture('botHome', {
   draft: '请继续核对侧栏长名称留白与中文长段阅读节奏。'
 })
-export const workerChat = windowFixture('worker')
-export const projectChat = windowFixture('project')
-export const narrowWindow = windowFixture('botHome', {
+export const workerChat = createActiveWindowFixture('worker')
+export const projectChat = createActiveWindowFixture('project')
+export const narrowWindow = createActiveWindowFixture('botHome', {
   width: 820,
   draft: '窄窗下核对中文排版与按钮热区。'
 })
-export const customUserFontSize = windowFixture('botHome', {
+export const customUserFontSize = createActiveWindowFixture('botHome', {
   fontSize: 19,
   codeFontSize: 16,
   draft: '用户自定义 19px 字号偏好保持生效。'
 })
-export const reducedTransparency = windowFixture('botHome', { reduceEffects: true })
-export const workspacePopoverOpen = windowFixture('project', {
+export const reducedTransparency = createActiveWindowFixture('botHome', { reduceEffects: true })
+export const workspacePopoverOpen = createActiveWindowFixture('project', {
   clickSelector: '[data-composer-workspace-trigger]'
 })
-export const turnOutlineOpen = windowFixture('botHome', {
+export const turnOutlineOpen = createActiveWindowFixture('botHome', {
   clickSelector: '[data-native-chat-outline-trigger]'
 })
-export const sessionActivityOpen = windowFixture('botHome', {
+export const sessionActivityOpen = createActiveWindowFixture('botHome', {
   clickSelector: '[data-native-chat-session-activity-trigger]'
 })
-export const sidebarNavOpen = windowFixture('botHome', {
+export const sidebarNavOpen = createActiveWindowFixture('botHome', {
   keyOpenSelector: '[data-sidebar-app-nav-trigger]'
 })
-export const statusMenuOpen = windowFixture('botHome', {
+export const statusMenuOpen = createActiveWindowFixture('botHome', {
   keyOpenSelector: '[data-sidebar-status-trigger]'
 })

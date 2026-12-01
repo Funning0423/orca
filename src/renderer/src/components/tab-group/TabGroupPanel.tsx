@@ -282,7 +282,7 @@ export default function TabGroupPanel({
       {/* Each visible split needs its own strip; hidden duplicates would register competing drag sortables. */}
       {tabStrip !== 'attached' ? null : (
         <div
-          className="h-(--workspace-tab-row-height) shrink-0 border-b border-border bg-tab-bar"
+          className="h-(--workspace-tab-row-height) shrink-0 bg-tab-bar"
           data-tab-group-strip-id={groupId}
           data-terminal-focus-release-surface="true"
           data-worktree-id={worktreeId}

@@ -38,13 +38,21 @@
 
 /* Chat keeps a readable canvas over either backdrop. Mixed splits retain their shared terminal
    paint beneath it so neighboring terminals keep their background. */
-:root:is([data-theme-background], [data-window-material])
+:root:is(
+    [data-theme-background],
+    [data-window-material],
+    [data-liquid-glass-background='glass']:not([data-reduce-effects])
+  )
   [data-terminal-chat-pane]:not(.has-multiple-panes) {
   /* Beats the pane manager's inline split paint (pane-divider.ts applyRootBackground). */
   background: transparent !important;
 }
 
-:root:is([data-theme-background], [data-window-material])
+:root:is(
+    [data-theme-background],
+    [data-window-material],
+    [data-liquid-glass-background='glass']:not([data-reduce-effects])
+  )
   [data-terminal-chat-pane]
   .native-chat-pane-shell {
   background-color: transparent;
@@ -52,7 +60,11 @@
 
 /* The opaque cover used to hide the terminal and its banners (layers below its z-10); overlays
    above it stay. Opacity, not visibility, so the covered terminal can still take focus handoffs. */
-:root:is([data-theme-background], [data-window-material])
+:root:is(
+    [data-theme-background],
+    [data-window-material],
+    [data-liquid-glass-background='glass']:not([data-reduce-effects])
+  )
   [data-terminal-chat-pane]
   .pane:has(> .native-chat-pane-shell)
   > :is(.xterm-container, .session-restored-banner, .pane-top-banner) {
@@ -177,6 +189,115 @@
     0 18px 44px -14px rgb(0 0 0 / 0.64),
     0 4px 12px -2px rgb(0 0 0 / 0.4),
     inset 0 1px 0 color-mix(in srgb, var(--chat-source-foreground) 14%, transparent);
+}
+
+/* Liquid Glass chat hierarchy: let the unified non-split tab group paint one calmer reading veil,
+   keep split chat panes independently veiled, and give bubbles and composer higher opacity. */
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  .group\/tab-group:not([data-split-group])
+  [data-native-chat-root] {
+  --chat-pane: transparent;
+  background-color: transparent;
+  background-image: none;
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  .group\/tab-group[data-split-group]
+  [data-native-chat-root] {
+  --chat-pane: transparent;
+  background-color: color-mix(in srgb, var(--chat-canvas) 84%, transparent);
+  background-image: none;
+  backdrop-filter: blur(24px) saturate(135%);
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
+}
+
+:root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
+    [data-theme-background]
+  )
+  .group\/tab-group[data-split-group]
+  [data-native-chat-root] {
+  background-color: color-mix(in srgb, var(--chat-canvas) 82%, transparent);
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  .native-chat-composer-dock-shell {
+  background: transparent;
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  .native-chat-user-bubble {
+  background-color: color-mix(
+    in srgb,
+    var(--chat-source-foreground) 4.5%,
+    color-mix(in srgb, var(--chat-canvas) 92%, transparent)
+  );
+  border-color: color-mix(in srgb, var(--chat-source-foreground) 8%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.72),
+    0 1px 3px rgb(0 0 0 / 0.04);
+}
+
+:root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
+    [data-theme-background]
+  )
+  .native-chat-user-bubble,
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  .native-chat-appearance[data-native-chat-scheme='dark']
+  .native-chat-user-bubble {
+  background-color: color-mix(
+    in srgb,
+    var(--chat-source-foreground) 7.5%,
+    color-mix(in srgb, var(--chat-canvas) 90%, transparent)
+  );
+  border-color: color-mix(in srgb, var(--chat-source-foreground) 10%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.09),
+    0 2px 6px rgb(0 0 0 / 0.24);
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  .native-chat-composer-floating {
+  background: color-mix(in srgb, var(--chat-composer-surface) 90%, transparent);
+  border-color: color-mix(in srgb, var(--chat-source-foreground) 10%, transparent);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  box-shadow:
+    0 14px 36px -14px rgb(0 0 0 / 0.14),
+    0 2px 8px -2px rgb(0 0 0 / 0.05),
+    inset 0 1px 0 rgb(255 255 255 / 0.88);
+}
+
+:root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
+    [data-theme-background]
+  )
+  .native-chat-composer-floating,
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  .native-chat-appearance[data-native-chat-scheme='dark']
+  .native-chat-composer-floating {
+  background: color-mix(
+    in srgb,
+    var(--chat-source-foreground) 6.5%,
+    color-mix(in srgb, var(--chat-canvas) 88%, transparent)
+  );
+  border-color: color-mix(in srgb, var(--chat-source-foreground) 12%, transparent);
+  box-shadow:
+    0 18px 44px -14px rgb(0 0 0 / 0.58),
+    0 3px 10px -2px rgb(0 0 0 / 0.34),
+    inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-liquid-glass-background='glass'] [data-native-chat-root] {
+    background-color: var(--chat-canvas);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  :root[data-liquid-glass-background='glass'] .native-chat-composer-floating {
+    background: var(--chat-composer-surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 /* Reduced Transparency: solid opaque composer surface, crisp edge, no backdrop blur or canvas wash. */

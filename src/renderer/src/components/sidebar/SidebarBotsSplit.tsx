@@ -180,8 +180,8 @@ export function SidebarBotsSplit({
       ref={containerRef}
       data-sidebar-bots-split=""
       className={cn(
-        'relative flex min-h-12 flex-col border-worktree-sidebar-section-divider pb-2',
-        projectsFirst ? 'scroll-mt-1 border-t' : 'scroll-mb-1 border-b',
+        'relative flex min-h-12 flex-col pb-2.5',
+        projectsFirst ? 'scroll-mt-1 pt-1' : 'scroll-mb-1',
         '[[data-sidebar-content-viewport]>&]:-mr-1 [[data-sidebar-content-viewport]>&]:pr-1',
         'has-[[data-bot-sidebar-search=single-row]]:min-h-34 has-[[data-bot-sidebar-search=multiple-rows]]:min-h-47',
         SPLIT_SCROLL_GUTTER,
@@ -238,10 +238,11 @@ export function SidebarBotsSplit({
             event.currentTarget.scrollIntoView({ block: 'nearest', behavior: 'instant' })
           }}
         >
-          {/* Recolor the divider on hover. The handle sits 3px past the border from the padding box. */}
+          {/* Reveal the split indicator only on hover, active drag, or keyboard focus. */}
           <div
             className={cn(
-              'absolute inset-x-0 h-px bg-transparent transition-colors group-hover:bg-worktree-sidebar-ring group-active:bg-worktree-sidebar-ring group-focus-visible:bg-worktree-sidebar-ring',
+              'absolute inset-x-2 h-px rounded-full bg-transparent transition-colors group-hover:bg-worktree-sidebar-ring group-active:bg-worktree-sidebar-ring group-focus-visible:bg-worktree-sidebar-ring',
+              isResizing && 'bg-worktree-sidebar-ring',
               projectsFirst ? 'top-0.75' : 'bottom-0.75'
             )}
           />

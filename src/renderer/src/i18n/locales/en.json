@@ -1006,6 +1006,18 @@
         },
         "08c854149e": "Reduce visual effects"
       },
+      "liquidGlassBackground": {
+        "title": "Liquid Glass background",
+        "description": "Use a translucent glass sidebar and calmer reading canvas over the desktop. Turn off for solid two-zone surfaces.",
+        "reducedEffects": "Showing solid surfaces while Reduce Visual Effects or system Reduce Transparency is on. Your saved choice is kept.",
+        "translucentWindowConflict": "Legacy Translucent window material disables macOS vibrancy; your saved choice is kept.",
+        "keywords": {
+          "liquid": "liquid",
+          "glass": "glass",
+          "translucent": "translucent",
+          "vibrancy": "vibrancy"
+        }
+      },
       "appIcon": {
         "importCustom": "Custom…",
         "replaceCustom": "Replace custom icon…",

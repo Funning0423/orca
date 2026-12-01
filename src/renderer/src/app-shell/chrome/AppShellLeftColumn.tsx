@@ -52,12 +52,10 @@ export function AppShellLeftColumn({
             ? // Why: first in the DOM so Tab follows the screen (titlebar, rail, list); spans rail and list from this
               // column's live width, so drag resizes still track.
               `titlebar-left absolute top-0 left-0 z-10${
-                isFloating ? ' titlebar-left-floating w-max border-r border-border' : ' right-0'
+                isFloating ? ' titlebar-left-floating w-max' : ' right-0'
               }`
             : `titlebar-left${
-                isFloating
-                  ? ' titlebar-left-floating absolute top-0 left-0 z-10 w-max border-r border-border'
-                  : ''
+                isFloating ? ' titlebar-left-floating absolute top-0 left-0 z-10 w-max' : ''
               }`
         }
         style={
@@ -83,11 +81,13 @@ export function AppShellLeftColumn({
         key="left-column"
         // Rail pages' ⌘F treats focus left here (rail, list, left titlebar) as page focus.
         data-app-left-column=""
+        data-sidebar-open={layout.sidebarOpen ? '' : undefined}
         className={
           railOn
             ? 'relative flex min-h-0 shrink-0 flex-row'
             : `flex min-h-0 flex-col shrink-0${layout.sidebarOpen ? '' : ' relative w-0 overflow-visible'}`
         }
+        style={layout.sidebarOpen ? layout.leftSidebarStyle : undefined}
       >
         {header}
         {showVerticalRail ? (

@@ -23,3 +23,19 @@ export const languageMenu = defineFixture({
     frame.querySelector<HTMLButtonElement>('button[aria-label="Language"]')?.click()
   }
 })
+
+export const liquidGlassToggle = defineFixture({
+  width: 800,
+  render: () => (
+    <SettingsGroup>
+      <AppearanceInterfaceSection
+        settings={{ ...settings, liquidGlassBackground: true }}
+        updateSettings={() => {}}
+        applyTheme={() => {}}
+        fontSuggestions={[]}
+        isDesktopMac
+        isDesktopWindows={false}
+      />
+    </SettingsGroup>
+  )
+})

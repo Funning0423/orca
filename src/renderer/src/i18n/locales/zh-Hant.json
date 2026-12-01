@@ -978,6 +978,18 @@
         },
         "08c854149e": "減少視覺效果"
       },
+      "liquidGlassBackground": {
+        "title": "液態玻璃背景",
+        "description": "開啟後左側欄呈現通透液態玻璃，右側聊天區保持較高不透明度以維持閱讀清晰；關閉後切換為雙區實色分層。",
+        "reducedEffects": "目前因開啟「減少視覺效果」或系統「減少透明度」而以實色顯示，已儲存的偏好會保留。",
+        "translucentWindowConflict": "目前終端機視窗材質為「半透明」，會停用 macOS 原生毛玻璃；已儲存的偏好會保留。",
+        "keywords": {
+          "liquid": "液態",
+          "glass": "玻璃",
+          "translucent": "半透明",
+          "vibrancy": "毛玻璃"
+        }
+      },
       "appIcon": {
         "importCustom": "自訂…",
         "replaceCustom": "取代自訂圖示…",

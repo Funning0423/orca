@@ -1035,10 +1035,6 @@
           "workspacesMatch_one": "{{matchCount}} of {{count}} workspace matches",
           "workspacesMatch_other": "{{matchCount}} of {{count}} workspaces match"
         },
-        "WorktreeCard": {
-          "4f964d5e8c": "sparse",
-          "7d517f82e2": "primary"
-        },
         "WorktreeCardPorts": {
           "livePorts_one": "{{count}} live port",
           "livePorts_other": "{{count}} live ports"
@@ -3000,6 +2996,10 @@
         "resolved": "Resolved",
         "resolver": "Answered on {{device}}",
         "unavailable": "Selected answer unavailable"
+      },
+      "sessionActivity": {
+        "recordCount_one": "{{count}} activity record",
+        "recordCount_other": "{{count}} activity records"
       },
       "sessionOptionErrors": {
         "afterStartOnly": "This option is only available after the session starts.",
