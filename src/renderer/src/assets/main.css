@@ -4764,7 +4764,8 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   display: none;
 }
 
-/* Calm non-split workspace header: unify the tab strip with the reading canvas with no dividing line. */
+/* Calm non-split workspace header: unify the drag strip and tab strip with the reading canvas with no dividing line. */
+[data-workspace-sidebar-seam]:not(:has([data-split-group])) > .workspace-tab-drag-strip,
 .group\/tab-group:not([data-split-group]) > [data-tab-group-strip-id] {
   border-bottom-color: transparent;
   background: var(--chat-canvas, var(--background));
@@ -4802,7 +4803,6 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   [data-app-left-column][data-sidebar-open] {
   background-color: color-mix(in srgb, var(--worktree-sidebar) 40%, transparent);
   backdrop-filter: blur(30px) saturate(180%);
-  -webkit-backdrop-filter: blur(30px) saturate(180%);
   --worktree-sidebar-accent: rgb(255 255 255 / 0.58);
   --muted-foreground: rgb(15 17 22 / 0.72);
 }
@@ -4813,7 +4813,6 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   [data-app-left-column][data-sidebar-open] {
   background-color: color-mix(in srgb, var(--worktree-sidebar) 44%, transparent);
   backdrop-filter: blur(30px) saturate(175%);
-  -webkit-backdrop-filter: blur(30px) saturate(175%);
   --worktree-sidebar-accent: rgb(255 255 255 / 0.14);
   --muted-foreground: rgb(255 255 255 / 0.76);
 }
@@ -4872,7 +4871,6 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   .titlebar-left-floating {
   background-color: color-mix(in srgb, var(--worktree-sidebar) 56%, transparent);
   backdrop-filter: blur(24px) saturate(170%);
-  -webkit-backdrop-filter: blur(24px) saturate(170%);
 }
 
 /* Subtle specular elevation on active sidebar rows over clear glass without hard box borders. */
@@ -4902,21 +4900,29 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
     0 2px 8px -2px rgb(0 0 0 / 0.36);
 }
 
-/* Right reading stage: single continuous calmer glass veil across top strip and chat canvas for CJK legibility. */
+/* Right reading stage: calmer glass veil across drag strip, tab strip, and inline fixture chat canvas. */
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
-  .group\/tab-group:not([data-split-group]):has([data-native-chat-root]) {
+  :is(
+    .group\/tab-group:not([data-split-group]):has([data-native-chat-root]),
+    [data-workspace-sidebar-seam]:not(:has([data-split-group])) > .workspace-tab-drag-strip,
+    .group\/tab-group:not([data-split-group]):not(:has([data-native-chat-root]))
+      > [data-tab-group-strip-id]
+  ) {
   background-color: color-mix(in srgb, var(--chat-canvas, var(--background)) 87%, transparent);
   backdrop-filter: blur(24px) saturate(135%);
-  -webkit-backdrop-filter: blur(24px) saturate(135%);
 }
 
 :root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
     [data-theme-background]
   )
-  .group\/tab-group:not([data-split-group]):has([data-native-chat-root]) {
+  :is(
+    .group\/tab-group:not([data-split-group]):has([data-native-chat-root]),
+    [data-workspace-sidebar-seam]:not(:has([data-split-group])) > .workspace-tab-drag-strip,
+    .group\/tab-group:not([data-split-group]):not(:has([data-native-chat-root]))
+      > [data-tab-group-strip-id]
+  ) {
   background-color: color-mix(in srgb, var(--chat-canvas, var(--background)) 82%, transparent);
   backdrop-filter: blur(24px) saturate(135%);
-  -webkit-backdrop-filter: blur(24px) saturate(135%);
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
@@ -4925,9 +4931,9 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   background: transparent;
 }
 
-/* Non-chat pages and docked bottom status bar stay calm and readable over native vibrancy. */
+/* Non-chat pages stay readable over vibrancy; structured/room chat hosts stay transparent so overlay chat paints one veil. */
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
-  [data-tab-group-body-id]:not([data-translucent-tab-body]) {
+  [data-tab-group-body-id]:not([data-translucent-tab-body]):not([data-chat-tab-body]) {
   background-color: color-mix(in srgb, var(--background) 88%, transparent);
 }
 
@@ -4935,7 +4941,6 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   [data-orca-status-bar] {
   background: color-mix(in srgb, var(--worktree-sidebar) 56%, transparent);
   backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -4946,20 +4951,22 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   :root[data-liquid-glass-background='glass'] [data-app-left-column][data-sidebar-open] {
     background-color: var(--worktree-sidebar);
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
 
   :root[data-liquid-glass-background='glass']
-    .group\/tab-group:not([data-split-group]):has([data-native-chat-root]) {
+    :is(
+      .group\/tab-group:not([data-split-group]):has([data-native-chat-root]),
+      [data-workspace-sidebar-seam]:not(:has([data-split-group])) > .workspace-tab-drag-strip,
+      .group\/tab-group:not([data-split-group]):not(:has([data-native-chat-root]))
+        > [data-tab-group-strip-id]
+    ) {
     background-color: var(--chat-canvas, var(--background));
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
 
   :root[data-liquid-glass-background='glass'] [data-orca-status-bar] {
     background: var(--bg-titlebar, var(--card));
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
 }
 
@@ -4984,14 +4991,17 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   :root[data-liquid-glass-background='glass'] [data-app-left-column][data-sidebar-open] {
     background-color: var(--worktree-sidebar);
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
 
   :root[data-liquid-glass-background='glass']
-    .group\/tab-group:not([data-split-group]):has([data-native-chat-root]) {
+    :is(
+      .group\/tab-group:not([data-split-group]):has([data-native-chat-root]),
+      [data-workspace-sidebar-seam]:not(:has([data-split-group])) > .workspace-tab-drag-strip,
+      .group\/tab-group:not([data-split-group]):not(:has([data-native-chat-root]))
+        > [data-tab-group-strip-id]
+    ) {
     background-color: var(--chat-canvas, var(--background));
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
 
   [data-worktree-family-segment='primary'],
@@ -5002,9 +5012,10 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
 
 @media (forced-colors: active) {
   [data-app-left-column][data-sidebar-open],
-  .group\/tab-group:not([data-split-group]):has([data-native-chat-root]) {
+  .group\/tab-group:not([data-split-group]):has([data-native-chat-root]),
+  [data-workspace-sidebar-seam] > .workspace-tab-drag-strip,
+  .group\/tab-group > [data-tab-group-strip-id] {
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
 
   [data-sidebar-content-shell] {

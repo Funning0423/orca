@@ -356,6 +356,11 @@ export default function TabGroupPanel({
       <div
         ref={setBodyRef}
         data-tab-group-body-id={groupId}
+        data-chat-tab-body={
+          activeTab && (isStructuredTab(activeTab) || activeTab.contentType === 'room')
+            ? ''
+            : undefined
+        }
         data-translucent-tab-body={
           activeTab?.contentType === 'terminal' ||
           (activeTab &&
