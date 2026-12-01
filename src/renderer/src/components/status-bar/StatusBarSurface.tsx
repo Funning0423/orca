@@ -18,6 +18,8 @@ import { scrollStripSidewaysOnWheel } from '../tab-bar/strip/tab-strip-scroll-me
 import { StatusBarVisibilityMenu } from './composition/StatusBarVisibilityMenu'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { GitBlameStatusSegment } from './GitBlameStatusSegment'
+import { useStatusBarDocked } from './status-bar-dock-mode'
+import { SidebarStatusSummaryMenu } from '../sidebar/chrome/SidebarStatusSummaryMenu'
 
 const PetStatusSegment = lazyWithRetry(() =>
   import('./PetStatusSegment').then((module) => ({ default: module.PetStatusSegment }))
@@ -52,17 +54,23 @@ function attachSidewaysWheel(el: HTMLDivElement | null): (() => void) | undefine
 
 export type StatusBarProps = {
   floatingTerminalOpen: boolean
+  mode?: 'bar' | 'compact'
 }
 
 export function StatusBarSurface({
-  floatingTerminalOpen
+  floatingTerminalOpen,
+  mode = 'bar'
 }: StatusBarProps): React.JSX.Element | null {
   const t = useTranslate()
   // Memoized labels still need to follow language changes.
   useTranslation()
+  const docked = useStatusBarDocked()
   const controller = useStatusBarController(floatingTerminalOpen)
   if (!controller) {
     return null
+  }
+  if (mode === 'compact') {
+    return docked ? null : <SidebarStatusSummaryMenu controller={controller} />
   }
   const {
     floatingTerminalActionLabel,

@@ -64,11 +64,18 @@ function isOrdinarySucceededToolRun(
     return null
   }
   const members = slotMembers(slot)
-  if (revealedDiff && members.some((member) => member.id === revealedDiff.messageId)) {
-    return null
-  }
   for (const member of members) {
-    if (isNativeChatOrcaCard(member)) {
+    if (
+      revealedDiff?.messageId === member.id ||
+      isNativeChatOrcaCard(member) ||
+      member.agentStart ||
+      member.orcaNotice ||
+      member.botItemNote ||
+      member.automationRun ||
+      member.automationSaved ||
+      member.automationRunNotStarted ||
+      member.waitEnded
+    ) {
       return null
     }
     const memberContent = deriveNativeChatRowContent(member.blocks)

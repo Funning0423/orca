@@ -59,7 +59,7 @@ function SessionActivityRunItem({
     >
       <div className="flex min-w-0 items-center gap-2 text-2xs text-muted-foreground">
         <span className="shrink-0 font-mono tabular-nums">{index + 1}</span>
-        <div className="min-w-0 flex-1 truncate">
+        <div className="-mx-1 min-w-0 flex-1 truncate px-1">
           {turnMessageId && onJumpToTurn ? (
             <Button
               type="button"

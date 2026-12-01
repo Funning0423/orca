@@ -7,7 +7,6 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { getWorktreeGitIdentityDisplay } from '../../../../../../shared/worktree/row-display/git-identity-display'
-import { useNativeChatPickerFocusReturn } from '../focus/native-chat-picker-focus-return'
 import {
   createNativeChatComposerWorkspaceSelector,
   type NativeChatComposerWorkspaceTarget
@@ -29,18 +28,15 @@ export function NativeChatComposerWorkspacePopover({
   terminalTabId,
   structuredTransport,
   pendingCreationId,
-  isWorking = false,
-  focusComposer
+  isWorking = false
 }: {
   terminalTabId: string
   pendingCreationId?: string
   structuredTransport?: NativeChatComposerWorkspaceTarget
   isWorking?: boolean
-  focusComposer?: () => void
 }): React.JSX.Element | null {
   const t = useTranslate()
   const [open, setOpen] = useState(false)
-  const focusReturn = useNativeChatPickerFocusReturn(focusComposer, true)
   const { worktreeId, runtimeEnvironmentId } = structuredTransport ?? {}
   const creationId = pendingCreationId ?? structuredTransport?.pendingCreationId
   const hasTransport = structuredTransport !== undefined
@@ -76,7 +72,6 @@ export function NativeChatComposerWorkspacePopover({
         <TooltipTrigger asChild>
           <PopoverTrigger asChild>
             <Button
-              ref={focusReturn.triggerRef}
               type="button"
               variant="ghost-muted"
               size="xs"
@@ -113,8 +108,7 @@ export function NativeChatComposerWorkspacePopover({
         align="start"
         sideOffset={8}
         className="w-72"
-        onInteractOutside={focusReturn.onInteractOutside}
-        onCloseAutoFocus={focusReturn.onCloseAutoFocus}
+        aria-label={triggerTitle}
       >
         <div className="p-3">
           <NativeChatComposerWorkspace

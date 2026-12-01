@@ -361,10 +361,7 @@ export function NativeChatComposerField({
                 workspaceControl={
                   workspaceControl ??
                   (workspaceContext ? (
-                    <NativeChatComposerWorkspacePopover
-                      {...workspaceContext}
-                      focusComposer={focusComposer}
-                    />
+                    <NativeChatComposerWorkspacePopover {...workspaceContext} />
                   ) : undefined)
                 }
                 {...(agent ? { agent } : {})}

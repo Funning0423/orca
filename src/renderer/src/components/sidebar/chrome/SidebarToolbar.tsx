@@ -1,12 +1,13 @@
 import React from 'react'
 import { SidebarSettingsHelpMenu } from './SidebarSettingsHelpMenu'
 import { SidebarAppNavigationMenu } from './SidebarAppNavigationMenu'
-import { SidebarStatusSummaryMenu } from './SidebarStatusSummaryMenu'
+import { StatusBar } from '@/components/status-bar/StatusBar'
 import { selectAppRailVisible } from '@/components/app-rail/app-rail-layout'
 import { useAppStore } from '@/store'
 
 const SidebarToolbar = React.memo(function SidebarToolbar(): React.JSX.Element {
   const appRailVisible = useAppStore(selectAppRailVisible)
+  const floatingTerminalOpen = useAppStore((s) => s.floatingWorkspacePanelOpen)
   return (
     <div
       data-sidebar-footer-toolbar=""
@@ -14,7 +15,7 @@ const SidebarToolbar = React.memo(function SidebarToolbar(): React.JSX.Element {
     >
       <div className="flex items-center gap-0.5">
         {appRailVisible ? <SidebarAppNavigationMenu /> : null}
-        <SidebarStatusSummaryMenu />
+        <StatusBar floatingTerminalOpen={floatingTerminalOpen} mode="compact" />
       </div>
       <SidebarSettingsHelpMenu />
     </div>

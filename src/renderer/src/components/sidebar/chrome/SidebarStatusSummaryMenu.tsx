@@ -1,6 +1,5 @@
 import React, { useState } from 'react'
 import { Activity, PanelBottom, PanelsTopLeft } from 'lucide-react'
-import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
 import {
@@ -9,7 +8,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { useStatusBarController } from '@/components/status-bar/composition/use-status-bar-controller'
+import type { useStatusBarController } from '@/components/status-bar/composition/use-status-bar-controller'
 import { UsageRosterPanel } from '@/components/status-bar/usage/UsageRosterPanel'
 import { ClaudeSwitcherMenu } from '@/components/status-bar/accounts/ClaudeSwitcherMenu'
 import { CodexSwitcherMenu } from '@/components/status-bar/accounts/CodexSwitcherMenu'
@@ -20,22 +19,18 @@ import { StatusBarAttentionPill } from '@/components/status-bar/attention/Status
 import { CaffeinateStatusSegment } from '@/components/status-bar/CaffeinateStatusSegment'
 import { TOGGLE_FLOATING_TERMINAL_EVENT } from '@/components/floating-terminal/workspace/floating-workspace-open-intent'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
-import {
-  setStatusBarDocked,
-  useStatusBarDocked
-} from '@/components/status-bar/status-bar-dock-mode'
+import { setStatusBarDocked } from '@/components/status-bar/status-bar-dock-mode'
+
+export type SidebarStatusSummaryController = NonNullable<ReturnType<typeof useStatusBarController>>
 
 /** Compact sidebar-footer anchor holding live usage quotas, accounts, and status controls while the bottom bar is folded. */
-export function SidebarStatusSummaryMenu(): React.JSX.Element | null {
+export function SidebarStatusSummaryMenu({
+  controller
+}: {
+  controller: SidebarStatusSummaryController
+}): React.JSX.Element {
   const t = useTranslate()
-  const docked = useStatusBarDocked()
-  const floatingTerminalOpen = useAppStore((s) => s.floatingWorkspacePanelOpen)
-  const controller = useStatusBarController(floatingTerminalOpen)
   const [open, setOpen] = useState(false)
-
-  if (docked || !controller) {
-    return null
-  }
 
   const {
     anyFetching,
