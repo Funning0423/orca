@@ -1009,6 +1009,10 @@
       "liquidGlassBackground": {
         "title": "Liquid Glass background",
         "description": "Use a translucent glass sidebar and calmer reading canvas over the desktop. Turn off for solid two-zone surfaces.",
+        "translucencyTitle": "Background translucency",
+        "translucencyDescription": "Adjust how clearly the desktop shows through the glass. Sidebar text and monochrome icons adapt automatically.",
+        "frosted": "Frosted",
+        "clear": "Clear",
         "reducedEffects": "Showing solid surfaces while Reduce Visual Effects or system Reduce Transparency is on. Your saved choice is kept.",
         "translucentWindowConflict": "Legacy Translucent window material disables macOS vibrancy; your saved choice is kept.",
         "keywords": {

@@ -1,10 +1,19 @@
-import { nativeTheme, type BrowserWindow } from 'electron'
+import { ipcMain, nativeTheme, type BrowserWindow, type IpcMainEvent } from 'electron'
 import {
   LIQUID_GLASS_BACKGROUND_CHANNEL,
+  LIQUID_GLASS_SIDEBAR_INK_CHANNEL,
+  LIQUID_GLASS_SIDEBAR_WIDTH_CHANNEL,
+  liquidGlassTranslucencyPreference,
   resolveLiquidGlassBackground,
   type WindowMaterial
 } from '../../../shared/app-lifecycle/windows/window-material'
+import {
+  createLiquidGlassContrastTracker,
+  resolveLiquidGlassSurfaceProfile,
+  type LiquidGlassSidebarInk
+} from '../../../shared/app-lifecycle/windows/liquid-glass-contrast'
 import type { NativeSettingsProjection } from '../../core-desktop/native-settings-projection'
+import { configureMacBackdropGlass } from './macos-backdrop-glass'
 import {
   CLEAR_WINDOW_BACKGROUND,
   MAC_BLUR_VIBRANCY,
@@ -12,9 +21,20 @@ import {
 } from './window-material-options'
 
 const legacyBlurSuppression = new WeakMap<BrowserWindow, (suppressed: boolean) => void>()
+const DEFAULT_SIDEBAR_SAMPLE_WIDTH = 260
 
 export function opaqueWindowBackground(): string {
   return nativeTheme.shouldUseDarkColors ? '#0a0a0a' : '#ffffff'
+}
+
+function resolveThemeDark(theme: string | undefined): boolean {
+  if (theme === 'dark') {
+    return true
+  }
+  if (theme === 'light') {
+    return false
+  }
+  return nativeTheme.shouldUseDarkColors
 }
 
 export function installMainWindowMaterial(
@@ -32,16 +52,108 @@ export function installMainWindowMaterial(
   let background =
     initialGlass || legacy !== 'off' ? CLEAR_WINDOW_BACKGROUND : opaqueWindowBackground()
   let legacySuppressed = false
+  let sampleWidth = DEFAULT_SIDEBAR_SAMPLE_WIDTH
+  let lastDesktopBrightness: number | null = null
+  let publishedInk: LiquidGlassSidebarInk | null = null
+  let appliedBlurRadius = -1
+  let appliedSampleWidth = -1
+  let backdropControllerActive = false
+  const contrastTracker = createLiquidGlassContrastTracker()
+
+  const currentSurface = () => {
+    const settings = settingsSource?.getSettings()
+    const translucency = liquidGlassTranslucencyPreference(settings ?? {})
+    const profile = resolveLiquidGlassSurfaceProfile(translucency)
+    const themeDark = resolveThemeDark(settings?.theme)
+    const leftAlpha = themeDark ? profile.leftAlphaDark : profile.leftAlphaLight
+    return { settings, profile, themeDark, leftAlpha }
+  }
+
+  const publishInk = (ink: LiquidGlassSidebarInk | null): void => {
+    publishedInk = ink
+    if (!window.webContents.isDestroyed()) {
+      window.webContents.send(LIQUID_GLASS_SIDEBAR_INK_CHANNEL, ink)
+    }
+  }
+
+  const recomputeInk = (forcePublish = false): void => {
+    if (!glass) {
+      if (publishedInk !== null || forcePublish) {
+        contrastTracker.reset()
+        publishInk(null)
+      }
+      return
+    }
+    if (lastDesktopBrightness === null) {
+      if (forcePublish && publishedInk !== null) {
+        publishInk(publishedInk)
+      }
+      return
+    }
+    const { leftAlpha, themeDark } = currentSurface()
+    const { ink, changed } = contrastTracker.consume(lastDesktopBrightness, leftAlpha, themeDark)
+    if (changed || publishedInk !== ink || forcePublish) {
+      publishInk(ink)
+    }
+  }
+
+  const handleLuma = (brightness: number): void => {
+    if (window.isDestroyed() || !glass) {
+      return
+    }
+    if (!Number.isFinite(brightness) || brightness < 0 || brightness > 1) {
+      return
+    }
+    lastDesktopBrightness = brightness
+    recomputeInk()
+  }
+
   const publish = (): void => {
     if (!window.webContents.isDestroyed()) {
       window.webContents.send(LIQUID_GLASS_BACKGROUND_CHANNEL, glass)
+      window.webContents.send(LIQUID_GLASS_SIDEBAR_INK_CHANNEL, glass ? publishedInk : null)
     }
   }
+
+  const syncBackdropController = (nextGlass: boolean, blurRadius: number): void => {
+    if (!nextGlass) {
+      if (backdropControllerActive) {
+        configureMacBackdropGlass(window, {
+          enabled: false,
+          blurRadius,
+          sampleWidth
+        })
+        backdropControllerActive = false
+        appliedBlurRadius = -1
+        appliedSampleWidth = -1
+        lastDesktopBrightness = null
+      }
+      return
+    }
+    const needsCallback = !backdropControllerActive
+    if (
+      needsCallback ||
+      Math.abs(appliedBlurRadius - blurRadius) > 0.05 ||
+      Math.abs(appliedSampleWidth - sampleWidth) > 2
+    ) {
+      backdropControllerActive = configureMacBackdropGlass(window, {
+        enabled: true,
+        blurRadius,
+        sampleWidth,
+        onLuma: needsCallback ? handleLuma : undefined
+      })
+      if (backdropControllerActive) {
+        appliedBlurRadius = blurRadius
+        appliedSampleWidth = sampleWidth
+      }
+    }
+  }
+
   const sync = (): void => {
     if (window.isDestroyed()) {
       return
     }
-    const settings = settingsSource?.getSettings()
+    const { settings, profile } = currentSurface()
     const reduced = nativeTheme.prefersReducedTransparency || settings?.reduceVisualEffects === true
     const nextGlass = resolveLiquidGlassBackground(settings, process.platform, reduced, legacy)
     const nextVibrancy = nextGlass
@@ -53,6 +165,9 @@ export function installMainWindowMaterial(
       nextVibrancy !== null || (!reduced && legacy !== 'off')
         ? CLEAR_WINDOW_BACKGROUND
         : opaqueWindowBackground()
+    if (!nextGlass) {
+      syncBackdropController(false, profile.nativeBlurRadius)
+    }
     if (nextBackground !== background) {
       window.setBackgroundColor(nextBackground)
       background = nextBackground
@@ -65,18 +180,48 @@ export function installMainWindowMaterial(
       glass = nextGlass
       publish()
     }
+    if (nextGlass) {
+      syncBackdropController(true, profile.nativeBlurRadius)
+    }
+    recomputeInk()
   }
+
+  const handleSidebarWidth = (event: IpcMainEvent, width: unknown): void => {
+    if (window.isDestroyed() || event.sender !== window.webContents) {
+      return
+    }
+    if (typeof width !== 'number' || !Number.isFinite(width) || width < 80 || width > 800) {
+      return
+    }
+    const rounded = Math.round(width)
+    if (Math.abs(rounded - sampleWidth) <= 2) {
+      return
+    }
+    sampleWidth = rounded
+    if (glass) {
+      const { profile } = currentSurface()
+      syncBackdropController(true, profile.nativeBlurRadius)
+    }
+  }
+
   if (legacy === 'blur') {
     legacyBlurSuppression.set(window, (suppressed) => {
       legacySuppressed = suppressed
       sync()
     })
   }
+  if (initialGlass) {
+    const { profile } = currentSurface()
+    syncBackdropController(true, profile.nativeBlurRadius)
+  }
+  ipcMain.on(LIQUID_GLASS_SIDEBAR_WIDTH_CHANNEL, handleSidebarWidth)
   const unsubscribe = settingsSource?.onSettingsChanged(sync)
   nativeTheme.on('updated', sync)
   window.on('focus', sync)
   window.webContents.on('dom-ready', publish)
   window.once('closed', () => {
+    syncBackdropController(false, 12)
+    ipcMain.removeListener(LIQUID_GLASS_SIDEBAR_WIDTH_CHANNEL, handleSidebarWidth)
     unsubscribe?.()
     nativeTheme.removeListener('updated', sync)
     legacyBlurSuppression.delete(window)

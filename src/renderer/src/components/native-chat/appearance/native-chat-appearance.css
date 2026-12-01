@@ -202,9 +202,13 @@
   )
   [data-native-chat-root] {
   --chat-pane: transparent;
-  background-color: color-mix(in srgb, var(--chat-canvas) 66%, transparent);
+  background-color: color-mix(
+    in srgb,
+    var(--chat-canvas) var(--liquid-glass-stage-mix-light, 62%),
+    transparent
+  );
   background-image: none;
-  backdrop-filter: blur(20px);
+  backdrop-filter: blur(var(--liquid-glass-css-blur, 14px));
 }
 
 :root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
@@ -217,7 +221,11 @@
     .group\/tab-group[data-split-group]
   )
   [data-native-chat-root] {
-  background-color: color-mix(in srgb, var(--chat-canvas) 62%, transparent);
+  background-color: color-mix(
+    in srgb,
+    var(--chat-canvas) var(--liquid-glass-stage-mix-dark, 58%),
+    transparent
+  );
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])

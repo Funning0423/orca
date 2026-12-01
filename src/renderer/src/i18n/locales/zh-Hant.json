@@ -981,6 +981,10 @@
       "liquidGlassBackground": {
         "title": "液態玻璃背景",
         "description": "開啟後左側欄呈現通透液態玻璃，右側聊天區保持較高不透明度以維持閱讀清晰；關閉後切換為雙區實色分層。",
+        "translucencyTitle": "背景通透度",
+        "translucencyDescription": "自由調整玻璃透出桌面的清透程度；側欄文字與單色圖示會隨背景明暗自動適配。",
+        "frosted": "柔和磨砂",
+        "clear": "極清通透",
         "reducedEffects": "目前因開啟「減少視覺效果」或系統「減少透明度」而以實色顯示，已儲存的偏好會保留。",
         "translucentWindowConflict": "目前終端機視窗材質為「半透明」，會停用 macOS 原生毛玻璃；已儲存的偏好會保留。",
         "keywords": {

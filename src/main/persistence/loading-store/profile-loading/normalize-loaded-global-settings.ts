@@ -9,7 +9,10 @@ import { normalizeOpenInApplications } from '../../../../shared/editor/launch/op
 
 import { normalizeTerminalShortcutPolicy } from '../../../../shared/keybindings/effective'
 import { normalizeAppIconId } from '../../../../shared/app-lifecycle/identity/app-icon'
-import { normalizeLiquidGlassBackground } from '../../../../shared/app-lifecycle/windows/window-material'
+import {
+  normalizeLiquidGlassBackground,
+  normalizeLiquidGlassTranslucency
+} from '../../../../shared/app-lifecycle/windows/window-material'
 import { normalizeTerminalCustomThemes } from '../../../../shared/terminal-themes/terminal-custom-themes'
 import { normalizePluginOwnedSettings } from '../../../../shared/plugins/capabilities/plugin-owned-settings'
 import {
@@ -104,6 +107,9 @@ export function normalizeLoadedGlobalSettings(
       parsed.settings?.nativeChatAppearance
     ),
     liquidGlassBackground: normalizeLiquidGlassBackground(parsed.settings?.liquidGlassBackground),
+    liquidGlassTranslucency: normalizeLiquidGlassTranslucency(
+      parsed.settings?.liquidGlassTranslucency
+    ),
     worktreeVisibilityDefaults: migratedExternalVisibility.defaults,
     workspaceCleanupPolicy: normalizeWorkspaceCleanupRules(parsed.settings?.workspaceCleanupPolicy),
     prBotAuthorOverrides: normalizePRBotAuthorOverrides(parsed.settings?.prBotAuthorOverrides),

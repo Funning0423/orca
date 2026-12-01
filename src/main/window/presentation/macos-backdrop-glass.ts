@@ -1,0 +1,80 @@
+import { app, type BrowserWindow } from 'electron'
+import { createRequire } from 'node:module'
+import { join } from 'node:path'
+
+const requireNative = createRequire(import.meta.url)
+
+type ConfigureBackdropFn = (
+  windowHandle: Buffer,
+  enabled: boolean,
+  blurRadius: number,
+  sampleWidth: number,
+  onLuma?: (brightness: number) => void
+) => boolean
+
+let cachedFn: ConfigureBackdropFn | null | undefined
+
+function loadConfigureBackdrop(): ConfigureBackdropFn | null {
+  if (cachedFn !== undefined) {
+    return cachedFn
+  }
+  if (process.platform !== 'darwin') {
+    cachedFn = null
+    return null
+  }
+  try {
+    const addon: unknown = requireNative(
+      join(
+        app.isPackaged ? process.resourcesPath : join(app.getAppPath(), 'out/native'),
+        'orca_backdrop_glass.node'
+      )
+    )
+    if (
+      typeof addon === 'object' &&
+      addon !== null &&
+      'configureBackdrop' in addon &&
+      typeof addon.configureBackdrop === 'function'
+    ) {
+      const fn = addon.configureBackdrop
+      cachedFn = (windowHandle, enabled, blurRadius, sampleWidth, onLuma) =>
+        fn(windowHandle, enabled, blurRadius, sampleWidth, onLuma) === true
+      return cachedFn
+    }
+  } catch (error) {
+    console.warn('[window-material] Could not load macOS backdrop glass addon:', error)
+  }
+  cachedFn = null
+  return null
+}
+
+export type MacBackdropGlassOptions = {
+  enabled: boolean
+  blurRadius: number
+  sampleWidth: number
+  onLuma?: (brightness: number) => void
+}
+
+export function configureMacBackdropGlass(
+  window: BrowserWindow,
+  options: MacBackdropGlassOptions
+): boolean {
+  if (process.platform !== 'darwin' || window.isDestroyed()) {
+    return false
+  }
+  const configure = loadConfigureBackdrop()
+  if (!configure) {
+    return false
+  }
+  try {
+    return configure(
+      window.getNativeWindowHandle(),
+      options.enabled,
+      options.blurRadius,
+      options.sampleWidth,
+      options.onLuma
+    )
+  } catch (error) {
+    console.warn('[window-material] Could not configure macOS backdrop glass:', error)
+    return false
+  }
+}

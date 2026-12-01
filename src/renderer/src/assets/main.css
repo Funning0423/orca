@@ -4818,22 +4818,25 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   box-shadow: none;
 }
 
-/* One continuous real-time translucent glass column over macOS behind-window HUD vibrancy (no muddy tint or chroma shift). */
+/* One continuous real-time translucent glass column over tint-free macOS CABackdropLayer. */
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   [data-app-left-column][data-sidebar-open] {
-  background-color: rgb(255 255 255 / 0.06);
-  backdrop-filter: blur(24px);
+  background-color: rgb(255 255 255 / var(--liquid-glass-left-alpha-light, 0.08));
+  backdrop-filter: blur(var(--liquid-glass-css-blur, 14px));
   --worktree-sidebar-accent: rgb(0 0 0 / 0.065);
   --worktree-sidebar-active: rgb(0 0 0 / 0.08);
   --muted-foreground: rgb(15 17 22 / 0.72);
+  transition:
+    color 160ms ease,
+    background-color 160ms ease;
 }
 
 :root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
     [data-theme-background]
   )
   [data-app-left-column][data-sidebar-open] {
-  background-color: rgb(10 12 16 / 0.12);
-  backdrop-filter: blur(24px);
+  background-color: rgb(10 12 16 / var(--liquid-glass-left-alpha-dark, 0.1));
+  backdrop-filter: blur(var(--liquid-glass-css-blur, 14px));
   --worktree-sidebar-accent: rgb(255 255 255 / 0.11);
   --worktree-sidebar-active: rgb(255 255 255 / 0.14);
   --muted-foreground: rgb(255 255 255 / 0.78);
@@ -4895,6 +4898,100 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   )
   [data-bots-onboarding-card] {
   --bots-onboarding-card: rgb(255 255 255 / 0.08);
+}
+
+/* Open Menu Bar-inspired real-time backdrop luma adaptation: neutral text and monochrome icons flip
+   between crisp dark and light ink while chromatic icons, avatars, and status badges stay untouched. */
+:root[data-liquid-glass-background='glass'][data-liquid-glass-sidebar-ink='light']:not(
+    [data-reduce-effects]
+  ):not([data-theme-background])
+  [data-app-left-column][data-sidebar-open] {
+  color: rgb(245 247 250);
+  --foreground: rgb(245 247 250);
+  --worktree-sidebar-foreground: rgb(245 247 250);
+  --sidebar-foreground: rgb(245 247 250);
+  --muted-foreground: rgb(245 247 250 / 0.78);
+  --worktree-sidebar-accent: rgb(255 255 255 / 0.13);
+  --worktree-sidebar-active: rgb(255 255 255 / 0.19);
+  --accent: rgb(255 255 255 / 0.14);
+  --accent-foreground: rgb(245 247 250);
+  --border: rgb(255 255 255 / 0.18);
+  --input: rgb(255 255 255 / 0.22);
+  --primary: rgb(245 247 250);
+  --primary-foreground: rgb(18 20 26);
+}
+
+:root[data-liquid-glass-background='glass'][data-liquid-glass-sidebar-ink='light']:not(
+    [data-reduce-effects]
+  ):not([data-theme-background])
+  [data-app-left-column][data-sidebar-open]
+  [data-sidebar-search-trigger] {
+  background-color: rgb(255 255 255 / 0.15);
+  color: rgb(245 247 250 / 0.84);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22);
+}
+
+:root[data-liquid-glass-background='glass'][data-liquid-glass-sidebar-ink='light']:not(
+    [data-reduce-effects]
+  ):not([data-theme-background])
+  [data-app-left-column][data-sidebar-open]
+  [data-sidebar-search-trigger]:hover {
+  background-color: rgb(255 255 255 / 0.22);
+}
+
+:root[data-liquid-glass-background='glass'][data-liquid-glass-sidebar-ink='light']:not(
+    [data-reduce-effects]
+  ):not([data-theme-background])
+  [data-app-left-column][data-sidebar-open]
+  [data-bots-onboarding-card] {
+  --bots-onboarding-card: rgb(255 255 255 / 0.13);
+  --background: rgb(255 255 255 / 0.12);
+}
+
+:root[data-liquid-glass-background='glass'][data-liquid-glass-sidebar-ink='dark']:not(
+    [data-reduce-effects]
+  ):not([data-theme-background])
+  [data-app-left-column][data-sidebar-open] {
+  color: rgb(22 24 29);
+  --foreground: rgb(22 24 29);
+  --worktree-sidebar-foreground: rgb(22 24 29);
+  --sidebar-foreground: rgb(22 24 29);
+  --muted-foreground: rgb(22 24 29 / 0.72);
+  --worktree-sidebar-accent: rgb(0 0 0 / 0.075);
+  --worktree-sidebar-active: rgb(0 0 0 / 0.11);
+  --accent: rgb(0 0 0 / 0.08);
+  --accent-foreground: rgb(22 24 29);
+  --border: rgb(0 0 0 / 0.14);
+  --input: rgb(0 0 0 / 0.16);
+  --primary: rgb(22 24 29);
+  --primary-foreground: rgb(250 250 252);
+}
+
+:root[data-liquid-glass-background='glass'][data-liquid-glass-sidebar-ink='dark']:not(
+    [data-reduce-effects]
+  ):not([data-theme-background])
+  [data-app-left-column][data-sidebar-open]
+  [data-sidebar-search-trigger] {
+  background-color: rgb(255 255 255 / 0.34);
+  color: rgb(22 24 29 / 0.76);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.52);
+}
+
+:root[data-liquid-glass-background='glass'][data-liquid-glass-sidebar-ink='dark']:not(
+    [data-reduce-effects]
+  ):not([data-theme-background])
+  [data-app-left-column][data-sidebar-open]
+  [data-sidebar-search-trigger]:hover {
+  background-color: rgb(255 255 255 / 0.46);
+}
+
+:root[data-liquid-glass-background='glass'][data-liquid-glass-sidebar-ink='dark']:not(
+    [data-reduce-effects]
+  ):not([data-theme-background])
+  [data-app-left-column][data-sidebar-open]
+  [data-bots-onboarding-card] {
+  --bots-onboarding-card: rgb(255 255 255 / 0.46);
+  --background: rgb(255 255 255 / 0.62);
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
@@ -4961,8 +5058,12 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
     .group\/tab-group:not([data-split-group]):not(:has([data-native-chat-root]))
       > [data-tab-group-strip-id]
   ) {
-  background-color: color-mix(in srgb, var(--chat-canvas, var(--background)) 66%, transparent);
-  backdrop-filter: blur(20px);
+  background-color: color-mix(
+    in srgb,
+    var(--chat-canvas, var(--background)) var(--liquid-glass-stage-mix-light, 62%),
+    transparent
+  );
+  backdrop-filter: blur(var(--liquid-glass-css-blur, 14px));
 }
 
 :root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
@@ -4974,8 +5075,12 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
     .group\/tab-group:not([data-split-group]):not(:has([data-native-chat-root]))
       > [data-tab-group-strip-id]
   ) {
-  background-color: color-mix(in srgb, var(--chat-canvas, var(--background)) 62%, transparent);
-  backdrop-filter: blur(20px);
+  background-color: color-mix(
+    in srgb,
+    var(--chat-canvas, var(--background)) var(--liquid-glass-stage-mix-dark, 58%),
+    transparent
+  );
+  backdrop-filter: blur(var(--liquid-glass-css-blur, 14px));
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
@@ -4987,16 +5092,16 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
 /* Right sidebar utility drawer harmonizes with left glass instead of forming an opaque wall. */
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   :is([data-right-sidebar-panel], [data-right-sidebar-activity-bar]) {
-  background-color: rgb(255 255 255 / 0.36);
-  backdrop-filter: blur(20px);
+  background-color: rgb(255 255 255 / var(--liquid-glass-right-sidebar-alpha-light, 0.3));
+  backdrop-filter: blur(var(--liquid-glass-css-blur, 14px));
 }
 
 :root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
     [data-theme-background]
   )
   :is([data-right-sidebar-panel], [data-right-sidebar-activity-bar]) {
-  background-color: rgb(14 15 20 / 0.44);
-  backdrop-filter: blur(20px);
+  background-color: rgb(14 15 20 / var(--liquid-glass-right-sidebar-alpha-dark, 0.36));
+  backdrop-filter: blur(var(--liquid-glass-css-blur, 14px));
 }
 
 /* Non-chat pages stay readable over vibrancy; structured/room chat hosts stay transparent so overlay chat paints one veil. */

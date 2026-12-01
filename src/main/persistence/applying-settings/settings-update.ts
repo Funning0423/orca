@@ -24,6 +24,7 @@ import { normalizeOpenInApplications } from '../../../shared/editor/launch/open-
 import { normalizeTerminalShortcutPolicy } from '../../../shared/keybindings/effective'
 import { normalizeSourceControlGroupOrder } from '../../../shared/source-control/listing/source-control-group-order'
 import { normalizeAppIconId } from '../../../shared/app-lifecycle/identity/app-icon'
+import { sanitizeLiquidGlassSettingUpdates } from '../../../shared/app-lifecycle/windows/window-material'
 import { normalizeUiLanguage } from '../../../shared/i18n/ui-language'
 import { normalizeWorktreeVisibilityDefaults } from '../../../shared/worktree/visibility/external-worktree-visibility'
 import { normalizePRBotAuthorOverrides } from '../../../shared/source-control/review-comments/pr-bot-author-overrides'
@@ -71,9 +72,7 @@ export function updateSettings(
     // Every writer (settings, Ghostty import) mirrors the legacy switch an older Orca reads after rollback.
     sanitizedUpdates.windowBackgroundBlur = windowMaterial !== 'off'
   }
-  if (typeof updates.liquidGlassBackground !== 'boolean') {
-    delete sanitizedUpdates.liquidGlassBackground
-  }
+  sanitizeLiquidGlassSettingUpdates(updates, sanitizedUpdates)
   // Normalize at the store boundary so every writer rejects truthy non-booleans.
   if ('minimizeToTrayOnClose' in updates) {
     sanitizedUpdates.minimizeToTrayOnClose = updates.minimizeToTrayOnClose === true

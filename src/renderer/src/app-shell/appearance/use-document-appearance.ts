@@ -31,6 +31,8 @@ import { usePluginFontRegistration } from '../../store/plugins/appearance/plugin
 import { scheduleRuntimeGraphSync } from '../../runtime/sync-runtime-graph/graph-sync-scheduler'
 import { useAppStore } from '../../store/index'
 import { useReduceVisualEffects } from '@/hooks/theme/use-reduce-visual-effects'
+import { liquidGlassTranslucencyPreference } from '../../../../shared/app-lifecycle/windows/window-material'
+import { resolveLiquidGlassSurfaceProfile } from '../../../../shared/app-lifecycle/windows/liquid-glass-contrast'
 
 export function useDocumentAppearance(): void {
   const {
@@ -64,6 +66,26 @@ export function useDocumentAppearance(): void {
       String(surfaceOpacity)
     )
   }, [surfaceOpacity])
+  const liquidGlassTranslucency = useAppStore((s) =>
+    liquidGlassTranslucencyPreference(s.settings ?? {})
+  )
+  useEffect(() => {
+    const profile = resolveLiquidGlassSurfaceProfile(liquidGlassTranslucency)
+    const rootStyle = document.documentElement.style
+    rootStyle.setProperty('--liquid-glass-left-alpha-light', String(profile.leftAlphaLight))
+    rootStyle.setProperty('--liquid-glass-left-alpha-dark', String(profile.leftAlphaDark))
+    rootStyle.setProperty('--liquid-glass-stage-mix-light', `${profile.stageMixLight}%`)
+    rootStyle.setProperty('--liquid-glass-stage-mix-dark', `${profile.stageMixDark}%`)
+    rootStyle.setProperty(
+      '--liquid-glass-right-sidebar-alpha-light',
+      String(profile.rightSidebarAlphaLight)
+    )
+    rootStyle.setProperty(
+      '--liquid-glass-right-sidebar-alpha-dark',
+      String(profile.rightSidebarAlphaDark)
+    )
+    rootStyle.setProperty('--liquid-glass-css-blur', `${profile.cssBlurPx}px`)
+  }, [liquidGlassTranslucency])
   // Why re-parse: the theme list keeps the registration as received, and a newer host may send
   // a background this build cannot paint; it must drop to no image, never reach CSS.
   const registeredBackground = pluginTheme?.background

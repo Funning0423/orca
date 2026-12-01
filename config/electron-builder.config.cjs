@@ -513,6 +513,17 @@ module.exports = {
         'orca_menu_dead_key.node'
       )
       await signMacStandaloneHelper(menuDeadKeyAddon, 'Menu dead-key guard', context.packager)
+      const backdropGlassAddon = buildMacNativeAddon(
+        resourcesDir,
+        architecture,
+        'macos-backdrop-glass',
+        'orca_backdrop_glass.node'
+      )
+      await signMacStandaloneHelper(
+        backdropGlassAddon,
+        'Backdrop glass controller',
+        context.packager
+      )
       const version = context.packager.appInfo.version
       let commit = process.env.ORCA_BUILD_COMMIT || process.env.GITHUB_SHA || 'unknown'
       if (commit === 'unknown') {

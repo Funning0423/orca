@@ -4,6 +4,9 @@ export type WindowMaterial = 'off' | 'translucent' | 'blur'
 const WINDOW_MATERIAL_ARGUMENT_PREFIX = '--orca-window-material='
 export const LIQUID_GLASS_BACKGROUND_ARGUMENT = '--orca-liquid-glass-background'
 export const LIQUID_GLASS_BACKGROUND_CHANNEL = 'window:liquid-glass-background'
+export const LIQUID_GLASS_SIDEBAR_INK_CHANNEL = 'window:liquid-glass-sidebar-ink'
+export const LIQUID_GLASS_SIDEBAR_WIDTH_CHANNEL = 'window:liquid-glass-sidebar-width'
+export const DEFAULT_LIQUID_GLASS_TRANSLUCENCY = 0.7
 
 export type WindowMaterialSettings = {
   /** Main-window backdrop shown through translucent terminals; creation-time, so changes need a restart. */
@@ -12,6 +15,8 @@ export type WindowMaterialSettings = {
   windowBackgroundBlur?: boolean
   /** Main window's desktop chrome; separate from the terminal's backdrop and opacity. */
   liquidGlassBackground?: boolean
+  /** How clear (1) vs frosted (0) the Liquid Glass backdrop appears behind the chrome. */
+  liquidGlassTranslucency?: number
   /** Drops modal/backdrop blur and the window material for remote or GPU-less sessions (#20936). */
   reduceVisualEffects?: boolean
 }
@@ -20,6 +25,37 @@ type WindowMaterialInputs = WindowMaterialSettings & { terminalBackgroundOpacity
 
 export function normalizeLiquidGlassBackground(value: unknown): boolean | undefined {
   return typeof value === 'boolean' ? value : undefined
+}
+
+export function normalizeLiquidGlassTranslucency(value: unknown): number | undefined {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    return undefined
+  }
+  return Math.round(Math.min(1, Math.max(0, value)) * 100) / 100
+}
+
+export function sanitizeLiquidGlassSettingUpdates(
+  updates: Partial<WindowMaterialSettings>,
+  sanitizedUpdates: Partial<WindowMaterialSettings>
+): void {
+  if (typeof updates.liquidGlassBackground !== 'boolean') {
+    delete sanitizedUpdates.liquidGlassBackground
+  }
+  if ('liquidGlassTranslucency' in updates) {
+    const normalized = normalizeLiquidGlassTranslucency(updates.liquidGlassTranslucency)
+    if (normalized === undefined) {
+      delete sanitizedUpdates.liquidGlassTranslucency
+    } else {
+      sanitizedUpdates.liquidGlassTranslucency = normalized
+    }
+  }
+}
+
+export function liquidGlassTranslucencyPreference(settings: WindowMaterialSettings): number {
+  return (
+    normalizeLiquidGlassTranslucency(settings.liquidGlassTranslucency) ??
+    DEFAULT_LIQUID_GLASS_TRANSLUCENCY
+  )
 }
 
 /** The old inherited blur=false default cannot distinguish a user's choice. An explicit Opaque can. */

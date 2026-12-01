@@ -29,6 +29,10 @@ const getLiquidGlassBackgroundEntryCatalog = createLocalizedCatalog((): Settings
         'settings.appearance.liquidGlassBackground.keywords.vibrancy',
         'vibrancy'
       ),
+      ...translateSearchKeyword(
+        'settings.appearance.liquidGlassBackground.translucencyTitle',
+        'Background translucency'
+      ),
       ...translateSearchKeyword('settings.appearance.reduceVisualEffects.keywords.blur', 'blur'),
       ...translateSearchKeyword('auto.components.settings.appearance.search.5bff6a2ef0', 'sidebar')
     ]

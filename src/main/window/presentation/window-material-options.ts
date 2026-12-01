@@ -9,8 +9,8 @@ type WindowMaterialOptions = Pick<
 export const CLEAR_WINDOW_BACKGROUND = '#00000000'
 
 export const MAC_BLUR_VIBRANCY = 'under-window'
-// Real-time behind-window adaptive HUD vibrancy: noticeably clearer than `under-window` in both Light and Dark.
-export const MAC_LIQUID_GLASS_VIBRANCY = 'hud'
+// Real-time behind-window sidebar vibrancy; native addon strips AppKit's muddy tint layers and adjusts blur live.
+export const MAC_LIQUID_GLASS_VIBRANCY = 'sidebar'
 
 /** Creation-time window options; any opaque fill would paint over the material (#8797). */
 export function windowMaterialOptions(
