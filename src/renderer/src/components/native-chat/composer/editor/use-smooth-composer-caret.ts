@@ -4,14 +4,6 @@ import { measureComposerCaretBox, snapCaretDevicePx } from './composer-caret-geo
 const TYPING_HOLD_MS = 420
 const MOVE_HOLD_MS = 220
 
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  )
-}
-
 /**
  * Obsidian Prism-inspired FastDOM smooth gliding typing caret & interactive prism rim tracker.
  * Separates measure and mutate phases in a single rAF without triggering React re-renders.
@@ -30,7 +22,7 @@ export function useSmoothComposerCaret({
   isComposing: () => boolean
 }): void {
   useEffect(() => {
-    if (!enabled || prefersReducedMotion()) {
+    if (!enabled) {
       return
     }
     const host = editorHostRef.current
@@ -39,6 +31,7 @@ export function useSmoothComposerCaret({
     if (!host || !caret) {
       return
     }
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
 
     let rafId: number | null = null
     let prismRafId: number | null = null
@@ -68,7 +61,7 @@ export function useSmoothComposerCaret({
       pendingTyping = false
       pendingScrollOnly = false
 
-      if (isComposing() || prefersReducedMotion()) {
+      if (isComposing() || motionPreference.matches) {
         hideCaret()
         return
       }
@@ -175,9 +168,16 @@ export function useSmoothComposerCaret({
     const onFocusIn = (): void => queue(false, false)
     const onFocusOut = (): void => hideCaret()
     const onScroll = (): void => queue(false, true)
+    const onMotionChange = (): void => {
+      if (motionPreference.matches) {
+        hideCaret()
+      } else {
+        queue()
+      }
+    }
 
     const onCardPointerMove = (event: PointerEvent): void => {
-      if (!card || event.pointerType === 'touch') {
+      if (!card || motionPreference.matches || event.pointerType === 'touch') {
         return
       }
       pendingPointer = { x: event.clientX, y: event.clientY }
@@ -204,6 +204,7 @@ export function useSmoothComposerCaret({
       card?.removeAttribute('data-prism-hover')
     }
 
+    motionPreference.addEventListener('change', onMotionChange)
     document.addEventListener('selectionchange', onSelectionChange)
     host.addEventListener('input', onInput)
     host.addEventListener('keydown', onKeyDown, true)
@@ -222,6 +223,7 @@ export function useSmoothComposerCaret({
     resizeObserver?.observe(host)
 
     return () => {
+      motionPreference.removeEventListener('change', onMotionChange)
       document.removeEventListener('selectionchange', onSelectionChange)
       host.removeEventListener('input', onInput)
       host.removeEventListener('keydown', onKeyDown, true)

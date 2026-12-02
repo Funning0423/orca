@@ -58,8 +58,8 @@ const StructuredAgentSessionOverlaySlot = memo(function StructuredAgentSessionOv
   isFocusedGroup,
   preparingHandoff,
   hasSplitGroups,
-  leaving,
-  staged,
+  leaving = false,
+  staged = false,
   registerPage,
   reportPageReady,
   onFocusOwningGroup

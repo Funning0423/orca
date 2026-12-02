@@ -220,6 +220,7 @@
 .native-chat-composer-floating [data-composer-control] button[data-size='icon-sm'],
 .native-chat-composer-floating [data-composer-control] button[data-size='icon-xs'],
 .native-chat-composer-floating [data-composer-control] [data-native-chat-context-usage],
+.native-chat-composer-floating [data-composer-overflow-action],
 .native-chat-composer-floating [data-composer-send-action] {
   width: 28px;
   height: 28px;
@@ -244,6 +245,7 @@
 /* Obsidian Prism-inspired whisper-clean bottom toolbar: ghost icons at rest, subtle hairline pill for pickers. */
 .native-chat-composer-floating [data-composer-control] button:not([data-composer-send-action]),
 .native-chat-composer-floating [data-composer-control] [data-native-chat-context-usage],
+.native-chat-composer-floating [data-composer-overflow-action],
 .native-chat-composer-floating [data-composer-send-action='stop'] {
   border-radius: 9999px;
   border: 1px solid color-mix(in srgb, var(--chat-source-foreground) 10%, transparent);
@@ -278,6 +280,7 @@
   [data-composer-control]
   button:not([data-composer-send-action]):hover,
 .native-chat-composer-floating [data-composer-control] [data-native-chat-context-usage]:hover,
+.native-chat-composer-floating [data-composer-overflow-action]:hover,
 .native-chat-composer-floating [data-composer-send-action='stop']:hover {
   background: color-mix(
     in srgb,
@@ -448,8 +451,10 @@
     inset 0 1px 0 rgb(255 255 255 / 0.16);
 }
 
-[data-native-chat-prompt-editor='true'][data-smooth-caret='1'] {
-  caret-color: transparent !important;
+@media (prefers-reduced-motion: no-preference) {
+  [data-native-chat-prompt-editor='true'][data-smooth-caret='1'] {
+    caret-color: transparent !important;
+  }
 }
 
 @keyframes native-chat-caret-breathe {
@@ -623,7 +628,7 @@
   box-shadow: 0 2px 8px -5px rgb(0 0 0 / 0.28);
 }
 
-@media (prefers-reduced-transparency: no-preference) {
+@media (prefers-reduced-transparency: no-preference) and (forced-colors: none) and (not (prefers-contrast: more)) {
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
       [data-theme-background]
     )

@@ -205,6 +205,7 @@ export function NativeChatComposerToolbar({
             <PopoverTrigger asChild>
               <Button
                 ref={focusReturn.triggerRef}
+                data-composer-overflow-action=""
                 type="button"
                 variant="ghost"
                 size="icon-xs"
