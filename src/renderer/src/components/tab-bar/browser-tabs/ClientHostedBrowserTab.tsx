@@ -65,10 +65,12 @@ export default function ClientHostedBrowserTab({
           }}
         >
           {isActive && <span className={ACTIVE_TAB_INDICATOR_CLASSES} aria-hidden />}
-          <PageIcon
-            className={`mr-1 size-3 shrink-0 ${loading ? 'motion-safe:animate-spin' : ''} ${row.hostAbsent ? 'text-muted-foreground' : 'text-blue-500'}`}
-            aria-hidden
-          />
+          <span data-tab-dock-icon="" className="inline-flex shrink-0">
+            <PageIcon
+              className={`mr-1 size-3 shrink-0 ${loading ? 'motion-safe:animate-spin' : ''} ${row.hostAbsent ? 'text-muted-foreground' : 'text-blue-500'}`}
+              aria-hidden
+            />
+          </span>
           <span className={`${TAB_LABEL_WIDTH_CLASSES} mr-1`}>{label}</span>
           <button
             type="button"

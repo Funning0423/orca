@@ -261,6 +261,7 @@ export function AppWorkspaceShell(props: {
             <div
               className="flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden"
               data-workspace-shell-content=""
+              data-workspace-chrome={layout.workspaceChromeActive ? '' : undefined}
             >
               {/* Every page sits under the top bar; window controls and board sheets rely on it. */}
               {layout.stackedSidebarOpen ? (

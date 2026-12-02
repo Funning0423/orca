@@ -1,6 +1,10 @@
 import { useLayoutEffect, useRef } from 'react'
+import {
+  subscribeChatTabPage,
+  TAB_SELECTION_MOTION,
+  waitsForChatTabPage
+} from '../../tab-group/tab-selection-motion'
 
-const TIMING = { duration: 240, easing: 'cubic-bezier(.22,.75,.22,1)' }
 const SCROLLER = '[data-tab-strip-scroller]'
 
 export function TabSelectionCapsule({ activeId }: { activeId: string | null }): React.JSX.Element {
@@ -11,10 +15,12 @@ export function TabSelectionCapsule({ activeId }: { activeId: string | null }): 
   useLayoutEffect(() => {
     const capsule = ref.current
     const strip = capsule?.parentElement
+    const groupId = strip?.closest<HTMLElement>('[data-tab-group-strip-id]')?.dataset
+      .tabGroupStripId
     if (
       !capsule ||
       !strip ||
-      !strip.closest('[data-tab-group-strip-id]') ||
+      !groupId ||
       strip.closest('[data-split-group]') ||
       typeof ResizeObserver === 'undefined' ||
       typeof window.matchMedia !== 'function'
@@ -31,6 +37,10 @@ export function TabSelectionCapsule({ activeId }: { activeId: string | null }): 
     let observedSlot = slot
     let canSlide = true
     const update = (): void => {
+      const old = last.current
+      if (!reduced.matches && old && activeId && waitsForChatTabPage(groupId, old.id, activeId)) {
+        return
+      }
       const bounds = strip.getBoundingClientRect()
       const target = slot?.getBoundingClientRect()
       const clip = scroller?.getBoundingClientRect() ?? bounds
@@ -43,7 +53,6 @@ export function TabSelectionCapsule({ activeId }: { activeId: string | null }): 
         last.current = null
         return
       }
-      const old = last.current
       const switched = old !== null && old.id !== activeId
       const running = capsuleMotion.current
       const elapsed = running?.currentTime
@@ -74,7 +83,10 @@ export function TabSelectionCapsule({ activeId }: { activeId: string | null }): 
               },
               { transform: `translateX(${left}px) scaleX(1)` }
             ],
-            { ...TIMING, duration: switched ? TIMING.duration : remaining }
+            {
+              ...TAB_SELECTION_MOTION,
+              duration: switched ? TAB_SELECTION_MOTION.duration : remaining
+            }
           )
         }
       }
@@ -89,6 +101,7 @@ export function TabSelectionCapsule({ activeId }: { activeId: string | null }): 
       canSlide = true
     }
     update()
+    const stopWatchingPage = subscribeChatTabPage(groupId, update)
     const observer = new ResizeObserver(update)
     observer.observe(strip)
     if (slot) {
@@ -131,6 +144,7 @@ export function TabSelectionCapsule({ activeId }: { activeId: string | null }): 
     reduced.addEventListener('change', settle)
     return () => {
       observeSlot.disconnect()
+      stopWatchingPage()
       observer.disconnect()
       scroller?.removeEventListener('scroll', update)
       reduced.removeEventListener('change', settle)

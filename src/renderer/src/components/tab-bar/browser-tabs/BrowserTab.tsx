@@ -158,24 +158,26 @@ export default function BrowserTab({
     >
       {isActive && <span className={ACTIVE_TAB_INDICATOR_CLASSES} aria-hidden />}
       {/* Keep browser identity distinct on inactive tabs too; muted icons look disabled. */}
-      {agentDriving ? (
-        // Why: the dimmed favicon keeps the site recognizable under the agent's arrow.
-        <span role="img" aria-label={agentDrivingLabel} className="relative mr-1 size-3 shrink-0">
+      <span data-tab-dock-icon="" className="inline-flex shrink-0">
+        {agentDriving ? (
+          // Why: the dimmed favicon keeps the site recognizable under the agent's arrow.
+          <span role="img" aria-label={agentDrivingLabel} className="relative mr-1 size-3 shrink-0">
+            <BrowserFavicon
+              faviconUrl={tab.faviconUrl}
+              className="size-3 opacity-30"
+              fallbackClassName="text-blue-500"
+            />
+            <AgentCursorGlyph className="pointer-events-none absolute inset-0 size-3" />
+          </span>
+        ) : (
           <BrowserFavicon
             faviconUrl={tab.faviconUrl}
-            className="size-3 opacity-30"
+            loading={tab.loading && !tab.loadError && !isBlankBrowserUrl(tab.url)}
+            className="size-3 mr-1"
             fallbackClassName="text-blue-500"
           />
-          <AgentCursorGlyph className="pointer-events-none absolute inset-0 size-3" />
-        </span>
-      ) : (
-        <BrowserFavicon
-          faviconUrl={tab.faviconUrl}
-          loading={tab.loading && !tab.loadError && !isBlankBrowserUrl(tab.url)}
-          className="size-3 mr-1"
-          fallbackClassName="text-blue-500"
-        />
-      )}
+        )}
+      </span>
       <span className={`${TAB_LABEL_WIDTH_CLASSES} mr-1`}>{tabLabel}</span>
       {showAudioControl && (
         // Why: unlike close, stays visible on inactive tabs; finding the playing tab is the point.

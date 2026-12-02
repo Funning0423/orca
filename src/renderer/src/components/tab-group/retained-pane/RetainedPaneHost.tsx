@@ -22,6 +22,10 @@ function shouldUseCssAnchorPositioning(): boolean {
 type RetainedPaneHostProps = {
   groupId: string | undefined
   isVisible: boolean
+  paintWhileInactive?: boolean
+  pageId?: string
+  stagedPage?: boolean
+  registerPage?: (id: string, page: HTMLDivElement | null) => void
   measureWhileHidden?: boolean
   fitTerminal?: boolean
   /** Unfocused side of a split: overlays sit outside the group's DOM, so they take its dim here. */
@@ -35,6 +39,10 @@ type RetainedPaneHostProps = {
 export function RetainedPaneHost({
   groupId,
   isVisible,
+  paintWhileInactive = false,
+  pageId,
+  stagedPage = false,
+  registerPage,
   measureWhileHidden = false,
   fitTerminal = false,
   dimmed = false,
@@ -44,10 +52,11 @@ export function RetainedPaneHost({
 }: RetainedPaneHostProps): React.JSX.Element {
   const anchorName = groupId !== undefined ? tabGroupBodyAnchorName(groupId) : undefined
   const overlayRef = useRef<HTMLDivElement | null>(null)
+  const shouldPaint = isVisible || paintWhileInactive
   const [measuredFallbackRect, setMeasuredFallbackRect] = useState<TabGroupBodyRect | null>(null)
   // Why: a hidden host renders display:none, so it has no use for group geometry until shown.
   const measuresFallbackRect =
-    groupId !== undefined && !shouldUseCssAnchorPositioning() && (isVisible || measureWhileHidden)
+    groupId !== undefined && !shouldUseCssAnchorPositioning() && (shouldPaint || measureWhileHidden)
   // Measure before mounting child xterms: child layout effects run first and would fit a placeholder rectangle.
   const [awaitsFirstFallbackRect, setAwaitsFirstFallbackRect] = useState(measuresFallbackRect)
   useLayoutEffect(() => {
@@ -107,8 +116,8 @@ export function RetainedPaneHost({
             left: `anchor(${anchorName} left, 0px)`,
             width: `anchor-size(${anchorName} width, 0px)`,
             height: `anchor-size(${anchorName} height, 0px)`,
-            display: isVisible || measureWhileHidden ? 'flex' : 'none',
-            opacity: isVisible ? visibleOpacity : 0,
+            display: shouldPaint || measureWhileHidden ? 'flex' : 'none',
+            opacity: shouldPaint ? visibleOpacity : 0,
             pointerEvents: isVisible ? 'auto' : 'none'
           }
         : anchorName
@@ -119,8 +128,8 @@ export function RetainedPaneHost({
               left: measuredFallbackRect?.left ?? 0,
               width: measuredFallbackRect?.width ?? '100%',
               height: measuredFallbackRect?.height ?? 'calc(100% - 32px)',
-              display: isVisible || measureWhileHidden ? 'flex' : 'none',
-              opacity: isVisible ? visibleOpacity : 0,
+              display: shouldPaint || measureWhileHidden ? 'flex' : 'none',
+              opacity: shouldPaint ? visibleOpacity : 0,
               pointerEvents: isVisible ? 'auto' : 'none'
             }
           : {
@@ -132,13 +141,21 @@ export function RetainedPaneHost({
               display: 'none',
               pointerEvents: 'none'
             },
-    [anchorName, isVisible, measuredFallbackRect, measureWhileHidden, visibleOpacity]
+    [anchorName, isVisible, measuredFallbackRect, measureWhileHidden, shouldPaint, visibleOpacity]
   )
   const focusGroup = useCallback(() => {
     if (groupId !== undefined && onFocusOwningGroup) {
       onFocusOwningGroup(groupId)
     }
   }, [groupId, onFocusOwningGroup])
+  const attachPage = useCallback(
+    (node: HTMLDivElement | null) => {
+      if (pageId !== undefined) {
+        registerPage?.(pageId, node)
+      }
+    },
+    [pageId, registerPage]
+  )
 
   return (
     <div
@@ -153,7 +170,21 @@ export function RetainedPaneHost({
       onPointerDown={focusGroup}
       onFocusCapture={focusGroup}
     >
-      {awaitsFirstFallbackRect ? null : children}
+      {pageId === undefined ? (
+        awaitsFirstFallbackRect ? null : (
+          children
+        )
+      ) : (
+        <div
+          ref={attachPage}
+          data-chat-tab-page={pageId}
+          data-chat-tab-page-managed={registerPage ? '' : undefined}
+          data-chat-tab-page-staged={stagedPage ? '' : undefined}
+          className="flex min-h-0 min-w-0 flex-1 data-[chat-tab-page-staged]:invisible"
+        >
+          {awaitsFirstFallbackRect ? null : children}
+        </div>
+      )}
     </div>
   )
 }

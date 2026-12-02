@@ -10,6 +10,7 @@ import {
 } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import { ActivityPortalContainer } from '@/components/ui/activity-portal-container'
 import { RetainedPaneHost } from '../../../tab-group/retained-pane/RetainedPaneHost'
+import { useChatTabPageMotion } from '../../../tab-group/use-chat-tab-page-motion'
 import { NativeChatComposerEditorOwner } from '../../composer/editor/native-chat-composer-editor-owner'
 import { NativeChatHostOutageOwner } from '../../host-access/native-chat-host-outage-owner'
 import { NativeChatPaneLifetime } from '../ownership/native-chat-pane-lifetime'
@@ -30,6 +31,25 @@ type StructuredAgentSessionTab = Tab & {
 
 const EMPTY_UNIFIED_TABS: readonly Tab[] = []
 const EMPTY_GROUPS: readonly TabGroup[] = []
+const EMPTY_TAB_ORDER: readonly string[] = []
+
+type ChatPageProps = {
+  leaving?: boolean
+  staged?: boolean
+  registerPage?: ReturnType<typeof useChatTabPageMotion>['registerPage']
+  reportPageReady?: ReturnType<typeof useChatTabPageMotion>['reportPageReady']
+}
+
+function ChatTabPageReady({
+  id,
+  report
+}: {
+  id: string
+  report: ChatPageProps['reportPageReady']
+}): null {
+  useLayoutEffect(() => report?.(id), [id, report])
+  return null
+}
 
 const StructuredAgentSessionOverlaySlot = memo(function StructuredAgentSessionOverlaySlot({
   tab,
@@ -38,6 +58,10 @@ const StructuredAgentSessionOverlaySlot = memo(function StructuredAgentSessionOv
   isFocusedGroup,
   preparingHandoff,
   hasSplitGroups,
+  leaving,
+  staged,
+  registerPage,
+  reportPageReady,
   onFocusOwningGroup
 }: {
   tab: StructuredAgentSessionTab
@@ -47,11 +71,12 @@ const StructuredAgentSessionOverlaySlot = memo(function StructuredAgentSessionOv
   preparingHandoff: boolean
   hasSplitGroups: boolean
   onFocusOwningGroup: ((groupId: string) => void) | undefined
-}): React.JSX.Element | null {
+} & ChatPageProps): React.JSX.Element | null {
   // Resolve from the tab’s recorded host because workspace ids can collide across hosts.
   const owner = useAppStore((state) => structuredAgentSessionOwnerForTab(state, tab))
   const target = useMemo(() => structuredAgentSessionTargetForHost(owner), [owner])
-  const effectsConnected = isActive || preparingHandoff
+  const effectsConnected = isActive || preparingHandoff || leaving
+  const visible = isActive && !staged
   const viewTab = useMemo(
     () => ({ tabId: tab.id, worktreeId: tab.worktreeId, conversation: `${owner}:${tab.entityId}` }),
     [tab.id, tab.worktreeId, owner, tab.entityId]
@@ -63,7 +88,11 @@ const StructuredAgentSessionOverlaySlot = memo(function StructuredAgentSessionOv
   return (
     <RetainedPaneHost
       groupId={groupId}
-      isVisible={isActive}
+      isVisible={visible}
+      paintWhileInactive={leaving || staged}
+      pageId={tab.id}
+      stagedPage={staged}
+      registerPage={registerPage}
       // Why not over a backdrop: dimming the translucent chat also dims its text.
       dimmed={hasSplitGroups && !isFocusedGroup && !backdropActive}
       data-structured-agent-session-overlay-tab-id={tab.id}
@@ -73,7 +102,7 @@ const StructuredAgentSessionOverlaySlot = memo(function StructuredAgentSessionOv
         <NativeChatPaneLifetime key={`${owner}:${tab.entityId}`} isVisible={effectsConnected}>
           <NativeChatHostOutageOwner target={target}>
             <NativeChatComposerEditorOwner>
-              <ActivityPortalContainer visible={isActive}>
+              <ActivityPortalContainer visible={visible}>
                 <Activity mode={effectsConnected ? 'visible' : 'hidden'}>
                   <Suspense fallback={null}>
                     <NativeChatView
@@ -82,10 +111,11 @@ const StructuredAgentSessionOverlaySlot = memo(function StructuredAgentSessionOv
                       groupId={groupId}
                       sessionId={tab.entityId}
                       agent={tab.agentSessionAgent}
-                      isVisible={isActive}
+                      isVisible={visible}
                       isFocusedGroup={isFocusedGroup}
                       target={target}
                     />
+                    <ChatTabPageReady id={tab.id} report={reportPageReady} />
                   </Suspense>
                 </Activity>
               </ActivityPortalContainer>
@@ -103,6 +133,10 @@ const RoomOverlaySlot = memo(function RoomOverlaySlot({
   isActive,
   isFocusedGroup,
   hasSplitGroups,
+  leaving,
+  staged,
+  registerPage,
+  reportPageReady,
   onFocusOwningGroup
 }: {
   tab: Tab
@@ -110,12 +144,17 @@ const RoomOverlaySlot = memo(function RoomOverlaySlot({
   isFocusedGroup: boolean
   hasSplitGroups: boolean
   onFocusOwningGroup: (groupId: string) => void
-}): React.JSX.Element {
+} & ChatPageProps): React.JSX.Element {
   const backdropActive = useWindowBackdropActive()
+  const visible = isActive && !staged
   return (
     <RetainedPaneHost
       groupId={tab.groupId}
-      isVisible={isActive}
+      isVisible={visible}
+      paintWhileInactive={leaving || staged}
+      pageId={tab.id}
+      stagedPage={staged}
+      registerPage={registerPage}
       dimmed={hasSplitGroups && !isFocusedGroup && !backdropActive}
       data-room-overlay-tab-id={tab.id}
       onFocusOwningGroup={onFocusOwningGroup}
@@ -124,9 +163,10 @@ const RoomOverlaySlot = memo(function RoomOverlaySlot({
         <BotGroupChat
           roomId={tab.entityId}
           tabId={tab.id}
-          isVisible={isActive}
+          isVisible={visible}
           isFocusedGroup={isFocusedGroup}
         />
+        <ChatTabPageReady id={tab.id} report={reportPageReady} />
       </Suspense>
     </RetainedPaneHost>
   )
@@ -135,10 +175,12 @@ const RoomOverlaySlot = memo(function RoomOverlaySlot({
 const StructuredAgentSessionPaneOverlayLayer = memo(
   function StructuredAgentSessionPaneOverlayLayer({
     worktreeId,
-    isWorktreeActive
+    isWorktreeActive,
+    animateTabPages = false
   }: {
     worktreeId: string
     isWorktreeActive: boolean
+    animateTabPages?: boolean
   }): React.JSX.Element {
     const { unifiedTabs, groups, activeGroupId, preparingHandoff } = useAppStore(
       useShallow((state) => ({
@@ -171,6 +213,34 @@ const StructuredAgentSessionPaneOverlayLayer = memo(
       () => unifiedTabs.filter((tab) => tab.contentType === 'room'),
       [unifiedTabs]
     )
+    const chatTabOrder = useMemo(() => {
+      if (!animateTabPages || !isWorktreeActive || groups.length !== 1 || !groups[0]) {
+        return EMPTY_TAB_ORDER
+      }
+      const chatIds = new Set([...structuredTabs, ...roomTabs].map((tab) => tab.id))
+      return groups[0].tabOrder.filter((id) => chatIds.has(id))
+    }, [animateTabPages, groups, isWorktreeActive, roomTabs, structuredTabs])
+    const selectedId = groups[0]?.activeTabId ?? null
+    const activePageId = selectedId && chatTabOrder.includes(selectedId) ? selectedId : null
+    const canTransition = useCallback(
+      (from: string, to: string) => {
+        const state = useAppStore.getState()
+        const tabs = state.unifiedTabsByWorktree[worktreeId] ?? EMPTY_UNIFIED_TABS
+        const isChat = (id: string) =>
+          tabs.some((tab) => tab.id === id && (isStructuredTab(tab) || tab.contentType === 'room'))
+        return from !== to && isChat(from) && isChat(to)
+      },
+      [worktreeId]
+    )
+    const motionGroupId =
+      animateTabPages && isWorktreeActive && groups.length === 1 ? groups[0]?.id : undefined
+    const { heldIds, stagedId, registerPage, reportPageReady } = useChatTabPageMotion({
+      groupId: motionGroupId,
+      activeId: activePageId,
+      tabOrder: chatTabOrder,
+      canTransition
+    })
+    const pageRegistration = motionGroupId ? registerPage : undefined
     const isActive = (tab: Tab) =>
       Boolean(isWorktreeActive && groupActiveTabById.get(tab.groupId) === tab.id)
     const layerId = useId()
@@ -200,7 +270,9 @@ const StructuredAgentSessionPaneOverlayLayer = memo(
     useLayoutEffect(() => () => forgetChatLayer(layerId, worktreeId), [layerId, worktreeId])
     // Why: only shown chats and a few recently shown ones stay mounted, so memory doesn't grow with chats visited.
     const retainedKey = useRetainedChatViewKey(ownedTabIds)
-    const mountedTabs = [...new Set([...shownKey.split('\n'), ...retainedKey.split('\n')])]
+    const mountedTabs = [
+      ...new Set([...shownKey.split('\n'), ...retainedKey.split('\n'), ...heldIds])
+    ]
       .map((id) => tabIndexById.get(id))
       .filter((index): index is number => index !== undefined)
       .sort((a, b) => a - b)
@@ -221,6 +293,10 @@ const StructuredAgentSessionPaneOverlayLayer = memo(
               tab.groupId === activeGroupId
             )}
             hasSplitGroups={groups.length > 1}
+            leaving={heldIds.includes(tab.id)}
+            staged={stagedId === tab.id}
+            registerPage={pageRegistration}
+            reportPageReady={motionGroupId ? reportPageReady : undefined}
             onFocusOwningGroup={focusOwningGroup}
           />
         ))}
@@ -231,6 +307,10 @@ const StructuredAgentSessionPaneOverlayLayer = memo(
             isActive={isActive(tab)}
             isFocusedGroup={isActive(tab) && tab.groupId === activeGroupId}
             hasSplitGroups={groups.length > 1}
+            leaving={heldIds.includes(tab.id)}
+            staged={stagedId === tab.id}
+            registerPage={pageRegistration}
+            reportPageReady={motionGroupId ? reportPageReady : undefined}
             onFocusOwningGroup={focusOwningGroup}
           />
         ))}

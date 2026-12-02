@@ -126,6 +126,7 @@ export function renderTabBarSurface(
   return (
     <div
       ref={surfaceRef}
+      data-tab-dock={tabStripChrome === 'default' ? '' : undefined}
       className="relative flex items-stretch h-full overflow-hidden flex-1 min-w-0"
     >
       {tabStripChrome === 'default' && (
@@ -247,7 +248,6 @@ export function renderTabBarSurface(
         <DropdownMenuTrigger asChild>
           {/* Why: "+" hides whole rather than clip, so Tab never lands on it (rendered-tab-strip.ts). */}
           <button
-            data-dock-magnify-item=""
             className={`tab-dock-plus-btn ml-1.5 my-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground ${newTabButtonHideClassName(
               strip
             )}`}
@@ -256,7 +256,9 @@ export function renderTabBarSurface(
             aria-label={t('auto.components.tab.bar.TabBar.b1a132357f', 'New tab')}
             data-contextual-tour-target="tab-create-menu"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <span data-tab-dock-icon="" className="inline-flex shrink-0">
+              <Plus className="size-3.5" />
+            </span>
           </button>
         </DropdownMenuTrigger>
         <TabBarNewTabMenuContentHost

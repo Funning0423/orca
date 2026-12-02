@@ -239,15 +239,17 @@ export default function SortableTab({
         // Why: a real DOM child keeps both drop-indicator pseudo-elements free and pointer events reaching the tab.
         <span aria-hidden className="pointer-events-none absolute inset-0 bg-amber-500/10" />
       )}
-      <TerminalTabLeadingIcon
-        agent={tabAgent}
-        activityStatus={activityStatus}
-        shell={shellForIcon}
-        showUnreadActivity={showUnreadActivity}
-        isActive={isActive}
-        progress={programProgress}
-        identity={identityIcon}
-      />
+      <span data-tab-dock-icon="" className="inline-flex shrink-0">
+        <TerminalTabLeadingIcon
+          agent={tabAgent}
+          activityStatus={activityStatus}
+          shell={shellForIcon}
+          showUnreadActivity={showUnreadActivity}
+          isActive={isActive}
+          progress={programProgress}
+          identity={identityIcon}
+        />
+      </span>
       {isEditing ? (
         <Input
           ref={setRenameInputElement}

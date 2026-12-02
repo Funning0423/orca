@@ -84,10 +84,12 @@ export default function TabGroupPanel({
   const bot = useBotForWorkspace(reserveClosedExplorerToggleSpace ? worktreeId : null)
   const quickCommandsSlotRef = useRef<HTMLDivElement>(null)
   const topStripDockRef = useDockMagnification<HTMLDivElement>({
-    amplitude: 0.54,
+    amplitude: 0.24,
     influenceRadius: 108,
-    liftPx: 3,
-    anchor: 'auto'
+    liftPx: 0,
+    pushFactor: 0.7,
+    edgeInsetPx: 2,
+    itemSelector: '[data-tab-dock-icon]'
   })
   const {
     activeTab,
@@ -281,7 +283,6 @@ export default function TabGroupPanel({
         <div
           ref={topStripDockRef}
           className="h-(--workspace-tab-row-height) shrink-0 bg-tab-bar"
-          data-dock-magnify-strip=""
           data-tab-group-strip-id={groupId}
           data-terminal-focus-release-surface="true"
           data-worktree-id={worktreeId}
@@ -289,15 +290,11 @@ export default function TabGroupPanel({
         >
           <div className="flex h-full items-stretch pr-1">
             {/* Why: this no-drag spacer keeps the collapsed sidebar toggle clickable. */}
-            {reserveCollapsedSidebarHeaderSpace && !sidebarOpen ? (
+            {reserveCollapsedSidebarHeaderSpace ? (
               <div
+                data-tab-sidebar-spacer={sidebarOpen ? 'expanded' : 'collapsed'}
                 className="shrink-0"
-                style={
-                  {
-                    width: 'var(--collapsed-sidebar-header-width)',
-                    WebkitAppRegion: 'no-drag'
-                  } as React.CSSProperties
-                }
+                style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
               />
             ) : null}
             {/* Why: the tab-strip container excludes reserved spacers, so width rules see only shared room. */}
