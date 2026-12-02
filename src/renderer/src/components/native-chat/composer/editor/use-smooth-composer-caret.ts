@@ -20,12 +20,14 @@ export function useSmoothComposerCaret({
   cardRef,
   editorHostRef,
   caretRef,
-  enabled
+  enabled,
+  isComposing
 }: {
   cardRef: React.RefObject<HTMLDivElement | null>
   editorHostRef: React.RefObject<HTMLDivElement | null>
   caretRef: React.RefObject<HTMLDivElement | null>
   enabled: boolean
+  isComposing: () => boolean
 }): void {
   useEffect(() => {
     if (!enabled || prefersReducedMotion()) {
@@ -66,7 +68,7 @@ export function useSmoothComposerCaret({
       pendingTyping = false
       pendingScrollOnly = false
 
-      if (prefersReducedMotion()) {
+      if (isComposing() || prefersReducedMotion()) {
         hideCaret()
         return
       }
@@ -214,6 +216,7 @@ export function useSmoothComposerCaret({
     host.addEventListener('input', onInput)
     host.addEventListener('keydown', onKeyDown, true)
     host.addEventListener('keyup', onSelectionChange, true)
+    host.addEventListener('compositionstart', onSelectionChange)
     host.addEventListener('compositionupdate', onInput)
     host.addEventListener('compositionend', onInput)
     host.addEventListener('focusin', onFocusIn)
@@ -231,6 +234,7 @@ export function useSmoothComposerCaret({
       host.removeEventListener('input', onInput)
       host.removeEventListener('keydown', onKeyDown, true)
       host.removeEventListener('keyup', onSelectionChange, true)
+      host.removeEventListener('compositionstart', onSelectionChange)
       host.removeEventListener('compositionupdate', onInput)
       host.removeEventListener('compositionend', onInput)
       host.removeEventListener('focusin', onFocusIn)
@@ -250,5 +254,5 @@ export function useSmoothComposerCaret({
       }
       hideCaret()
     }
-  }, [cardRef, caretRef, editorHostRef, enabled])
+  }, [cardRef, caretRef, editorHostRef, enabled, isComposing])
 }

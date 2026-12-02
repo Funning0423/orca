@@ -19,6 +19,7 @@ import {
 } from './use-native-chat-viewport-align'
 import { UNSEEN_SCROLL_PX, useNativeChatScrollMargin } from './use-native-chat-scroll-margin'
 import { useNativeChatRetiredMeasurements } from './use-native-chat-retired-measurements'
+import { NATIVE_CHAT_FOLLOW_REARM_PX, type ScrollGeometry } from '../scroll/native-chat-autoscroll'
 
 /** Overscan by row because chat rows vary widely in height and rendering cost. */
 export const NATIVE_CHAT_WINDOW_OVERSCAN = 6
@@ -44,7 +45,7 @@ export type NativeChatTranscriptWindow = {
   restoreScrollOffset: (offset: number) => void
   markProgrammaticScroll: (offset: number) => void
   /** True when this scroll event is the echo of a registered application write. */
-  consumeProgrammaticScroll: (event: Event) => boolean
+  consumeProgrammaticScroll: (event: Event, previous: ScrollGeometry | null) => boolean
   /** Rebase a pending end reconcile while the reader takes over this frame. */
   reconcileReaderScroll: (isTakingOver: boolean) => void
 }
@@ -225,15 +226,19 @@ export function useNativeChatTranscriptWindow({
   )
 
   const consumeProgrammaticScroll = useCallback(
-    (event: Event): boolean => {
+    (event: Event, previous: ScrollGeometry | null): boolean => {
       const container = scrollRef.current
       if (!container) {
         return false
       }
-      return programmaticScrollMarks.consume(
-        event,
-        container.scrollTop,
-        Math.max(0, container.scrollHeight - container.clientHeight)
+      const scrollTop = container.scrollTop
+      const maxScrollTop = Math.max(0, container.scrollHeight - container.clientHeight)
+      return (
+        programmaticScrollMarks.consume(event, scrollTop, maxScrollTop) ||
+        (previous !== null &&
+          scrollTop < previous.scrollTop &&
+          maxScrollTop < previous.scrollTop &&
+          maxScrollTop - scrollTop <= NATIVE_CHAT_FOLLOW_REARM_PX)
       )
     },
     [programmaticScrollMarks, scrollRef]

@@ -194,7 +194,13 @@ export function NativeChatComposerField({
   const card = useRef<HTMLDivElement>(null)
   const editorHostRef = useRef<HTMLDivElement>(null)
   const caretRef = useRef<HTMLDivElement>(null)
-  useSmoothComposerCaret({ cardRef: card, editorHostRef, caretRef, enabled: !disabled })
+  useSmoothComposerCaret({
+    cardRef: card,
+    editorHostRef,
+    caretRef,
+    enabled: !disabled,
+    isComposing: imeEnterGesture.isComposing
+  })
 
   return (
     <div
