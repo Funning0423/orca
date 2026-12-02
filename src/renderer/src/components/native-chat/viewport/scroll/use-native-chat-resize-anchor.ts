@@ -1,10 +1,6 @@
 import { useCallback, useEffectEvent, useLayoutEffect, useRef } from 'react'
 import { findVirtualizedDomScrollAnchor } from '@/lib/list-interaction/virtualized-scrolling/virtualized-scroll-anchor-recording'
 import { VIRTUALIZED_SCROLL_ANCHOR_RECORD_EVENT } from '@/lib/list-interaction/virtualized-scrolling/useVirtualizedScrollAnchor'
-import {
-  nativeChatRowDrawnAbove,
-  type NativeChatAlignEdge
-} from '../virtualization/use-native-chat-viewport-align'
 import { NATIVE_CHAT_FOLLOW_REARM_PX } from './native-chat-autoscroll'
 
 const ROW = '[data-native-chat-row-key][data-index]'
@@ -13,11 +9,11 @@ export function useNativeChatResizeAnchor(
   scrollRef: React.RefObject<HTMLDivElement | null>,
   isVisible: boolean,
   isFollowingEnd: () => boolean,
-  align: (row: HTMLElement, edge: NativeChatAlignEdge, inset: number) => void
+  restoreOffset: (offset: number) => void
 ): () => void {
   const cancelRef = useRef<(() => void) | null>(null)
   const followsEnd = useEffectEvent(isFollowingEnd)
-  const alignRow = useEffectEvent(align)
+  const restoreScrollOffset = useEffectEvent(restoreOffset)
 
   useLayoutEffect(() => {
     const scroll = scrollRef.current
@@ -26,6 +22,7 @@ export function useNativeChatResizeAnchor(
     }
     let anchor: { key: string; offset: number; scrollTop: number } | null = null
     let wasClamped = false
+    let attempts = 0
     let frame = 0
     let resize: ResizeObserver | null = null
     const cancel = (): void => {
@@ -35,6 +32,7 @@ export function useNativeChatResizeAnchor(
       resize = null
       anchor = null
       wasClamped = false
+      attempts = 0
     }
     cancelRef.current = cancel
 
@@ -70,13 +68,19 @@ export function useNativeChatResizeAnchor(
       if (!row) {
         return
       }
-      const inset = anchor.offset + nativeChatRowDrawnAbove(row)
       const top =
         scroll.scrollTop + row.getBoundingClientRect().top - scroll.getBoundingClientRect().top
-      if (top + anchor.offset <= max && anchor.offset < row.offsetHeight) {
-        cancel()
-        alignRow(row, 'start', inset)
+      const target = top + anchor.offset
+      if (target > max || anchor.offset >= row.offsetHeight) {
+        return
       }
+      if (Math.abs(target - scroll.scrollTop) < 1 || attempts === 3) {
+        cancel()
+        return
+      }
+      attempts = attempts + 1
+      restoreScrollOffset(target)
+      schedule()
     }
 
     function schedule(): void {

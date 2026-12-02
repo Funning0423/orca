@@ -252,7 +252,7 @@
   background: color-mix(
     in srgb,
     var(--chat-source-foreground) 8%,
-    var(--chat-composer-surface) 38%
+    var(--chat-composer-opaque-surface) 38%
   );
   box-shadow: none;
   transition:
@@ -272,7 +272,7 @@
   background: color-mix(
     in srgb,
     var(--chat-source-foreground) 10%,
-    var(--chat-composer-surface) 45%
+    var(--chat-composer-opaque-surface) 45%
   );
 }
 
@@ -285,7 +285,7 @@
   background: color-mix(
     in srgb,
     var(--chat-source-foreground) 16%,
-    var(--chat-composer-surface) 54%
+    var(--chat-composer-opaque-surface) 54%
   );
   border-color: color-mix(
     in srgb,
@@ -360,6 +360,11 @@
 .native-chat-composer-floating {
   --prism-x: 50%;
   --prism-y: 0px;
+  --chat-composer-opaque-surface: color-mix(
+    in srgb,
+    var(--chat-source-foreground) var(--chat-composer-mix),
+    var(--chat-canvas)
+  );
   position: relative;
   isolation: isolate;
   background: linear-gradient(
@@ -635,8 +640,8 @@
     .native-chat-composer-floating {
     background: linear-gradient(
       180deg,
-      color-mix(in srgb, var(--chat-composer-surface) 48%, transparent),
-      color-mix(in srgb, var(--chat-composer-surface) 32%, transparent)
+      color-mix(in srgb, var(--chat-composer-opaque-surface) 48%, transparent),
+      color-mix(in srgb, var(--chat-composer-opaque-surface) 32%, transparent)
     );
     border-color: color-mix(in srgb, var(--chat-source-foreground) 18%, transparent);
     backdrop-filter: blur(min(8px, var(--liquid-glass-css-blur, 8px)));
@@ -804,7 +809,6 @@
 
   :root[data-liquid-glass-background='glass']
     :is(
-      .native-chat-composer-floating,
       [data-worker-dock-float] [data-worker-dock-morph],
       [data-bot-conversation-recipient-pill],
       [data-native-chat-usage-limit],
@@ -812,6 +816,11 @@
       [data-native-chat-bot-conversation]
     ) {
     background: var(--chat-composer-surface);
+    backdrop-filter: none;
+  }
+
+  :root[data-liquid-glass-background='glass'] .native-chat-composer-floating {
+    background: var(--chat-composer-opaque-surface);
     backdrop-filter: none;
   }
 }
@@ -822,7 +831,7 @@
 }
 
 :root[data-reduce-effects] .native-chat-composer-floating {
-  background: var(--chat-composer-surface);
+  background: var(--chat-composer-opaque-surface);
   border-color: color-mix(in srgb, var(--chat-source-foreground) 18%, transparent);
   backdrop-filter: none;
   box-shadow: 0 2px 8px -2px rgb(0 0 0 / 0.08);
@@ -843,8 +852,9 @@
     background-image: none;
   }
 
-  .native-chat-composer-floating {
-    background: var(--chat-composer-surface);
+  :root .native-chat-appearance .native-chat-composer-floating,
+  :root .native-chat-appearance .native-chat-composer-floating:focus-within {
+    background: var(--chat-composer-opaque-surface);
     border-width: 1.5px;
     border-color: color-mix(in srgb, var(--chat-source-foreground) 50%, transparent);
     backdrop-filter: none;
@@ -857,7 +867,8 @@
 }
 
 @media (forced-colors: active) {
-  .native-chat-composer-floating {
+  :root .native-chat-appearance .native-chat-composer-floating,
+  :root .native-chat-appearance .native-chat-composer-floating:focus-within {
     background: Canvas;
     border: 1.5px solid ButtonBorder;
     backdrop-filter: none;

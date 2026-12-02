@@ -276,7 +276,7 @@ export function NativeChatMessageList({
     scrollRef,
     isVisible,
     transcriptScroll.isFollowingEnd,
-    scrollMessageToTop
+    transcriptWindow.restoreScrollOffset
   )
   const onReaderScroll = useCallback(() => {
     cancelResizeAnchor()
