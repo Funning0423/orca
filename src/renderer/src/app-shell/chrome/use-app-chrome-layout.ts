@@ -127,11 +127,11 @@ export function useAppChromeLayout() {
     activeTabCanExpand,
     appRailFoldedIntoSidebar,
     appRailVisible,
-    // Tab strips start right of the rail, so they only reserve the header's overhang past it.
+    // Tab strips start right of the rail, so they only reserve the header's overhang past it plus breathing room.
     collapsedSidebarHeaderWidth:
       appRailVisible && !appRailFoldedIntoSidebar
-        ? Math.max(0, collapsedSidebarHeaderWidth - APP_RAIL_WIDTH)
-        : collapsedSidebarHeaderWidth,
+        ? Math.max(0, collapsedSidebarHeaderWidth - APP_RAIL_WIDTH + 12)
+        : collapsedSidebarHeaderWidth + (leftTitlebarChromeLayout.isFloating ? 12 : 0),
     creationLayoutActive,
     hasActiveWorktree,
     isFullScreen,

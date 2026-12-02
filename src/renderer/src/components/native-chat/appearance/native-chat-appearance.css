@@ -176,21 +176,40 @@
   height: 16px;
 }
 
+/* Obsidian Prism-inspired whisper-clean bottom toolbar: ghost icons at rest, subtle hairline pill for pickers. */
 .native-chat-composer-floating [data-composer-control] button:not([data-composer-send-action]),
 .native-chat-composer-floating [data-composer-control] [data-native-chat-context-usage],
 .native-chat-composer-floating [data-composer-send-action='stop'] {
   border-radius: 9999px;
-  border: 0;
-  background: color-mix(
-    in srgb,
-    var(--chat-source-foreground, var(--foreground)) 6.5%,
-    transparent
-  );
+  border: 1px solid transparent;
+  background: transparent;
   box-shadow: none;
   transition:
     background-color 140ms ease,
+    border-color 140ms ease,
     color 140ms ease,
+    box-shadow 140ms ease,
     transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.native-chat-composer-floating
+  [data-composer-control]
+  button:not([data-size='icon-sm']):not([data-size='icon-xs']):not([data-composer-send-action]):not(
+    [data-native-chat-context-usage]
+  ) {
+  height: 28px;
+  padding-inline: 10px;
+  background: color-mix(
+    in srgb,
+    var(--chat-source-foreground, var(--foreground)) 4.5%,
+    transparent
+  );
+  border-color: color-mix(
+    in srgb,
+    var(--chat-source-foreground, var(--foreground)) 8%,
+    transparent
+  );
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.42);
 }
 
 .native-chat-composer-floating
@@ -198,44 +217,40 @@
   button:not([data-composer-send-action]):hover,
 .native-chat-composer-floating [data-composer-control] [data-native-chat-context-usage]:hover,
 .native-chat-composer-floating [data-composer-send-action='stop']:hover {
-  background: color-mix(in srgb, var(--chat-source-foreground, var(--foreground)) 11%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--chat-source-foreground, var(--foreground)) 8.5%,
+    transparent
+  );
+  border-color: color-mix(
+    in srgb,
+    var(--chat-source-foreground, var(--foreground)) 9%,
+    transparent
+  );
   transform: translateY(-0.5px);
 }
 
 .native-chat-composer-floating
   [data-composer-control]
   button:not([data-composer-send-action]):active {
-  transform: scale(0.95);
-}
-
-.native-chat-composer-floating
-  [data-composer-control]
-  button:not([data-size='icon-sm']):not([data-size='icon-xs']):not(
-    [data-native-chat-context-usage]
-  ) {
-  height: 28px;
-  padding-inline: 10px;
+  transform: scale(0.94);
 }
 
 .dark
   .native-chat-composer-floating
   [data-composer-control]
-  button:not([data-composer-send-action]),
-.dark .native-chat-composer-floating [data-composer-control] [data-native-chat-context-usage],
-.dark .native-chat-composer-floating [data-composer-send-action='stop'],
+  button:not([data-size='icon-sm']):not([data-size='icon-xs']):not([data-composer-send-action]):not(
+    [data-native-chat-context-usage]
+  ),
 .native-chat-appearance[data-native-chat-scheme='dark']
   .native-chat-composer-floating
   [data-composer-control]
-  button:not([data-composer-send-action]),
-.native-chat-appearance[data-native-chat-scheme='dark']
-  .native-chat-composer-floating
-  [data-composer-control]
-  [data-native-chat-context-usage],
-.native-chat-appearance[data-native-chat-scheme='dark']
-  .native-chat-composer-floating
-  [data-composer-send-action='stop'] {
-  background: color-mix(in srgb, var(--chat-source-foreground, var(--foreground)) 10%, transparent);
-  box-shadow: none;
+  button:not([data-size='icon-sm']):not([data-size='icon-xs']):not([data-composer-send-action]):not(
+    [data-native-chat-context-usage]
+  ) {
+  background: rgb(255 255 255 / 0.055);
+  border-color: rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
 }
 
 .dark
@@ -255,11 +270,8 @@
 .native-chat-appearance[data-native-chat-scheme='dark']
   .native-chat-composer-floating
   [data-composer-send-action='stop']:hover {
-  background: color-mix(
-    in srgb,
-    var(--chat-source-foreground, var(--foreground)) 15.5%,
-    transparent
-  );
+  background: rgb(255 255 255 / 0.11);
+  border-color: rgb(255 255 255 / 0.14);
 }
 
 /* Flat optically balanced Send circle: ChatGPT airy sky-blue accent with tactile spring response. */
@@ -330,41 +342,162 @@
   border-color: color-mix(in srgb, var(--orca-sky, #75bcff) 24%, transparent);
 }
 
-/* Sleek, low-profile floating composer surface derived from chat tokens so light, dark, and plugin themes stay light and poised. */
+/* Sculpted Obsidian Prism-inspired floating composer card with interactive pointer-tracking specular rim. */
 .native-chat-composer-floating {
-  background: color-mix(in srgb, var(--chat-composer-surface) 88%, transparent);
+  --prism-x: 50%;
+  --prism-y: 0px;
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--chat-composer-surface) 96%, #ffffff) 0%,
+    color-mix(in srgb, var(--chat-composer-surface) 90%, transparent) 100%
+  );
   border-color: color-mix(in srgb, var(--chat-source-foreground) 9%, transparent);
-  backdrop-filter: blur(10px) saturate(160%);
-  box-shadow: 0 4px 16px -10px rgb(0 0 0 / 0.1);
+  backdrop-filter: blur(14px) saturate(165%);
+  box-shadow:
+    0 10px 30px -16px rgb(15 23 42 / 0.14),
+    0 2px 6px -2px rgb(15 23 42 / 0.05),
+    inset 0 1px 0 rgb(255 255 255 / 0.72);
   transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease,
-    background 150ms ease;
+    border-color 180ms ease,
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 180ms ease;
+}
+
+.native-chat-composer-floating::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0;
+  background: radial-gradient(
+    240px circle at var(--prism-x) var(--prism-y),
+    color-mix(in srgb, var(--orca-sky, #4da3ff) 64%, #ffffff) 0%,
+    color-mix(in srgb, var(--orca-sky, #4da3ff) 24%, transparent) 46%,
+    transparent 76%
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  transition: opacity 220ms ease;
+}
+
+.native-chat-composer-floating[data-prism-hover='1']::before {
+  opacity: 0.9;
+}
+
+.native-chat-composer-floating[data-composer-typing='1']::before {
+  opacity: 0.78;
 }
 
 .native-chat-composer-floating:focus-within {
-  border-color: var(--orca-sky-border, rgb(77 163 255 / 0.34));
+  border-color: color-mix(in srgb, var(--orca-sky, #4da3ff) 36%, transparent);
   box-shadow:
-    0 6px 20px -10px rgb(0 0 0 / 0.12),
-    0 0 0 3px color-mix(in srgb, var(--orca-sky, #4da3ff) 11%, transparent);
+    0 14px 36px -16px rgb(77 163 255 / 0.22),
+    0 3px 10px -4px rgb(15 23 42 / 0.08),
+    inset 0 1px 0 rgb(255 255 255 / 0.88);
 }
 
 .dark .native-chat-composer-floating,
 .native-chat-appearance[data-native-chat-scheme='dark'] .native-chat-composer-floating {
-  background: color-mix(
-    in srgb,
-    var(--chat-source-foreground) 5%,
-    color-mix(in srgb, var(--chat-canvas) 84%, transparent)
+  background: linear-gradient(
+    180deg,
+    color-mix(
+        in srgb,
+        var(--chat-source-foreground) 7%,
+        color-mix(in srgb, var(--chat-canvas) 88%, transparent)
+      )
+      0%,
+    color-mix(
+        in srgb,
+        var(--chat-source-foreground) 4%,
+        color-mix(in srgb, var(--chat-canvas) 84%, transparent)
+      )
+      100%
   );
-  border-color: color-mix(in srgb, var(--chat-source-foreground) 11%, transparent);
-  box-shadow: 0 6px 20px -10px rgb(0 0 0 / 0.36);
+  border-color: rgb(255 255 255 / 0.11);
+  box-shadow:
+    0 14px 36px -16px rgb(0 0 0 / 0.5),
+    0 2px 6px -2px rgb(0 0 0 / 0.3),
+    inset 0 1px 0 rgb(255 255 255 / 0.1);
 }
 
 .dark .native-chat-composer-floating:focus-within,
 .native-chat-appearance[data-native-chat-scheme='dark']
   .native-chat-composer-floating:focus-within {
-  border-color: color-mix(in srgb, var(--chat-source-foreground) 19%, transparent);
-  box-shadow: 0 8px 24px -10px rgb(0 0 0 / 0.44);
+  border-color: color-mix(in srgb, var(--orca-sky, #75bcff) 38%, transparent);
+  box-shadow:
+    0 16px 40px -16px rgb(0 0 0 / 0.56),
+    0 6px 24px -12px rgb(117 188 255 / 0.2),
+    inset 0 1px 0 rgb(255 255 255 / 0.16);
+}
+
+/* Obsidian Prism FastDOM smooth gliding typing caret (60ms damped ease + luminous breathing idle). */
+[data-native-chat-prompt-editor='true'][data-smooth-caret='1'] {
+  caret-color: transparent !important;
+}
+
+@keyframes native-chat-caret-breathe {
+  0%,
+  44% {
+    opacity: 1;
+  }
+  56%,
+  90% {
+    opacity: 0.16;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.native-chat-smooth-caret {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 2px;
+  height: 20px;
+  border-radius: 1.5px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--orca-sky, #4da3ff) 86%, #ffffff) 0%,
+    var(--orca-sky, #4da3ff) 100%
+  );
+  box-shadow: 0 0 8px color-mix(in srgb, var(--orca-sky, #4da3ff) 56%, transparent);
+  pointer-events: none;
+  z-index: 12;
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform, opacity;
+  transition:
+    transform 60ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 80ms ease,
+    opacity 80ms ease;
+}
+
+.native-chat-smooth-caret[data-caret-visible='1'] {
+  opacity: 1;
+  visibility: visible;
+  animation: native-chat-caret-breathe 1.08s ease-in-out infinite;
+}
+
+.native-chat-smooth-caret[data-caret-visible='1'][data-caret-typing='1'] {
+  animation: none;
+  opacity: 1;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--orca-sky, #4da3ff) 72%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .native-chat-smooth-caret {
+    display: none !important;
+  }
+  .native-chat-composer-floating::before {
+    display: none;
+  }
 }
 
 /* Liquid Glass chat hierarchy: overlay-hosted chats (structured/room/terminal) paint their own calm
@@ -458,25 +591,26 @@
   box-shadow: 0 2px 8px -5px rgb(0 0 0 / 0.28);
 }
 
-/* Sleek, low-profile Liquid Glass composer surface: crisp hairline edge, light optical clarity, airy sky-blue focus ring. */
+/* Sculpted Obsidian Prism x Liquid Glass composer surface: airy porcelain/obsidian veil, no clunky 3px ring. */
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   .native-chat-composer-floating {
-  background: rgb(255 255 255 / 0.56);
-  border-color: rgb(255 255 255 / 0.64);
-  backdrop-filter: blur(10px) saturate(180%);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.72) 0%, rgb(255 255 255 / 0.56) 100%);
+  border-color: rgb(255 255 255 / 0.68);
+  backdrop-filter: blur(16px) saturate(185%);
   box-shadow:
-    0 6px 20px -10px rgb(0 0 0 / 0.11),
-    inset 0 1px 0 rgb(255 255 255 / 0.78);
+    0 12px 32px -16px rgb(15 23 42 / 0.16),
+    0 2px 8px -3px rgb(15 23 42 / 0.06),
+    inset 0 1px 0 rgb(255 255 255 / 0.88);
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   .native-chat-composer-floating:focus-within {
-  background: rgb(255 255 255 / 0.7);
-  border-color: var(--orca-sky-border, rgb(77 163 255 / 0.34));
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.84) 0%, rgb(255 255 255 / 0.68) 100%);
+  border-color: color-mix(in srgb, var(--orca-sky, #4da3ff) 36%, rgb(255 255 255 / 0.72));
   box-shadow:
-    0 8px 24px -10px rgb(0 0 0 / 0.12),
-    0 0 0 3px color-mix(in srgb, var(--orca-sky, #4da3ff) 13%, transparent),
-    inset 0 1px 0 rgb(255 255 255 / 0.9);
+    0 14px 36px -16px rgb(77 163 255 / 0.24),
+    0 3px 10px -4px rgb(15 23 42 / 0.08),
+    inset 0 1px 0 rgb(255 255 255 / 0.94);
 }
 
 :root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
@@ -486,11 +620,12 @@
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   .native-chat-appearance[data-native-chat-scheme='dark']
   .native-chat-composer-floating {
-  background: rgb(26 30 40 / 0.54);
-  border-color: rgb(255 255 255 / 0.14);
-  backdrop-filter: blur(10px) saturate(175%);
+  background: linear-gradient(180deg, rgb(32 37 50 / 0.64) 0%, rgb(22 26 36 / 0.54) 100%);
+  border-color: rgb(255 255 255 / 0.13);
+  backdrop-filter: blur(16px) saturate(180%);
   box-shadow:
-    0 8px 24px -10px rgb(0 0 0 / 0.42),
+    0 14px 36px -16px rgb(0 0 0 / 0.52),
+    0 2px 8px -3px rgb(0 0 0 / 0.28),
     inset 0 1px 0 rgb(255 255 255 / 0.14);
 }
 
@@ -501,11 +636,11 @@
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   .native-chat-appearance[data-native-chat-scheme='dark']
   .native-chat-composer-floating:focus-within {
-  background: rgb(30 35 48 / 0.66);
-  border-color: var(--orca-sky-border, rgb(117 188 255 / 0.34));
+  background: linear-gradient(180deg, rgb(38 44 60 / 0.74) 0%, rgb(26 31 44 / 0.64) 100%);
+  border-color: color-mix(in srgb, var(--orca-sky, #75bcff) 38%, rgb(255 255 255 / 0.16));
   box-shadow:
-    0 10px 28px -10px rgb(0 0 0 / 0.48),
-    0 0 0 3px color-mix(in srgb, var(--orca-sky, #75bcff) 14%, transparent),
+    0 16px 40px -16px rgb(0 0 0 / 0.58),
+    0 6px 24px -12px rgb(117 188 255 / 0.22),
     inset 0 1px 0 rgb(255 255 255 / 0.2);
 }
 

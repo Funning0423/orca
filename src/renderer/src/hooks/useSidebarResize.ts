@@ -7,6 +7,7 @@ type UseSidebarResizeOptions<T extends HTMLElement> = {
   maxWidth: number
   deltaSign: 1 | -1
   renderedExtraWidth?: number
+  collapsedWidth?: number
   setWidth: (width: number) => void
   onDraftWidthChange?: (width: number) => void
   /** 'y' resizes a stacked section's height; `width` options then mean height. */
@@ -35,9 +36,10 @@ export function clampSidebarResizeWidth(width: number, minWidth: number, maxWidt
 export function getRenderedSidebarWidthCssValue(
   isOpen: boolean,
   width: number,
-  renderedExtraWidth: number
+  renderedExtraWidth: number,
+  collapsedWidth = 0
 ): string {
-  return isOpen ? `${width + renderedExtraWidth}px` : '0px'
+  return isOpen ? `${width + renderedExtraWidth}px` : `${collapsedWidth}px`
 }
 
 export function getNextSidebarResizeWidth({
@@ -66,6 +68,7 @@ export function useSidebarResize<T extends HTMLElement>({
   maxWidth,
   deltaSign,
   renderedExtraWidth = 0,
+  collapsedWidth = 0,
   setWidth,
   onDraftWidthChange,
   axis = 'x',
@@ -110,9 +113,14 @@ export function useSidebarResize<T extends HTMLElement>({
         return
       }
       // Keep live drag width out of React props so unrelated renders cannot reset it to the persisted width.
-      container.style.width = getRenderedSidebarWidthCssValue(isOpen, nextWidth, renderedExtraWidth)
+      container.style.width = getRenderedSidebarWidthCssValue(
+        isOpen,
+        nextWidth,
+        renderedExtraWidth,
+        collapsedWidth
+      )
     },
-    [applyRenderedSize, isOpen, renderedExtraWidth]
+    [applyRenderedSize, collapsedWidth, isOpen, renderedExtraWidth]
   )
 
   useLayoutEffect(() => {

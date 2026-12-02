@@ -37,7 +37,8 @@ export function AppShellLeftColumn({
   list: React.ReactNode
 }): React.JSX.Element {
   const railOn = layout.appRailVisible
-  const showVerticalRail = railOn && !layout.appRailFoldedIntoSidebar
+  const overlayRailMode = railOn && !layout.listHiddenByRailPage && layout.showSidebar
+  const showVerticalRail = railOn && (!layout.appRailFoldedIntoSidebar || overlayRailMode)
   const { shouldMount, isFloating } = layout.leftTitlebarChromeLayout
   const listInColumn = layout.showSidebar && (railOn || shouldMount)
   const listDirect = layout.showSidebar && !railOn && !shouldMount
@@ -51,11 +52,11 @@ export function AppShellLeftColumn({
           railOn
             ? // Why: first in the DOM so Tab follows the screen (titlebar, rail, list); spans rail and list from this
               // column's live width, so drag resizes still track.
-              `titlebar-left absolute top-0 left-0 z-10${
+              `titlebar-left absolute top-0 left-0 z-20${
                 isFloating ? ' titlebar-left-floating w-max' : ' right-0'
               }`
             : `titlebar-left${
-                isFloating ? ' titlebar-left-floating absolute top-0 left-0 z-10 w-max' : ''
+                isFloating ? ' titlebar-left-floating absolute top-0 left-0 z-20 w-max' : ''
               }`
         }
         style={
@@ -92,7 +93,18 @@ export function AppShellLeftColumn({
         {header}
         {showVerticalRail ? (
           // One stable position across views so a page switch never remounts the rail and drops keyboard focus.
-          <div key="app-rail" className="flex min-h-0 shrink-0 flex-col">
+          <div
+            key="app-rail"
+            data-app-rail-slot={overlayRailMode ? 'overlay' : 'inline'}
+            data-app-rail-visible={overlayRailMode && layout.sidebarOpen ? 'false' : 'true'}
+            inert={(overlayRailMode && layout.sidebarOpen) || undefined}
+            aria-hidden={(overlayRailMode && layout.sidebarOpen) || undefined}
+            className={
+              overlayRailMode
+                ? 'absolute top-0 left-0 bottom-0 z-[5] flex min-h-0 w-10 shrink-0 flex-col'
+                : 'flex min-h-0 shrink-0 flex-col'
+            }
+          >
             {/* The left titlebar covers this gap so the traffic-light row spans rail and list. */}
             {shouldMount ? <div className="h-(--app-header-height) shrink-0" /> : null}
             {rail}

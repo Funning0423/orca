@@ -5378,7 +5378,7 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
     [data-reduce-effects]
   ):not([data-theme-background])
   [data-app-left-column]
-  .titlebar-left:not(.titlebar-left-floating) {
+  .titlebar-left {
   color: rgb(14 17 24 / 0.9);
   --foreground: rgb(14 17 24);
   --worktree-sidebar-foreground: rgb(14 17 24);
@@ -5391,7 +5391,7 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
     [data-reduce-effects]
   ):not([data-theme-background])
   [data-app-left-column]
-  .titlebar-left:not(.titlebar-left-floating)
+  .titlebar-left
   :is(.sidebar-toggle, .titlebar-icon-button) {
   color: rgb(14 17 24 / 0.9);
   background: transparent;
@@ -5403,7 +5403,7 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
     [data-reduce-effects]
   ):not([data-theme-background])
   [data-app-left-column]
-  .titlebar-left:not(.titlebar-left-floating)
+  .titlebar-left
   :is(.sidebar-toggle, .titlebar-icon-button):hover:not(:disabled) {
   background: rgb(0 0 0 / 0.085);
   color: rgb(10 12 18);
@@ -5413,7 +5413,7 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
     [data-reduce-effects]
   ):not([data-theme-background])
   [data-app-left-column]
-  .titlebar-left:not(.titlebar-left-floating) {
+  .titlebar-left {
   color: rgb(250 251 254 / 0.94);
   --foreground: rgb(250 251 254);
   --worktree-sidebar-foreground: rgb(250 251 254);
@@ -5426,7 +5426,7 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
     [data-reduce-effects]
   ):not([data-theme-background])
   [data-app-left-column]
-  .titlebar-left:not(.titlebar-left-floating)
+  .titlebar-left
   :is(.sidebar-toggle, .titlebar-icon-button) {
   color: rgb(250 251 254 / 0.94);
   background: transparent;
@@ -5438,7 +5438,7 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
     [data-reduce-effects]
   ):not([data-theme-background])
   [data-app-left-column]
-  .titlebar-left:not(.titlebar-left-floating)
+  .titlebar-left
   :is(.sidebar-toggle, .titlebar-icon-button):hover:not(:disabled) {
   background: rgb(255 255 255 / 0.16);
   color: rgb(255 255 255);
@@ -5525,15 +5525,87 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   .titlebar-left-floating {
-  background-color: rgb(255 255 255 / 0.36);
-  backdrop-filter: blur(24px) saturate(165%);
+  background-color: transparent;
+  backdrop-filter: none;
+  box-shadow: none;
+  border-radius: 0;
 }
 
 :root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
     [data-theme-background]
   )
   .titlebar-left-floating {
-  background-color: rgb(16 17 22 / 0.48);
+  background-color: transparent;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+/* Collapsed sidebar Liquid Glass chrome: open unobstructed top titlebar row (traffic lights + toggle
+   + floating tabs aligned horizontally with zero vertical card border intersecting the traffic lights)
+   while the workspace reading stage below forms a crisp 16px floating optical glass card. */
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-app-left-column]:not([data-sidebar-open])
+  + [data-workspace-shell-content]
+  [data-app-page-column] {
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-app-left-column]:not([data-sidebar-open])
+  + [data-workspace-shell-content]
+  [data-app-page-column]::after {
+  opacity: 0;
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-app-left-column]:not([data-sidebar-open])
+  + [data-workspace-shell-content]
+  :is(.group\/tab-group:not([data-split-group]), .workspace-tab-drag-strip) {
+  background-color: transparent;
+  backdrop-filter: none;
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-app-left-column]:not([data-sidebar-open])
+  + [data-workspace-shell-content]
+  .group\/tab-group:not([data-split-group])
+  > [data-tab-group-strip-id] {
+  background-color: transparent;
+  backdrop-filter: none;
+  padding-inline: 8px;
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-app-left-column]:not([data-sidebar-open])
+  + [data-workspace-shell-content]
+  [data-tab-group-body-id] {
+  margin: 2px 6px 6px 4px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow:
+    0 10px 28px -16px rgb(0 0 0 / 0.18),
+    0 0 0 0.5px rgb(0 0 0 / 0.08);
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-app-left-column]:not([data-sidebar-open])
+  + [data-workspace-shell-content]
+  [data-retained-pane-host] {
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+:root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
+    [data-theme-background]
+  )
+  [data-app-left-column]:not([data-sidebar-open])
+  + [data-workspace-shell-content]
+  [data-tab-group-body-id] {
+  box-shadow:
+    0 12px 30px -16px rgb(0 0 0 / 0.46),
+    0 0 0 0.5px rgb(0 0 0 / 0.34);
 }
 
 /* Unified translucent multi-tab strip: no opaque gray/white patchwork boxes or grid hairlines. */
@@ -5908,10 +5980,10 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
    Interactive Motion System, Open Menu Bar Top Dock & ChatGPT Black/White/Sky-Blue Accent
    ============================================================================ */
 
-/* 1. Spring-animated left & right sidebar expand/collapse (disabled immediately during drag resize). */
+/* 1. Fluid zero-flash Apple-grade spring left & right sidebar expand/collapse (disabled during drag resize). */
 [data-sidebar-content-shell],
 [data-right-sidebar-container] {
-  transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: width;
 }
 
@@ -5922,42 +5994,106 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
 
 [data-sidebar-motion-stage] {
   opacity: 1;
+  visibility: visible;
   transform: translate3d(0, 0, 0);
+  will-change: opacity, transform;
   transition:
-    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1) 40ms,
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
 }
 
 [data-sidebar-content-shell][data-sidebar-open='false'] [data-sidebar-motion-stage] {
   opacity: 0;
-  transform: translate3d(-14px, 0, 0);
+  visibility: hidden;
+  transform: translate3d(-18px, 0, 0);
   pointer-events: none;
+  transition:
+    opacity 150ms cubic-bezier(0.4, 0, 1, 1),
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 240ms;
+}
+
+[data-app-rail-slot='overlay'] {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0, 0, 0) scale(1);
+  transform-origin: left center;
+  will-change: opacity, transform;
+  transition:
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1) 70ms,
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1) 50ms,
+    visibility 0s linear 0s;
+}
+
+[data-app-rail-slot='overlay'][data-app-rail-visible='false'] {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(-8px, 0, 0) scale(0.94);
+  pointer-events: none;
+  transition:
+    opacity 120ms cubic-bezier(0.4, 0, 1, 1),
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 160ms;
 }
 
 [data-right-sidebar-shell] {
   opacity: 1;
+  visibility: visible;
   transform: translate3d(0, 0, 0);
+  will-change: opacity, transform;
   transition:
-    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1) 40ms,
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
 }
 
 [data-right-sidebar-shell][data-right-sidebar-open='false'] {
   opacity: 0;
-  transform: translate3d(14px, 0, 0);
+  visibility: hidden;
+  transform: translate3d(18px, 0, 0);
   pointer-events: none;
+  transition:
+    opacity 150ms cubic-bezier(0.4, 0, 1, 1),
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 240ms;
 }
 
-/* 2. Open Menu Bar macOS Dock hover magnification for top chrome & floating dock buttons. */
+/* 2. Open Menu Bar macOS Dock hover magnification with real-time prefix-sum neighbor displacement. */
 [data-dock-magnify-item],
 [data-dock-magnify-buttons] button {
-  transform: translate3d(0, var(--dock-lift, 0px), 0) scale(var(--dock-scale, 1));
-  transform-origin: center center;
+  position: relative;
+  z-index: var(--dock-z, auto);
+  transform: translate3d(var(--dock-x, 0px), calc(var(--dock-y, 0px) + var(--dock-lift, 0px)), 0)
+    scale(var(--dock-scale, 1));
+  transform-origin: center bottom;
+  will-change: transform;
   transition:
     background-color 150ms ease,
     color 150ms ease,
     box-shadow 150ms ease,
     border-color 150ms ease;
+}
+
+[data-dock-magnify-axis='y'] button,
+[data-dock-magnify-axis='y'] [data-dock-magnify-item] {
+  transform-origin: left center;
+}
+
+[data-sidebar-footer-toolbar],
+[data-app-rail-group] {
+  overflow: visible;
+}
+
+[data-sidebar-footer-toolbar] button,
+[data-app-rail-group] button {
+  border-radius: 9999px;
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-app-left-column]
+  [data-app-rail-group='primary'] {
+  padding: 10px 3px;
 }
 
 /* Standalone magnified icons (outside a JS proximity strip) get a smooth CSS spring pop. */
@@ -5971,13 +6107,14 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
 }
 
 [data-floating-right-sidebar-toggle] [data-dock-magnify-item]:hover:not(:disabled) {
-  --dock-scale: 1.18;
-  --dock-lift: -1.2px;
+  --dock-scale: 1.38;
+  --dock-lift: -2px;
 }
 
 [data-dock-magnify-item]:active:not(:disabled),
 [data-dock-magnify-buttons] button:active:not(:disabled) {
-  transform: translate3d(0, 0, 0) scale(calc(var(--dock-scale, 1) * 0.93));
+  transform: translate3d(var(--dock-x, 0px), calc(var(--dock-y, 0px) + var(--dock-lift, 0px)), 0)
+    scale(calc(var(--dock-scale, 1) * 0.92));
 }
 
 .sidebar-toggle {
@@ -6115,6 +6252,7 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
 @media (prefers-reduced-motion: reduce) {
   [data-sidebar-content-shell],
   [data-sidebar-motion-stage],
+  [data-app-rail-slot='overlay'],
   [data-right-sidebar-container],
   [data-right-sidebar-shell],
   [data-dock-magnify-item],

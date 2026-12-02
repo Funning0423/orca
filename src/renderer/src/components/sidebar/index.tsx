@@ -11,7 +11,7 @@ import {
 import { useAppStore } from '@/store/index'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useSidebarResize } from '@/hooks/useSidebarResize'
-import { usePresenceDuringCollapse } from '@/hooks/use-presence-during-collapse'
+import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
 import SidebarHeader from './chrome/SidebarHeader'
 import SidebarNav from './chrome/SidebarNav'
 import { setSidebarLiveWidth } from './chrome/sidebar-live-width'
@@ -44,6 +44,8 @@ import { selectActivityInboxEnabled } from '@/lib/activity-center-enabled'
 import { StartupWorktreeRefreshStatus } from './worktree-list/listing/StartupWorktreeRefreshStatus'
 import { WorktreeCardsIntroNotice } from './workspace-card/template/WorktreeCardsIntroNotice'
 import {
+  APP_RAIL_WIDTH,
+  selectAppRailVisible,
   selectRailPageHidesWorkspaceList,
   selectWorkspaceListOpen,
   WORKSPACE_LIST_REGION_ID
@@ -98,10 +100,11 @@ function Sidebar({
 }: SidebarProps): React.JSX.Element {
   // Whether the list shows: collapsed on a rail page (rail on) while the saved choice stays.
   const sidebarOpen = useAppStore(selectWorkspaceListOpen)
-  // Why the saved choice: a rail page only hides the rows (zero width, inert), so their drafts, open dialogs, sort
-  // session and smart-sort latch survive the visit; only the user's own collapse unmounts them.
-  const rowsMounted = usePresenceDuringCollapse(useAppStore((s) => s.sidebarOpen))
+  // Keep the list mounted once opened so re-expanding glides immediately on Frame 1 with zero remount flash.
+  const rowsMounted = useLatchedOpen(sidebarOpen)
   const hiddenByRailPage = useAppStore(selectRailPageHidesWorkspaceList)
+  const overlayRailMode =
+    useAppStore((s) => selectAppRailVisible(s) && s.activeView === 'terminal') && !hiddenByRailPage
   useRailPageListFocusRelease(hiddenByRailPage)
   const sidebarWidth = useAppStore((s) => s.sidebarWidth)
   const setSidebarWidth = useAppStore((s) => s.setSidebarWidth)
@@ -195,6 +198,7 @@ function Sidebar({
     minWidth: MIN_WIDTH,
     maxWidth: MAX_WIDTH,
     deltaSign: 1,
+    collapsedWidth: overlayRailMode ? APP_RAIL_WIDTH : 0,
     setWidth: setSidebarWidth,
     onDraftWidthChange: setSidebarLiveWidth
   })

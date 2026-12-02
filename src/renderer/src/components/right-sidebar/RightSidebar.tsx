@@ -4,7 +4,7 @@ import { useAppStore } from '@/store/index'
 import { useShallow } from 'zustand/react/shallow'
 import { cn } from '@/lib/class-names'
 import { useSidebarResize } from '@/hooks/useSidebarResize'
-import { usePresenceDuringCollapse } from '@/hooks/use-presence-during-collapse'
+import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { DndContext, PointerSensor, useSensor, useSensors, closestCenter } from '@dnd-kit/core'
@@ -209,7 +209,7 @@ function RightSidebarInner(): React.JSX.Element {
     [containerRef]
   )
 
-  const panelMounted = usePresenceDuringCollapse(rightSidebarOpen)
+  const panelMounted = useLatchedOpen(rightSidebarOpen)
   const panelContent = panelMounted ? (
     <div className="flex flex-col flex-1 min-h-0 overflow-hidden scrollbar-sleek-parent">
       {creatingWorktree ? (
