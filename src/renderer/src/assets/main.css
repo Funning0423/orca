@@ -5591,8 +5591,8 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   > [data-tab-group-strip-id]
   [data-tab-dock] {
   isolation: isolate;
-  width: max-content;
-  max-width: 100%;
+  /* The virtualized scroller contributes only its 40px floor to max-content sizing. */
+  width: 100%;
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
