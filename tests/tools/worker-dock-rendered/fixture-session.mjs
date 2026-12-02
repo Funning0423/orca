@@ -42,7 +42,7 @@ export async function createFixtureSession({ base, filter, fixture: FIXTURE }) {
   const pages = new Map()
   async function warmPage(touch) {
     if (!pages.has(touch)) {
-      const context = await browser.newContext({ hasTouch: touch })
+      const context = await browser.newContext({ hasTouch: touch, locale: 'en-US' })
       const page = await context.newPage()
       page.setDefaultTimeout(8000)
       const opened = { page, errors: [], revision: 0 }
@@ -81,6 +81,10 @@ export async function createFixtureSession({ base, filter, fixture: FIXTURE }) {
     const opened = await warmPage(touch)
     const { page, errors } = opened
     errors.length = 0
+    // Each scene starts outside the dock, including when replacing one under the last pointer.
+    if (!touch) {
+      await page.mouse.move(2, 2)
+    }
     await page.setViewportSize({ width, height })
     await page.evaluate(
       ([id, fixtureTheme]) => window.__orcaComponentFixtureHost.render(id, fixtureTheme),

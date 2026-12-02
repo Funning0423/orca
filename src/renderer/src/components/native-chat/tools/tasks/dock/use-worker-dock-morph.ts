@@ -11,8 +11,6 @@ import { usePrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
 import { workerDockRowTitle, type WorkerDockRowView } from './WorkerDockRow'
 import { forceLayoutReflow } from '@/lib/overlay-interaction/force-layout-reflow'
 
-const OPEN_DELAY = 120
-const CLOSE_DELAY = 250
 // Matches --worker-dock-morph-ms: rows stay drawn while the shape folds around them.
 const FOLD_MS = 280
 // The last row's rise ends here: 20% of the morph, ten 22ms steps, then the 280ms rise.
@@ -137,7 +135,7 @@ function jump(element: HTMLElement, width: number): void {
   element.style.removeProperty('transition-property')
 }
 
-/** A mouse resting on the chip opens it; leaving folds it again, unless a press pinned it open. */
+/** Enter and leave follow the pointer on the next frame, unless a press pinned the list open. */
 export function useWorkerDockHover({
   root,
   card,
@@ -156,31 +154,37 @@ export function useWorkerDockHover({
   onEnter: () => void
   onLeave: () => void
 }) {
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const frame = useRef<number | null>(null)
   const byHover = useRef(false)
   // Where the folded chip was when the pointer opened it, and a press there to swallow.
   const origin = useRef<DOMRect | null>(null)
   const swallow = useRef(false)
   const cancel = () => {
-    if (timer.current) {
-      clearTimeout(timer.current)
-      timer.current = null
+    if (frame.current !== null) {
+      cancelAnimationFrame(frame.current)
+      frame.current = null
     }
   }
   const open = useLatestHandler(() => {
-    timer.current = null
+    frame.current = null
+    const element = card.current
+    if (expanded || !element?.matches(':hover')) {
+      return
+    }
     byHover.current = true
     // Reopened mid-fold, the card is not the chip's footprint yet: nothing to swallow.
-    const folding = card.current?.querySelector('[data-worker-dock-morph-row]')
-    origin.current = folding ? null : (card.current?.getBoundingClientRect() ?? null)
+    const folding = element.querySelector('[data-worker-dock-morph-row]')
+    origin.current = folding ? null : element.getBoundingClientRect()
     onOpen()
   })
   const close = useLatestHandler(() => {
-    timer.current = null
+    frame.current = null
     const element = root.current
     // A keyboard user inside the list, or a row's dialog, keeps it open.
     if (
       !element ||
+      !byHover.current ||
+      card.current?.matches(':hover') ||
       // The chip itself keeps the ring after Escape folds it; only a key user inside the list holds it.
       element.querySelector(':focus-visible:not([data-worker-dock-pill])') ||
       heldOpen(element)
@@ -230,7 +234,7 @@ export function useWorkerDockHover({
       }
       cancel()
       if (!expanded) {
-        timer.current = setTimeout(open, OPEN_DELAY)
+        frame.current = requestAnimationFrame(open)
       }
     },
     leave(event: PointerEvent) {
@@ -239,8 +243,8 @@ export function useWorkerDockHover({
         return
       }
       cancel()
-      if (expanded && byHover.current) {
-        timer.current = setTimeout(close, CLOSE_DELAY)
+      if (byHover.current) {
+        frame.current = requestAnimationFrame(close)
       }
     },
     /** The list opens above where the chip was, so a press the user aimed at the chip as it opened

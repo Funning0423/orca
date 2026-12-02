@@ -7,6 +7,32 @@ const rest = async (page) => {
   await away(page)
   const box = await chip(page).boundingBox()
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  return box
+}
+
+async function samplePointerBoundary(page, type, move) {
+  await chip(page).evaluate((element, type) => {
+    window.workerDockBoundaryFrames = new Promise((resolve) => {
+      element.addEventListener(
+        type,
+        () => {
+          const expanded = []
+          const sample = () => {
+            expanded.push(element.getAttribute('data-worker-dock-morph') === 'open')
+            if (expanded.length === 3) {
+              resolve(expanded)
+            } else {
+              requestAnimationFrame(sample)
+            }
+          }
+          requestAnimationFrame(sample)
+        },
+        { once: true }
+      )
+    })
+  }, type)
+  await move(page)
+  return page.evaluate(() => window.workerDockBoundaryFrames)
 }
 
 // The chip's box on every frame for `ms`, starting now.
@@ -32,28 +58,22 @@ const frames = (page, ms) =>
   )
 
 export async function runMorphChecks({ check, scene, assert }) {
-  await check('a resting pointer opens the chip after a beat, and leaving folds it', () =>
+  await check('the chip follows pointer entry and exit without a dwell timer', () =>
     scene('twentyFolded720', {}, async (page) => {
       // The warm page may have left the pointer where the chip now draws.
       await away(page)
       await page.waitForTimeout(400)
       assert(!(await expanded(page)), 'starts open')
+      const entry = await samplePointerBoundary(page, 'pointerenter', rest)
+      assert(entry.at(-1), 'pointer entry did not open the chip within three frames')
+      const exit = await samplePointerBoundary(page, 'pointerleave', away)
+      assert(!exit.at(-1), 'pointer exit did not close the chip within three frames')
+      await page.waitForTimeout(350)
+      // Rapid entry and exit must not leave an old hover request behind.
       await rest(page)
-      await page.waitForTimeout(50)
-      assert(!(await expanded(page)), 'opened before the open delay')
-      await page.waitForTimeout(250)
-      assert(await expanded(page), 'a resting pointer did not open it')
-      await away(page)
-      await page.waitForTimeout(100)
-      assert(await expanded(page), 'folded before the close delay')
-      await page.waitForTimeout(400)
-      assert(!(await expanded(page)), 'leaving did not fold it')
-      // A pointer passing straight over the chip does not open it.
-      await rest(page)
-      await page.waitForTimeout(40)
       await away(page)
       await page.waitForTimeout(300)
-      assert(!(await expanded(page)), 'a passing pointer opened it')
+      assert(!(await expanded(page)), 'a passing pointer left the chip open')
     })
   )
 
@@ -188,8 +208,7 @@ export async function runMorphChecks({ check, scene, assert }) {
 
   await check('a press where the chip was, as it opens under the pointer, pins the list', () =>
     scene('twentyFolded720', {}, async (page) => {
-      await rest(page)
-      const spot = await chip(page).boundingBox()
+      const spot = await rest(page)
       await page.waitForTimeout(400)
       assert(await expanded(page), 'a resting pointer did not open it')
       // Rows now fill the spot the folded chip had; the press must not open one.
@@ -213,8 +232,7 @@ export async function runMorphChecks({ check, scene, assert }) {
 
   await check('a press there dragged away leaves nothing behind: Enter still toggles', () =>
     scene('twentyFolded720', {}, async (page) => {
-      await rest(page)
-      const spot = await chip(page).boundingBox()
+      const spot = await rest(page)
       await page.waitForTimeout(400)
       await page.mouse.move(spot.x + spot.width / 2, spot.y + spot.height / 2)
       await page.mouse.down()
