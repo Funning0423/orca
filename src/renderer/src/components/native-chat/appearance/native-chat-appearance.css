@@ -149,6 +149,71 @@
   background: linear-gradient(to top, var(--chat-pane) 76%, transparent);
 }
 
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .native-chat-composer-floating
+    [data-native-chat-composer-toolbar]
+    [data-composer-motion-item]
+    :is(button, [role='button'])
+    > :is(svg, span) {
+    pointer-events: none;
+    scale: 1;
+    translate: var(--composer-neighbor-offset, 0px);
+    transition:
+      scale 170ms cubic-bezier(0.22, 0.75, 0.22, 1),
+      translate 170ms cubic-bezier(0.22, 0.75, 0.22, 1);
+  }
+
+  [data-native-chat-composer-toolbar][data-terminal='false']
+    [data-composer-motion-item]:has(
+      ~ [data-composer-motion-item]
+        :is(button, [role='button']):hover:not(:disabled, [aria-disabled='true'])
+    ):not(
+      :has(
+        ~ [data-composer-motion-item]
+          ~ [data-composer-motion-item]
+          :is(button, [role='button']):hover:not(:disabled, [aria-disabled='true'])
+      )
+    ),
+  [data-native-chat-composer-toolbar][data-terminal='false']:has(
+      > :last-child
+        > [data-composer-motion-item]:nth-child(1 of [data-composer-motion-item])
+        :is(button, [role='button']):hover:not(:disabled, [aria-disabled='true'])
+    )
+    > :first-child
+    > [data-composer-motion-item]:nth-last-child(1 of [data-composer-motion-item]) {
+    --composer-neighbor-offset: -2px;
+  }
+
+  [data-native-chat-composer-toolbar][data-terminal='false']
+    [data-composer-motion-item]:has(
+      :is(button, [role='button']):hover:not(:disabled, [aria-disabled='true'])
+    )
+    ~ [data-composer-motion-item]:not(
+      [data-composer-motion-item]:has(
+          :is(button, [role='button']):hover:not(:disabled, [aria-disabled='true'])
+        )
+        ~ [data-composer-motion-item]
+        ~ [data-composer-motion-item]
+    ),
+  [data-native-chat-composer-toolbar][data-terminal='false']:has(
+      > :first-child
+        > [data-composer-motion-item]:nth-last-child(1 of [data-composer-motion-item])
+        :is(button, [role='button']):hover:not(:disabled, [aria-disabled='true'])
+    )
+    > :last-child
+    > [data-composer-motion-item]:nth-child(1 of [data-composer-motion-item]) {
+    --composer-neighbor-offset: 2px;
+  }
+
+  .native-chat-composer-floating
+    [data-native-chat-composer-toolbar]
+    [data-composer-motion-item]
+    :is(button, [role='button']):hover:not(:disabled, [aria-disabled='true'])
+    > :is(svg, span) {
+    scale: 1.08;
+  }
+}
+
 /* Uniform 28px flat adaptive neutral pills across ALL composer toolbar controls (+, shield, branch,
    model selector, context ring, mic, send/stop): zero heavy 3D bevels, tint derives directly from
    foreground/canvas polarity so buttons adapt harmoniously to any underlying wallpaper or theme. */
@@ -181,15 +246,18 @@
 .native-chat-composer-floating [data-composer-control] [data-native-chat-context-usage],
 .native-chat-composer-floating [data-composer-send-action='stop'] {
   border-radius: 9999px;
-  border: 1px solid transparent;
-  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--chat-source-foreground) 10%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--chat-source-foreground) 8%,
+    var(--chat-composer-surface) 38%
+  );
   box-shadow: none;
   transition:
     background-color 140ms ease,
     border-color 140ms ease,
     color 140ms ease,
-    box-shadow 140ms ease,
-    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow 140ms ease;
 }
 
 .native-chat-composer-floating
@@ -201,15 +269,9 @@
   padding-inline: 10px;
   background: color-mix(
     in srgb,
-    var(--chat-source-foreground, var(--foreground)) 4.5%,
-    transparent
+    var(--chat-source-foreground) 10%,
+    var(--chat-composer-surface) 45%
   );
-  border-color: color-mix(
-    in srgb,
-    var(--chat-source-foreground, var(--foreground)) 8%,
-    transparent
-  );
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.42);
 }
 
 .native-chat-composer-floating
@@ -219,66 +281,20 @@
 .native-chat-composer-floating [data-composer-send-action='stop']:hover {
   background: color-mix(
     in srgb,
-    var(--chat-source-foreground, var(--foreground)) 8.5%,
-    transparent
+    var(--chat-source-foreground) 16%,
+    var(--chat-composer-surface) 54%
   );
   border-color: color-mix(
     in srgb,
     var(--chat-source-foreground, var(--foreground)) 9%,
     transparent
   );
-  transform: translateY(-0.5px);
-}
-
-.native-chat-composer-floating
-  [data-composer-control]
-  button:not([data-composer-send-action]):active {
-  transform: scale(0.94);
-}
-
-.dark
-  .native-chat-composer-floating
-  [data-composer-control]
-  button:not([data-size='icon-sm']):not([data-size='icon-xs']):not([data-composer-send-action]):not(
-    [data-native-chat-context-usage]
-  ),
-.native-chat-appearance[data-native-chat-scheme='dark']
-  .native-chat-composer-floating
-  [data-composer-control]
-  button:not([data-size='icon-sm']):not([data-size='icon-xs']):not([data-composer-send-action]):not(
-    [data-native-chat-context-usage]
-  ) {
-  background: rgb(255 255 255 / 0.055);
-  border-color: rgb(255 255 255 / 0.1);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
-}
-
-.dark
-  .native-chat-composer-floating
-  [data-composer-control]
-  button:not([data-composer-send-action]):hover,
-.dark .native-chat-composer-floating [data-composer-control] [data-native-chat-context-usage]:hover,
-.dark .native-chat-composer-floating [data-composer-send-action='stop']:hover,
-.native-chat-appearance[data-native-chat-scheme='dark']
-  .native-chat-composer-floating
-  [data-composer-control]
-  button:not([data-composer-send-action]):hover,
-.native-chat-appearance[data-native-chat-scheme='dark']
-  .native-chat-composer-floating
-  [data-composer-control]
-  [data-native-chat-context-usage]:hover,
-.native-chat-appearance[data-native-chat-scheme='dark']
-  .native-chat-composer-floating
-  [data-composer-send-action='stop']:hover {
-  background: rgb(255 255 255 / 0.11);
-  border-color: rgb(255 255 255 / 0.14);
 }
 
 /* Flat optically balanced Send circle: ChatGPT airy sky-blue accent with tactile spring response. */
 .native-chat-appearance [data-composer-send-action='send'] {
   transition:
     background-color 140ms ease,
-    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 160ms ease;
 }
 
@@ -291,12 +307,7 @@
 
 .native-chat-appearance [data-composer-send-action='send']:not(:disabled):hover {
   background: var(--orca-sky-hover, #3593fc);
-  transform: translateY(-0.5px) scale(1.06);
   box-shadow: 0 4px 12px -3px rgb(77 163 255 / 0.56);
-}
-
-.native-chat-appearance [data-composer-send-action='send']:not(:disabled):active {
-  transform: scale(0.93);
 }
 
 .native-chat-appearance [data-composer-send-action='send']:disabled {
@@ -437,7 +448,6 @@
     inset 0 1px 0 rgb(255 255 255 / 0.16);
 }
 
-/* Obsidian Prism FastDOM smooth gliding typing caret (60ms damped ease + luminous breathing idle). */
 [data-native-chat-prompt-editor='true'][data-smooth-caret='1'] {
   caret-color: transparent !important;
 }
@@ -474,9 +484,12 @@
   visibility: hidden;
   will-change: transform, opacity;
   transition:
-    transform 60ms cubic-bezier(0.22, 1, 0.36, 1),
-    height 80ms ease,
-    opacity 80ms ease;
+    transform var(--caret-move-duration, 55ms) cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 70ms ease;
+}
+
+.native-chat-smooth-caret[data-caret-snap] {
+  --caret-move-duration: 0ms;
 }
 
 .native-chat-smooth-caret[data-caret-visible='1'] {
@@ -610,57 +623,27 @@
   box-shadow: 0 2px 8px -5px rgb(0 0 0 / 0.28);
 }
 
-/* Sculpted Obsidian Prism x Liquid Glass composer surface: airy porcelain/obsidian veil, no clunky 3px ring. */
-:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
-  .native-chat-composer-floating {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.72) 0%, rgb(255 255 255 / 0.56) 100%);
-  border-color: rgb(255 255 255 / 0.68);
-  backdrop-filter: blur(16px) saturate(185%);
-  box-shadow:
-    0 12px 32px -16px rgb(15 23 42 / 0.16),
-    0 2px 8px -3px rgb(15 23 42 / 0.06),
-    inset 0 1px 0 rgb(255 255 255 / 0.88);
-}
+@media (prefers-reduced-transparency: no-preference) {
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
+      [data-theme-background]
+    )
+    .native-chat-composer-floating {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--chat-composer-surface) 48%, transparent),
+      color-mix(in srgb, var(--chat-composer-surface) 32%, transparent)
+    );
+    border-color: color-mix(in srgb, var(--chat-source-foreground) 18%, transparent);
+    backdrop-filter: blur(min(8px, var(--liquid-glass-css-blur, 8px)));
+    box-shadow: var(--shadow-xs);
+  }
 
-:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
-  .native-chat-composer-floating:focus-within {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.84) 0%, rgb(255 255 255 / 0.68) 100%);
-  border-color: color-mix(in srgb, var(--chat-source-foreground) 24%, rgb(255 255 255 / 0.72));
-  box-shadow:
-    0 14px 36px -16px rgb(15 23 42 / 0.18),
-    0 3px 10px -4px rgb(15 23 42 / 0.08),
-    inset 0 1px 0 rgb(255 255 255 / 0.94);
-}
-
-:root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
-    [data-theme-background]
-  )
-  .native-chat-composer-floating,
-:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
-  .native-chat-appearance[data-native-chat-scheme='dark']
-  .native-chat-composer-floating {
-  background: linear-gradient(180deg, rgb(32 37 50 / 0.64) 0%, rgb(22 26 36 / 0.54) 100%);
-  border-color: rgb(255 255 255 / 0.13);
-  backdrop-filter: blur(16px) saturate(180%);
-  box-shadow:
-    0 14px 36px -16px rgb(0 0 0 / 0.52),
-    0 2px 8px -3px rgb(0 0 0 / 0.28),
-    inset 0 1px 0 rgb(255 255 255 / 0.14);
-}
-
-:root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
-    [data-theme-background]
-  )
-  .native-chat-composer-floating:focus-within,
-:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
-  .native-chat-appearance[data-native-chat-scheme='dark']
-  .native-chat-composer-floating:focus-within {
-  background: linear-gradient(180deg, rgb(38 44 60 / 0.74) 0%, rgb(26 31 44 / 0.64) 100%);
-  border-color: color-mix(in srgb, var(--chat-source-foreground) 28%, transparent);
-  box-shadow:
-    0 16px 40px -16px rgb(0 0 0 / 0.58),
-    0 6px 24px -12px rgb(0 0 0 / 0.32),
-    inset 0 1px 0 rgb(255 255 255 / 0.2);
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
+      [data-theme-background]
+    )
+    .native-chat-composer-floating:focus-within {
+    border-color: color-mix(in srgb, var(--chat-source-foreground) 30%, transparent);
+  }
 }
 
 /* Liquid Glass floating capsules & status cards above the composer and inside bot threads. */

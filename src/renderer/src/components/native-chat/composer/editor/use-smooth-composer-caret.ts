@@ -116,22 +116,14 @@ export function useSmoothComposerCaret({
       const wasVisible = caret.getAttribute('data-caret-visible') === '1'
       const moved = !lastPos || lastPos.x !== x || lastPos.y !== y
 
-      if (!wasVisible || isScrollOnly) {
-        caret.style.transition = 'none'
+      if (moved) {
+        const snap = !wasVisible || isScrollOnly || lastPos?.y !== y
+        // CSS retargets from the displayed x while typing continues on the same line.
+        caret.toggleAttribute('data-caret-snap', snap)
         caret.style.transform = transform
+      }
+      if (lastPos?.h !== h) {
         caret.style.height = heightPx
-        window.requestAnimationFrame(() => {
-          if (caret.isConnected) {
-            caret.style.transition = ''
-          }
-        })
-      } else {
-        if (moved) {
-          caret.style.transform = transform
-        }
-        if (!lastPos || lastPos.h !== h) {
-          caret.style.height = heightPx
-        }
       }
 
       lastPos = { x, y, h }

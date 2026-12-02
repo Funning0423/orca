@@ -168,6 +168,7 @@ export function NativeChatComposerToolbar({
       <div
         key={item.id}
         data-composer-control={item.id}
+        data-composer-motion-item={hidden ? undefined : ''}
         aria-hidden={hidden || undefined}
         inert={hidden || undefined}
         className={`inline-flex w-max shrink-0 ${hidden ? 'pointer-events-none invisible absolute' : ''}`}
@@ -180,6 +181,7 @@ export function NativeChatComposerToolbar({
   return (
     <div
       ref={root}
+      data-native-chat-composer-toolbar=""
       data-compact={layout.compact}
       data-terminal={layout.terminal}
       className="group/toolbar flex w-full items-center justify-between gap-2 text-chat-foreground-faint data-[terminal=true]:flex-wrap data-[terminal=true]:justify-end data-[terminal=true]:[&_[data-composer-primary-label]]:hidden data-[terminal=true]:[&_[data-composer-primary-icon]]:block data-[terminal=false]:[&_[data-composer-primary-icon]]:hidden data-[compact=true]:[&_[data-composer-label]]:invisible data-[compact=true]:[&_[data-composer-label]]:absolute data-[compact=true]:[&_[data-composer-label]]:w-max data-[compact=true]:[&_[data-composer-compact-icon]]:block data-[compact=false]:[&_[data-composer-compact-icon]]:hidden"
@@ -195,6 +197,7 @@ export function NativeChatComposerToolbar({
         >
           <div
             ref={moreRef}
+            data-composer-motion-item={more ? '' : undefined}
             inert={!more || undefined}
             aria-hidden={!more || undefined}
             className={more ? 'inline-flex shrink-0' : 'pointer-events-none invisible absolute'}
@@ -236,7 +239,7 @@ export function NativeChatComposerToolbar({
       </div>
       <div className="ml-auto flex shrink-0 items-center gap-1.5 group-data-[terminal=true]/toolbar:contents">
         {right.map(renderControl)}
-        <div ref={primaryRef} className="inline-flex shrink-0">
+        <div ref={primaryRef} data-composer-motion-item="" className="inline-flex shrink-0">
           {primary}
         </div>
       </div>

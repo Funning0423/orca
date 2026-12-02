@@ -43,6 +43,7 @@ import {
   useNativeChatNavigationRequest
 } from './viewport/navigation/use-native-chat-transcript-navigation'
 import { useNativeChatReaderScrollInput } from './viewport/scroll/native-chat-reader-scroll-input'
+import { useNativeChatResizeAnchor } from './viewport/scroll/use-native-chat-resize-anchor'
 import { useNativeChatMessageListHandle } from './messages/actions/use-native-chat-reveal-latest'
 
 import { useNativeChatTurnDiffs } from './tools/diffs/use-native-chat-turn-diffs'
@@ -271,10 +272,17 @@ export function NativeChatMessageList({
     scrollToBottom
   })
   const { beginNavigation, jumpToLatest, selectRailItem } = navigation
+  const cancelResizeAnchor = useNativeChatResizeAnchor(
+    scrollRef,
+    isVisible,
+    transcriptScroll.isFollowingEnd,
+    scrollMessageToTop
+  )
   const onReaderScroll = useCallback(() => {
+    cancelResizeAnchor()
     beginNavigation()
     recordReaderScroll()
-  }, [beginNavigation, recordReaderScroll])
+  }, [beginNavigation, cancelResizeAnchor, recordReaderScroll])
   const readerInput = useNativeChatReaderScrollInput(scrollRef, {
     onReaderScroll,
     onTakeScroll: transcriptWindow.cancelAlign,

@@ -1,4 +1,4 @@
-import { memo, Suspense, useCallback, useRef } from 'react'
+import { memo, Suspense, useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
@@ -15,6 +15,7 @@ import { RecoverableRenderErrorBoundary } from '../components/error-boundaries/R
 import { FloatingTerminalToggleButton } from '../components/floating-terminal/trigger/FloatingTerminalToggleButton'
 import { TerminalWorkbenchContainer } from '../components/terminal/workbench/TerminalWorkbenchContainer'
 import type { VirtualizedScrollAnchor } from '../lib/list-interaction/virtualized-scrolling/useVirtualizedScrollAnchor'
+import { requestVirtualizedScrollAnchorRecord } from '@/lib/list-interaction/virtualized-scrolling/requestVirtualizedScrollAnchorRecord'
 import { TitlebarLeftControls } from './chrome/TitlebarLeftControls'
 import { AppShellLeftColumn } from './chrome/AppShellLeftColumn'
 import { useRailPageFocusRecovery } from './chrome/use-rail-page-focus-recovery'
@@ -187,7 +188,18 @@ export function AppWorkspaceShell(props: {
   const { setOpenWithFocus } = floatingWorkspace
   // `orca plugin shot` captures the right sidebar, which the parked launcher floats over.
   const capturingPluginShot = usePluginViewCaptureStore((s) => s.capturing)
-  const rightSidebarStacked = layout.stackRightSidebar && !capturingPluginShot
+  const shouldStackRightSidebar = layout.stackRightSidebar && !capturingPluginShot
+  const [rightSidebarStacked, setRightSidebarStacked] = useState(shouldStackRightSidebar)
+  useLayoutEffect(() => {
+    if (rightSidebarStacked !== shouldStackRightSidebar) {
+      if (layout.rightSidebarOpen) {
+        pageColumnRef.current
+          ?.querySelectorAll('[data-native-chat-scroll]')
+          .forEach((element) => requestVirtualizedScrollAnchorRecord(element))
+      }
+      setRightSidebarStacked(shouldStackRightSidebar)
+    }
+  }, [layout.rightSidebarOpen, rightSidebarStacked, shouldStackRightSidebar])
   const toggleFloatingWorkspace = useCallback(
     () => setOpenWithFocus((open) => !open),
     [setOpenWithFocus]
