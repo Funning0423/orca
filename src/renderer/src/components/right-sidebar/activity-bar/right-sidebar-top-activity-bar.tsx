@@ -51,7 +51,12 @@ export function RightSidebarTopActivityBar({
 }): React.JSX.Element {
   const contextPlugin = useActivityBarContextPlugin()
   const [contextMenuOpen, setContextMenuOpen] = useState(false)
-  const topDockRef = useDockMagnification<HTMLDivElement>({ amplitude: 0.22, influenceRadius: 88 })
+  const topDockRef = useDockMagnification<HTMLDivElement>({
+    amplitude: 0.52,
+    influenceRadius: 108,
+    liftPx: 3,
+    anchor: 'center'
+  })
   const pillGap = topActivityLayout.visibleItems.some((item) => item.labeledTab) && 'gap-0.5'
   const tabs = (
     <SortableContext

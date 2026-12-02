@@ -126,7 +126,12 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
     }
   }, [])
   useTitlebarControlFocusHandoff(controlsRef)
-  const dockStripRef = useDockMagnification<HTMLDivElement>()
+  const dockStripRef = useDockMagnification<HTMLDivElement>({
+    amplitude: 0.48,
+    influenceRadius: 104,
+    liftPx: 2,
+    anchor: 'start'
+  })
   const hasWorktreeHistory = canGoBackWorktree || canGoForwardWorktree
   const {
     titlebarLeftControlsRef,

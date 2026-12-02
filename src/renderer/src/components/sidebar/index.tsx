@@ -11,7 +11,7 @@ import {
 import { useAppStore } from '@/store/index'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useSidebarResize } from '@/hooks/useSidebarResize'
-import { usePresenceDuringCollapse } from '@/hooks/use-presence-during-collapse'
+import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
 import SidebarHeader from './chrome/SidebarHeader'
 import SidebarNav from './chrome/SidebarNav'
 import { setSidebarLiveWidth } from './chrome/sidebar-live-width'
@@ -98,9 +98,8 @@ function Sidebar({
 }: SidebarProps): React.JSX.Element {
   // Whether the list shows: collapsed on a rail page (rail on) while the saved choice stays.
   const sidebarOpen = useAppStore(selectWorkspaceListOpen)
-  // Why the saved choice: a rail page only hides the rows (zero width, inert), so their drafts, open dialogs, sort
-  // session and smart-sort latch survive the visit; only the user's own collapse unmounts them.
-  const rowsMounted = usePresenceDuringCollapse(useAppStore((s) => s.sidebarOpen))
+  // Retain the list and its drafts when the drawer reverses or reopens.
+  const rowsMounted = useLatchedOpen(useAppStore((s) => s.sidebarOpen))
   const hiddenByRailPage = useAppStore(selectRailPageHidesWorkspaceList)
   useRailPageListFocusRelease(hiddenByRailPage)
   const sidebarWidth = useAppStore((s) => s.sidebarWidth)

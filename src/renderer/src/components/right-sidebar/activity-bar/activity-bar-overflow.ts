@@ -50,7 +50,7 @@ export type TopActivityBarLayout<T> = {
 
 /**
  * Which tabs fit beside the panel toggle. Labeled tabs keep every title while all of them fit; else
- * only the open tab keeps its title and the rest are icons. Tabs that still don't fit go under More;
+ * closed tabs give up their titles from the trailing edge. Tabs that still don't fit go under More;
  * the open tab always stays in the bar. `availableWidth` is the strip's border box; `stripPadding`
  * is its horizontal padding; `measureTitle` measures titles in the tab's font (estimated without it);
  * `reserveMore` holds room for a More button that holds tabs outside `items`.
@@ -85,7 +85,10 @@ export function getTopActivityBarLayout<T extends TopActivityItem>(
   }
   const activeItem = items.find((item) => item.id === activeId)
   const reserve = openTitleReserve(activeItem, titleWidth)
-  for (const item of items) {
+  for (const item of items.toReversed()) {
+    if (totalWidth + stripPadding + reserve + moreWidth <= availableWidth) {
+      break
+    }
     if (item.labeledTab && item.id !== activeId) {
       compactIds.add(item.id)
       totalWidth += buttonWidth(item, true) - buttonWidth(item, false)

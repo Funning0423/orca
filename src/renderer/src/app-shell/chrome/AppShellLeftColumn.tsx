@@ -87,12 +87,19 @@ export function AppShellLeftColumn({
             ? 'relative flex min-h-0 shrink-0 flex-row'
             : `flex min-h-0 flex-col shrink-0${layout.sidebarOpen ? '' : ' relative overflow-visible'}`
         }
-        style={layout.sidebarOpen ? layout.leftSidebarStyle : undefined}
+        style={layout.leftSidebarStyle}
       >
         {header}
-        {showVerticalRail ? (
+        {railOn ? (
           // One stable position across views so a page switch never remounts the rail and drops keyboard focus.
-          <div key="app-rail" className="flex min-h-0 shrink-0 flex-col">
+          <div
+            key="app-rail"
+            data-rail-reveal=""
+            inert={!showVerticalRail || undefined}
+            className={`flex min-h-0 shrink-0 flex-col overflow-hidden ${
+              showVerticalRail ? 'w-10' : 'w-0'
+            }`}
+          >
             {/* The left titlebar covers this gap so the traffic-light row spans rail and list. */}
             {shouldMount ? <div className="h-(--app-header-height) shrink-0" /> : null}
             {rail}

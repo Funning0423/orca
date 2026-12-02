@@ -331,6 +331,31 @@
 }
 
 /* Sleek, low-profile floating composer surface derived from chat tokens so light, dark, and plugin themes stay light and poised. */
+[data-composer-motion-caret] {
+  display: none;
+  pointer-events: none;
+  position: absolute;
+  width: 1.5px;
+  border-radius: 1px;
+  background: var(--chat-foreground-strong, currentColor);
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  [data-caret-moving] > [data-composer-motion-caret] {
+    display: block;
+  }
+  [data-caret-moving] [contenteditable='true'] {
+    caret-color: transparent;
+  }
+  .native-chat-composer-floating [data-composer-send-action]:active:not(:disabled) {
+    scale: 0.94;
+  }
+  .native-chat-composer-floating [data-composer-send-action] {
+    transition:
+      scale 170ms cubic-bezier(0.2, 0.9, 0.35, 1.2),
+      background-color 140ms ease-out;
+  }
+}
+
 .native-chat-composer-floating {
   background: color-mix(in srgb, var(--chat-composer-surface) 88%, transparent);
   border-color: color-mix(in srgb, var(--chat-source-foreground) 9%, transparent);
@@ -346,7 +371,7 @@
   border-color: var(--orca-sky-border, rgb(77 163 255 / 0.34));
   box-shadow:
     0 6px 20px -10px rgb(0 0 0 / 0.12),
-    0 0 0 3px color-mix(in srgb, var(--orca-sky, #4da3ff) 11%, transparent);
+    0 0 0 1px color-mix(in srgb, var(--orca-sky, #4da3ff) 18%, transparent);
 }
 
 .dark .native-chat-composer-floating,
@@ -475,7 +500,7 @@
   border-color: var(--orca-sky-border, rgb(77 163 255 / 0.34));
   box-shadow:
     0 8px 24px -10px rgb(0 0 0 / 0.12),
-    0 0 0 3px color-mix(in srgb, var(--orca-sky, #4da3ff) 13%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--orca-sky, #4da3ff) 13%, transparent),
     inset 0 1px 0 rgb(255 255 255 / 0.9);
 }
 
@@ -505,7 +530,7 @@
   border-color: var(--orca-sky-border, rgb(117 188 255 / 0.34));
   box-shadow:
     0 10px 28px -10px rgb(0 0 0 / 0.48),
-    0 0 0 3px color-mix(in srgb, var(--orca-sky, #75bcff) 14%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--orca-sky, #75bcff) 14%, transparent),
     inset 0 1px 0 rgb(255 255 255 / 0.2);
 }
 

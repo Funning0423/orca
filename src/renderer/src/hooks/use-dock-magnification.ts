@@ -1,18 +1,37 @@
 import { useCallback, useEffect, useRef } from 'react'
 
-/** Open Menu Bar DockMagnification profile tuned for desktop titlebar & toolbar icon strips. */
-const DEFAULT_AMPLITUDE = 0.24
-const DEFAULT_INFLUENCE_RADIUS = 92
+/** Open Menu Bar DockMagnification profile (DockMagnification.swift / HomeDockScript.swift). */
+const DEFAULT_AMPLITUDE = 0.62
+const DEFAULT_INFLUENCE_RADIUS = 108
 const DEFAULT_RESPONSE = 0.24
-const DEFAULT_LIFT_PX = 1.5
-const SETTLE_EPSILON = 0.0015
+const DEFAULT_LIFT_PX = 4
+const DEFAULT_PUSH_FACTOR = 1.05
+const SETTLE_EPSILON = 0.0012
+const FRAME_MS_60HZ = 1000 / 60
+
+export type DockMagnificationAxis = 'x' | 'y'
+export type DockMagnificationAnchor = 'auto' | 'center' | 'start' | 'end'
 
 export type DockMagnificationOptions = {
   amplitude?: number
   influenceRadius?: number
   response?: number
   liftPx?: number
+  pushFactor?: number
+  axis?: DockMagnificationAxis
+  anchor?: DockMagnificationAnchor
   itemSelector?: string
+}
+
+type ItemMotionState = {
+  scale: number
+}
+
+type MeasuredEntry = {
+  item: HTMLElement
+  disabled: boolean
+  baseSize: number
+  restingCenter: number
 }
 
 export function computeDockTargetScale(
@@ -32,9 +51,54 @@ function prefersReducedMotion(): boolean {
   )
 }
 
+function clearDockStyles(item: HTMLElement): void {
+  item.style.removeProperty('--dock-scale')
+  item.style.removeProperty('--dock-x')
+  item.style.removeProperty('--dock-y')
+  item.style.removeProperty('--dock-lift')
+}
+
+function splitSpatialClusters(entries: MeasuredEntry[], gapThreshold: number): MeasuredEntry[][] {
+  if (entries.length <= 1) {
+    return entries.length === 1 ? [entries] : []
+  }
+  const clusters: MeasuredEntry[][] = [[entries[0]]]
+  for (let i = 1; i < entries.length; i++) {
+    const prev = entries[i - 1]
+    const curr = entries[i]
+    const edgeGap = curr.restingCenter - prev.restingCenter - (prev.baseSize + curr.baseSize) / 2
+    if (edgeGap > gapThreshold) {
+      clusters.push([curr])
+    } else {
+      clusters.at(-1)?.push(curr)
+    }
+  }
+  return clusters
+}
+
+function resolveClusterAnchor(
+  anchor: DockMagnificationAnchor,
+  clusterIndex: number,
+  clusterCount: number
+): 'center' | 'start' | 'end' {
+  if (anchor !== 'auto') {
+    return anchor
+  }
+  if (clusterCount <= 1) {
+    return 'center'
+  }
+  if (clusterIndex === 0) {
+    return 'start'
+  }
+  if (clusterIndex === clusterCount - 1) {
+    return 'end'
+  }
+  return 'center'
+}
+
 /**
- * Applies macOS Dock / Open Menu Bar-style hover magnification to descendant
- * `[data-dock-magnify-item]` controls via CSS variables without React re-renders.
+ * Applies Open Menu Bar / macOS Dock hover magnification with real-time prefix-sum neighbor
+ * push-apart displacement via GPU-composited CSS variables (zero React re-renders, 0% idle CPU).
  */
 export function useDockMagnification<T extends HTMLElement>(
   options: DockMagnificationOptions = {}
@@ -44,63 +108,116 @@ export function useDockMagnification<T extends HTMLElement>(
     influenceRadius = DEFAULT_INFLUENCE_RADIUS,
     response = DEFAULT_RESPONSE,
     liftPx = DEFAULT_LIFT_PX,
+    pushFactor = DEFAULT_PUSH_FACTOR,
+    axis = 'x',
+    anchor = 'auto',
     itemSelector = '[data-dock-magnify-item]'
   } = options
 
   const containerRef = useRef<T | null>(null)
-  const pointerXRef = useRef<number | null>(null)
-  const scalesRef = useRef(new WeakMap<HTMLElement, number>())
+  const pointerPosRef = useRef<number | null>(null)
+  const statesRef = useRef(new WeakMap<HTMLElement, ItemMotionState>())
   const frameRef = useRef<number | null>(null)
+  const lastTimestampRef = useRef<number | null>(null)
 
   const step = useCallback(
-    function runFrame(): void {
+    function runFrame(timestamp: number): void {
       frameRef.current = null
       const container = containerRef.current
       if (!container) {
+        lastTimestampRef.current = null
         return
       }
-      const items = container.querySelectorAll<HTMLElement>(itemSelector)
-      const pointerX = pointerXRef.current
-      const scales = scalesRef.current
-      let needsMoreFrames = false
+      const prevTs = lastTimestampRef.current
+      lastTimestampRef.current = timestamp
+      const dtMs = prevTs === null ? FRAME_MS_60HZ : Math.min(48, Math.max(4, timestamp - prevTs))
+      // Normalize smoothing across 60Hz and 120Hz ProMotion displays.
+      const stepFactor = 1 - (1 - response) ** (dtMs / FRAME_MS_60HZ)
 
-      for (const item of items) {
+      const nodes = container.querySelectorAll<HTMLElement>(itemSelector)
+      const pointerPos = pointerPosRef.current
+      const states = statesRef.current
+      const entries: MeasuredEntry[] = []
+
+      for (const item of nodes) {
+        const baseSize = axis === 'x' ? item.offsetWidth : item.offsetHeight
+        if (baseSize <= 0) {
+          continue
+        }
+        const rect = item.getBoundingClientRect()
+        const restingCenter = axis === 'x' ? rect.left + rect.width / 2 : rect.top + rect.height / 2
         const disabled =
           item.hasAttribute('disabled') || item.getAttribute('aria-disabled') === 'true'
-        let target = 1
-        if (pointerX !== null && !disabled) {
-          const rect = item.getBoundingClientRect()
-          if (rect.width > 0 && rect.height > 0) {
-            const centerX = rect.left + rect.width / 2
-            target = computeDockTargetScale(pointerX - centerX, amplitude, influenceRadius)
+        entries.push({ item, disabled, baseSize, restingCenter })
+      }
+
+      const clusters = splitSpatialClusters(entries, influenceRadius * 0.65)
+      let needsMoreFrames = false
+
+      clusters.forEach((cluster, clusterIndex) => {
+        const growths: number[] = []
+        const nextScales: number[] = []
+        let totalGrowth = 0
+
+        for (let i = 0; i < cluster.length; i++) {
+          const entry = cluster[i]
+          const target =
+            pointerPos !== null && !entry.disabled
+              ? computeDockTargetScale(pointerPos - entry.restingCenter, amplitude, influenceRadius)
+              : 1
+          const current = states.get(entry.item)?.scale ?? 1
+          let next = current + (target - current) * stepFactor
+          if (Math.abs(target - next) <= SETTLE_EPSILON) {
+            next = target
+          } else {
+            needsMoreFrames = true
           }
+          nextScales[i] = next
+          const growth = Math.min(entry.baseSize, 16) * Math.max(0, next - 1) * pushFactor
+          growths[i] = growth
+          totalGrowth += growth
         }
 
-        const current = scales.get(item) ?? 1
-        const next = current + (target - current) * response
-        if (Math.abs(target - next) > SETTLE_EPSILON) {
-          scales.set(item, next)
-          needsMoreFrames = true
+        const clusterAnchor = resolveClusterAnchor(anchor, clusterIndex, clusters.length)
+        let prefix =
+          clusterAnchor === 'start' ? 0 : clusterAnchor === 'end' ? -totalGrowth : -totalGrowth / 2
+
+        for (let i = 0; i < cluster.length; i++) {
+          const entry = cluster[i]
+          const next = nextScales[i]
+          const growth = growths[i]
+          const shift = prefix + growth / 2
+          prefix += growth
+
+          if (next === 1 && Math.abs(shift) <= 0.05) {
+            states.delete(entry.item)
+            clearDockStyles(entry.item)
+            continue
+          }
+
+          states.set(entry.item, { scale: next })
           const normalized = amplitude > 0 ? Math.max(0, (next - 1) / amplitude) : 0
-          item.style.setProperty('--dock-scale', next.toFixed(4))
-          item.style.setProperty('--dock-lift', `${(-liftPx * normalized).toFixed(2)}px`)
-        } else if (target === 1) {
-          scales.delete(item)
-          item.style.removeProperty('--dock-scale')
-          item.style.removeProperty('--dock-lift')
-        } else {
-          scales.set(item, target)
-          const normalized = amplitude > 0 ? Math.max(0, (target - 1) / amplitude) : 0
-          item.style.setProperty('--dock-scale', target.toFixed(4))
-          item.style.setProperty('--dock-lift', `${(-liftPx * normalized).toFixed(2)}px`)
+          const shiftPx = `${shift.toFixed(2)}px`
+          entry.item.style.setProperty('--dock-scale', next.toFixed(4))
+          if (axis === 'x') {
+            entry.item.style.setProperty('--dock-x', shiftPx)
+            entry.item.style.setProperty('--dock-y', '0px')
+            entry.item.style.setProperty('--dock-lift', `${(-liftPx * normalized).toFixed(2)}px`)
+          } else {
+            entry.item.style.setProperty('--dock-x', `${(liftPx * 0.65 * normalized).toFixed(2)}px`)
+            entry.item.style.setProperty('--dock-y', shiftPx)
+            entry.item.style.setProperty('--dock-lift', '0px')
+          }
         }
-      }
+      })
 
       if (needsMoreFrames) {
         frameRef.current = window.requestAnimationFrame(runFrame)
+      } else {
+        lastTimestampRef.current = null
       }
     },
-    [amplitude, influenceRadius, itemSelector, liftPx, response]
+    [amplitude, anchor, axis, influenceRadius, itemSelector, liftPx, pushFactor, response]
   )
 
   const scheduleFrame = useCallback(() => {
@@ -119,34 +236,55 @@ export function useDockMagnification<T extends HTMLElement>(
       if (event.pointerType === 'touch' || prefersReducedMotion()) {
         return
       }
-      pointerXRef.current = event.clientX
+      pointerPosRef.current = axis === 'x' ? event.clientX : event.clientY
       scheduleFrame()
     }
 
     const onPointerLeave = (): void => {
-      pointerXRef.current = null
+      pointerPosRef.current = null
       scheduleFrame()
     }
 
-    container.addEventListener('pointermove', onPointerMove, { passive: true })
-    container.addEventListener('pointerenter', onPointerMove, { passive: true })
-    container.addEventListener('pointerleave', onPointerLeave, { passive: true })
-
-    return () => {
-      container.removeEventListener('pointermove', onPointerMove)
-      container.removeEventListener('pointerenter', onPointerMove)
-      container.removeEventListener('pointerleave', onPointerLeave)
+    const onReset = (): void => {
+      pointerPosRef.current = null
+      lastTimestampRef.current = null
       if (frameRef.current !== null) {
         window.cancelAnimationFrame(frameRef.current)
         frameRef.current = null
       }
       const items = container.querySelectorAll<HTMLElement>(itemSelector)
       for (const item of items) {
-        item.style.removeProperty('--dock-scale')
-        item.style.removeProperty('--dock-lift')
+        statesRef.current.delete(item)
+        clearDockStyles(item)
       }
     }
-  }, [itemSelector, scheduleFrame])
+
+    const onVisibilityChange = (): void => {
+      if (document.hidden) {
+        onReset()
+      }
+    }
+
+    const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+    motion?.addEventListener?.('change', onReset)
+    container.addEventListener('pointermove', onPointerMove, { passive: true })
+    container.addEventListener('pointerenter', onPointerMove, { passive: true })
+    container.addEventListener('pointerleave', onPointerLeave, { passive: true })
+    container.addEventListener('pointercancel', onReset, { passive: true })
+    window.addEventListener('blur', onReset)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+
+    return () => {
+      motion?.removeEventListener?.('change', onReset)
+      container.removeEventListener('pointermove', onPointerMove)
+      container.removeEventListener('pointerenter', onPointerMove)
+      container.removeEventListener('pointerleave', onPointerLeave)
+      container.removeEventListener('pointercancel', onReset)
+      window.removeEventListener('blur', onReset)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+      onReset()
+    }
+  }, [axis, itemSelector, scheduleFrame])
 
   return containerRef
 }

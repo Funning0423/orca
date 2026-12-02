@@ -35,6 +35,7 @@ import {
 } from './app-rail-destinations'
 import { getTitlebarSidebarToggle } from '@/app-shell/chrome/titlebar-sidebar-toggle-ref'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
+import { useDockMagnification } from '@/hooks/use-dock-magnification'
 
 /** Icon-only app navigation below the left titlebar; one tab stop, arrow keys move within it. */
 export function AppRail({
@@ -279,6 +280,15 @@ export function AppRail({
     }
   }
 
+  const primaryDockRef = useDockMagnification<HTMLDivElement>({
+    axis: 'y',
+    anchor: 'center',
+    amplitude: 0.56,
+    influenceRadius: 112,
+    liftPx: 3,
+    itemSelector: 'button'
+  })
+
   return (
     <nav
       aria-label={navigationLabel}
@@ -292,11 +302,17 @@ export function AppRail({
         role="toolbar"
         aria-orientation="vertical"
         aria-label={toolsLabel}
-        className="flex min-h-0 flex-1 flex-col items-center justify-between overflow-hidden pt-2 pb-1"
+        className="flex min-h-0 flex-1 flex-col items-center justify-between overflow-visible pt-2 pb-1"
         onKeyDownCapture={handleKeyDown}
         onFocus={handleFocus}
       >
-        <div data-app-rail-group="primary" className="flex flex-col items-center gap-2.5">
+        <div
+          ref={primaryDockRef}
+          data-app-rail-group="primary"
+          data-dock-magnify-buttons=""
+          data-dock-magnify-axis="y"
+          className="flex flex-col items-center gap-2.5"
+        >
           <RailItem tooltip={workspacesLabel}>
             <AppRailButton
               itemId="workspaces"

@@ -14,7 +14,7 @@ export function BotItemWaitCard({ text, at }: { text: string; at: number }): Rea
       <div
         role="article"
         aria-label={title}
-        className="rounded-[12px] bg-foreground/[0.035] p-5 inset-ring inset-ring-border dark:bg-muted"
+        className="rounded-[12px] bg-foreground/[0.035] p-5 dark:bg-muted"
       >
         <div className="mb-1 flex min-w-0 items-center gap-x-1.5 text-xs text-muted-foreground">
           <div className="flex min-w-0 flex-auto items-center gap-2">

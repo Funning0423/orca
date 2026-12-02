@@ -170,8 +170,6 @@ export function BotItemCommentCard({
         className={cn(
           // In dark, the muted surface: a tint alone lost the card's edge on the page.
           'rounded-[12px] bg-foreground/[0.035] p-5 outline-none focus:ring-2 focus:ring-ring/50 dark:bg-muted',
-          // A hairline (an inset ring, so its size and padding hold); an answered card goes without.
-          !done && 'inset-ring inset-ring-border',
           // Shown from "Replying to": a full ring and tint, easing out as it ends.
           'data-[flash=on]:bg-foreground/8 data-[flash=on]:ring-2 data-[flash=on]:ring-ring data-[flash=fading]:transition-[box-shadow,background-color] data-[flash=fading]:duration-600 dark:data-[flash=on]:bg-foreground/8'
         )}

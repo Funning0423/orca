@@ -61,21 +61,21 @@ export function BotItemHeader({
     <div
       ref={header}
       className={cn(
-        'sticky top-0 z-10 flex shrink-0 flex-col gap-1.5 border-b border-border/60 bg-sidebar pt-1 pb-2',
+        'sticky top-0 z-10 isolate flex shrink-0 flex-col gap-1.5 bg-card pt-1 pb-2',
         BOT_ITEM_GUTTER
       )}
     >
       <div>
         <h2
           title={item.title}
-          className="line-clamp-2 break-words text-[15px] font-semibold leading-[21px] text-foreground [@media(max-height:620px)]:line-clamp-1"
+          className="line-clamp-2 [overflow-wrap:anywhere] text-[15px] font-semibold leading-[21px] text-foreground [@media(max-height:620px)]:line-clamp-1"
         >
           <span className="font-normal tabular-nums text-muted-foreground">
             {formatBotItemNumber(item.number)}
           </span>{' '}
           {item.title}
         </h2>
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2">
           <StatusMenu
             item={item}
             waiting={botHostTakes(bot, BOTS_ITEM_WAITING_CAPABILITY)}
@@ -138,7 +138,7 @@ function useScrollPaddingBelow(
     }
     const previous = root.style.scrollPaddingTop
     const measure = (): void => {
-      root.style.scrollPaddingTop = `${node.getBoundingClientRect().height}px`
+      root.style.scrollPaddingTop = `${node.getBoundingClientRect().height + 4}px`
     }
     const observer = new ResizeObserver(measure)
     observer.observe(node)

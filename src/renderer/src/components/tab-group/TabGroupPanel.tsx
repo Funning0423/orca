@@ -83,7 +83,12 @@ export default function TabGroupPanel({
   // A bot's page chrome sits in the top-right strip, the one that spacing flag marks, so splits show it once.
   const bot = useBotForWorkspace(reserveClosedExplorerToggleSpace ? worktreeId : null)
   const quickCommandsSlotRef = useRef<HTMLDivElement>(null)
-  const topStripDockRef = useDockMagnification<HTMLDivElement>()
+  const topStripDockRef = useDockMagnification<HTMLDivElement>({
+    amplitude: 0.54,
+    influenceRadius: 108,
+    liftPx: 3,
+    anchor: 'auto'
+  })
   const {
     activeTab,
     agentSessionItems,

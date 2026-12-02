@@ -1,3 +1,4 @@
+import { ComposerCaretMotion } from './ComposerCaretMotion'
 import { NativeChatPromptEditor } from './NativeChatPromptEditor'
 import { notifyNativeChatComposerState } from '../focus/native-chat-composer-mount'
 import type { NativeChatComposerInput } from './native-chat-composer-input'
@@ -234,13 +235,13 @@ export function NativeChatComposerField({
             data-native-chat-dock-pinned={launch ? undefined : ''}
             className={cn(
               // Use a constant container border so focus changes cannot flash it.
-              'group/composer border',
+              'group/composer relative border',
               // Inside the queue card, no rounder than the card around it.
               editSession
                 ? 'rounded-lg p-1.5 shadow-xs'
                 : launch
                   ? 'rounded-xl p-1.5 shadow-xs'
-                  : 'native-chat-composer-floating rounded-[18px] px-2.5 pt-1.5 pb-1.5',
+                  : 'native-chat-composer-floating rounded-2xl px-3 pt-2.5 pb-2',
               !launch && 'native-chat-composer-card',
               launch
                 ? 'border-foreground/10 bg-background dark:bg-foreground/[0.04]'
@@ -263,6 +264,7 @@ export function NativeChatComposerField({
                 ))}
               </div>
             ) : null}
+            {docked && <ComposerCaretMotion key={draftScopeKey} />}
             <NativeChatPromptEditor
               key={draftScopeKey}
               scopeKey={draftScopeKey}
@@ -319,7 +321,8 @@ export function NativeChatComposerField({
             />
             <div
               className={cn(
-                'flex flex-wrap items-center gap-2 pt-0.5',
+                'flex flex-wrap items-center gap-2',
+                docked ? 'pt-2' : 'pt-0.5',
                 // An empty launch prompt is one line; its controls appear once it has focus, content or live dictation.
                 launch &&
                   !isDictating &&

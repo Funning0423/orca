@@ -287,7 +287,7 @@ export function BotItemActivityList({
         ref={list}
         // Comments and events quote into the item's comment box, as replies do into chat's composer.
         {...NATIVE_CHAT_QUOTE_SOURCE_PROPS}
-        className="@container/item-activity relative flex flex-col before:absolute before:inset-y-2.5 before:left-[9.5px] before:w-px before:bg-foreground/12"
+        className="@container/item-activity relative flex flex-col"
       >
         {entries.map((entry) => {
           // An answer reads on its question's lines.
