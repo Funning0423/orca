@@ -318,16 +318,37 @@
   opacity: 1;
 }
 
-/* ChatGPT-inspired whisper-light ice-blue user chat bubble on solid & glass surfaces. */
-.native-chat-user-bubble {
-  background: color-mix(in srgb, var(--orca-sky, #4da3ff) 9.5%, var(--chat-canvas, #ffffff));
-  border-color: color-mix(in srgb, var(--orca-sky, #4da3ff) 22%, transparent);
+.native-chat-user-bubble .native-chat-markdown > :last-child {
+  margin-block-end: 0;
 }
 
-.dark .native-chat-user-bubble,
-.native-chat-appearance[data-native-chat-scheme='dark'] .native-chat-user-bubble {
-  background: color-mix(in srgb, var(--orca-sky, #75bcff) 13%, var(--chat-canvas, #12141a));
-  border-color: color-mix(in srgb, var(--orca-sky, #75bcff) 24%, transparent);
+@media (forced-colors: none) and (prefers-contrast: no-preference) {
+  .native-chat-user-bubble {
+    --bubble-surface: color-mix(in srgb, var(--orca-sky) 7%, var(--chat-user-surface));
+    --bubble-glint: 52%;
+    --bubble-rim: 68%;
+    --bubble-opacity: 100%;
+    background-color: color-mix(in srgb, var(--bubble-surface) var(--bubble-opacity), transparent);
+    background-image: linear-gradient(
+      155deg,
+      color-mix(in srgb, white var(--bubble-glint), transparent),
+      transparent 68%
+    );
+    border-color: color-mix(in srgb, var(--chat-source-foreground) 12%, transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, white var(--bubble-rim), transparent),
+      var(--shadow-xs);
+
+    @variant dark {
+      --bubble-glint: 9%;
+      --bubble-rim: 16%;
+    }
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    .native-chat-user-bubble {
+    --bubble-opacity: 85%;
+  }
 }
 
 /* Sleek, low-profile floating composer surface derived from chat tokens so light, dark, and plugin themes stay light and poised. */
@@ -460,27 +481,6 @@
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   .native-chat-composer-dock-shell {
   background: transparent;
-}
-
-:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
-  .native-chat-user-bubble {
-  background: color-mix(in srgb, var(--orca-sky, #4da3ff) 11%, rgb(255 255 255 / 0.66));
-  border-color: color-mix(in srgb, var(--orca-sky, #4da3ff) 24%, rgb(255 255 255 / 0.52));
-  backdrop-filter: blur(8px) saturate(175%);
-  box-shadow: 0 2px 8px -5px rgb(15 23 42 / 0.08);
-}
-
-:root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
-    [data-theme-background]
-  )
-  .native-chat-user-bubble,
-:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
-  .native-chat-appearance[data-native-chat-scheme='dark']
-  .native-chat-user-bubble {
-  background: color-mix(in srgb, var(--orca-sky, #75bcff) 15%, rgb(20 26 38 / 0.42));
-  border-color: color-mix(in srgb, var(--orca-sky, #75bcff) 28%, rgb(255 255 255 / 0.1));
-  backdrop-filter: blur(8px) saturate(170%);
-  box-shadow: 0 2px 8px -5px rgb(0 0 0 / 0.28);
 }
 
 /* Sleek, low-profile Liquid Glass composer surface: crisp hairline edge, light optical clarity, airy sky-blue focus ring. */
