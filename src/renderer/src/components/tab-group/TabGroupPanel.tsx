@@ -33,6 +33,7 @@ import { EditorRevealFlash } from './editor-reveal/EditorRevealFlash'
 import { SplitPaneLanding } from './landing/SplitPaneLanding'
 import { isSplitLandingGroup } from '@/store/slices/tabs/split-landing-groups'
 import { holdTabStripPointerGestureUntilRelease } from '../tab-bar/strip/tab-strip-pointer-gesture'
+import { useDockMagnification } from '@/hooks/use-dock-magnification'
 
 const EditorPanel = lazy(() => import('../editor/EditorPanel'))
 const EMPTY_GROUPS: readonly TabGroup[] = []
@@ -82,6 +83,7 @@ export default function TabGroupPanel({
   // A bot's page chrome sits in the top-right strip, the one that spacing flag marks, so splits show it once.
   const bot = useBotForWorkspace(reserveClosedExplorerToggleSpace ? worktreeId : null)
   const quickCommandsSlotRef = useRef<HTMLDivElement>(null)
+  const topStripDockRef = useDockMagnification<HTMLDivElement>()
   const {
     activeTab,
     agentSessionItems,
@@ -134,7 +136,12 @@ export default function TabGroupPanel({
   const backdropActive = useWindowBackdropActive()
   // Why: per-group anchor-name lets the worktree-level overlay position panes without remounting live surfaces.
   const bodyAnchorName = tabGroupBodyAnchorName(groupId)
-  // Why: memoize so a fresh style object each render doesn't break downstream memoization keyed on referential equality.
+  const closeGroupTabByVisibleId = (visibleId: string, action: (tabId: string) => void): void => {
+    const item = resolveGroupTabFromVisibleId(model.groupTabs, visibleId)
+    if (item) {
+      action(item.id)
+    }
+  }
   const bodyAnchorStyle = useMemo(
     () => ({ anchorName: bodyAnchorName }) as React.CSSProperties,
     [bodyAnchorName]
@@ -168,24 +175,9 @@ export default function TabGroupPanel({
         }
         closeTerminalTab(terminalId, { reason: 'user' })
       }}
-      onCloseOthers={(visibleId) => {
-        const item = resolveGroupTabFromVisibleId(model.groupTabs, visibleId)
-        if (item) {
-          commands.closeOthers(item.id)
-        }
-      }}
-      onCloseToRight={(visibleId) => {
-        const item = resolveGroupTabFromVisibleId(model.groupTabs, visibleId)
-        if (item) {
-          commands.closeToRight(item.id)
-        }
-      }}
-      onCloseToLeft={(visibleId) => {
-        const item = resolveGroupTabFromVisibleId(model.groupTabs, visibleId)
-        if (item) {
-          commands.closeToLeft(item.id)
-        }
-      }}
+      onCloseOthers={(visibleId) => closeGroupTabByVisibleId(visibleId, commands.closeOthers)}
+      onCloseToRight={(visibleId) => closeGroupTabByVisibleId(visibleId, commands.closeToRight)}
+      onCloseToLeft={(visibleId) => closeGroupTabByVisibleId(visibleId, commands.closeToLeft)}
       onNewTerminalTab={commands.newTerminalTab}
       onNewTerminalWithShell={commands.newTerminalWithShell}
       onNewBrowserTab={commands.newBrowserTab}
@@ -282,7 +274,9 @@ export default function TabGroupPanel({
       {/* Each visible split needs its own strip; hidden duplicates would register competing drag sortables. */}
       {tabStrip !== 'attached' ? null : (
         <div
+          ref={topStripDockRef}
           className="h-(--workspace-tab-row-height) shrink-0 bg-tab-bar"
+          data-dock-magnify-strip=""
           data-tab-group-strip-id={groupId}
           data-terminal-focus-release-surface="true"
           data-worktree-id={worktreeId}

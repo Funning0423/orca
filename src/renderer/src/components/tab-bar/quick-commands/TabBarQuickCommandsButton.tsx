@@ -180,15 +180,16 @@ export function TabBarQuickCommandsButton({
           <TooltipTrigger asChild>
             <button
               type="button"
+              data-dock-magnify-item=""
               onClick={() => addRepoCommand(defaultHostId)}
-              className="my-auto flex h-7 shrink-0 items-center gap-1 rounded-md px-1.5 text-muted-foreground hover:bg-accent/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="my-auto flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-foreground/8 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label={t(
                 'auto.components.tab.bar.TabBarQuickCommandsButton.8f1e971966',
                 'Add quick command'
               )}
             >
               <Play className="size-3.5" />
-              <span className="text-[12px] font-medium @max-[480px]/tab-strip:hidden">
+              <span className="sr-only">
                 {t('auto.components.tab.bar.TabBarQuickCommandsButton.a2c7a33831', 'Command')}
               </span>
             </button>

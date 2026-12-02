@@ -4,6 +4,7 @@ import { useAppStore } from '@/store/index'
 import { useShallow } from 'zustand/react/shallow'
 import { cn } from '@/lib/class-names'
 import { useSidebarResize } from '@/hooks/useSidebarResize'
+import { usePresenceDuringCollapse } from '@/hooks/use-presence-during-collapse'
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { DndContext, PointerSensor, useSensor, useSensors, closestCenter } from '@dnd-kit/core'
@@ -208,7 +209,8 @@ function RightSidebarInner(): React.JSX.Element {
     [containerRef]
   )
 
-  const panelContent = rightSidebarOpen ? (
+  const panelMounted = usePresenceDuringCollapse(rightSidebarOpen)
+  const panelContent = panelMounted ? (
     <div className="flex flex-col flex-1 min-h-0 overflow-hidden scrollbar-sleek-parent">
       {creatingWorktree ? (
         <div className="flex flex-1 items-center justify-center px-4 text-center text-[11px] text-muted-foreground">
@@ -263,6 +265,7 @@ function RightSidebarInner(): React.JSX.Element {
         <button
           type="button"
           className="sidebar-toggle mr-1"
+          data-dock-magnify-item=""
           onClick={toggleRightSidebar}
           {...keepPaneFocusPressProps}
           aria-label={t('auto.components.right.sidebar.index.e8e2e4ce74', 'Toggle right sidebar')}
@@ -310,17 +313,19 @@ function RightSidebarInner(): React.JSX.Element {
     >
       <div
         ref={containerRef}
-        className={cn(
-          'relative flex-shrink-0 flex flex-row',
-          // Allow the open resize handle to overflow; at width zero, clip mounted content and icons.
-          rightSidebarOpen ? 'overflow-visible' : 'overflow-hidden'
-        )}
+        data-right-sidebar-container=""
+        data-right-sidebar-open={rightSidebarOpen ? 'true' : 'false'}
+        data-sidebar-resizing={isResizing ? 'true' : undefined}
+        className="relative flex-shrink-0 flex flex-row overflow-hidden"
       >
         <div
           data-right-sidebar-shell=""
           data-right-sidebar-open={rightSidebarOpen ? 'true' : 'false'}
           data-right-sidebar-panel=""
           className="flex flex-col flex-1 min-w-0 bg-sidebar overflow-hidden"
+          style={isResizing ? undefined : { minWidth: Math.max(0, renderedRightSidebarWidth - 12) }}
+          inert={!rightSidebarOpen || undefined}
+          aria-hidden={!rightSidebarOpen || undefined}
           {...seamBand}
         >
           {activityBarPosition === 'top' ? (

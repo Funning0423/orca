@@ -11,6 +11,7 @@ import {
 import { useAppStore } from '@/store/index'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useSidebarResize } from '@/hooks/useSidebarResize'
+import { usePresenceDuringCollapse } from '@/hooks/use-presence-during-collapse'
 import SidebarHeader from './chrome/SidebarHeader'
 import SidebarNav from './chrome/SidebarNav'
 import { setSidebarLiveWidth } from './chrome/sidebar-live-width'
@@ -99,7 +100,7 @@ function Sidebar({
   const sidebarOpen = useAppStore(selectWorkspaceListOpen)
   // Why the saved choice: a rail page only hides the rows (zero width, inert), so their drafts, open dialogs, sort
   // session and smart-sort latch survive the visit; only the user's own collapse unmounts them.
-  const rowsMounted = useAppStore((s) => s.sidebarOpen)
+  const rowsMounted = usePresenceDuringCollapse(useAppStore((s) => s.sidebarOpen))
   const hiddenByRailPage = useAppStore(selectRailPageHidesWorkspaceList)
   useRailPageListFocusRelease(hiddenByRailPage)
   const sidebarWidth = useAppStore((s) => s.sidebarWidth)
@@ -306,16 +307,22 @@ function Sidebar({
         <div
           ref={sidebarRef}
           data-sidebar-content-shell=""
+          data-sidebar-open={sidebarOpen ? 'true' : 'false'}
+          data-sidebar-resizing={isResizing ? 'true' : undefined}
           id={WORKSPACE_LIST_REGION_ID}
           className="relative min-h-0 flex-shrink-0 bg-worktree-sidebar flex flex-col overflow-hidden"
           style={leftSidebarStyle}
           // Hidden rows stay mounted but out of the tab order, pointer and accessibility tree.
-          inert={hiddenByRailPage || undefined}
-          aria-hidden={hiddenByRailPage || undefined}
+          inert={!sidebarOpen || hiddenByRailPage || undefined}
+          aria-hidden={!sidebarOpen || hiddenByRailPage || undefined}
           {...dropHandlers}
         >
           {rowsMounted && (
-            <>
+            <div
+              data-sidebar-motion-stage=""
+              className="flex min-h-0 flex-1 flex-col"
+              style={isResizing ? undefined : { minWidth: sidebarWidth }}
+            >
               <DndContext
                 sensors={sidebarSectionDragSensors}
                 modifiers={sidebarSectionDragModifiers}
@@ -333,14 +340,12 @@ function Sidebar({
                 </SidebarContentViewport>
                 <SidebarSectionDragOverlay sidebarStyle={leftSidebarStyle} />
               </DndContext>
-
               {/* mt-auto keeps the toolbar at the bottom when both sections are folded and nothing grows. */}
               <div className="relative mt-auto shrink-0">
                 <SetupScriptPromptCard />
-
                 <SidebarToolbar />
               </div>
-            </>
+            </div>
           )}
 
           {sidebarOpen && affordance.visible ? (

@@ -3,7 +3,7 @@ import { useTranslate } from '@/i18n/use-translate'
 
 export function EditorFileTabCloseButton({
   fileIsDirty,
-  showsSelectionChrome,
+  showsSelectionChrome: _showsSelectionChrome,
   onClose
 }: {
   fileIsDirty: boolean
@@ -13,13 +13,11 @@ export function EditorFileTabCloseButton({
   const t = useTranslate()
   return (
     <button
-      className={`flex items-center justify-center w-4 h-4 rounded-sm ${
+      className={
         fileIsDirty
-          ? 'hidden group-hover:flex group-focus-within:flex text-muted-foreground hover:text-foreground hover:bg-muted'
-          : showsSelectionChrome
-            ? 'text-muted-foreground hover:text-foreground hover:bg-muted'
-            : 'text-transparent group-hover:text-muted-foreground hover:!text-foreground hover:!bg-muted'
-      }`}
+          ? 'hidden group-hover:flex group-focus-within:flex h-[18px] w-[18px] items-center justify-center rounded-full text-muted-foreground hover:bg-foreground/10 hover:text-foreground'
+          : 'tab-close-reveal-btn flex h-[18px] items-center justify-center rounded-full text-muted-foreground hover:bg-foreground/10 hover:text-foreground focus-visible:bg-foreground/10 focus-visible:text-foreground'
+      }
       type="button"
       // Share the real close affordance with simulator tabs so E2E exercises their actual button.
       data-tab-close-button="true"
@@ -48,7 +46,13 @@ export function EditorFileTabStatusSlot({
   onClose: () => void
 }): React.JSX.Element {
   return (
-    <div className="relative flex items-center justify-center w-4 h-4 shrink-0">
+    <div
+      className={
+        isDirty
+          ? 'relative flex h-[18px] w-[18px] items-center justify-center shrink-0'
+          : 'relative flex h-[18px] items-center justify-center shrink-0'
+      }
+    >
       {isDirty && (
         // Gives way to the close button on hover/focus; pinned tabs have none, so their dot stays.
         <span

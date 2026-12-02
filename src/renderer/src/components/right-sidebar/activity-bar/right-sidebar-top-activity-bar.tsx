@@ -20,6 +20,7 @@ import {
   RIGHT_SIDEBAR_TOP_ACTIVITY_STRIP_CLASS_NAME,
   RIGHT_SIDEBAR_WINDOWS_TOP_ACTIVITY_STRIP_CLASS_NAME
 } from '../layout/right-sidebar-titlebar-drag-regions'
+import { useDockMagnification } from '@/hooks/use-dock-magnification'
 
 export function RightSidebarTopActivityBar({
   hasDesktopWindowChrome,
@@ -50,6 +51,7 @@ export function RightSidebarTopActivityBar({
 }): React.JSX.Element {
   const contextPlugin = useActivityBarContextPlugin()
   const [contextMenuOpen, setContextMenuOpen] = useState(false)
+  const topDockRef = useDockMagnification<HTMLDivElement>({ amplitude: 0.22, influenceRadius: 88 })
   const pillGap = topActivityLayout.visibleItems.some((item) => item.labeledTab) && 'gap-0.5'
   const tabs = (
     <SortableContext
@@ -88,7 +90,11 @@ export function RightSidebarTopActivityBar({
   )
   return (
     <ContextMenu onOpenChange={setContextMenuOpen}>
-      <div className="flex h-(--app-header-height) min-h-(--app-header-height) items-center overflow-hidden right-sidebar-header-inset right-sidebar-header-drag">
+      <div
+        ref={topDockRef}
+        data-dock-magnify-strip=""
+        className="flex h-(--app-header-height) min-h-(--app-header-height) items-center overflow-hidden right-sidebar-header-inset right-sidebar-header-drag"
+      >
         {!hasDesktopWindowChrome && (
           <TooltipProvider>
             <ContextMenuTrigger

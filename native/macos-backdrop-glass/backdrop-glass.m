@@ -194,7 +194,7 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
     if (!_active || _lumaTsfn == NULL) {
       return;
     }
-    if (CACurrentMediaTime() - _zoneSwitchTime < 0.09) {
+    if (CACurrentMediaTime() - _zoneSwitchTime < 0.08) {
       return;
     }
     OrcaLumaPayload *payload = (OrcaLumaPayload *)malloc(sizeof(OrcaLumaPayload));
@@ -292,7 +292,7 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
     backdrop.delegate = self;
     [backdrop setValue:@(YES) forKey:@"tracksLuma"];
     [backdrop setValue:@(YES) forKey:@"tracksLumaWhileHidden"];
-    [backdrop setValue:@(0.18) forKey:@"lumaUpdateRate"];
+    [backdrop setValue:@(0.12) forKey:@"lumaUpdateRate"];
     _activeZone = 0;
     _zoneSwitchTime = CACurrentMediaTime();
     [self startZoneTimer];
@@ -309,6 +309,8 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
     return;
   }
   CGFloat w = _sampleWidth > 1 ? MIN((CGFloat)_sampleWidth, bounds.size.width) : bounds.size.width;
+  CGFloat headerH = MIN((CGFloat)40.0, bounds.size.height * 0.16);
+  CGFloat searchH = MIN((CGFloat)44.0, MAX((CGFloat)1.0, bounds.size.height * 0.16));
   CGFloat footerH = MIN((CGFloat)52.0, bounds.size.height * 0.25);
   BOOL flipped = backdrop.isGeometryFlipped;
   CGRect targetRect;
@@ -316,10 +318,22 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
     targetRect = flipped
       ? CGRectMake(0, bounds.size.height - footerH, w, footerH)
       : CGRectMake(0, 0, w, footerH);
-  } else {
-    CGFloat bodyH = MAX((CGFloat)1.0, bounds.size.height - footerH);
+  } else if (_activeZone == 2) {
+    /* Sample strictly behind the left titlebar icon controls (right of traffic lights). */
+    CGFloat iconStartX = MIN((CGFloat)76.0, w * 0.35);
+    CGFloat iconW = MAX((CGFloat)1.0, w - iconStartX);
     targetRect = flipped
-      ? CGRectMake(0, 0, w, bodyH)
+      ? CGRectMake(iconStartX, 0, iconW, headerH)
+      : CGRectMake(iconStartX, bounds.size.height - headerH, iconW, headerH);
+  } else if (_activeZone == 3) {
+    targetRect = flipped
+      ? CGRectMake(0, headerH, w, searchH)
+      : CGRectMake(0, MAX((CGFloat)0.0, bounds.size.height - headerH - searchH), w, searchH);
+  } else {
+    CGFloat topOffset = headerH + searchH;
+    CGFloat bodyH = MAX((CGFloat)1.0, bounds.size.height - topOffset - footerH);
+    targetRect = flipped
+      ? CGRectMake(0, topOffset, w, bodyH)
       : CGRectMake(0, footerH, w, bodyH);
   }
   NSValue *prevVal = [backdrop valueForKey:@"lumaSubrect"];
@@ -333,14 +347,14 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
     return;
   }
   __weak typeof(self) weakSelf = self;
-  _zoneTimer = [NSTimer scheduledTimerWithTimeInterval:0.42
+  _zoneTimer = [NSTimer scheduledTimerWithTimeInterval:0.3
                                                repeats:YES
                                                  block:^(__unused NSTimer *timer) {
                                                    OrcaBackdropGlassController *strongSelf = weakSelf;
                                                    if (!strongSelf || !strongSelf.active || !strongSelf.backdropLayer) {
                                                      return;
                                                    }
-                                                   strongSelf.activeZone = strongSelf.activeZone == 0 ? 1 : 0;
+                                                   strongSelf.activeZone = (strongSelf.activeZone + 1) % 4;
                                                    strongSelf.zoneSwitchTime = CACurrentMediaTime();
                                                    [CATransaction begin];
                                                    [CATransaction setDisableActions:YES];

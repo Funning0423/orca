@@ -2,6 +2,8 @@ import { ipcMain, nativeTheme, type BrowserWindow, type IpcMainEvent } from 'ele
 import {
   LIQUID_GLASS_BACKGROUND_CHANNEL,
   LIQUID_GLASS_FOOTER_INK_CHANNEL,
+  LIQUID_GLASS_HEADER_INK_CHANNEL,
+  LIQUID_GLASS_SEARCH_INK_CHANNEL,
   LIQUID_GLASS_SIDEBAR_INK_CHANNEL,
   LIQUID_GLASS_SIDEBAR_WIDTH_CHANNEL,
   liquidGlassTranslucencyPreference,
@@ -56,13 +58,19 @@ export function installMainWindowMaterial(
   let sampleWidth = DEFAULT_SIDEBAR_SAMPLE_WIDTH
   let lastSidebarBrightness: number | null = null
   let lastFooterBrightness: number | null = null
+  let lastHeaderBrightness: number | null = null
+  let lastSearchBrightness: number | null = null
   let publishedSidebarInk: LiquidGlassSidebarInk | null = null
   let publishedFooterInk: LiquidGlassSidebarInk | null = null
+  let publishedHeaderInk: LiquidGlassSidebarInk | null = null
+  let publishedSearchInk: LiquidGlassSidebarInk | null = null
   let appliedBlurRadius = -1
   let appliedSampleWidth = -1
   let backdropControllerActive = false
   const sidebarTracker = createLiquidGlassContrastTracker()
   const footerTracker = createLiquidGlassContrastTracker()
+  const headerTracker = createLiquidGlassContrastTracker()
+  const searchTracker = createLiquidGlassContrastTracker()
 
   const currentSurface = () => {
     const settings = settingsSource?.getSettings()
@@ -74,13 +82,21 @@ export function installMainWindowMaterial(
   }
 
   const publishZoneInk = (
-    channel: typeof LIQUID_GLASS_SIDEBAR_INK_CHANNEL | typeof LIQUID_GLASS_FOOTER_INK_CHANNEL,
+    channel:
+      | typeof LIQUID_GLASS_SIDEBAR_INK_CHANNEL
+      | typeof LIQUID_GLASS_FOOTER_INK_CHANNEL
+      | typeof LIQUID_GLASS_HEADER_INK_CHANNEL
+      | typeof LIQUID_GLASS_SEARCH_INK_CHANNEL,
     ink: LiquidGlassSidebarInk | null
   ): void => {
     if (channel === LIQUID_GLASS_SIDEBAR_INK_CHANNEL) {
       publishedSidebarInk = ink
-    } else {
+    } else if (channel === LIQUID_GLASS_FOOTER_INK_CHANNEL) {
       publishedFooterInk = ink
+    } else if (channel === LIQUID_GLASS_HEADER_INK_CHANNEL) {
+      publishedHeaderInk = ink
+    } else {
+      publishedSearchInk = ink
     }
     if (!window.webContents.isDestroyed()) {
       window.webContents.send(channel, ink)
@@ -97,6 +113,14 @@ export function installMainWindowMaterial(
         footerTracker.reset()
         publishZoneInk(LIQUID_GLASS_FOOTER_INK_CHANNEL, null)
       }
+      if (publishedHeaderInk !== null || forcePublish) {
+        headerTracker.reset()
+        publishZoneInk(LIQUID_GLASS_HEADER_INK_CHANNEL, null)
+      }
+      if (publishedSearchInk !== null || forcePublish) {
+        searchTracker.reset()
+        publishZoneInk(LIQUID_GLASS_SEARCH_INK_CHANNEL, null)
+      }
       return
     }
     const { leftAlpha, themeDark } = currentSurface()
@@ -112,6 +136,19 @@ export function installMainWindowMaterial(
         publishZoneInk(LIQUID_GLASS_FOOTER_INK_CHANNEL, ink)
       }
     }
+    if (lastHeaderBrightness !== null) {
+      // Titlebar icons sit directly on raw transparent glass (no veil), so evaluate pure desktop luma.
+      const { ink, changed } = headerTracker.consume(lastHeaderBrightness, 0, themeDark)
+      if (changed || publishedHeaderInk !== ink || forcePublish) {
+        publishZoneInk(LIQUID_GLASS_HEADER_INK_CHANNEL, ink)
+      }
+    }
+    if (lastSearchBrightness !== null) {
+      const { ink, changed } = searchTracker.consume(lastSearchBrightness, leftAlpha, themeDark)
+      if (changed || publishedSearchInk !== ink || forcePublish) {
+        publishZoneInk(LIQUID_GLASS_SEARCH_INK_CHANNEL, ink)
+      }
+    }
   }
 
   const handleLuma = (brightness: number, zone = 0): void => {
@@ -123,6 +160,10 @@ export function installMainWindowMaterial(
     }
     if (zone === 1) {
       lastFooterBrightness = brightness
+    } else if (zone === 2) {
+      lastHeaderBrightness = brightness
+    } else if (zone === 3) {
+      lastSearchBrightness = brightness
     } else {
       lastSidebarBrightness = brightness
     }
@@ -134,6 +175,8 @@ export function installMainWindowMaterial(
       window.webContents.send(LIQUID_GLASS_BACKGROUND_CHANNEL, glass)
       window.webContents.send(LIQUID_GLASS_SIDEBAR_INK_CHANNEL, glass ? publishedSidebarInk : null)
       window.webContents.send(LIQUID_GLASS_FOOTER_INK_CHANNEL, glass ? publishedFooterInk : null)
+      window.webContents.send(LIQUID_GLASS_HEADER_INK_CHANNEL, glass ? publishedHeaderInk : null)
+      window.webContents.send(LIQUID_GLASS_SEARCH_INK_CHANNEL, glass ? publishedSearchInk : null)
     }
   }
 
@@ -150,6 +193,8 @@ export function installMainWindowMaterial(
         appliedSampleWidth = -1
         lastSidebarBrightness = null
         lastFooterBrightness = null
+        lastHeaderBrightness = null
+        lastSearchBrightness = null
       }
       return
     }

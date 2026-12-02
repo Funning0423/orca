@@ -4,7 +4,7 @@ import { cn } from '@/lib/class-names'
 
 export function SortableTabCloseButton({
   tabTitle,
-  isActive,
+  isActive: _isActive,
   onClose
 }: {
   tabTitle: string
@@ -15,10 +15,7 @@ export function SortableTabCloseButton({
   return (
     <button
       className={cn(
-        'relative z-10 flex items-center justify-center w-4 h-4 rounded-sm shrink-0',
-        isActive
-          ? 'text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:text-foreground focus-visible:bg-muted'
-          : 'text-transparent group-hover:text-muted-foreground hover:!text-foreground hover:!bg-muted focus-visible:!text-foreground focus-visible:!bg-muted'
+        'tab-close-reveal-btn relative z-10 flex h-[18px] items-center justify-center rounded-full shrink-0 text-muted-foreground hover:bg-foreground/10 hover:text-foreground focus-visible:bg-foreground/10 focus-visible:text-foreground'
       )}
       // Why: stable accessible name lets E2E drive the real close path instead of calling the store.
       aria-label={t('auto.components.tab.bar.SortableTab.6df69d9388', 'Close tab {{value0}}', {

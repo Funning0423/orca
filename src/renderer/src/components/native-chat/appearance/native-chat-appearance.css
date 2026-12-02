@@ -189,7 +189,8 @@
   box-shadow: none;
   transition:
     background-color 140ms ease,
-    color 140ms ease;
+    color 140ms ease,
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .native-chat-composer-floating
@@ -198,6 +199,13 @@
 .native-chat-composer-floating [data-composer-control] [data-native-chat-context-usage]:hover,
 .native-chat-composer-floating [data-composer-send-action='stop']:hover {
   background: color-mix(in srgb, var(--chat-source-foreground, var(--foreground)) 11%, transparent);
+  transform: translateY(-0.5px);
+}
+
+.native-chat-composer-floating
+  [data-composer-control]
+  button:not([data-composer-send-action]):active {
+  transform: scale(0.95);
 }
 
 .native-chat-composer-floating
@@ -254,20 +262,33 @@
   );
 }
 
-/* Flat optically balanced Send circle: matches sibling 28px pills with a crisp Tahoe sky-blue fill. */
+/* Flat optically balanced Send circle: ChatGPT airy sky-blue accent with tactile spring response. */
+.native-chat-appearance [data-composer-send-action='send'] {
+  transition:
+    background-color 140ms ease,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 160ms ease;
+}
+
 .native-chat-appearance [data-composer-send-action='send']:not(:disabled) {
-  background: #3b82f6;
+  background: var(--orca-sky, #4da3ff);
   border: 0;
   color: #ffffff;
-  box-shadow: none;
+  box-shadow: 0 2px 10px -3px rgb(77 163 255 / 0.48);
 }
 
 .native-chat-appearance [data-composer-send-action='send']:not(:disabled):hover {
-  background: #2563eb;
+  background: var(--orca-sky-hover, #3593fc);
+  transform: translateY(-0.5px) scale(1.06);
+  box-shadow: 0 4px 12px -3px rgb(77 163 255 / 0.56);
+}
+
+.native-chat-appearance [data-composer-send-action='send']:not(:disabled):active {
+  transform: scale(0.93);
 }
 
 .native-chat-appearance [data-composer-send-action='send']:disabled {
-  background: color-mix(in srgb, #3b82f6 32%, transparent);
+  background: color-mix(in srgb, var(--orca-sky, #4da3ff) 28%, transparent);
   border: 0;
   color: rgb(255 255 255 / 0.94);
   box-shadow: none;
@@ -277,24 +298,36 @@
 .dark .native-chat-appearance [data-composer-send-action='send']:not(:disabled),
 .native-chat-appearance[data-native-chat-scheme='dark']
   [data-composer-send-action='send']:not(:disabled) {
-  background: #4f94ff;
-  color: #ffffff;
-  box-shadow: none;
+  background: var(--orca-sky, #75bcff);
+  color: #0b1220;
+  box-shadow: 0 2px 10px -3px rgb(117 188 255 / 0.42);
 }
 
 .dark .native-chat-appearance [data-composer-send-action='send']:not(:disabled):hover,
 .native-chat-appearance[data-native-chat-scheme='dark']
   [data-composer-send-action='send']:not(:disabled):hover {
-  background: #3b82f6;
+  background: var(--orca-sky-hover, #5eaeff);
 }
 
 .dark .native-chat-appearance [data-composer-send-action='send']:disabled,
 .native-chat-appearance[data-native-chat-scheme='dark']
   [data-composer-send-action='send']:disabled {
-  background: color-mix(in srgb, #60a5fa 24%, transparent);
-  color: rgb(240 246 255 / 0.72);
+  background: color-mix(in srgb, var(--orca-sky, #75bcff) 22%, transparent);
+  color: rgb(235 245 255 / 0.72);
   box-shadow: none;
   opacity: 1;
+}
+
+/* ChatGPT-inspired whisper-light ice-blue user chat bubble on solid & glass surfaces. */
+.native-chat-user-bubble {
+  background: color-mix(in srgb, var(--orca-sky, #4da3ff) 9.5%, var(--chat-canvas, #ffffff));
+  border-color: color-mix(in srgb, var(--orca-sky, #4da3ff) 22%, transparent);
+}
+
+.dark .native-chat-user-bubble,
+.native-chat-appearance[data-native-chat-scheme='dark'] .native-chat-user-bubble {
+  background: color-mix(in srgb, var(--orca-sky, #75bcff) 13%, var(--chat-canvas, #12141a));
+  border-color: color-mix(in srgb, var(--orca-sky, #75bcff) 24%, transparent);
 }
 
 /* Sleek, low-profile floating composer surface derived from chat tokens so light, dark, and plugin themes stay light and poised. */
@@ -310,8 +343,10 @@
 }
 
 .native-chat-composer-floating:focus-within {
-  border-color: color-mix(in srgb, var(--chat-source-foreground) 16%, transparent);
-  box-shadow: 0 6px 20px -10px rgb(0 0 0 / 0.13);
+  border-color: var(--orca-sky-border, rgb(77 163 255 / 0.34));
+  box-shadow:
+    0 6px 20px -10px rgb(0 0 0 / 0.12),
+    0 0 0 3px color-mix(in srgb, var(--orca-sky, #4da3ff) 11%, transparent);
 }
 
 .dark .native-chat-composer-floating,
@@ -404,14 +439,10 @@
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   .native-chat-user-bubble {
-  background: color-mix(
-    in srgb,
-    var(--chat-source-foreground, var(--foreground)) 5%,
-    rgb(255 255 255 / 0.56)
-  );
-  border-color: rgb(255 255 255 / 0.52);
+  background: color-mix(in srgb, var(--orca-sky, #4da3ff) 11%, rgb(255 255 255 / 0.66));
+  border-color: color-mix(in srgb, var(--orca-sky, #4da3ff) 24%, rgb(255 255 255 / 0.52));
   backdrop-filter: blur(8px) saturate(175%);
-  box-shadow: 0 2px 8px -5px rgb(0 0 0 / 0.08);
+  box-shadow: 0 2px 8px -5px rgb(15 23 42 / 0.08);
 }
 
 :root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
@@ -421,21 +452,17 @@
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   .native-chat-appearance[data-native-chat-scheme='dark']
   .native-chat-user-bubble {
-  background: color-mix(
-    in srgb,
-    var(--chat-source-foreground, var(--foreground)) 8.5%,
-    transparent
-  );
-  border-color: rgb(255 255 255 / 0.14);
+  background: color-mix(in srgb, var(--orca-sky, #75bcff) 15%, rgb(20 26 38 / 0.42));
+  border-color: color-mix(in srgb, var(--orca-sky, #75bcff) 28%, rgb(255 255 255 / 0.1));
   backdrop-filter: blur(8px) saturate(170%);
   box-shadow: 0 2px 8px -5px rgb(0 0 0 / 0.28);
 }
 
-/* Sleek, low-profile Liquid Glass composer surface: crisp hairline edge, light optical clarity, zero chunky pillow bulk. */
+/* Sleek, low-profile Liquid Glass composer surface: crisp hairline edge, light optical clarity, airy sky-blue focus ring. */
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   .native-chat-composer-floating {
-  background: rgb(255 255 255 / 0.54);
-  border-color: rgb(255 255 255 / 0.62);
+  background: rgb(255 255 255 / 0.56);
+  border-color: rgb(255 255 255 / 0.64);
   backdrop-filter: blur(10px) saturate(180%);
   box-shadow:
     0 6px 20px -10px rgb(0 0 0 / 0.11),
@@ -444,11 +471,12 @@
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   .native-chat-composer-floating:focus-within {
-  background: rgb(255 255 255 / 0.66);
-  border-color: rgb(255 255 255 / 0.82);
+  background: rgb(255 255 255 / 0.7);
+  border-color: var(--orca-sky-border, rgb(77 163 255 / 0.34));
   box-shadow:
-    0 8px 24px -10px rgb(0 0 0 / 0.13),
-    inset 0 1px 0 rgb(255 255 255 / 0.88);
+    0 8px 24px -10px rgb(0 0 0 / 0.12),
+    0 0 0 3px color-mix(in srgb, var(--orca-sky, #4da3ff) 13%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.9);
 }
 
 :root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
@@ -458,7 +486,7 @@
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   .native-chat-appearance[data-native-chat-scheme='dark']
   .native-chat-composer-floating {
-  background: rgb(26 30 40 / 0.52);
+  background: rgb(26 30 40 / 0.54);
   border-color: rgb(255 255 255 / 0.14);
   backdrop-filter: blur(10px) saturate(175%);
   box-shadow:
@@ -473,10 +501,11 @@
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   .native-chat-appearance[data-native-chat-scheme='dark']
   .native-chat-composer-floating:focus-within {
-  background: rgb(32 36 48 / 0.62);
-  border-color: rgb(255 255 255 / 0.22);
+  background: rgb(30 35 48 / 0.66);
+  border-color: var(--orca-sky-border, rgb(117 188 255 / 0.34));
   box-shadow:
     0 10px 28px -10px rgb(0 0 0 / 0.48),
+    0 0 0 3px color-mix(in srgb, var(--orca-sky, #75bcff) 14%, transparent),
     inset 0 1px 0 rgb(255 255 255 / 0.2);
 }
 

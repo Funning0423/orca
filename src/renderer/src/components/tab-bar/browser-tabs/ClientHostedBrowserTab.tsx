@@ -72,12 +72,9 @@ export default function ClientHostedBrowserTab({
           <span className={`${TAB_LABEL_WIDTH_CLASSES} mr-1`}>{label}</span>
           <button
             type="button"
+            data-tab-close-button="true"
             aria-label={t('browser.clientHosted.hostRowClose', 'Close hosted page')}
-            className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-sm ${
-              isActive
-                ? 'text-muted-foreground hover:bg-muted hover:text-foreground'
-                : 'text-transparent group-hover:text-muted-foreground hover:!bg-muted hover:!text-foreground'
-            }`}
+            className="tab-close-reveal-btn flex h-[18px] shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-foreground/10 hover:text-foreground focus-visible:bg-foreground/10 focus-visible:text-foreground"
             onPointerDown={(event) => event.stopPropagation()}
             onClick={(event) => {
               event.stopPropagation()

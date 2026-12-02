@@ -136,6 +136,7 @@ export function TopActivityOverflowMenu({
           type="button"
           {...keepPaneFocusPressProps}
           data-activity-overflow-trigger=""
+          data-dock-magnify-item=""
           data-holds-active-tab={holdsActiveTab ? '' : undefined}
           className={cn(
             'relative flex h-[36px] w-8 shrink-0 items-center justify-center transition-colors hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
@@ -259,6 +260,7 @@ export function ActivityBarButton({
       aria-label={activityItemAriaLabel(item, effectiveStatus, t)}
       aria-current={active ? 'page' : undefined}
       data-activity-item-id={item.id}
+      data-dock-magnify-item={isTop && !showLabel ? '' : undefined}
     >
       {showLabel ? (
         <>

@@ -48,7 +48,7 @@ export function chatSelectionMix(
 }
 
 // Keep in sync with --callout-note in main.css, which follows the chat's own scheme.
-const ORCA_LINK_BLUE = { light: '#0969da', dark: '#4493f8' } as const
+const ORCA_LINK_BLUE = { light: '#0969da', dark: '#62b0ff' } as const
 
 let lastTerminalMix: { key: string; mix: number } | null = null
 

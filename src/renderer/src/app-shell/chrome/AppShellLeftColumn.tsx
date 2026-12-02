@@ -85,7 +85,7 @@ export function AppShellLeftColumn({
         className={
           railOn
             ? 'relative flex min-h-0 shrink-0 flex-row'
-            : `flex min-h-0 flex-col shrink-0${layout.sidebarOpen ? '' : ' relative w-0 overflow-visible'}`
+            : `flex min-h-0 flex-col shrink-0${layout.sidebarOpen ? '' : ' relative overflow-visible'}`
         }
         style={layout.sidebarOpen ? layout.leftSidebarStyle : undefined}
       >
@@ -107,11 +107,9 @@ export function AppShellLeftColumn({
             className={
               railOn
                 ? `flex min-h-0 shrink-0${
-                    layout.sidebarOpen
-                      ? ' mt-(--app-header-height)'
-                      : layout.listHiddenByRailPage
-                        ? ' w-0 overflow-hidden'
-                        : ' w-0'
+                    layout.listHiddenByRailPage
+                      ? ' w-0 overflow-hidden'
+                      : ' mt-(--app-header-height)'
                   }`
                 : 'flex min-h-0 flex-1'
             }

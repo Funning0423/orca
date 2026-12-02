@@ -3,6 +3,8 @@ import {
   LIQUID_GLASS_BACKGROUND_ARGUMENT,
   LIQUID_GLASS_BACKGROUND_CHANNEL,
   LIQUID_GLASS_FOOTER_INK_CHANNEL,
+  LIQUID_GLASS_HEADER_INK_CHANNEL,
+  LIQUID_GLASS_SEARCH_INK_CHANNEL,
   LIQUID_GLASS_SIDEBAR_INK_CHANNEL,
   LIQUID_GLASS_SIDEBAR_WIDTH_CHANNEL
 } from '../../shared/app-lifecycle/windows/window-material'
@@ -14,6 +16,8 @@ export function installLiquidGlassBackground(argv: readonly string[]): void {
   let enabled = argv.includes(LIQUID_GLASS_BACKGROUND_ARGUMENT)
   let sidebarInk: 'dark' | 'light' | null = null
   let footerInk: 'dark' | 'light' | null = null
+  let headerInk: 'dark' | 'light' | null = null
+  let searchInk: 'dark' | 'light' | null = null
   let lastReportedWidth = 0
   let observedSidebar: Element | null = null
   let resizeObserver: ResizeObserver | null = null
@@ -33,6 +37,16 @@ export function installLiquidGlassBackground(argv: readonly string[]): void {
       root.dataset.liquidGlassFooterInk = footerInk
     } else {
       delete root.dataset.liquidGlassFooterInk
+    }
+    if (enabled && (headerInk === 'dark' || headerInk === 'light')) {
+      root.dataset.liquidGlassHeaderInk = headerInk
+    } else {
+      delete root.dataset.liquidGlassHeaderInk
+    }
+    if (enabled && (searchInk === 'dark' || searchInk === 'light')) {
+      root.dataset.liquidGlassSearchInk = searchInk
+    } else {
+      delete root.dataset.liquidGlassSearchInk
     }
   }
 
@@ -96,6 +110,8 @@ export function installLiquidGlassBackground(argv: readonly string[]): void {
       if (!enabled) {
         sidebarInk = null
         footerInk = null
+        headerInk = null
+        searchInk = null
       }
       apply()
     })
@@ -105,6 +121,14 @@ export function installLiquidGlassBackground(argv: readonly string[]): void {
     })
     ipcRenderer.on(LIQUID_GLASS_FOOTER_INK_CHANNEL, (_event, value: unknown) => {
       footerInk = value === 'dark' || value === 'light' ? value : null
+      apply()
+    })
+    ipcRenderer.on(LIQUID_GLASS_HEADER_INK_CHANNEL, (_event, value: unknown) => {
+      headerInk = value === 'dark' || value === 'light' ? value : null
+      apply()
+    })
+    ipcRenderer.on(LIQUID_GLASS_SEARCH_INK_CHANNEL, (_event, value: unknown) => {
+      searchInk = value === 'dark' || value === 'light' ? value : null
       apply()
     })
   }
