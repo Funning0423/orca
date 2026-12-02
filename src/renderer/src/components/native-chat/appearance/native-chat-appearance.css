@@ -822,6 +822,7 @@
   :root[data-liquid-glass-background='glass'] .native-chat-composer-floating {
     background: var(--chat-composer-opaque-surface);
     backdrop-filter: none;
+    transition: none;
   }
 }
 
@@ -835,6 +836,7 @@
   border-color: color-mix(in srgb, var(--chat-source-foreground) 18%, transparent);
   backdrop-filter: none;
   box-shadow: 0 2px 8px -2px rgb(0 0 0 / 0.08);
+  transition: none;
 }
 
 :root[data-reduce-effects].dark .native-chat-composer-floating,
@@ -859,6 +861,7 @@
     border-color: color-mix(in srgb, var(--chat-source-foreground) 50%, transparent);
     backdrop-filter: none;
     box-shadow: none;
+    transition: none;
   }
 
   .native-chat-user-bubble {
