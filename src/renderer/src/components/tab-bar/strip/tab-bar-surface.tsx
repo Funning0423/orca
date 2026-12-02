@@ -145,6 +145,7 @@ export function renderTabBarSurface(
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
+              data-tab-overflow-start=""
               variant="ghost"
               size="icon-xs"
               className="mx-0.5 my-auto h-6 w-5 @max-[260px]/tab-strip:hidden"

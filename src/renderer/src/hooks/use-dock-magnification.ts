@@ -20,6 +20,7 @@ export type DockMagnificationAnchor = 'auto' | 'center' | 'start' | 'end'
 export type DockMagnificationOptions = {
   amplitude?: number
   influenceRadius?: number
+  clusterGapPx?: number
   response?: number
   liftPx?: number
   pushFactor?: number
@@ -102,6 +103,7 @@ export function useDockMagnification<T extends HTMLElement>(
   const {
     amplitude = DEFAULT_AMPLITUDE,
     influenceRadius = DEFAULT_INFLUENCE_RADIUS,
+    clusterGapPx = influenceRadius * 0.65,
     response = DEFAULT_RESPONSE,
     liftPx = DEFAULT_LIFT_PX,
     pushFactor = DEFAULT_PUSH_FACTOR,
@@ -139,7 +141,7 @@ export function useDockMagnification<T extends HTMLElement>(
       }
 
       const entries = measuredRef.current
-      const clusters = splitSpatialClusters(entries, influenceRadius * 0.65)
+      const clusters = splitSpatialClusters(entries, clusterGapPx)
       let needsMoreFrames = false
 
       clusters.forEach((cluster, clusterIndex) => {
@@ -228,6 +230,7 @@ export function useDockMagnification<T extends HTMLElement>(
       amplitude,
       anchor,
       axis,
+      clusterGapPx,
       edgeInsetPx,
       influenceRadius,
       itemSelector,

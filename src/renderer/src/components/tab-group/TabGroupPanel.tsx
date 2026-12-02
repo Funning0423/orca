@@ -86,8 +86,10 @@ export default function TabGroupPanel({
   const topStripDockRef = useDockMagnification<HTMLDivElement>({
     amplitude: 0.24,
     influenceRadius: 108,
+    // A long tab label does not break the push between adjacent icons.
+    clusterGapPx: Number.POSITIVE_INFINITY,
     liftPx: 0,
-    pushFactor: 0.7,
+    pushFactor: 1,
     edgeInsetPx: 2,
     itemSelector: '[data-tab-dock-icon]'
   })
