@@ -187,6 +187,7 @@ export function AppWorkspaceShell(props: {
   const { setOpenWithFocus } = floatingWorkspace
   // `orca plugin shot` captures the right sidebar, which the parked launcher floats over.
   const capturingPluginShot = usePluginViewCaptureStore((s) => s.capturing)
+  const rightSidebarStacked = layout.stackRightSidebar && !capturingPluginShot
   const toggleFloatingWorkspace = useCallback(
     () => setOpenWithFocus((open) => !open),
     [setOpenWithFocus]
@@ -207,6 +208,7 @@ export function AppWorkspaceShell(props: {
       <div
         className="flex flex-row flex-1 min-h-0 overflow-hidden"
         data-rail-page-active={layout.listHiddenByRailPage ? '' : undefined}
+        data-stack-right-sidebar={rightSidebarStacked ? '' : undefined}
       >
         {/* Keep the non-workspace titlebar from spanning the right sidebar. */}
         <div className="flex flex-col flex-1 min-w-0 min-h-0">
@@ -333,7 +335,7 @@ export function AppWorkspaceShell(props: {
               'Retry the sidebar or switch tabs to reload this surface.'
             )}
           >
-            <RightSidebar />
+            <RightSidebar stacked={rightSidebarStacked} />
           </RecoverableRenderErrorBoundary>
         ) : null}
       </div>

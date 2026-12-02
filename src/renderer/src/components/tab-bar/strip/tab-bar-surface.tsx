@@ -25,6 +25,7 @@ import type { Bot } from '../../../../../shared/bot-types'
 import type { BotGroup } from '../../../../../shared/bots/bot-group'
 import type { TabBarNewTabMenuContentProps } from '../create-menu/TabBarNewTabMenuContent'
 import { PinnedHomeTabSlot } from './PinnedHomeTabSlot'
+import { TabSelectionCapsule } from './TabSelectionCapsule'
 import {
   newTabButtonHideClassName,
   type RenderedTabStrip,
@@ -123,7 +124,13 @@ export function renderTabBarSurface(
     })
 
   return (
-    <div ref={surfaceRef} className="flex items-stretch h-full overflow-hidden flex-1 min-w-0">
+    <div
+      ref={surfaceRef}
+      className="relative flex items-stretch h-full overflow-hidden flex-1 min-w-0"
+    >
+      {tabStripChrome === 'default' && (
+        <TabSelectionCapsule activeId={activeClientHostedBrowserRowId ?? activeVisibleTabId} />
+      )}
       {pinnedCount > 0 ? (
         <PinnedHomeTabSlot
           sortableIds={strip.pinnedSortableIds}

@@ -3,7 +3,6 @@ import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
 import { useAppStore } from '@/store/index'
 import { useShallow } from 'zustand/react/shallow'
 import { cn } from '@/lib/class-names'
-import { useSidebarResize } from '@/hooks/useSidebarResize'
 import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
@@ -22,12 +21,7 @@ import {
 } from './activity-bar/activity-bar-arrangement'
 import { getActiveChecksStatus } from './checks-panel/status/active-checks-status'
 import { useShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
-import {
-  RIGHT_SIDEBAR_MIN_WIDTH,
-  clampRightSidebarPanelWidth,
-  computeMaxRightSidebarPanelWidth,
-  RIGHT_SIDEBAR_SIDE_ACTIVITY_BAR_WIDTH as ACTIVITY_BAR_SIDE_WIDTH
-} from './layout/right-sidebar-width'
+import { RIGHT_SIDEBAR_SIDE_ACTIVITY_BAR_WIDTH as ACTIVITY_BAR_SIDE_WIDTH } from './layout/right-sidebar-width'
 import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { RightSidebarPanelContent } from './right-sidebar-panel-content'
@@ -50,12 +44,12 @@ import {
 } from './layout/right-sidebar-titlebar-drag-regions'
 import { useRightSidebarActivityItems } from './activity-bar/use-right-sidebar-activity-items'
 import { useRightSidebarTabRouting } from './activity-bar/use-right-sidebar-tab-routing'
-import { useWindowWidth } from './layout/use-window-width'
+import { useRightSidebarPanelResize } from './layout/use-right-sidebar-panel-resize'
 import { useBotPanelMemory } from '../bots/use-bot-panel-memory'
 import { usePluginViewCaptureStore } from '@/store/plugins/capture/plugin-view-capture'
 import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/worktree-creation-surface'
 
-function RightSidebarInner(): React.JSX.Element {
+function RightSidebarInner({ stacked = false }: { stacked?: boolean }): React.JSX.Element {
   const t = useTranslate()
   const contextPlugin = useActivityBarContextPlugin()
   const [sideContextMenuOpen, setSideContextMenuOpen] = useState(false)
@@ -168,27 +162,19 @@ function RightSidebarInner(): React.JSX.Element {
   }, [focusVaultSearch])
 
   const activityBarSideWidth = activityBarPosition === 'side' ? ACTIVITY_BAR_SIDE_WIDTH : 0
-  const windowWidth = useWindowWidth()
-  const maxWidth = computeMaxRightSidebarPanelWidth(windowWidth, activityBarSideWidth)
-  const renderedRightSidebarWidth = clampRightSidebarPanelWidth(
-    rightSidebarWidth,
-    windowWidth,
-    activityBarSideWidth
-  )
-  const { containerRef, isResizing, onResizeStart } = useSidebarResize<HTMLDivElement>({
-    isOpen: rightSidebarOpen,
-    width: renderedRightSidebarWidth,
-    minWidth: RIGHT_SIDEBAR_MIN_WIDTH,
-    maxWidth,
-    deltaSign: -1,
-    renderedExtraWidth: activityBarSideWidth,
-    setWidth: setRightSidebarWidth
-  })
+  const { containerRef, isResizing, onResizeStart, renderedRightSidebarWidth } =
+    useRightSidebarPanelResize({
+      isOpen: rightSidebarOpen,
+      width: rightSidebarWidth,
+      activityBarSideWidth,
+      stacked,
+      setWidth: setRightSidebarWidth
+    })
   const topActivityStripRef = useMeasuredWidth(setTopActivityStripWidth)
   const resizeHandleRef = useRef<HTMLDivElement | null>(null)
   // The grab continues 4 px past the handle into the panel; the workspace's scrollbars sit right at the seam.
   const seamBand = useRightSidebarSeamBand({
-    enabled: rightSidebarOpen,
+    enabled: rightSidebarOpen && !stacked,
     containerRef,
     handleRef: resizeHandleRef,
     startResize: onResizeStart
@@ -221,7 +207,7 @@ function RightSidebarInner(): React.JSX.Element {
         </div>
       ) : (
         // Keep panels mounted across worktree switches; remounts caused Windows IPC storms and multi-second freezes.
-        <RightSidebarGutterResizeProvider value={gutterResize}>
+        <RightSidebarGutterResizeProvider value={stacked ? null : gutterResize}>
           <RightSidebarPanelContent
             effectiveTab={effectiveTab}
             rightSidebarOpen={rightSidebarOpen}
@@ -316,6 +302,7 @@ function RightSidebarInner(): React.JSX.Element {
         data-right-sidebar-container=""
         data-right-sidebar-open={rightSidebarOpen ? 'true' : 'false'}
         data-sidebar-resizing={isResizing ? 'true' : undefined}
+        inert={!rightSidebarOpen || undefined}
         className="relative flex-shrink-0 flex flex-row overflow-hidden"
       >
         <div
@@ -323,8 +310,11 @@ function RightSidebarInner(): React.JSX.Element {
           data-right-sidebar-open={rightSidebarOpen ? 'true' : 'false'}
           data-right-sidebar-panel=""
           className="flex flex-col flex-1 min-w-0 bg-sidebar overflow-hidden"
-          style={isResizing ? undefined : { minWidth: Math.max(0, renderedRightSidebarWidth - 12) }}
-          inert={!rightSidebarOpen || undefined}
+          style={
+            isResizing || stacked
+              ? undefined
+              : { minWidth: Math.max(0, renderedRightSidebarWidth - 12) }
+          }
           aria-hidden={!rightSidebarOpen || undefined}
           {...seamBand}
         >
@@ -360,6 +350,7 @@ function RightSidebarInner(): React.JSX.Element {
 
         <div
           ref={resizeHandleRef}
+          hidden={stacked}
           className={cn(
             'absolute top-0 left-0 w-1.5 h-full cursor-col-resize hover:bg-ring/20 data-[gutter-hover]:bg-ring/20 data-[seam-hover]:bg-ring/20 active:bg-ring/30 transition-colors z-10',
             isResizing && 'bg-ring/30'

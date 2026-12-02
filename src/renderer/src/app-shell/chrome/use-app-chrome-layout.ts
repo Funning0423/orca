@@ -2,6 +2,12 @@ import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from
 import { useShallow } from 'zustand/react/shallow'
 import { SYNC_FIT_PANES_EVENT } from '@/constants/terminal'
 import { canShowRightSidebarForView } from '@/components/right-sidebar/visibility/right-sidebar-visibility'
+import {
+  clampRightSidebarPanelWidth,
+  RIGHT_SIDEBAR_MIN_NON_SIDEBAR_AREA,
+  RIGHT_SIDEBAR_SIDE_ACTIVITY_BAR_WIDTH
+} from '@/components/right-sidebar/layout/right-sidebar-width'
+import { useWindowWidth } from '@/components/right-sidebar/layout/use-window-width'
 import { resolveLeftSidebarStyleVariables } from '@/app-shell/appearance/left-sidebar-appearance'
 import { resolveLeftTitlebarChromeLayout } from '@/app-shell/chrome/titlebar-left-chrome'
 import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/worktree-creation-surface'
@@ -20,6 +26,30 @@ import {
 
 export type AppChromeLayout = ReturnType<typeof useAppChromeLayout>
 
+function useWorkspaceInlineMargins(): number {
+  const [margins, setMargins] = useState(0)
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    const update = (): void => {
+      const style = getComputedStyle(root)
+      const start = Number.parseFloat(style.getPropertyValue('--workspace-glass-margin-start')) || 0
+      const end = Number.parseFloat(style.getPropertyValue('--workspace-glass-margin-end')) || 0
+      setMargins(start + end)
+    }
+    update()
+    const observer = new MutationObserver(update)
+    observer.observe(root, {
+      attributeFilter: [
+        'data-liquid-glass-background',
+        'data-reduce-effects',
+        'data-theme-background'
+      ]
+    })
+    return () => observer.disconnect()
+  }, [])
+  return margins
+}
+
 /** Derive titlebar, tab-strip ownership and surface mount decisions from store state. */
 export function useAppChromeLayout() {
   const activeView = useAppStore((s) => s.activeView)
@@ -29,6 +59,10 @@ export function useAppChromeLayout() {
   const listHiddenByRailPage = useAppStore(selectRailPageHidesWorkspaceList)
   const sidebarOpen = savedSidebarOpen && !listHiddenByRailPage
   const rightSidebarOpen = useAppStore((s) => s.rightSidebarOpen)
+  const rightSidebarWidth = useAppStore((s) => s.rightSidebarWidth)
+  const activityBarPosition = useAppStore((s) => s.activityBarPosition)
+  const windowWidth = useWindowWidth()
+  const workspaceInlineMargins = useWorkspaceInlineMargins()
   const rightSidebarTab = useAppStore((s) => s.rightSidebarTab)
   const rightSidebarExplorerView = useAppStore((s) => s.rightSidebarExplorerView)
   const isFullScreen = useAppStore((s) => s.isFullScreen)
@@ -76,6 +110,18 @@ export function useAppChromeLayout() {
   const creationLayoutActive = useAppStore(selectWorktreeCreationSurfaceShown)
   const workspaceChromeActive =
     activeView === 'terminal' && hasActiveWorktree && !creationLayoutActive
+  const activityWidth = activityBarPosition === 'side' ? RIGHT_SIDEBAR_SIDE_ACTIVITY_BAR_WIDTH : 0
+  // Keep the placement while the drawer closes so its exit stays on the same edge.
+  const stackRightSidebar =
+    workspaceChromeActive &&
+    sidebarOpen &&
+    windowWidth !== null &&
+    windowWidth -
+      sidebarWidth -
+      activityWidth -
+      clampRightSidebarPanelWidth(rightSidebarWidth, windowWidth, activityWidth) -
+      workspaceInlineMargins <
+      RIGHT_SIDEBAR_MIN_NON_SIDEBAR_AREA
   // Activity/Space own full pages and hide the workspace sidebar.
   const showSidebar =
     activeView !== 'settings' && activeView !== 'activity' && activeView !== 'space'
@@ -93,7 +139,7 @@ export function useAppChromeLayout() {
   // Fit terminals before paint in the width-change frame to avoid transient wrong sizes.
   useLayoutEffect(() => {
     window.dispatchEvent(new CustomEvent(SYNC_FIT_PANES_EVENT))
-  }, [sidebarOpen, rightSidebarOpen])
+  }, [sidebarOpen, rightSidebarOpen, stackRightSidebar])
 
   const titlebarLeftControlsRef = useRef<HTMLDivElement | null>(null)
   const [collapsedSidebarHeaderWidth, setCollapsedSidebarHeaderWidth] = useState(0)
@@ -151,6 +197,7 @@ export function useAppChromeLayout() {
     // The user's saved choice and width; rail pages size the titlebar's left segment from them.
     savedSidebarOpen,
     sidebarWidth,
+    stackRightSidebar,
     listHiddenByRailPage,
     stackedSidebarOpen,
     // Retained workbench panes need a separate visibility condition.

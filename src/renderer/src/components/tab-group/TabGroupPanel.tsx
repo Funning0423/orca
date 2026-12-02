@@ -336,15 +336,10 @@ export default function TabGroupPanel({
               </div>
             </div>
             {/* Why: this no-drag spacer keeps right-sidebar controls clickable. */}
-            {reserveRightTitlebarSpace ? (
+            {reserveClosedExplorerToggleSpace ? (
               <div
-                className="shrink-0"
-                style={
-                  {
-                    width: 'calc(40px + var(--window-controls-width, 0px))',
-                    WebkitAppRegion: 'no-drag'
-                  } as React.CSSProperties
-                }
+                className="shrink-0 workspace-right-titlebar-spacer"
+                data-reserve-sidebar-toggle={reserveRightTitlebarSpace ? '' : undefined}
               />
             ) : null}
           </div>
