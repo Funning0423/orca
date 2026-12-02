@@ -4,6 +4,20 @@ import { VIRTUALIZED_SCROLL_ANCHOR_RECORD_EVENT } from '@/lib/list-interaction/v
 import { NATIVE_CHAT_FOLLOW_REARM_PX } from './native-chat-autoscroll'
 
 const ROW = '[data-native-chat-row-key][data-index]'
+const ANCHOR_IDLE_MS = 90
+
+type ReaderAnchor = { key: string; offset: number; scrollTop: number; width: number }
+
+function readReaderAnchor(scroll: HTMLDivElement): ReaderAnchor | null {
+  const rows = Array.from(scroll.querySelectorAll<HTMLElement>(ROW))
+  const row = findVirtualizedDomScrollAnchor({
+    getItemElementKey: (item: HTMLElement) => item.dataset.nativeChatRowKey ?? null,
+    itemElementSelector: ROW,
+    rowIndexByKey: new Map(rows.map((item, index) => [item.dataset.nativeChatRowKey!, index])),
+    scrollElement: scroll
+  })
+  return row ? { ...row, scrollTop: scroll.scrollTop, width: scroll.clientWidth } : null
+}
 
 export function useNativeChatResizeAnchor(
   scrollRef: React.RefObject<HTMLDivElement | null>,
@@ -20,21 +34,34 @@ export function useNativeChatResizeAnchor(
     if (!isVisible || !scroll) {
       return
     }
-    let anchor: { key: string; offset: number; scrollTop: number } | null = null
+    let anchor: ReaderAnchor | null = null
+    let settled: ReaderAnchor | null = null
     let wasClamped = false
     let attempts = 0
     let frame = 0
-    let resize: ResizeObserver | null = null
+    let idle = 0
     const cancel = (): void => {
       cancelAnimationFrame(frame)
       frame = 0
-      resize?.disconnect()
-      resize = null
       anchor = null
       wasClamped = false
       attempts = 0
     }
-    cancelRef.current = cancel
+    const rememberWhenIdle = (): void => {
+      window.clearTimeout(idle)
+      if (!anchor && !followsEnd()) {
+        idle = window.setTimeout(() => {
+          settled = followsEnd() ? null : readReaderAnchor(scroll)
+        }, ANCHOR_IDLE_MS)
+      } else if (!anchor) {
+        settled = null
+      }
+    }
+    cancelRef.current = () => {
+      cancel()
+      settled = null
+      rememberWhenIdle()
+    }
 
     const restore = (): void => {
       if (!anchor) {
@@ -42,21 +69,17 @@ export function useNativeChatResizeAnchor(
       }
       if (followsEnd()) {
         cancel()
+        settled = null
         return
       }
       const max = scroll.scrollHeight - scroll.clientHeight
       if (!wasClamped) {
         if (max >= anchor.scrollTop || max - scroll.scrollTop > NATIVE_CHAT_FOLLOW_REARM_PX) {
           cancel()
+          rememberWhenIdle()
           return
         }
         wasClamped = true
-        resize = new ResizeObserver(schedule)
-        resize.observe(scroll)
-        const column = scroll.querySelector('[data-native-chat-transcript-column]')
-        if (column) {
-          resize.observe(column)
-        }
         return
       }
       if (max < anchor.scrollTop) {
@@ -76,6 +99,7 @@ export function useNativeChatResizeAnchor(
       }
       if (Math.abs(target - scroll.scrollTop) < 1 || attempts === 3) {
         cancel()
+        rememberWhenIdle()
         return
       }
       attempts = attempts + 1
@@ -95,28 +119,36 @@ export function useNativeChatResizeAnchor(
     }
 
     const record = (): void => {
+      const beforeResize = settled && settled.width !== scroll.clientWidth ? settled : null
       if (anchor) {
         schedule()
       } else if (
         !followsEnd() &&
-        scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop > NATIVE_CHAT_FOLLOW_REARM_PX
+        (beforeResize ||
+          scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop >
+            NATIVE_CHAT_FOLLOW_REARM_PX)
       ) {
-        const rows = Array.from(scroll.querySelectorAll<HTMLElement>(ROW))
-        const visibleRow = findVirtualizedDomScrollAnchor({
-          getItemElementKey: (row: HTMLElement) => row.dataset.nativeChatRowKey ?? null,
-          itemElementSelector: ROW,
-          rowIndexByKey: new Map(rows.map((row, index) => [row.dataset.nativeChatRowKey!, index])),
-          scrollElement: scroll
-        })
-        if (visibleRow) {
-          anchor = { ...visibleRow, scrollTop: scroll.scrollTop }
+        // The native window resize has already rewrapped the old side-by-side layout.
+        anchor = beforeResize ?? readReaderAnchor(scroll)
+        if (anchor) {
+          window.clearTimeout(idle)
           schedule()
         }
       }
     }
+    const resize = new ResizeObserver(() => (anchor ? schedule() : rememberWhenIdle()))
+    resize.observe(scroll)
+    const column = scroll.querySelector('[data-native-chat-transcript-column]')
+    if (column) {
+      resize.observe(column)
+    }
+    scroll.addEventListener('scroll', rememberWhenIdle, { passive: true })
     scroll.addEventListener(VIRTUALIZED_SCROLL_ANCHOR_RECORD_EVENT, record)
     return () => {
+      resize.disconnect()
+      scroll.removeEventListener('scroll', rememberWhenIdle)
       scroll.removeEventListener(VIRTUALIZED_SCROLL_ANCHOR_RECORD_EVENT, record)
+      window.clearTimeout(idle)
       cancel()
       cancelRef.current = null
     }
