@@ -312,6 +312,7 @@ function Sidebar({
         <div
           ref={sidebarRef}
           data-sidebar-content-shell=""
+          data-sidebar-expanded-width={overlayRailMode ? sidebarWidth : undefined}
           data-sidebar-open={sidebarOpen ? 'true' : 'false'}
           data-sidebar-resizing={isResizing ? 'true' : undefined}
           id={WORKSPACE_LIST_REGION_ID}
