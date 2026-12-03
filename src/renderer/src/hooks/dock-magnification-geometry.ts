@@ -1,5 +1,7 @@
 export type DockMagnificationAxis = 'x' | 'y'
 
+export type DockMagnificationAnchor = 'auto' | 'center' | 'start' | 'end'
+
 export type ItemMotionState = {
   scale: number
   shift: number
@@ -24,7 +26,7 @@ export function measureDockItems(
   const clips = new Map<Element, DOMRect>()
   for (const item of container.querySelectorAll<HTMLElement>(itemSelector)) {
     const baseSize = axis === 'x' ? item.offsetWidth : item.offsetHeight
-    if (baseSize <= 0) {
+    if (baseSize <= 0 || item.closest('[inert]')) {
       continue
     }
     const rect = item.getBoundingClientRect()
@@ -34,7 +36,9 @@ export function measureDockItems(
       axis === 'x'
         ? rect.left + rect.width / 2 - appliedShift
         : rect.top + rect.height / 2 - appliedShift
-    const disabled = item.closest('button:disabled, [aria-disabled="true"], [inert]') !== null
+    const disabled =
+      item.closest('button:disabled, [aria-disabled="true"]') !== null ||
+      item.matches(':has(> button:disabled, > [aria-disabled="true"])')
     let edges: MeasuredEntry['edges']
     if (edgeInsetPx !== undefined) {
       const viewport = item.closest('[data-tab-strip-scroller], [data-tab-dock]') ?? container
@@ -51,4 +55,45 @@ export function measureDockItems(
     entries.push({ item, disabled, baseSize, restingCenter, edges })
   }
   return entries
+}
+
+export function splitSpatialClusters(
+  entries: MeasuredEntry[],
+  gapThreshold: number
+): MeasuredEntry[][] {
+  if (entries.length <= 1) {
+    return entries.length === 1 ? [entries] : []
+  }
+  const clusters: MeasuredEntry[][] = [[entries[0]]]
+  for (let i = 1; i < entries.length; i++) {
+    const prev = entries[i - 1]
+    const curr = entries[i]
+    const edgeGap = curr.restingCenter - prev.restingCenter - (prev.baseSize + curr.baseSize) / 2
+    if (edgeGap > gapThreshold) {
+      clusters.push([curr])
+    } else {
+      clusters.at(-1)?.push(curr)
+    }
+  }
+  return clusters
+}
+
+export function resolveClusterAnchor(
+  anchor: DockMagnificationAnchor,
+  clusterIndex: number,
+  clusterCount: number
+): 'center' | 'start' | 'end' {
+  if (anchor !== 'auto') {
+    return anchor
+  }
+  if (clusterCount <= 1) {
+    return 'center'
+  }
+  if (clusterIndex === 0) {
+    return 'start'
+  }
+  if (clusterIndex === clusterCount - 1) {
+    return 'end'
+  }
+  return 'center'
 }

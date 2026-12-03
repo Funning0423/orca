@@ -8,6 +8,11 @@ import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
 import { useMobileSidebarOnboardingBadge } from './mobile-sidebar-onboarding-badge'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { Button } from '@/components/ui/button'
+import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
+import {
+  getTitlebarSidebarToggle,
+  handOffSidebarToggleFocus
+} from '@/app-shell/chrome/titlebar-sidebar-toggle-ref'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { SetupGuideSidebarEntry } from '../../setup-guide/SetupGuideSidebarEntry'
 import { HideSidebarMenu, SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME } from './sidebar-nav-controls'
@@ -15,7 +20,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { useBotsEnabled } from '@/lib/bot-catalog'
-import { selectAppRailVisible } from '../../app-rail/app-rail-layout'
+import { selectAppRailVisible, WORKSPACE_LIST_REGION_ID } from '../../app-rail/app-rail-layout'
 
 export function shouldShowMobileButton(
   settings: Partial<Pick<GlobalSettings, 'showMobileButton'>> | null | undefined
@@ -58,7 +63,7 @@ const LazySidebarTaskNavButton = lazyWithRetry(
   { reloadKey: 'sidebar-task-nav-button' }
 )
 
-const SidebarNav = React.memo(function SidebarNav() {
+const SidebarNav = React.memo(function SidebarNav({ showSearch = true }: { showSearch?: boolean }) {
   const t = useTranslate()
   const botsEnabled = useBotsEnabled()
   // Subscribe across this memo boundary; translate still handles pseudo-localization.
@@ -79,6 +84,36 @@ const SidebarNav = React.memo(function SidebarNav() {
   const automationsActive = activeView === 'automations'
   // With the experimental rail on, Tasks, Automations, Artifacts, Skills and Orca Mobile live on the rail instead.
   const appRailVisible = useAppStore(selectAppRailVisible)
+  const collapseLabel = t('auto.App.e4b9e7dff7', 'Toggle sidebar')
+  const collapseButton = (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          className="shrink-0"
+          aria-label={collapseLabel}
+          aria-controls={WORKSPACE_LIST_REGION_ID}
+          aria-expanded={true}
+          data-sidebar-collapse=""
+          onClick={(event) => {
+            const column = event.currentTarget.closest('[data-app-left-column]')
+            handOffSidebarToggleFocus(
+              event.currentTarget,
+              () =>
+                column?.querySelector<HTMLElement>('[data-app-rail-item="workspaces"]') ??
+                getTitlebarSidebarToggle()
+            )
+            useAppStore.getState().setSidebarOpen(false)
+          }}
+        >
+          <SidebarToggleIcon side="left" size={18} />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>{collapseLabel}</TooltipContent>
+    </Tooltip>
+  )
   const mobileActive = activeView === 'mobile'
   const artifactsActive = activeView === 'artifacts'
   const skillsActive = activeView === 'skills'
@@ -97,45 +132,52 @@ const SidebarNav = React.memo(function SidebarNav() {
     void updateSettings({ showSkillsButton: false })
   }, [updateSettings])
 
+  if (!showSearch) {
+    return <div className="flex justify-end px-2 pt-2 pb-1">{collapseButton}</div>
+  }
+
   return (
     <div
       className="flex flex-col gap-0.5 px-2 pt-2 pb-1"
       data-contextual-tour-target="sidebar-navigation"
     >
-      <button
-        type="button"
-        data-sidebar-search-trigger=""
-        onClick={() => openModal('worktree-palette')}
-        aria-label={
-          botsEnabled
-            ? t('bots.palette.sidebarSearchLabel', 'Search bots, workspaces, and browser tabs')
-            : t(
-                'auto.components.sidebar.SidebarNav.0c3395fd32',
-                'Search worktrees and browser tabs'
-              )
-        }
-        className="group flex w-full items-center gap-2 rounded-lg bg-worktree-sidebar-foreground/[0.05] px-2.5 py-2 text-left text-[13px] font-normal tracking-tight text-worktree-sidebar-foreground/65 transition-colors hover:bg-worktree-sidebar-foreground/[0.08]"
-      >
-        <Search
-          className={`size-[18px] shrink-0 ${SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME}`}
-          strokeWidth={1.8}
-        />
-        <span className="flex-1">
-          {t('auto.components.sidebar.SidebarNav.80611a8b10', 'Search')}
-        </span>
-        <span className="pointer-events-none hidden shrink-0 items-center gap-1 group-hover:flex group-focus-within:flex">
-          {worktreePaletteShortcutCombos.map((combo) => (
-            <ShortcutKeyCombo
-              key={combo.keys.join('-')}
-              keys={combo.keys}
-              doubleTap={combo.doubleTap}
-              className="inline-flex gap-0.5"
-              keyCapClassName="min-w-4 border-worktree-sidebar-border/80 bg-worktree-sidebar-foreground/8 px-1 py-px text-[9px] text-worktree-sidebar-foreground/55 shadow-none"
-              separatorClassName="text-[9px] text-worktree-sidebar-foreground/45"
-            />
-          ))}
-        </span>
-      </button>
+      <div className="flex items-center justify-end gap-1">
+        <button
+          type="button"
+          data-sidebar-search-trigger=""
+          onClick={() => openModal('worktree-palette')}
+          aria-label={
+            botsEnabled
+              ? t('bots.palette.sidebarSearchLabel', 'Search bots, workspaces, and browser tabs')
+              : t(
+                  'auto.components.sidebar.SidebarNav.0c3395fd32',
+                  'Search worktrees and browser tabs'
+                )
+          }
+          className="group flex min-w-0 flex-1 items-center gap-2 rounded-lg bg-worktree-sidebar-foreground/[0.05] px-2.5 py-2 text-left text-[13px] font-normal tracking-tight text-worktree-sidebar-foreground/65 transition-colors hover:bg-worktree-sidebar-foreground/[0.08] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+        >
+          <Search
+            className={`size-[18px] shrink-0 ${SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME}`}
+            strokeWidth={1.8}
+          />
+          <span className="flex-1">
+            {t('auto.components.sidebar.SidebarNav.80611a8b10', 'Search')}
+          </span>
+          <span className="pointer-events-none hidden shrink-0 items-center gap-1 group-hover:flex group-focus-within:flex">
+            {worktreePaletteShortcutCombos.map((combo) => (
+              <ShortcutKeyCombo
+                key={combo.keys.join('-')}
+                keys={combo.keys}
+                doubleTap={combo.doubleTap}
+                className="inline-flex gap-0.5"
+                keyCapClassName="min-w-4 border-worktree-sidebar-border/80 bg-worktree-sidebar-foreground/8 px-1 py-px text-[9px] text-worktree-sidebar-foreground/55 shadow-none"
+                separatorClassName="text-[9px] text-worktree-sidebar-foreground/45"
+              />
+            ))}
+          </span>
+        </button>
+        {collapseButton}
+      </div>
       <SetupGuideSidebarEntry />
       {appRailVisible ? null : (
         <React.Suspense fallback={null}>

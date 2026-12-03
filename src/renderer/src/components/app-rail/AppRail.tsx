@@ -33,7 +33,10 @@ import {
   shownRailDestinationsFromKey,
   type AppRailDestinationId
 } from './app-rail-destinations'
-import { getTitlebarSidebarToggle } from '@/app-shell/chrome/titlebar-sidebar-toggle-ref'
+import {
+  getTitlebarSidebarToggle,
+  handOffSidebarToggleFocus
+} from '@/app-shell/chrome/titlebar-sidebar-toggle-ref'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { useDockMagnification } from '@/hooks/use-dock-magnification'
 
@@ -332,9 +335,17 @@ export function AppRail({
                 listShowsWorkspaces && listRegionPresent ? WORKSPACE_LIST_REGION_ID : undefined
               }
               tabStop={tabStopItem === 'workspaces'}
-              onClick={() =>
-                navigateFromRail(() => activateListRailItem(useAppStore, 'workspaces'))
-              }
+              onClick={(event) => {
+                const trigger = event.currentTarget
+                navigateFromRail(() => {
+                  if (!listVisible) {
+                    handOffSidebarToggleFocus(trigger, () =>
+                      document.querySelector('[data-sidebar-collapse]')
+                    )
+                  }
+                  activateListRailItem(useAppStore, 'workspaces')
+                })
+              }}
             />
           </RailItem>
           {activityInbox ? (

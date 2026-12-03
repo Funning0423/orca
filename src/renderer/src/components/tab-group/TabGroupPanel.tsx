@@ -286,12 +286,11 @@ export default function TabGroupPanel({
           ref={topStripDockRef}
           className="h-(--workspace-tab-row-height) shrink-0 bg-tab-bar"
           data-tab-group-strip-id={groupId}
-          data-terminal-focus-release-surface="true"
           data-worktree-id={worktreeId}
           onPointerDownCapture={holdTabStripPointerGesture}
         >
           <div className="flex h-full items-stretch pr-1">
-            {/* Why: this no-drag spacer keeps the collapsed sidebar toggle clickable. */}
+            {/* Reserve the floating titlebar's overhang before the interactive strip. */}
             {reserveCollapsedSidebarHeaderSpace ? (
               <div
                 data-tab-sidebar-spacer={sidebarOpen ? 'expanded' : 'collapsed'}
@@ -304,7 +303,10 @@ export default function TabGroupPanel({
               <div className="min-w-10 flex-1 h-full">{tabBar}</div>
               {/* Why: preserve a window-drag handle in narrow strips without clipping controls. */}
               {reserveRightTitlebarSpace ? (
-                <div className="workspace-tab-drag-handle w-10 min-w-0 @max-[203px]/tab-strip:hidden group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[243px]/tab-strip:hidden" />
+                <div
+                  className="workspace-tab-drag-handle w-10 min-w-0 @max-[203px]/tab-strip:hidden group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[243px]/tab-strip:hidden"
+                  data-terminal-focus-release-surface="true"
+                />
               ) : null}
               <div
                 className={actionChromeClassName}

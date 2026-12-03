@@ -5,17 +5,15 @@ const TYPING_HOLD_MS = 420
 const MOVE_HOLD_MS = 220
 
 /**
- * Obsidian Prism-inspired FastDOM smooth gliding typing caret & interactive prism rim tracker.
+ * Obsidian Prism-inspired FastDOM smooth gliding typing caret.
  * Separates measure and mutate phases in a single rAF without triggering React re-renders.
  */
 export function useSmoothComposerCaret({
-  cardRef,
   editorHostRef,
   caretRef,
   enabled,
   isComposing
 }: {
-  cardRef: React.RefObject<HTMLDivElement | null>
   editorHostRef: React.RefObject<HTMLDivElement | null>
   caretRef: React.RefObject<HTMLDivElement | null>
   enabled: boolean
@@ -27,20 +25,17 @@ export function useSmoothComposerCaret({
     }
     const host = editorHostRef.current
     const caret = caretRef.current
-    const card = cardRef.current
     if (!host || !caret) {
       return
     }
     const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
 
     let rafId: number | null = null
-    let prismRafId: number | null = null
     let typingTimer: number | null = null
     let pendingTyping = false
     let pendingScrollOnly = false
     let lastPos: { x: number; y: number; h: number } | null = null
     let lastBlinkHoldAt = 0
-    let pendingPointer: { x: number; y: number } | null = null
 
     const getEditor = (): HTMLElement | null =>
       host.querySelector<HTMLElement>('[data-native-chat-prompt-editor="true"]')
@@ -49,7 +44,6 @@ export function useSmoothComposerCaret({
       const editor = getEditor()
       caret.removeAttribute('data-caret-visible')
       caret.removeAttribute('data-caret-typing')
-      card?.removeAttribute('data-composer-typing')
       editor?.removeAttribute('data-smooth-caret')
       lastPos = null
     }
@@ -132,9 +126,6 @@ export function useSmoothComposerCaret({
       if (holdMs > 0) {
         lastBlinkHoldAt = now
         caret.setAttribute('data-caret-typing', '1')
-        if (isTyping) {
-          card?.setAttribute('data-composer-typing', '1')
-        }
         if (typingTimer !== null) {
           window.clearTimeout(typingTimer)
         }
@@ -144,7 +135,6 @@ export function useSmoothComposerCaret({
             return
           }
           caret.removeAttribute('data-caret-typing')
-          card?.removeAttribute('data-composer-typing')
         }, holdMs)
       }
     }
@@ -179,34 +169,6 @@ export function useSmoothComposerCaret({
       }
     }
 
-    const onCardPointerMove = (event: PointerEvent): void => {
-      if (!card || motionPreference.matches || event.pointerType === 'touch') {
-        return
-      }
-      pendingPointer = { x: event.clientX, y: event.clientY }
-      if (prismRafId === null) {
-        prismRafId = window.requestAnimationFrame(() => {
-          prismRafId = null
-          if (!card || !pendingPointer) {
-            return
-          }
-          const rect = card.getBoundingClientRect()
-          card.style.setProperty('--prism-x', `${(pendingPointer.x - rect.left).toFixed(1)}px`)
-          card.style.setProperty('--prism-y', `${(pendingPointer.y - rect.top).toFixed(1)}px`)
-          card.setAttribute('data-prism-hover', '1')
-        })
-      }
-    }
-
-    const onCardPointerLeave = (): void => {
-      pendingPointer = null
-      if (prismRafId !== null) {
-        window.cancelAnimationFrame(prismRafId)
-        prismRafId = null
-      }
-      card?.removeAttribute('data-prism-hover')
-    }
-
     motionPreference.addEventListener('change', onMotionChange)
     document.addEventListener('selectionchange', onSelectionChange)
     host.addEventListener('input', onInput)
@@ -218,8 +180,6 @@ export function useSmoothComposerCaret({
     host.addEventListener('focusin', onFocusIn)
     host.addEventListener('focusout', onFocusOut)
     host.addEventListener('scroll', onScroll, true)
-    card?.addEventListener('pointermove', onCardPointerMove, { passive: true })
-    card?.addEventListener('pointerleave', onCardPointerLeave, { passive: true })
 
     const resizeObserver =
       typeof ResizeObserver === 'function' ? new ResizeObserver(() => queue(false, true)) : null
@@ -237,19 +197,14 @@ export function useSmoothComposerCaret({
       host.removeEventListener('focusin', onFocusIn)
       host.removeEventListener('focusout', onFocusOut)
       host.removeEventListener('scroll', onScroll, true)
-      card?.removeEventListener('pointermove', onCardPointerMove)
-      card?.removeEventListener('pointerleave', onCardPointerLeave)
       resizeObserver?.disconnect()
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId)
-      }
-      if (prismRafId !== null) {
-        window.cancelAnimationFrame(prismRafId)
       }
       if (typingTimer !== null) {
         window.clearTimeout(typingTimer)
       }
       hideCaret()
     }
-  }, [cardRef, caretRef, editorHostRef, enabled, isComposing])
+  }, [caretRef, editorHostRef, enabled, isComposing])
 }

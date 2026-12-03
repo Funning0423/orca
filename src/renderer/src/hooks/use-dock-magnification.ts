@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef } from 'react'
 import {
   measureDockItems,
+  resolveClusterAnchor,
+  splitSpatialClusters,
+  type DockMagnificationAnchor,
   type DockMagnificationAxis,
   type ItemMotionState,
   type MeasuredEntry
@@ -16,8 +19,6 @@ const DEFAULT_PUSH_FACTOR = 1.05
 const SETTLE_EPSILON = 0.0012
 const FRAME_MS_60HZ = 1000 / 60
 
-export type DockMagnificationAnchor = 'auto' | 'center' | 'start' | 'end'
-
 export type DockMagnificationOptions = {
   amplitude?: number
   influenceRadius?: number
@@ -29,6 +30,9 @@ export type DockMagnificationOptions = {
   anchor?: DockMagnificationAnchor
   itemSelector?: string
   edgeInsetPx?: number
+  freezeOnPress?: boolean
+  enabled?: boolean
+  wholeItemInfluence?: boolean
   axisOnly?: boolean
 }
 
@@ -49,50 +53,13 @@ function prefersReducedMotion(): boolean {
   )
 }
 
-function splitSpatialClusters(entries: MeasuredEntry[], gapThreshold: number): MeasuredEntry[][] {
-  if (entries.length <= 1) {
-    return entries.length === 1 ? [entries] : []
-  }
-  const clusters: MeasuredEntry[][] = [[entries[0]]]
-  for (let i = 1; i < entries.length; i++) {
-    const prev = entries[i - 1]
-    const curr = entries[i]
-    const edgeGap = curr.restingCenter - prev.restingCenter - (prev.baseSize + curr.baseSize) / 2
-    if (edgeGap > gapThreshold) {
-      clusters.push([curr])
-    } else {
-      clusters.at(-1)?.push(curr)
-    }
-  }
-  return clusters
-}
-
-function resolveClusterAnchor(
-  anchor: DockMagnificationAnchor,
-  clusterIndex: number,
-  clusterCount: number
-): 'center' | 'start' | 'end' {
-  if (anchor !== 'auto') {
-    return anchor
-  }
-  if (clusterCount <= 1) {
-    return 'center'
-  }
-  if (clusterIndex === 0) {
-    return 'start'
-  }
-  if (clusterIndex === clusterCount - 1) {
-    return 'end'
-  }
-  return 'center'
-}
-
 /**
  * Applies Open Menu Bar / macOS Dock hover magnification with real-time prefix-sum neighbor
  * push-apart displacement via GPU-composited CSS variables (zero React re-renders, 0% idle CPU).
  */
 export function useDockMagnification<T extends HTMLElement>(
-  options: DockMagnificationOptions = {}
+  options: DockMagnificationOptions = {},
+  ref?: React.RefObject<T | null>
 ): React.RefObject<T | null> {
   const {
     amplitude = DEFAULT_AMPLITUDE,
@@ -105,11 +72,15 @@ export function useDockMagnification<T extends HTMLElement>(
     anchor = 'auto',
     itemSelector = '[data-dock-magnify-item]',
     edgeInsetPx,
+    freezeOnPress = false,
+    enabled = true,
+    wholeItemInfluence = false,
     axisOnly = false
   } = options
   const clusterGap = clusterGapPx ?? influenceRadius * 0.65
 
-  const containerRef = useRef<T | null>(null)
+  const internalRef = useRef<T | null>(null)
+  const containerRef = ref ?? internalRef
   const pointerPosRef = useRef<number | null>(null)
   const statesRef = useRef(new WeakMap<HTMLElement, ItemMotionState>())
   const measuredRef = useRef<MeasuredEntry[] | null>(null)
@@ -117,13 +88,8 @@ export function useDockMagnification<T extends HTMLElement>(
   const lastTimestampRef = useRef<number | null>(null)
 
   const step = useCallback(
-    function runFrame(timestamp: number): void {
+    function runFrame(timestamp: number, container: T): void {
       frameRef.current = null
-      const container = containerRef.current
-      if (!container) {
-        lastTimestampRef.current = null
-        return
-      }
       const prevTs = lastTimestampRef.current
       lastTimestampRef.current = timestamp
       const dtMs = prevTs === null ? FRAME_MS_60HZ : Math.min(48, Math.max(4, timestamp - prevTs))
@@ -147,9 +113,17 @@ export function useDockMagnification<T extends HTMLElement>(
         let totalGrowth = 0
 
         for (const entry of cluster) {
+          const distance =
+            pointerPos === null
+              ? Infinity
+              : Math.max(
+                  0,
+                  Math.abs(pointerPos - entry.restingCenter) -
+                    (wholeItemInfluence ? entry.baseSize / 2 : 0)
+                )
           const preferredScale =
             pointerPos !== null && !entry.disabled
-              ? computeDockTargetScale(pointerPos - entry.restingCenter, amplitude, influenceRadius)
+              ? computeDockTargetScale(distance, amplitude, influenceRadius)
               : 1
           const room = entry.edges
             ? Math.max(
@@ -213,7 +187,7 @@ export function useDockMagnification<T extends HTMLElement>(
       })
 
       if (needsMoreFrames) {
-        frameRef.current = window.requestAnimationFrame(runFrame)
+        frameRef.current = window.requestAnimationFrame((time) => runFrame(time, container))
       } else {
         lastTimestampRef.current = null
       }
@@ -229,23 +203,23 @@ export function useDockMagnification<T extends HTMLElement>(
       itemSelector,
       liftPx,
       pushFactor,
-      response
+      response,
+      wholeItemInfluence
     ]
   )
 
-  const scheduleFrame = useCallback(() => {
-    if (frameRef.current === null && !prefersReducedMotion()) {
-      frameRef.current = window.requestAnimationFrame(step)
-    }
-  }, [step])
-
   useEffect(() => {
     const container = containerRef.current
-    if (!container) {
+    if (!container || !enabled) {
       return
     }
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const scheduleFrame = (): void => {
+      if (frameRef.current === null && !prefersReducedMotion()) {
+        frameRef.current = window.requestAnimationFrame((time) => step(time, container))
+      }
+    }
     const invalidate = (): void => {
       measuredRef.current = null
       if (pointerPosRef.current !== null) {
@@ -280,6 +254,20 @@ export function useDockMagnification<T extends HTMLElement>(
       }
     }
 
+    const onPointerDown = (): void => {
+      if (!freezeOnPress) {
+        onReset()
+        return
+      }
+      // Keep the pressed button in place through pointerup, including while a frame is settling.
+      pointerPosRef.current = null
+      lastTimestampRef.current = null
+      if (frameRef.current !== null) {
+        window.cancelAnimationFrame(frameRef.current)
+        frameRef.current = null
+      }
+    }
+
     const onVisibilityChange = (): void => {
       if (document.hidden) {
         onReset()
@@ -290,8 +278,8 @@ export function useDockMagnification<T extends HTMLElement>(
     container.addEventListener('pointerenter', onPointerMove, { passive: true })
     container.addEventListener('pointerleave', onPointerLeave, { passive: true })
     container.addEventListener('pointercancel', onReset, { passive: true })
-    if (edgeInsetPx !== undefined) {
-      container.addEventListener('pointerdown', onReset, { passive: true })
+    if (edgeInsetPx !== undefined || freezeOnPress) {
+      container.addEventListener('pointerdown', onPointerDown, { passive: true })
     }
     container.addEventListener('scroll', invalidate, { capture: true, passive: true })
     const observer = new ResizeObserver(invalidate)
@@ -305,7 +293,7 @@ export function useDockMagnification<T extends HTMLElement>(
       container.removeEventListener('pointerenter', onPointerMove)
       container.removeEventListener('pointerleave', onPointerLeave)
       container.removeEventListener('pointercancel', onReset)
-      container.removeEventListener('pointerdown', onReset)
+      container.removeEventListener('pointerdown', onPointerDown)
       container.removeEventListener('scroll', invalidate, true)
       observer.disconnect()
       reduced.removeEventListener('change', onReset)
@@ -313,7 +301,7 @@ export function useDockMagnification<T extends HTMLElement>(
       document.removeEventListener('visibilitychange', onVisibilityChange)
       onReset()
     }
-  }, [axis, axisOnly, edgeInsetPx, itemSelector, scheduleFrame])
+  }, [axis, axisOnly, containerRef, edgeInsetPx, enabled, freezeOnPress, itemSelector, step])
 
   return containerRef
 }

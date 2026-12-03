@@ -191,11 +191,9 @@ export function NativeChatComposerField({
   const launch = launchPrompt !== undefined
   // A queued-message edit sits inside its queue row, so it skips the dock's strip, gutter and column.
   const docked = !launch && !editSession
-  const card = useRef<HTMLDivElement>(null)
   const editorHostRef = useRef<HTMLDivElement>(null)
   const caretRef = useRef<HTMLDivElement>(null)
   useSmoothComposerCaret({
-    cardRef: card,
     editorHostRef,
     caretRef,
     enabled: !disabled,
@@ -240,7 +238,6 @@ export function NativeChatComposerField({
             className="mb-1.5"
           />
           <div
-            ref={card}
             data-native-chat-dock-pinned={launch ? undefined : ''}
             className={cn(
               // Use a constant container border so focus changes cannot flash it.
@@ -255,8 +252,8 @@ export function NativeChatComposerField({
               launch
                 ? 'border-foreground/10 bg-background dark:bg-foreground/[0.04]'
                 : 'border-chat-composer-border bg-chat-composer-surface',
-              // Contain caret-blink repaint to the composer; keep 4px slack around overhanging attachment buttons, while menus use portals.
-              '[contain:paint]',
+              // The floating toolbar can expand past the card's inner padding.
+              !docked && '[contain:paint]',
               glowing && 'native-chat-composer-glow'
             )}
           >

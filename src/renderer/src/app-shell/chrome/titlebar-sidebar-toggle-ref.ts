@@ -17,3 +17,17 @@ export function unregisterTitlebarSidebarToggle(node: HTMLButtonElement): void {
 export function getTitlebarSidebarToggle(): HTMLButtonElement | null {
   return toggle?.isConnected ? toggle : null
 }
+
+export function handOffSidebarToggleFocus(
+  from: HTMLElement,
+  getTarget: () => HTMLElement | null
+): void {
+  if (document.activeElement !== from) {
+    return
+  }
+  requestAnimationFrame(() => {
+    if (document.activeElement === from || document.activeElement === document.body) {
+      getTarget()?.focus({ preventScroll: true })
+    }
+  })
+}

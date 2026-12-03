@@ -23,6 +23,7 @@ import { selectAppRailVisible } from '../../components/app-rail/app-rail-layout'
 import { hasCustomTitleBar, hasMacTrafficLights } from './app-window-chrome'
 import type { AppChromeLayout } from './use-app-chrome-layout'
 import {
+  handOffSidebarToggleFocus,
   registerTitlebarSidebarToggle,
   unregisterTitlebarSidebarToggle
 } from './titlebar-sidebar-toggle-ref'
@@ -138,6 +139,8 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
     leftTitlebarChromeLayout,
     isFullScreen,
     showSidebar,
+    sidebarOpen,
+    appRailVisible,
     showTitlebarAppName,
     activeView
   } = layout
@@ -203,20 +206,24 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
               ) : null}
             </ContextMenu>
           )}
-          {showSidebar && (
+          {showSidebar && !appRailVisible && !sidebarOpen && (
             <Tooltip>
               <TooltipTrigger asChild>
                 <button
                   ref={sidebarToggleRef}
                   className="sidebar-toggle"
                   data-dock-magnify-item=""
-                  onClick={() => {
+                  onClick={(event) => {
+                    handOffSidebarToggleFocus(event.currentTarget, () =>
+                      document.querySelector('[data-sidebar-collapse]')
+                    )
                     if (!showWorkspaceListThen(useAppStore)) {
                       toggleSidebar()
                     }
                   }}
                   {...keepPaneFocusPressProps}
                   aria-label={t('auto.App.e4b9e7dff7', 'Toggle sidebar')}
+                  aria-expanded={false}
                 >
                   <SidebarToggleIcon side="left" size={18} />
                 </button>

@@ -164,7 +164,8 @@ export function useAppChromeLayout() {
     settings?.showTitlebarAppName,
     showSidebar,
     leftTitlebarChromeLayout.isFloating,
-    sidebarOpen
+    sidebarOpen,
+    appRailVisible
   ])
 
   return {
@@ -173,11 +174,10 @@ export function useAppChromeLayout() {
     activeTabCanExpand,
     appRailFoldedIntoSidebar,
     appRailVisible,
-    // Tab strips start right of the rail, so they only reserve the header's overhang past it plus breathing room.
-    collapsedSidebarHeaderWidth:
-      appRailVisible && !appRailFoldedIntoSidebar
-        ? Math.max(0, collapsedSidebarHeaderWidth - APP_RAIL_WIDTH + 12)
-        : collapsedSidebarHeaderWidth + (leftTitlebarChromeLayout.isFloating ? 12 : 0),
+    // The collapsed list shell already reserves the rail's width.
+    collapsedSidebarHeaderWidth: leftTitlebarChromeLayout.isFloating
+      ? Math.max(0, collapsedSidebarHeaderWidth + 12 - (appRailVisible ? APP_RAIL_WIDTH : 0))
+      : 0,
     creationLayoutActive,
     hasActiveWorktree,
     isFullScreen,

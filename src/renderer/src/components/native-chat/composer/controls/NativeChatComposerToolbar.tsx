@@ -3,6 +3,7 @@ import { Ellipsis } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useTranslate } from '@/i18n/use-translate'
+import { useDockMagnification } from '@/hooks/use-dock-magnification'
 import { useNativeChatPickerFocusReturn } from '../focus/native-chat-picker-focus-return'
 
 export type NativeChatComposerControl = {
@@ -27,10 +28,24 @@ export function NativeChatComposerToolbar({
   focusComposer?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const [layout, setLayout] = useState<Layout>({ compact: false, hidden: [], terminal: false })
   const root = useRef<HTMLDivElement>(null)
+  useDockMagnification(
+    {
+      amplitude: 0.34,
+      influenceRadius: 90,
+      liftPx: 3,
+      pushFactor: 0.95,
+      edgeInsetPx: -6,
+      freezeOnPress: true,
+      wholeItemInfluence: true,
+      enabled: !layout.terminal,
+      itemSelector: '.native-chat-composer-floating [data-composer-motion-item]'
+    },
+    root
+  )
   const primaryRef = useRef<HTMLDivElement>(null)
   const moreRef = useRef<HTMLDivElement>(null)
-  const [layout, setLayout] = useState<Layout>({ compact: false, hidden: [], terminal: false })
   const [open, setOpen] = useState(false)
   const menuControls = useRef<string[]>([])
   const focusReturn = useNativeChatPickerFocusReturn(focusComposer, true)
@@ -170,7 +185,7 @@ export function NativeChatComposerToolbar({
       <div
         key={item.id}
         data-composer-control={item.id}
-        data-composer-motion-item={hidden ? undefined : ''}
+        data-composer-motion-item=""
         aria-hidden={hidden || undefined}
         inert={hidden || undefined}
         className={`inline-flex w-max shrink-0 ${hidden ? 'pointer-events-none invisible absolute' : ''}`}
@@ -199,7 +214,7 @@ export function NativeChatComposerToolbar({
         >
           <div
             ref={moreRef}
-            data-composer-motion-item={more ? '' : undefined}
+            data-composer-motion-item=""
             inert={!more || undefined}
             aria-hidden={!more || undefined}
             className={more ? 'inline-flex shrink-0' : 'pointer-events-none invisible absolute'}

@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 
 const INK_ATTRIBUTE = 'data-glass-palette-ink'
-const TINT_SURFACE = '[data-sidebar-glass-outline], [data-app-rail-group="primary"]'
+const TINT_SURFACE =
+  '[data-sidebar-bots-split], [data-sidebar-projects-module], [data-sidebar-footer-toolbar], [data-app-rail-group="primary"]'
 const TAB_STRIP = '[data-workspace-chrome] [data-tab-group-strip-id]'
 
 const INK_CROSSOVER = 0.55
