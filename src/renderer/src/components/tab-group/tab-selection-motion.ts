@@ -1,5 +1,5 @@
 export const TAB_SELECTION_MOTION = {
-  duration: 300,
+  duration: 340,
   easing: 'cubic-bezier(0.35, 0, 0.25, 1)'
 } as const
 

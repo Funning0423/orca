@@ -57,6 +57,8 @@ export function AppShellLeftColumn({
   const { shouldMount, isFloating } = layout.leftTitlebarChromeLayout
   const listInColumn = layout.showSidebar && (railOn || shouldMount)
   const listDirect = layout.showSidebar && !railOn && !shouldMount
+  const hasGlassShell =
+    overlayRailMode || (listInColumn && layout.sidebarOpen && !layout.listHiddenByRailPage)
   // The header follows the chrome layout, not the list's slot: with the rail on the list is always in the column.
   const header =
     listInColumn && shouldMount ? (
@@ -107,7 +109,7 @@ export function AppShellLeftColumn({
         style={layout.sidebarOpen ? layout.leftSidebarStyle : undefined}
       >
         {header}
-        {overlayRailMode ? <div aria-hidden data-sidebar-glass-outline="" /> : null}
+        {hasGlassShell ? <div aria-hidden data-sidebar-glass-outline="" /> : null}
         {showVerticalRail ? (
           // One stable position across views so a page switch never remounts the rail and drops keyboard focus.
           <div

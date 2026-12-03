@@ -150,17 +150,12 @@
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .native-chat-composer-floating
-    [data-native-chat-composer-toolbar]
-    [data-composer-motion-item]
-    :is(button, [role='button'])
-    > :is(svg, span) {
-    pointer-events: none;
+  .native-chat-composer-floating [data-native-chat-composer-toolbar] [data-composer-motion-item] {
     scale: 1;
     translate: var(--composer-neighbor-offset, 0px);
     transition:
-      scale 170ms cubic-bezier(0.22, 0.75, 0.22, 1),
-      translate 170ms cubic-bezier(0.22, 0.75, 0.22, 1);
+      scale 245ms cubic-bezier(0.22, 0.75, 0.22, 1),
+      translate 245ms cubic-bezier(0.22, 0.75, 0.22, 1);
   }
 
   [data-native-chat-composer-toolbar][data-terminal='false']
@@ -207,10 +202,10 @@
 
   .native-chat-composer-floating
     [data-native-chat-composer-toolbar]
-    [data-composer-motion-item]
-    :is(button, [role='button']):hover:not(:disabled, [aria-disabled='true'])
-    > :is(svg, span) {
-    scale: 1.08;
+    [data-composer-motion-item]:has(
+      :is(button, [role='button']):hover:not(:disabled, [aria-disabled='true'])
+    ) {
+    scale: 1.06;
   }
 }
 

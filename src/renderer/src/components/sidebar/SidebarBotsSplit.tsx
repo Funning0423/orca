@@ -1,6 +1,7 @@
 import React, { useCallback, useRef } from 'react'
 import { useAppStore } from '@/store'
 import { useSidebarResize } from '@/hooks/useSidebarResize'
+import { useDockMagnification } from '@/hooks/use-dock-magnification'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { BOTS_GROUP_KEY } from '../../../../shared/sidebar-list/sections/group-keys'
@@ -67,8 +68,18 @@ export function SidebarProjectsListSlot({
   collapsed?: boolean
   children: React.ReactNode
 }): React.JSX.Element {
+  const projectDockRef = useDockMagnification<HTMLDivElement>({
+    axis: 'y',
+    amplitude: 0.09,
+    influenceRadius: 45,
+    liftPx: 0,
+    edgeInsetPx: 0,
+    itemSelector:
+      '[data-repo-header-id], [data-worktree-card-surface]:not([data-repo-header-id] *, [data-worktree-card-surface] *)'
+  })
   return (
     <div
+      ref={projectDockRef}
       data-sidebar-projects-list=""
       className={cn(
         'flex min-h-0 flex-1 flex-col',

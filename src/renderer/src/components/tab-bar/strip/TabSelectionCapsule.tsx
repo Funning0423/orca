@@ -32,7 +32,6 @@ export function TabSelectionCapsule({ activeId }: { activeId: string | null }): 
       !mask ||
       !strip ||
       !groupId ||
-      strip.closest('[data-split-group]') ||
       typeof ResizeObserver === 'undefined' ||
       typeof window.matchMedia !== 'function'
     ) {
