@@ -338,7 +338,10 @@ export function NativeChatMessageList({
   return (
     <NativeChatBotHomeScope kickoff={botHome} isVisible={isVisible}>
       <NativeChatPullRequestChangeContext.Provider value={openedPullRequests.latestChangeKey}>
-        <div className="relative flex min-h-0 flex-1 flex-col bg-chat-pane">
+        <div
+          data-native-chat-transcript-stage=""
+          className="relative flex min-h-0 flex-1 flex-col bg-chat-pane"
+        >
           {scope.header}
           <NativeChatTranscriptViewport
             scrollRef={scrollRef}

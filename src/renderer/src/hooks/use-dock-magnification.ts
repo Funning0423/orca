@@ -34,6 +34,7 @@ export type DockMagnificationOptions = {
   enabled?: boolean
   wholeItemInfluence?: boolean
   axisOnly?: boolean
+  fitViewport?: boolean
 }
 
 export function computeDockTargetScale(
@@ -75,7 +76,8 @@ export function useDockMagnification<T extends HTMLElement>(
     freezeOnPress = false,
     enabled = true,
     wholeItemInfluence = false,
-    axisOnly = false
+    axisOnly = false,
+    fitViewport = false
   } = options
   const clusterGap = clusterGapPx ?? influenceRadius * 0.65
 
@@ -110,6 +112,7 @@ export function useDockMagnification<T extends HTMLElement>(
       clusters.forEach((cluster, clusterIndex) => {
         const growths: number[] = []
         const nextScales: number[] = []
+        const inwardFits: boolean[] = []
         let totalGrowth = 0
 
         for (const entry of cluster) {
@@ -125,7 +128,7 @@ export function useDockMagnification<T extends HTMLElement>(
             pointerPos !== null && !entry.disabled
               ? computeDockTargetScale(distance, amplitude, influenceRadius)
               : 1
-          const room = entry.edges
+          const centeredRoom = entry.edges
             ? Math.max(
                 1,
                 (2 *
@@ -136,6 +139,16 @@ export function useDockMagnification<T extends HTMLElement>(
                   entry.baseSize
               )
             : Infinity
+          const fitsViewport =
+            fitViewport &&
+            entry.edges &&
+            centeredRoom >= 1 &&
+            entry.restingCenter - entry.baseSize / 2 >= entry.edges.start - 0.5 &&
+            entry.restingCenter + entry.baseSize / 2 <= entry.edges.end + 0.5
+          const room =
+            fitsViewport && entry.edges
+              ? (entry.edges.end - entry.edges.start) / entry.baseSize
+              : centeredRoom
           const target = Math.min(preferredScale, room)
           const current = states.get(entry.item)?.scale ?? 1
           let next = Math.min(room, current + (target - current) * stepFactor)
@@ -145,6 +158,7 @@ export function useDockMagnification<T extends HTMLElement>(
             needsMoreFrames = true
           }
           nextScales.push(next)
+          inwardFits.push(Boolean(fitsViewport))
           const growth = entry.baseSize * Math.max(0, next - 1) * pushFactor
           growths.push(growth)
           totalGrowth += growth
@@ -161,12 +175,14 @@ export function useDockMagnification<T extends HTMLElement>(
           const idealShift = prefix + growth / 2
           prefix += growth
           const halfSize = (entry.baseSize * next) / 2
-          const shift = entry.edges
-            ? Math.max(
-                Math.min(0, entry.edges.start - entry.restingCenter + halfSize),
-                Math.min(idealShift, Math.max(0, entry.edges.end - entry.restingCenter - halfSize))
-              )
-            : idealShift
+          let shift = idealShift
+          if (entry.edges) {
+            const start = entry.edges.start - entry.restingCenter + halfSize
+            const end = entry.edges.end - entry.restingCenter - halfSize
+            shift = inwardFits[i]
+              ? Math.max(start, Math.min(idealShift, end))
+              : Math.max(Math.min(0, start), Math.min(idealShift, Math.max(0, end)))
+          }
 
           const previous = states.get(entry.item)
           if (next === 1 && Math.abs(shift) <= 0.05) {
@@ -199,6 +215,7 @@ export function useDockMagnification<T extends HTMLElement>(
       axisOnly,
       clusterGap,
       edgeInsetPx,
+      fitViewport,
       influenceRadius,
       itemSelector,
       liftPx,

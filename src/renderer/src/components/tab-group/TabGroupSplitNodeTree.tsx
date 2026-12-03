@@ -60,6 +60,7 @@ function SplitNode({
         touchesLeftEdge={touchesLeftEdge}
         suppressLeftBorder={suppressLeftBorder}
         suppressRightBorder={suppressRightBorder}
+        windowTitlebar={touchesTopEdge}
         reserveClosedExplorerToggleSpace={touchesTopEdge && touchesRightEdge}
         reserveCollapsedSidebarHeaderSpace={touchesTopEdge && touchesLeftEdge}
         isTabDragActive={isTabDragActive}

@@ -117,6 +117,7 @@ export default function TabGroupPanel({
   touchesLeftEdge,
   suppressLeftBorder = false,
   suppressRightBorder = false,
+  windowTitlebar,
   reserveClosedExplorerToggleSpace,
   reserveCollapsedSidebarHeaderSpace,
   isTabDragActive = false,
@@ -134,6 +135,7 @@ export default function TabGroupPanel({
   touchesLeftEdge: boolean
   suppressLeftBorder?: boolean
   suppressRightBorder?: boolean
+  windowTitlebar: boolean
   reserveClosedExplorerToggleSpace: boolean
   reserveCollapsedSidebarHeaderSpace: boolean
   isTabDragActive?: boolean
@@ -234,6 +236,7 @@ export default function TabGroupPanel({
           worktreeId={worktreeId}
           isFocused={isFocused}
           hasSplitGroups={hasSplitGroups}
+          windowTitlebar={windowTitlebar}
           reserveClosedExplorerToggleSpace={reserveClosedExplorerToggleSpace}
           reserveCollapsedSidebarHeaderSpace={reserveCollapsedSidebarHeaderSpace}
           hoveredTabInsertion={hoveredTabInsertion}

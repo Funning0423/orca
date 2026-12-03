@@ -261,6 +261,9 @@ export function renderTabBarSurface(
           botGroup={botGroup}
         />
       </DropdownMenu>
+      {tabStripChrome === 'default' ? (
+        <div aria-hidden="true" className="min-w-0 flex-1" data-workspace-tab-drag-fill="" />
+      ) : null}
     </div>
   )
 }

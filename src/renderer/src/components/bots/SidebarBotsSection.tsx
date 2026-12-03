@@ -1,4 +1,5 @@
-import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useSidebarRowMagnification } from '@/components/sidebar/use-sidebar-row-magnification'
+import React, { useCallback, useLayoutEffect, useMemo, useState } from 'react'
 import { callBotRpc } from '@/lib/bot-hosts'
 import { useFloatingProjectGroupHeaderDrag } from '@/components/sidebar/worktree-list/drag/use-floating-project-group-header-drag'
 import {
@@ -132,7 +133,7 @@ export function SidebarBotsSection({
     [savedFacts, activeWorkspaceId, homeWorkersByHostIdentity]
   )
   const entries = useBotSidebarArrangement(savedEntries, savedHomeWorkers, asleepIds)
-  const listRef = useRef<HTMLDivElement>(null)
+  const listRef = useSidebarRowMagnification('[data-worktree-card-surface], [data-bot-panel-row]')
   // Search shows the list in place and nothing drags while it is open. Its toggle lives only in the
   // unfolded header, so a search always starts unfolded.
   const search = useBotSidebarSearch({ listRef, savedEntries, onOpenBot })
@@ -318,6 +319,7 @@ export function SidebarBotsSection({
           <div
             ref={listRef}
             data-bot-sidebar-list=""
+            data-sidebar-row-motion="bots"
             className={cn(
               'bot-sidebar-scrollbar relative flex min-h-0 flex-col overflow-y-auto overscroll-y-contain [overflow-anchor:none]',
               entries.length > 0 && 'pb-1 px-1',

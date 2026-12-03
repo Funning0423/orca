@@ -25,9 +25,9 @@
     "details": "(vars.v2 ? (links.nonReviewCount != null && links.nonReviewCount > 0) : links.count > 0) || (options.show.issue && links.issue) || (options.show.linearIssue && links.linearIssue) || (options.show.jiraIssue && links.jiraIssue) || (!vars.newStyle && options.show.pr && review != null) || (options.show.comment && vars.hasComment) || (options.show.automation && provenance.automation) || (options.show.cli && provenance.cli) || provenance.bot",
     "ports": "options.show.ports && ports.count > 0",
     "indicators": "vars.details || vars.ports",
-    "line2Agents": "vars.v2 && options.show.inlineAgents && options.agentRows == 'compact' && agents != null && agents.count > 0",
+    "titleAgents": "vars.v2 && options.show.inlineAgents && options.agentRows == 'compact' && agents != null && agents.count > 0",
     "line2Children": "vars.v2 && lineage.toggleable",
-    "line2Lead": "vars.line2Children || vars.line2Agents || vars.identityInMeta || vars.conflict || git.cacheTimerActive",
+    "line2Lead": "vars.line2Children || vars.identityInMeta || vars.conflict || git.cacheTimerActive",
     "line2Present": "vars.line2Lead || vars.hostBadge",
     "metaLead": "vars.hostBadge || vars.folderInMeta || vars.branch || (vars.v1 && vars.identityInMeta) || vars.detachedInMeta || vars.conflict || git.cacheTimerActive",
     "metaIndicators": "vars.metaRow && vars.indicators && (vars.v2 ? vars.line2Present : vars.classic || vars.metaLead)",
@@ -112,9 +112,14 @@
                 },
                 {
                   "el": "Row",
-                  "when": "vars.titleIndicators || vars.lineRepo || vars.newStyle",
+                  "when": "vars.titleIndicators || vars.lineRepo || vars.newStyle || vars.titleAgents",
                   "props": { "push": true, "keep": true, "align": "center", "gap": "sm" },
                   "children": [
+                    {
+                      "el": "AgentMarkStack",
+                      "when": "vars.titleAgents",
+                      "props": { "hasHoverDetails": "=vars.hoverDetails && !ws.isRenaming" }
+                    },
                     {
                       "el": "Row",
                       "when": "vars.titleIndicators",
@@ -189,11 +194,6 @@
                     "inline": true,
                     "hasHoverDetails": "=vars.hoverDetails && !ws.isRenaming"
                   }
-                },
-                {
-                  "el": "AgentMarkStack",
-                  "when": "vars.line2Agents",
-                  "props": { "hasHoverDetails": "=vars.hoverDetails && !ws.isRenaming" }
                 },
                 {
                   "el": "HostBadge",

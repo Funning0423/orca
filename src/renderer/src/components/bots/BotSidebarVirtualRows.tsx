@@ -108,33 +108,35 @@ export function BotSidebarVirtualRows<Entry extends { id: string }>({
   // starts below it, and a stale measure can only misjudge the spacers.
   const { gaps, tail } = flowSpacers(virtualRows, totalSize)
   return (
-    <div ref={rowsRef} className="shrink-0">
-      {/* flatMap, not map: nested arrays would key rows by window position and remount them on scroll. */}
-      {virtualRows.flatMap(({ key, index }, position) => {
-        const entry = entries[index]!
-        const gap = gaps[position]!
-        return [
-          gap > 0 ? <div key={`gap:${key}`} aria-hidden style={{ height: gap }} /> : null,
-          <div
-            key={key}
-            ref={virtualizer.measureElement}
-            data-index={index}
-            onFocus={(event) => {
-              if (event.currentTarget.contains(event.target)) {
-                setFocusedId(entry.id)
-              }
-            }}
-            onBlur={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget)) {
-                setFocusedId((current) => (current === entry.id ? null : current))
-              }
-            }}
-          >
-            {renderEntry(entry, index)}
-          </div>
-        ]
-      })}
-      {tail > 0 ? <div aria-hidden style={{ height: tail }} /> : null}
+    <div className="shrink-0 overflow-clip">
+      <div ref={rowsRef} data-sidebar-scroll-content="">
+        {/* flatMap, not map: nested arrays would key rows by window position and remount them on scroll. */}
+        {virtualRows.flatMap(({ key, index }, position) => {
+          const entry = entries[index]!
+          const gap = gaps[position]!
+          return [
+            gap > 0 ? <div key={`gap:${key}`} aria-hidden style={{ height: gap }} /> : null,
+            <div
+              key={key}
+              ref={virtualizer.measureElement}
+              data-index={index}
+              onFocus={(event) => {
+                if (event.currentTarget.contains(event.target)) {
+                  setFocusedId(entry.id)
+                }
+              }}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) {
+                  setFocusedId((current) => (current === entry.id ? null : current))
+                }
+              }}
+            >
+              {renderEntry(entry, index)}
+            </div>
+          ]
+        })}
+        {tail > 0 ? <div aria-hidden style={{ height: tail }} /> : null}
+      </div>
     </div>
   )
 }

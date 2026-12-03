@@ -11,6 +11,7 @@ import {
 import { useAppStore } from '@/store/index'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useSidebarResize } from '@/hooks/useSidebarResize'
+import { useSidebarOverscroll } from './use-sidebar-overscroll'
 import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
 import SidebarHeader from './chrome/SidebarHeader'
 import SidebarNav from './chrome/SidebarNav'
@@ -201,6 +202,8 @@ function Sidebar({
     setWidth: setSidebarWidth,
     onDraftWidthChange: setSidebarLiveWidth
   })
+
+  useSidebarOverscroll(containerRef, sidebarOpen)
 
   const drawerCoversSeam =
     workspaceBoardRenderedOpen || (showAgentDashboard && agentDashboardDrawerOpen)

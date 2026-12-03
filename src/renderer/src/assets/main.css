@@ -256,7 +256,8 @@
 }
 
 :root {
-  --workspace-tab-row-height: 32px;
+  --chrome-pill-thickness: 28px;
+  --workspace-tab-row-height: calc(var(--chrome-pill-thickness) + 4px);
   /* How far a split divider's invisible grab area reaches past its visible line. */
   --divider-grab-reach: 7px;
   --divider-hover-delay: 200ms;
@@ -2001,6 +2002,7 @@ html.native-shell .app-layout {
   -webkit-app-region: no-drag;
 }
 
+:where([data-window-tab-strip]) [data-workspace-tab-drag-fill],
 [data-terminal-focus-release-surface='true'] {
   -webkit-app-region: drag;
 }
@@ -2015,13 +2017,14 @@ html.native-shell .app-layout {
     .titlebar,
     .titlebar-left,
     .right-sidebar-header-drag,
-    [data-terminal-focus-release-surface='true']
+    [data-terminal-focus-release-surface='true'],
+    [data-workspace-tab-drag-fill]
   ) {
   -webkit-app-region: no-drag;
 }
 
 /* Hidden workspaces stay laid out at opacity 0; Chromium skips only visibility:hidden app-regions, so their strips would steal visible tab clicks. */
-[inert] [data-terminal-focus-release-surface='true'] {
+[inert] :is([data-terminal-focus-release-surface='true'], [data-workspace-tab-drag-fill]) {
   visibility: hidden;
 }
 
@@ -2030,7 +2033,8 @@ html.native-shell .app-layout {
 :root[data-regular-terminal-input-focused] .titlebar-left,
 :root[data-regular-terminal-input-focused] .window-controls-titlebar-spacer,
 :root[data-regular-terminal-input-focused] .right-sidebar-header-drag,
-:root[data-regular-terminal-input-focused] [data-terminal-focus-release-surface='true'] {
+:root[data-regular-terminal-input-focused]
+  :is([data-terminal-focus-release-surface='true'], [data-workspace-tab-drag-fill]) {
   -webkit-app-region: no-drag;
 }
 
@@ -5619,7 +5623,8 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   content: '';
   position: absolute;
   z-index: -1;
-  inset: 2px var(--workspace-pane-inset-end) 2px var(--workspace-pane-inset-start);
+  inset: 2px var(--workspace-pane-inset-end) auto var(--workspace-pane-inset-start);
+  block-size: var(--chrome-pill-thickness);
   border-radius: 9999px;
   pointer-events: none;
 }
@@ -6270,41 +6275,33 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 }
 
 [data-sidebar-motion-stage] {
-  opacity: 1;
   visibility: visible;
   transform: translate3d(0, 0, 0);
   transition:
-    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1) 40ms,
     transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 0s;
+    visibility 0s;
 }
 
 [data-sidebar-content-shell][data-sidebar-open='false'] [data-sidebar-motion-stage] {
-  opacity: 0;
   visibility: hidden;
-  transform: translate3d(-12px, 0, 0);
+  transform: translate3d(-72px, 0, 0);
   pointer-events: none;
-  transition:
-    opacity 150ms cubic-bezier(0.4, 0, 1, 1),
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 240ms;
+  transition-delay: 0s, 320ms;
 }
 
 [data-app-rail-slot='overlay'] {
-  opacity: 1;
   visibility: visible;
+  transform: translate3d(0, 0, 0);
   transition:
-    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1) 70ms,
-    visibility 0s linear 0s;
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s;
 }
 
 [data-app-rail-slot='overlay'][data-app-rail-visible='false'] {
-  opacity: 0;
   visibility: hidden;
+  transform: translate3d(-100%, 0, 0);
   pointer-events: none;
-  transition:
-    opacity 120ms cubic-bezier(0.4, 0, 1, 1),
-    visibility 0s linear 160ms;
+  transition-delay: 0s, 320ms;
 }
 
 [data-right-sidebar-shell] {
@@ -6391,7 +6388,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   [data-app-left-column]
   [data-app-rail-group='primary'] {
-  padding: 10px 3px;
+  padding-block: 10px;
 }
 
 /* Standalone magnified icons (outside a JS proximity strip) get a smooth CSS spring pop. */
@@ -6618,9 +6615,10 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
       rgb(45 47 50) calc(var(--search-glass-darkness, var(--glass-shade)) * 100%),
       rgb(212 210 207)
     );
-    background: var(--search-glass-surface);
+    background: color-mix(in srgb, var(--search-glass-surface) 80%, transparent);
     color: var(--glass-search-ink, var(--glass-ink));
     color: contrast-color(var(--search-glass-surface));
+    backdrop-filter: blur(12px);
     text-shadow: none;
     transition: none;
   }
@@ -6656,7 +6654,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     ):is(.dark, .light, [data-liquid-glass-sidebar-ink])
     [data-app-left-column]
     [data-sidebar-search-trigger]:is(:hover, :focus-visible) {
-    background: var(--search-glass-surface);
+    background: color-mix(in srgb, var(--search-glass-surface) 80%, transparent);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent);
   }
 
@@ -6753,7 +6751,8 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     [data-workspace-chrome]
     [data-tab-group-strip-id]::after {
     z-index: -1;
-    inset: 2px var(--workspace-pane-inset-end) 2px var(--workspace-pane-inset-start);
+    inset: 2px var(--workspace-pane-inset-end) auto var(--workspace-pane-inset-start);
+    block-size: var(--chrome-pill-thickness);
     border-radius: 9999px;
   }
 
@@ -6888,12 +6887,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 
   :root[data-liquid-glass-background='glass']
     [data-app-left-column]
-    :is(
-      [data-sidebar-search-trigger],
-      [data-sidebar-bots-split],
-      [data-sidebar-projects-module],
-      [data-sidebar-footer-toolbar]
-    ) {
+    :is([data-sidebar-bots-split], [data-sidebar-projects-module], [data-sidebar-footer-toolbar]) {
     background: transparent;
     backdrop-filter: none;
     box-shadow: none;
@@ -7058,5 +7052,122 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 
   .group\/tab-group:not([data-split-group]) > [data-tab-group-strip-id] {
     border-bottom: 1px solid CanvasText;
+  }
+}
+
+@property --local-control-paint {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: rgb(212 210 207);
+}
+
+/* The side rail and top strip use the same optical diameter at rest. */
+[data-app-rail-group='primary'] {
+  inline-size: var(--chrome-pill-thickness);
+  flex-shrink: 0;
+}
+
+[data-sidebar-search-trigger],
+[data-sidebar-collapse],
+[data-app-rail-item='workspaces'] {
+  block-size: var(--chrome-pill-thickness);
+  border-radius: 9999px;
+}
+
+[data-sidebar-collapse],
+[data-app-rail-item='workspaces'] {
+  inline-size: var(--chrome-pill-thickness);
+  background-color: var(--dock-solid-surface);
+  box-shadow: inset 0 0 0 1px var(--dock-solid-edge);
+}
+
+@media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) {
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects])
+    [data-app-left-column]
+    :is([data-sidebar-collapse], [data-app-rail-item='workspaces']) {
+    --local-control-shade: var(--search-glass-darkness, var(--glass-shade));
+    --local-control-paint: color-mix(
+      in srgb,
+      rgb(45 47 50) calc(var(--local-control-shade) * 100%),
+      rgb(212 210 207)
+    );
+    color: contrast-color(var(--local-control-paint));
+    background-color: color-mix(in srgb, var(--local-control-paint) 76%, transparent);
+    backdrop-filter: blur(10px);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 18%, transparent);
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects])
+    [data-app-left-column]
+    [data-app-rail-item='workspaces']
+    > svg {
+    opacity: 1;
+  }
+
+  :root[data-liquid-glass-search-ink='light'] [data-sidebar-collapse] {
+    --search-glass-darkness: 1;
+  }
+
+  :root[data-liquid-glass-search-ink='dark'] [data-sidebar-collapse] {
+    --search-glass-darkness: 0;
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects])
+    [data-workspace-chrome]
+    [data-chat-tab-body] {
+    background-color: color-mix(in srgb, var(--chat-canvas) 46%, transparent);
+    backdrop-filter: blur(var(--liquid-glass-css-blur, 14px));
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects])
+    [data-workspace-chrome]
+    [data-native-chat-transcript-stage] {
+    background-color: transparent;
+  }
+}
+
+[data-sidebar-collapse]:focus-visible,
+[data-app-rail-item='workspaces']:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects])
+    [data-app-left-column]
+    :is([data-sidebar-collapse], [data-app-rail-item='workspaces']) {
+    transition: --local-control-paint var(--workspace-glass-duration) var(--workspace-glass-easing) !important;
+  }
+
+  [data-sidebar-row-motion='projects']
+    :is(
+      [data-repo-header-id],
+      [data-worktree-card-surface]:not([data-repo-header-id] *, [data-worktree-card-surface] *)
+    ),
+  [data-sidebar-row-motion='bots'] :is([data-worktree-card-surface], [data-bot-panel-row]) {
+    translate: 0 var(--dock-y, 0px);
+    scale: calc(1 + (var(--dock-scale, 1) - 1) * 0.18) var(--dock-scale, 1);
+    z-index: var(--dock-z, auto);
+  }
+
+  [data-sidebar-scroll-content] {
+    translate: 0 var(--sidebar-scroll-stretch, 0px);
+    transition: translate 290ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  [data-sidebar-scroll-content][style*='--sidebar-scroll-stretch'] {
+    transition-duration: 75ms;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root[data-liquid-glass-background='glass']
+    [data-app-left-column]
+    [data-sidebar-search-trigger][data-sidebar-search-trigger] {
+    background: var(--dock-solid-surface);
+    color: var(--foreground);
+    backdrop-filter: none;
+    box-shadow: inset 0 0 0 1px var(--dock-solid-edge);
+    transition: none !important;
   }
 }

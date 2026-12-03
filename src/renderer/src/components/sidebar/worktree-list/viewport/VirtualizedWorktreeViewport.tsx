@@ -404,15 +404,20 @@ export const VirtualizedWorktreeViewport = React.memo(function VirtualizedWorktr
       >
         <div
           role="presentation"
-          data-worktree-sidebar-content
-          className="relative w-full"
+          className="relative w-full overflow-clip"
           style={{ height: `${virtualization.virtualizer.getTotalSize()}px` }}
         >
-          {renderWorktreeSidebarDropIndicators({
-            headerDrag,
-            worktreeDragState: runtime.worktreeDragState
-          })}
-          {renderWorktreeVirtualRows(rowContext, virtualItems, t)}
+          <div
+            data-worktree-sidebar-content
+            data-sidebar-scroll-content=""
+            className="absolute inset-0"
+          >
+            {renderWorktreeSidebarDropIndicators({
+              headerDrag,
+              worktreeDragState: runtime.worktreeDragState
+            })}
+            {renderWorktreeVirtualRows(rowContext, virtualItems, t)}
+          </div>
         </div>
       </div>
       {showScrollToTop ? <WorktreeListScrollToTopButton onClick={scrollToTop} /> : null}

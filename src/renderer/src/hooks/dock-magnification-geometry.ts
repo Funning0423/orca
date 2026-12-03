@@ -41,7 +41,10 @@ export function measureDockItems(
       item.matches(':has(> button:disabled, > [aria-disabled="true"])')
     let edges: MeasuredEntry['edges']
     if (edgeInsetPx !== undefined) {
-      const viewport = item.closest('[data-tab-strip-scroller], [data-tab-dock]') ?? container
+      const viewport =
+        item.closest(
+          '[data-tab-strip-scroller], [data-tab-dock], [data-worktree-sidebar], [data-bot-sidebar-list]'
+        ) ?? container
       let clip = clips.get(viewport)
       if (!clip) {
         clip = viewport.getBoundingClientRect()
