@@ -73,12 +73,17 @@ export function TabSelectionCapsule({ activeId }: { activeId: string | null }): 
       }
     }
     const update = (): void => {
-      const bounds = strip.getBoundingClientRect()
       const old = last.current
       if (!reduced.matches && old && activeId && waitsForChatTabPage(groupId, old.id, activeId)) {
-        syncOverflowMask(bounds)
+        if (overflowButton) {
+          syncOverflowMask(strip.getBoundingClientRect())
+        } else if (mask.hasAttribute('data-tab-capsule-overflow')) {
+          overflowGap = ''
+          mask.removeAttribute('data-tab-capsule-overflow')
+        }
         return
       }
+      const bounds = strip.getBoundingClientRect()
       const target = slot?.getBoundingClientRect()
       const clip = scroller?.getBoundingClientRect() ?? bounds
       const left = target ? Math.max(target.left, clip.left) - bounds.left + 2 : 0
@@ -117,7 +122,9 @@ export function TabSelectionCapsule({ activeId }: { activeId: string | null }): 
         const fromCapWidth =
           from !== null && remaining > 0 ? startCap.getBoundingClientRect().width : null
         cancelMotion()
-        strip.dataset.tabCapsuleReady = ''
+        if (!strip.hasAttribute('data-tab-capsule-ready')) {
+          strip.dataset.tabCapsuleReady = ''
+        }
         const radius = capsule.offsetHeight / 2
         const offset = (x: number): string => `translateX(${x}px)`
         const middle = (size: number, cap: number): string =>

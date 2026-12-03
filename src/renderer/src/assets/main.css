@@ -5285,6 +5285,7 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   [data-sidebar-search-trigger] {
   color: rgb(14 17 24 / 0.88);
   --glass-search-ink: var(--glass-dark-ink);
+  --search-glass-darkness: 0;
   --worktree-sidebar-foreground: rgb(12 14 18);
   --worktree-sidebar-border: rgb(0 0 0 / 0.14);
 }
@@ -5296,6 +5297,7 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   [data-sidebar-search-trigger] {
   color: rgb(250 251 254 / 0.92);
   --glass-search-ink: var(--glass-light-ink);
+  --search-glass-darkness: 1;
   --worktree-sidebar-foreground: rgb(250 251 254);
   --worktree-sidebar-border: rgb(255 255 255 / 0.2);
 }
@@ -6371,6 +6373,12 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   --glass-ink: var(--glass-dark-ink);
 }
 
+@property --search-glass-surface {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: rgb(212 210 207);
+}
+
 :root.dark :is([data-app-left-column], [data-tab-group-strip-id]),
 :root[data-liquid-glass-sidebar-ink='light'] [data-app-left-column] {
   --glass-shade: 1;
@@ -6432,9 +6440,27 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
       [data-theme-background]
     ):is(.dark, .light, [data-liquid-glass-sidebar-ink])
     [data-app-left-column]
-    :is([data-sidebar-search-trigger], [data-sidebar-search-trigger] > svg) {
+    [data-sidebar-search-trigger] {
+    /* A painted local surface gives the foreground a definite background throughout the transition. */
+    --search-glass-surface: color-mix(
+      in srgb,
+      rgb(45 47 50) calc(var(--search-glass-darkness, var(--glass-shade)) * 100%),
+      rgb(212 210 207)
+    );
+    background: var(--search-glass-surface);
     color: var(--glass-search-ink, var(--glass-ink));
-    transition-property: opacity, background-color;
+    color: contrast-color(var(--search-glass-surface));
+    text-shadow: none;
+  }
+
+  :root[data-liquid-glass-background='glass']:not(
+      [data-reduce-effects],
+      [data-theme-background]
+    ):is(.dark, .light, [data-liquid-glass-sidebar-ink])
+    [data-app-left-column]
+    [data-sidebar-search-trigger]
+    :is(svg, kbd, span) {
+    color: inherit;
   }
 
   :root[data-liquid-glass-background='glass']:not(
@@ -6447,13 +6473,32 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
     opacity: 1;
   }
 
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-app-left-column]
+    [data-sidebar-search-trigger]
+    kbd {
+    background: transparent;
+    border-color: color-mix(in srgb, currentColor 25%, transparent);
+  }
+
   :root[data-liquid-glass-background='glass']:not(
       [data-reduce-effects],
       [data-theme-background]
     ):is(.dark, .light, [data-liquid-glass-sidebar-ink])
     [data-app-left-column]
-    [data-sidebar-search-trigger]:hover {
-    background: color-mix(in oklab, var(--glass-search-ink, var(--glass-ink)) 8%, transparent);
+    [data-sidebar-search-trigger]:is(:hover, :focus-visible) {
+    background: var(--search-glass-surface);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+      [data-app-left-column]
+      [data-sidebar-search-trigger] {
+      transition:
+        --search-glass-surface var(--workspace-glass-duration) var(--workspace-glass-easing),
+        box-shadow 180ms ease !important;
+    }
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
@@ -6568,7 +6613,6 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
         [data-repo-header-id],
         [data-repo-header-id] button,
         [data-sidebar-section-header] button,
-        [data-sidebar-search-trigger],
         [data-tab-strip-slot] > *,
         [data-bot-sidebar-chat],
         [data-app-rail-item]
