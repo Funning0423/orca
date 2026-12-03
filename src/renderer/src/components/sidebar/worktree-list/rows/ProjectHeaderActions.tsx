@@ -4,12 +4,14 @@ import { ChevronDown } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { handleRepoHeaderCollapseAffordancePointerDown } from './header-event-guards'
 
-// Keep space for revealed actions so titles stay readable and keyboard focus stays inside the row.
+// Reserve room only while the controls are visible, so they never cover the title.
 export const PROJECT_HEADER_ACTIONS_CLASS_NAME = cn(
   'flex shrink-0 cursor-pointer items-center self-stretch',
-  'can-hover:pointer-events-none can-hover:opacity-0 can-hover:transition-opacity',
-  'group-hover:pointer-events-auto group-hover:opacity-100',
-  'has-[:focus-visible]:pointer-events-auto has-[:focus-visible]:opacity-100',
+  'can-hover:pointer-events-none can-hover:max-w-0 can-hover:overflow-clip can-hover:opacity-0 can-hover:transition-opacity',
+  'group-hover:max-w-none group-hover:overflow-visible group-hover:pointer-events-auto group-hover:opacity-100',
+  'group-focus-within:max-w-none group-focus-within:overflow-visible group-focus-within:pointer-events-auto group-focus-within:opacity-100',
+  'has-[button[aria-expanded=true]:not([data-repo-header-collapse-affordance])]:max-w-none',
+  'has-[button[aria-expanded=true]:not([data-repo-header-collapse-affordance])]:overflow-visible',
   'has-[button[aria-expanded=true]:not([data-repo-header-collapse-affordance])]:pointer-events-auto',
   'has-[button[aria-expanded=true]:not([data-repo-header-collapse-affordance])]:opacity-100'
 )

@@ -5481,18 +5481,18 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
     flex-basis: 40px;
   }
 
-  [data-workspace-chrome] [data-tab-capsule-ready] .terminal-tab-strip {
+  [data-workspace-chrome] [data-tab-strip-scroller] {
     mask-image: none;
   }
 
-  [data-workspace-chrome] [data-tab-capsule-ready] [data-active-tab-dock] {
+  /* Fit the active tab even while the capsule is waiting for valid slot geometry. */
+  [data-workspace-chrome] [data-tab-strip-scroller] > [data-active-tab-dock] {
     min-width: min(144px, 100%);
     max-width: 100%;
   }
 
   [data-workspace-chrome]
-    [data-tab-capsule-ready]
-    .terminal-tab-strip:has(> [data-tab-strip-slot] ~ [data-tab-strip-slot])
+    [data-tab-strip-scroller]:has(> [data-tab-strip-slot] ~ [data-tab-strip-slot])
     > [data-active-tab-dock] {
     min-width: min(144px, calc(50% - 1px));
     max-width: calc(50% - 1px);
