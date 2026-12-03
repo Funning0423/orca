@@ -6407,8 +6407,9 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
 @media (prefers-reduced-motion: no-preference) and (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) {
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     :is([data-app-left-column], [data-workspace-chrome] [data-tab-group-strip-id]) {
+    /* Keep this coordinated palette transition through the generic theme swap guard. */
     transition: --workspace-glass-lightness var(--workspace-glass-duration)
-      var(--workspace-glass-easing);
+      var(--workspace-glass-easing) !important;
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
