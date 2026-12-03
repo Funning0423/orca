@@ -6,6 +6,8 @@ import {
 } from '../../tab-group/tab-selection-motion'
 
 const SCROLLER = '[data-tab-strip-scroller]'
+const MAX_DOCK_CAPSULE_SCALE = 1.3
+const CAPSULE_SIDE_INSET = 2
 
 export function TabSelectionCapsule({ activeId }: { activeId: string | null }): React.JSX.Element {
   const ref = useRef<HTMLSpanElement>(null)
@@ -86,8 +88,18 @@ export function TabSelectionCapsule({ activeId }: { activeId: string | null }): 
       const bounds = strip.getBoundingClientRect()
       const target = slot?.getBoundingClientRect()
       const clip = scroller?.getBoundingClientRect() ?? bounds
-      const left = target ? Math.max(target.left, clip.left) - bounds.left + 2 : 0
-      const right = target ? Math.min(target.right, clip.right) - bounds.left - 2 : 0
+      const dockScale = Number(slot?.style.getPropertyValue('--dock-scale')) || 1
+      const restPaintWidth = target ? target.width / dockScale - CAPSULE_SIDE_INSET * 2 : 0
+      const scaleInset =
+        target && dockScale > MAX_DOCK_CAPSULE_SCALE
+          ? (target.width - restPaintWidth * MAX_DOCK_CAPSULE_SCALE) / 2
+          : CAPSULE_SIDE_INSET
+      const left = target
+        ? Math.max(target.left + scaleInset, clip.left + CAPSULE_SIDE_INSET) - bounds.left
+        : 0
+      const right = target
+        ? Math.min(target.right - scaleInset, clip.right - CAPSULE_SIDE_INSET) - bounds.left
+        : 0
       const width = right - left
       if (!activeId || width <= 0 || !bounds.height) {
         cancelMotion()

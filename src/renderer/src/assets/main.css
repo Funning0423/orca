@@ -5668,7 +5668,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 [data-whole-tab-dock] [data-tab-strip-slot][style*='--dock-x'] {
   --tab-dock-scale: var(--dock-scale, 1);
   translate: var(--dock-x, 0px);
-  scale: var(--tab-dock-scale) calc(1 + (var(--tab-dock-scale) - 1) * 0.5);
+  scale: var(--tab-dock-scale) 1;
   z-index: calc(10 + var(--dock-z, 0));
 }
 
@@ -5680,6 +5680,11 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 
 [data-whole-tab-dock] [data-tab-strip-slot] [data-tab-dock-icon] {
   transform: none;
+}
+
+/* Grow the glyphs without increasing the tab row's painted height or its vertical hit box. */
+[data-whole-tab-dock] [data-tab-strip-slot] :is(.tab-label, [data-tab-dock-icon]) {
+  scale: 1 var(--tab-dock-scale, 1);
 }
 
 [data-workspace-chrome]

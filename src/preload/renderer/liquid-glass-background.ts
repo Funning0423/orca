@@ -23,6 +23,7 @@ export function installLiquidGlassBackground(argv: readonly string[]): void {
   let lastReportedWidth = 0
   let observedSidebar: Element | null = null
   let resizeObserver: ResizeObserver | null = null
+  let widthTransition: Element | null = null
   let reportTimer: ReturnType<typeof setTimeout> | undefined
 
   const apply = (): void => {
@@ -59,34 +60,60 @@ export function installLiquidGlassBackground(argv: readonly string[]): void {
     }
   }
 
+  const queueSidebarWidth = (): void => {
+    clearTimeout(reportTimer)
+    if (widthTransition?.isConnected || !observedSidebar?.hasAttribute('data-sidebar-open')) {
+      return
+    }
+    reportTimer = setTimeout(() => {
+      if (observedSidebar?.hasAttribute('data-sidebar-open')) {
+        reportSidebarWidth(observedSidebar.getBoundingClientRect().width)
+      }
+    }, 120)
+  }
+
+  const onSidebarWidthTransition = (event: TransitionEvent): void => {
+    const shell = event.target
+    if (
+      event.propertyName !== 'width' ||
+      !(shell instanceof HTMLElement) ||
+      !shell.hasAttribute('data-sidebar-content-shell')
+    ) {
+      return
+    }
+    if (event.type === 'transitionrun') {
+      widthTransition = shell
+    } else if (widthTransition === shell) {
+      widthTransition = null
+    }
+    queueSidebarWidth()
+  }
+
   const syncSidebarObserver = (): void => {
     if (typeof document === 'undefined' || typeof ResizeObserver !== 'function') {
       return
     }
-    const target = document.querySelector('[data-app-left-column][data-sidebar-open]')
-    if (target === observedSidebar) {
+    if (observedSidebar?.isConnected) {
       return
     }
     resizeObserver?.disconnect()
     clearTimeout(reportTimer)
-    observedSidebar = target
-    if (!target) {
+    widthTransition = null
+    observedSidebar = document.querySelector('[data-app-left-column]')
+    if (!observedSidebar) {
       return
     }
-    resizeObserver = new ResizeObserver((entries) => {
-      const entry = entries[0]
-      if (entry) {
-        clearTimeout(reportTimer)
-        reportTimer = setTimeout(reportSidebarWidth, 120, entry.contentRect.width)
-      }
-    })
-    resizeObserver.observe(target)
-    reportSidebarWidth(target.getBoundingClientRect().width)
+    resizeObserver = new ResizeObserver(queueSidebarWidth)
+    resizeObserver.observe(observedSidebar)
+    queueSidebarWidth()
   }
 
   const startTrackingSidebar = (): void => {
     apply()
     syncSidebarObserver()
+    for (const type of ['transitionrun', 'transitionend', 'transitioncancel'] as const) {
+      document.addEventListener(type, onSidebarWidthTransition)
+    }
     if (
       typeof MutationObserver === 'function' &&
       typeof document !== 'undefined' &&
@@ -97,9 +124,7 @@ export function installLiquidGlassBackground(argv: readonly string[]): void {
       })
       mutationObserver.observe(document.body, {
         childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ['data-sidebar-open']
+        subtree: true
       })
     }
   }

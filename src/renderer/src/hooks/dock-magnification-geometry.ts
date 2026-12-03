@@ -4,7 +4,6 @@ export type DockMagnificationAnchor = 'auto' | 'center' | 'start' | 'end'
 
 export type DockMagnificationOptions = {
   amplitude?: number
-  maxScale?: number
   influenceRadius?: number
   clusterGapPx?: number
   response?: number
@@ -32,6 +31,7 @@ export type MeasuredEntry = {
   baseSize: number
   restingCenter: number
   edges?: { start: number; end: number }
+  scrollerWidth?: number
 }
 
 export function measureDockItems(
@@ -44,6 +44,7 @@ export function measureDockItems(
 ): MeasuredEntry[] {
   const entries: MeasuredEntry[] = []
   const clips = new Map<Element, DOMRect>()
+  const scrollerWidths = new Map<HTMLElement, number>()
   for (const item of container.querySelectorAll<HTMLElement>(itemSelector)) {
     const baseSize = axis === 'x' ? item.offsetWidth : item.offsetHeight
     if (baseSize <= 0 || item.closest('[inert]')) {
@@ -60,7 +61,15 @@ export function measureDockItems(
       item.closest('button:disabled, [aria-disabled="true"]') !== null ||
       item.matches(':has(> button:disabled, > [aria-disabled="true"])')
     let edges: MeasuredEntry['edges']
+    let scrollerWidth: number | undefined
     if (edgeInsetPx !== undefined) {
+      const scroller = measureTabStrip
+        ? item.closest<HTMLElement>('[data-tab-strip-scroller]')
+        : null
+      if (scroller) {
+        scrollerWidth = scrollerWidths.get(scroller) ?? scroller.clientWidth
+        scrollerWidths.set(scroller, scrollerWidth)
+      }
       const dock = measureTabStrip ? item.closest('[data-tab-dock]') : null
       const viewport =
         dock ??
@@ -82,7 +91,7 @@ export function measureDockItems(
         end: (axis === 'x' ? clip.right : clip.bottom) - edgeInsetPx
       }
     }
-    entries.push({ item, disabled, baseSize, restingCenter, edges })
+    entries.push({ item, disabled, baseSize, restingCenter, edges, scrollerWidth })
   }
   return entries
 }
