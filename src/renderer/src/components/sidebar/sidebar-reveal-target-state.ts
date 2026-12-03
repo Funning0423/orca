@@ -36,6 +36,7 @@ import {
   folderWorkspaceKey,
   getActiveSidebarWorkspaceId
 } from '../../../../shared/workspace/identity/workspace-scope'
+import { botSidebarHostShown } from '../../../../shared/bots/bot-sidebar-host-filter'
 import {
   buildBotWorkerOwners,
   resolveSidebarRevealTarget,
@@ -131,11 +132,12 @@ function ownerInputs(
   const botsEnabled = selectBotsEnabled(state)
   const hideBotCreatedWorkspaces = state.hideBotCreatedWorkspaces !== false
   const hidePausedBots = state.botSidebarView?.hidePausedBots === true
+  const visibleHostIds = state.botsVisibleHostIds ?? null
   const owners: SidebarRevealOwner[] = entries.map((entry) => ({
     kind: entry.kind,
     entryKey: entry.entryKey,
     home: entry.home,
-    hidden: hidePausedBots && entry.paused,
+    hidden: (hidePausedBots && entry.paused) || !botSidebarHostShown(entry.hostId, visibleHostIds),
     hostDown: readBotHostState(entry.hostId) === 'offline'
   }))
   return {

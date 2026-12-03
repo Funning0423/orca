@@ -289,6 +289,7 @@ describe('consolidateNativeChatSessionActivity', () => {
                 path: 'src/renderer/src/assets/main.css',
                 added: 4,
                 removed: 1,
+                deleted: false,
                 truncated: false,
                 target: { messageId: 't1', editKey: 'call-t1', fileIndex: 0 },
                 edits: []

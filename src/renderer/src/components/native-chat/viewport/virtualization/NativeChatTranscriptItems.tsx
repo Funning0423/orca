@@ -60,6 +60,7 @@ function slotStartsAssistantGroup(
 
 /** Mounted rows own their height; only unloaded gaps use cached measurements. */
 export function NativeChatTranscriptItems({
+  transcriptKey,
   slots,
   timedRows,
   loadedMessageIds,
@@ -67,6 +68,8 @@ export function NativeChatTranscriptItems({
   window,
   newRowsMarker
 }: {
+  /** Names the transcript shown; a reused surface switching it drops the previous one's reveals. */
+  transcriptKey: string
   slots: readonly NativeChatTranscriptSlot[]
   /** Rows from outside the conversation, each drawn after the message it followed in time. */
   timedRows?: readonly NativeChatTimedRow[]
@@ -78,7 +81,7 @@ export function NativeChatTranscriptItems({
   // A streamed text revision draws the same rows, so its keys are its base's.
   const keySlots = stageBesideStreamedText(slots)
   const rowKeys = useMemo(() => keySlots.map(nativeChatSlotKey), [keySlots])
-  const replyReveals = useNativeChatReplyReveals(rowKeys, loadedMessageIds)
+  const replyReveals = useNativeChatReplyReveals(transcriptKey, rowKeys, loadedMessageIds)
   const placed = useNativeChatTimedRows(slots, timedRows)
   const rowContext = useMemo(
     () => (placed ? { ...context, timedRows: placed.afterMessage } : context),

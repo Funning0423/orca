@@ -36,7 +36,8 @@ export function WorkspacePaneOverlayLayers({
   mountEmulatorOverlay,
   surfaceReleased = false,
   ownsNativeChatToggleShortcut = true,
-  animateTabPages = false
+  animateTabPages = false,
+  useWindowChatSurface = false
 }: {
   worktreeId: string
   worktreePath: string
@@ -55,6 +56,8 @@ export function WorkspacePaneOverlayLayers({
   /** Floating overlays leave the toggle chord to the active workspace; duplicate listeners would both toggle. */
   ownsNativeChatToggleShortcut?: boolean
   animateTabPages?: boolean
+  /** Main window workspaces delegate structured chat surfaces to the window-level NativeChatSurfaceHost. */
+  useWindowChatSurface?: boolean
 }): React.JSX.Element {
   const hasBrowserTabs = useAppStore(
     (state) => (state.browserTabsByWorktree[worktreeId]?.length ?? 0) > 0
@@ -108,6 +111,7 @@ export function WorkspacePaneOverlayLayers({
             worktreeId={worktreeId}
             isWorktreeActive={isVisible}
             animateTabPages={animateTabPages}
+            useWindowChatSurface={useWindowChatSurface}
           />
         </Suspense>
       ) : null}

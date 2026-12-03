@@ -20,7 +20,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { useActivityInboxDot } from '@/components/activity/inbox/use-activity-inbox-dot'
+import { useActivityInboxAttention } from '@/components/activity/inbox/use-activity-inbox-dot'
 import { selectActivityInboxEnabled } from '@/lib/activity-center-enabled'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import {
@@ -34,7 +34,8 @@ import { activateListRailItem, navigateFromRail } from '@/components/app-rail/ap
 export function SidebarAppNavigationMenu(): React.JSX.Element {
   const t = useTranslate()
   const activityInbox = useAppStore(selectActivityInboxEnabled)
-  const hasActivity = useActivityInboxDot()
+  const { agents: hasAgentActivity, bots: hasBotActivity } = useActivityInboxAttention()
+  const hasActivity = hasAgentActivity || hasBotActivity
   const activeView = useAppStore((s) => s.activeView)
   const sidebarBody = useAppStore((s) => s.sidebarBody ?? 'workspaces')
   const setSidebarBody = useAppStore((s) => s.setSidebarBody)

@@ -30,6 +30,7 @@ import {
   useBrowserAgentControllerHost,
   useBrowserAgentDrivesAnyPage
 } from '../../browser-pane/agent-cursor/browser-agent-activity-state'
+import { useBrowserPagesHaveHeldPrompt } from '../../browser-pane/page-prompts/browser-page-prompt-held-state'
 import { useAppStore } from '@/store/index'
 
 const LazyBrowserTabContextMenu = lazyWithRetry(
@@ -94,12 +95,15 @@ export default function BrowserTab({
   const toggleAudioMutedLabel = audioMuted
     ? t('components.tab.bar.BrowserTab.unmuteTab', 'Unmute Tab')
     : t('components.tab.bar.BrowserTab.muteTab', 'Mute Tab')
-  const tabPageIds = tab.pageIds ?? [tab.activePageId]
+  const tabPageIds =
+    tab.pageIds && tab.pageIds.length > 0 ? tab.pageIds : [tab.activePageId ?? tab.id]
   const agentDriving = useBrowserAgentDrivesAnyPage(tabPageIds)
   const controllerHost = useBrowserAgentControllerHost(tabPageIds)
+  const hasPendingPrompt = useBrowserPagesHaveHeldPrompt(tabPageIds)
   const agentDrivingLabel = controllerHost
     ? t('browserTab.controlledByHost', 'Controlled by {{host}}', { host: controllerHost })
     : t('browserTab.agentDriving', 'An agent is using this page')
+  const pendingPromptLabel = t('browserTab.pendingPrompt', 'Page is waiting for a response')
 
   useEffect(() => {
     const closeMenu = (): void => setMenuOpen(false)
@@ -179,6 +183,14 @@ export default function BrowserTab({
         )}
       </span>
       <span className={`${TAB_LABEL_WIDTH_CLASSES} mr-1`}>{tabLabel}</span>
+      {hasPendingPrompt && (
+        <span
+          data-browser-tab-prompt-badge=""
+          role="img"
+          aria-label={pendingPromptLabel}
+          className="mr-1 size-1.5 shrink-0 rounded-full bg-unread"
+        />
+      )}
       {showAudioControl && (
         // Why: unlike close, stays visible on inactive tabs; finding the playing tab is the point.
         <button
@@ -197,6 +209,7 @@ export default function BrowserTab({
       {!isPinned && (
         <button
           type="button"
+          aria-label={t('auto.components.tab.bar.SortableTab.95db5f2f7d', 'Close tab')}
           data-tab-close-button="true"
           className="tab-close-reveal-btn flex h-[18px] shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-foreground/10 hover:text-foreground focus-visible:bg-foreground/10 focus-visible:text-foreground"
           onPointerDown={(e) => e.stopPropagation()}
@@ -226,14 +239,16 @@ export default function BrowserTab({
           ) : (
             <TabHoverCard
               title={tabLabel}
-              showWhenUnclipped={controllerHost !== null}
+              showWhenUnclipped={controllerHost !== null || hasPendingPrompt}
               icon={<BrowserFavicon faviconUrl={tab.faviconUrl} className="size-4" />}
               programName={
-                agentDriving
-                  ? agentDrivingLabel
-                  : isBlankBrowserUrl(tab.url)
-                    ? t('tabHoverCard.browser', 'Browser')
-                    : formatBrowserTabUrlLabel(redactKagiSessionToken(tab.url), t)
+                hasPendingPrompt
+                  ? pendingPromptLabel
+                  : agentDriving
+                    ? agentDrivingLabel
+                    : isBlankBrowserUrl(tab.url)
+                      ? t('tabHoverCard.browser', 'Browser')
+                      : formatBrowserTabUrlLabel(redactKagiSessionToken(tab.url), t)
               }
             >
               {tabRoot}

@@ -40,6 +40,27 @@ export type RepoHeaderProjectActions = {
   onCreateForRepo: (repo: Repo, options: { pinHost: boolean }) => void
 }
 
+export function RepoHeaderWorkspaceActions({
+  pinHost,
+  ...options
+}: React.ComponentProps<typeof RepoHeaderProjectActionsMenu> & {
+  pinHost: boolean
+}): React.JSX.Element {
+  const { repo, label, actions } = options
+  return (
+    <>
+      <RepoHeaderProjectActionsMenu {...options} />
+      <RepoHeaderCreateWorkspaceButton
+        key={`${repo.executionHostId ?? 'local'}:${repo.connectionId ?? ''}`}
+        repo={repo}
+        label={label}
+        pinHost={pinHost}
+        onCreateForRepo={actions.onCreateForRepo}
+      />
+    </>
+  )
+}
+
 // Memoized: the sidebar re-renders every header row when the active workspace changes.
 export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjectActionsMenu({
   repo,

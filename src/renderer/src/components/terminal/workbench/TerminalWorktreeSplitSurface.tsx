@@ -110,6 +110,7 @@ export const WorktreeSplitSurface = React.memo(function WorktreeSplitSurface({
         })}
         mountEmulatorOverlay={isVisible || !hasPendingBackgroundMounts}
         animateTabPages
+        useWindowChatSurface
       />
     </div>
   )

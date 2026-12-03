@@ -35,7 +35,8 @@ const SidebarWorkspaceOptionsMenu = React.memo(function SidebarWorkspaceOptionsM
 }: SidebarWorkspaceOptionsMenuProps) {
   const t = useTranslate()
   useUiLanguageRevision()
-  const { hasAnyFilter, activeFilterCount } = useWorkspaceOptionsFilterBadge()
+  const { hasAnyFilter, activeFilterCount, showClearProjectFilter } =
+    useWorkspaceOptionsFilterBadge()
   const keptHintOpen = useAppStore((s) => s.worktreeCardsIntroKeptHintOpen)
   const movedHint = useWorkspaceBoardMovedHint(!keptHintOpen)
   const movedHintId = React.useId()
@@ -96,7 +97,10 @@ const SidebarWorkspaceOptionsMenu = React.memo(function SidebarWorkspaceOptionsM
         }}
       >
         <Suspense fallback={null}>
-          <WorkspaceOptionsMenuItems preserveWorkspaceBoardOpen={preserveWorkspaceBoardOpen} />
+          <WorkspaceOptionsMenuItems
+            preserveWorkspaceBoardOpen={preserveWorkspaceBoardOpen}
+            showClearProjectFilter={showClearProjectFilter}
+          />
         </Suspense>
       </SidebarOptionsPopover>
       {movedHint.listVisible ? (

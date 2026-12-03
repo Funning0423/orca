@@ -4,8 +4,6 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { toast } from 'sonner'
 import classicLightIconUrl from '../../../../../../resources/app-icons/orca-prompt-light-mac.png?url'
 import classicDarkIconUrl from '../../../../../../resources/app-icons/orca-prompt-dark-mac.png?url'
-import watercolorIconUrl from '../../../assets/app-icons/orca-watercolor-preview.webp?url'
-import blueIconUrl from '../../../assets/app-icons/orca-blue-preview.webp?url'
 import {
   APP_ICON_OPTIONS,
   CUSTOM_APP_ICON_ID,
@@ -15,19 +13,13 @@ import {
   DEFAULT_APP_ICON_ID,
   normalizeAppIconId,
   type AppIconId,
-  type BuiltInAppIconId,
   type CustomAppIconImportFailureCode
 } from '../../../../../shared/app-lifecycle/identity/app-icon'
 import { Button } from '../../ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { APP_ICON_URLS } from './app-icon-urls'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
-
-const APP_ICON_URLS = {
-  classic: classicLightIconUrl,
-  watercolor: watercolorIconUrl,
-  blue: blueIconUrl
-} satisfies Record<BuiltInAppIconId, string>
 
 const BUILT_IN_APP_ICON_IDS: readonly AppIconId[] = APP_ICON_OPTIONS.map((option) => option.id)
 

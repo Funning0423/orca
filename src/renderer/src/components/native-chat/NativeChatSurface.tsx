@@ -6,7 +6,11 @@ import { NativeChatHeaderSlotContext } from './pane/actions/native-chat-header-s
 import { NativeChatFindBar } from './viewport/find/NativeChatFindBar'
 import { NativeChatFindQueryContext } from './viewport/find/native-chat-find-query'
 import { NativeChatSessionHistoryScopeContext } from './native-chat-session-history-scope'
-import { NativeChatLinkClickContext } from './links/actions/native-chat-link-click-context'
+import { NativeChatLinkProviders } from './links/actions/NativeChatLinkProviders'
+import {
+  NativeChatHostFindContext,
+  type NativeChatHostFind
+} from './viewport/find/native-chat-host-find'
 import type { NativeChatSurfaceState } from './use-native-chat-surface'
 
 /** Every chat screen's root: the surface's handlers, appearance, context menu, link popover, and
@@ -29,6 +33,7 @@ export function NativeChatSurface({
     rootProps,
     appearance,
     onLinkClick,
+    openFile,
     sessionHistory,
     find,
     menu,
@@ -57,13 +62,13 @@ export function NativeChatSurface({
       data-native-chat-scheme={appearance.colorScheme}
     >
       <NativeChatHeaderSlotContext value={headerSlotValue}>
-        <NativeChatLinkClickContext value={onLinkClick}>
+        <NativeChatLinkProviders links={{ onLinkClick, openFile }}>
           <NativeChatSessionHistoryScopeContext.Provider value={sessionHistory}>
             <NativeChatFindQueryContext value={find.isOpen ? find.query : ''}>
               {children}
             </NativeChatFindQueryContext>
           </NativeChatSessionHistoryScopeContext.Provider>
-        </NativeChatLinkClickContext>
+        </NativeChatLinkProviders>
       </NativeChatHeaderSlotContext>
 
       {menu}
@@ -75,12 +80,20 @@ export function NativeChatSurface({
 /** The surface's Find bar, placed by each screen over its transcript. */
 export function NativeChatSurfaceFindBar({
   surface,
-  isVisible
+  isVisible,
+  hostFind
 }: {
   surface: NativeChatSurfaceState
   isVisible: boolean
+  hostFind?: NativeChatHostFind | null
 }): React.JSX.Element | null {
-  return surface.find.isOpen ? (
-    <NativeChatFindBar find={surface.find} isVisible={isVisible} />
-  ) : null
+  if (!surface.find.isOpen) {
+    return null
+  }
+  const bar = <NativeChatFindBar find={surface.find} isVisible={isVisible} />
+  return hostFind === undefined ? (
+    bar
+  ) : (
+    <NativeChatHostFindContext value={hostFind}>{bar}</NativeChatHostFindContext>
+  )
 }

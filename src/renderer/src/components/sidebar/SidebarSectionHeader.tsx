@@ -100,7 +100,6 @@ export function SidebarSectionHeader({
             </TooltipContent>
           </Tooltip>
         ) : null}
-        {showChevron ? <SidebarSectionFoldChevron collapsed={fold.collapsed} /> : null}
         <span
           // Truncate localized titles because fixed-width actions cannot shrink inside the short header row.
           className={cn(
@@ -112,6 +111,7 @@ export function SidebarSectionHeader({
         >
           {title}
         </span>
+        {showChevron ? <SidebarSectionFoldChevron collapsed={fold.collapsed} /> : null}
         {titleAccessory}
         {summary}
       </div>

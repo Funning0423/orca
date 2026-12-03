@@ -31,6 +31,8 @@ type RetainedPaneHostProps = {
   /** Unfocused side of a split: overlays sit outside the group's DOM, so they take its dim here. */
   dimmed?: boolean
   onFocusOwningGroup?: (groupId: string) => void
+  /** Called with the host each time it turns visible, including when it mounts visible. */
+  onShown?: (host: HTMLElement) => void
   children: React.ReactNode
   'data-terminal-overlay-tab-id'?: string
   'data-structured-agent-session-overlay-tab-id'?: string
@@ -47,6 +49,7 @@ export function RetainedPaneHost({
   fitTerminal = false,
   dimmed = false,
   onFocusOwningGroup,
+  onShown,
   children,
   ...identity
 }: RetainedPaneHostProps): React.JSX.Element {
@@ -143,6 +146,11 @@ export function RetainedPaneHost({
             },
     [anchorName, isVisible, measuredFallbackRect, measureWhileHidden, shouldPaint, visibleOpacity]
   )
+  useLayoutEffect(() => {
+    if (isVisible && overlayRef.current) {
+      onShown?.(overlayRef.current)
+    }
+  }, [isVisible, onShown])
   const focusGroup = useCallback(() => {
     if (groupId !== undefined && onFocusOwningGroup) {
       onFocusOwningGroup(groupId)

@@ -19,6 +19,7 @@ import type { NativeChatComposerFieldProps } from '../../native-chat-composer-fi
 import { imeComposedSegment } from '@/lib/text-input/ime/ime-composed-segment'
 import { acceptNativeChatPromptSuggestion } from './native-chat-prompt-suggestion-accept'
 import { useSmoothComposerCaret } from './use-smooth-composer-caret'
+import { useNativeChatDockJoinedCard } from '../../pane/dock/native-chat-dock-joined-card'
 
 function noop(): void {}
 
@@ -34,6 +35,7 @@ export function NativeChatComposerField({
   hasPty,
   canSend,
   placeholderHint,
+  idleHint,
   promptSuggestion,
   autocomplete,
   mentionFiles,
@@ -71,12 +73,14 @@ export function NativeChatComposerField({
   onDictationHoldEnd,
   onSend,
   steerPreview = null,
+  steerInterrupts,
   onSteerPreview,
   onStop,
   sessionOptionsSurface,
   sessionOptionsSnapshot,
   contextUsage,
   sessionOptionsPickerRequest,
+  harnessSwitch,
   goalMode,
   agent,
   launchPrompt,
@@ -199,6 +203,8 @@ export function NativeChatComposerField({
     enabled: !disabled,
     isComposing: imeEnterGesture.isComposing
   })
+  const joined = useNativeChatDockJoinedCard('composer')
+  const joinedCard = docked ? joined : null
 
   return (
     <div
@@ -237,6 +243,7 @@ export function NativeChatComposerField({
             )}
             className="mb-1.5"
           />
+          {joinedCard}
           <div
             data-native-chat-dock-pinned={launch ? undefined : ''}
             className={cn(
@@ -248,6 +255,8 @@ export function NativeChatComposerField({
                 : launch
                   ? 'rounded-xl p-1.5 shadow-xs'
                   : 'native-chat-composer-floating rounded-[22px] px-3 pt-2 pb-2',
+              // A joined card above makes the two one shape.
+              joinedCard !== null && 'rounded-t-none',
               !launch && 'native-chat-composer-card',
               launch
                 ? 'border-foreground/10 bg-background dark:bg-foreground/[0.04]'
@@ -272,7 +281,6 @@ export function NativeChatComposerField({
             ) : null}
             <div ref={editorHostRef} className="relative w-full">
               <NativeChatPromptEditor
-                key={draftScopeKey}
                 scopeKey={draftScopeKey}
                 positionTarget={positionTarget}
                 imageRow={imageRow}
@@ -307,6 +315,7 @@ export function NativeChatComposerField({
                           )
                         : (placeholderHint ??
                           suggestion ??
+                          idleHint ??
                           nativeChatComposerPlaceholder(hasPty, canSend, afterStop, t))
                 }
                 // Let layout handle wrapping and touch targets; scroll after eight lines (a launch prompt: one line growing to six; a queued edit: one line growing to eight) without JavaScript measurement.
@@ -319,7 +328,7 @@ export function NativeChatComposerField({
                   !launch &&
                     (editSession
                       ? 'min-h-7 pointer-coarse:min-h-11'
-                      : 'min-h-9 pointer-coarse:min-h-12'),
+                      : 'min-h-12 pointer-coarse:min-h-14'),
                   'overflow-y-auto scrollbar-sleek',
                   // Why: the editor is a contenteditable, which `:disabled` never matches.
                   '[&[contenteditable=false]]:cursor-not-allowed [&[contenteditable=false]]:opacity-50'
@@ -357,12 +366,14 @@ export function NativeChatComposerField({
                 onDictationHoldEnd={dictationHoldEnd}
                 onSend={send}
                 steerPreview={steerPreview}
+                steerInterrupts={steerInterrupts}
                 onSteerPreview={runSteerPreview}
                 onStop={onStop ? stop : undefined}
                 sessionOptionsSurface={sessionOptionsSurface}
                 sessionOptionsSnapshot={sessionOptionsSnapshot}
                 contextUsage={contextUsage}
                 sessionOptionsPickerRequest={sessionOptionsPickerRequest}
+                harnessSwitch={harnessSwitch}
                 focusComposer={focusComposer}
                 onExitGoalMode={goalMode?.active ? exitGoalMode : undefined}
                 launchPrompt={launch}
