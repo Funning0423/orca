@@ -6320,21 +6320,20 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
 }
 
 :root {
-  --workspace-glass-lightness: 100%;
   --workspace-glass-duration: 360ms;
   --workspace-glass-easing: cubic-bezier(0.25, 0.65, 0.3, 1);
   --dock-solid-surface: color-mix(in oklab, var(--foreground) 7%, var(--background));
   --dock-solid-edge: color-mix(in oklab, var(--foreground) 13%, transparent);
   --glass-dark-tint: oklch(0.24 0.012 260);
   --glass-light-tint: oklch(0.97 0.004 260);
-}
-
-:root.dark {
-  --workspace-glass-lightness: 0%;
+  --glass-frost: calc(
+    (var(--liquid-glass-left-alpha-light, 0.18) + var(--liquid-glass-left-alpha-dark, 0.2)) / 2
+  );
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
   :is([data-app-left-column], [data-workspace-chrome] [data-tab-group-strip-id]) {
+  --workspace-glass-lightness: 100%;
   --glass-tint: color-mix(
     in oklab,
     var(--glass-light-tint) var(--workspace-glass-lightness),
@@ -6347,9 +6346,9 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   );
   --dock-glass-surface: linear-gradient(
     148deg in oklab,
-    color-mix(in oklab, var(--glass-tint) 76%, transparent),
-    color-mix(in oklab, var(--glass-tint) 55%, transparent) 52%,
-    color-mix(in oklab, var(--glass-tint) 68%, transparent)
+    color-mix(in oklab, var(--glass-tint) calc(53% + var(--glass-frost) * 42%), transparent),
+    color-mix(in oklab, var(--glass-tint) calc(38% + var(--glass-frost) * 36%), transparent) 52%,
+    color-mix(in oklab, var(--glass-tint) calc(48% + var(--glass-frost) * 38%), transparent)
   );
   --dock-glass-selection: linear-gradient(
     148deg in oklab,
@@ -6359,12 +6358,23 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   --dock-glass-edge: color-mix(in oklab, var(--glass-ink) 20%, transparent);
 }
 
-:root[data-liquid-glass-background='glass'][data-liquid-glass-sidebar-ink='dark']
+:root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+  :is([data-app-left-column], [data-workspace-chrome] [data-tab-group-strip-id]) {
+  --workspace-glass-lightness: 0%;
+}
+
+:root[data-liquid-glass-background='glass'][data-liquid-glass-sidebar-ink='dark']:not(
+    [data-reduce-effects],
+    [data-theme-background]
+  )
   [data-app-left-column] {
   --workspace-glass-lightness: 100%;
 }
 
-:root[data-liquid-glass-background='glass'][data-liquid-glass-sidebar-ink='light']
+:root[data-liquid-glass-background='glass'][data-liquid-glass-sidebar-ink='light']:not(
+    [data-reduce-effects],
+    [data-theme-background]
+  )
   [data-app-left-column] {
   --workspace-glass-lightness: 0%;
 }
@@ -6396,12 +6406,7 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
 
 @media (prefers-reduced-motion: no-preference) and (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) {
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-    [data-app-left-column] {
-    transition: --workspace-glass-lightness var(--workspace-glass-duration)
-      var(--workspace-glass-easing);
-  }
-
-  :root {
+    :is([data-app-left-column], [data-workspace-chrome] [data-tab-group-strip-id]) {
     transition: --workspace-glass-lightness var(--workspace-glass-duration)
       var(--workspace-glass-easing);
   }
@@ -6453,7 +6458,7 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     :is([data-sidebar-glass-outline], [data-app-rail-group='primary']) {
     background: var(--dock-glass-surface);
-    backdrop-filter: blur(8px) saturate(160%);
+    backdrop-filter: blur(min(14px, var(--liquid-glass-css-blur, 8px))) saturate(160%);
     box-shadow:
       inset 0 0 0 1px var(--dock-glass-edge),
       inset 0 1px 1px color-mix(in oklab, white 32%, transparent);
@@ -6463,7 +6468,7 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
     [data-workspace-chrome]
     [data-tab-group-strip-id]::before {
     background: var(--dock-glass-surface);
-    backdrop-filter: blur(8px) saturate(160%);
+    backdrop-filter: blur(min(14px, var(--liquid-glass-css-blur, 8px))) saturate(160%);
     box-shadow:
       inset 0 0 0 1px var(--dock-glass-edge),
       inset 0 1px 1px color-mix(in oklab, white 32%, transparent);

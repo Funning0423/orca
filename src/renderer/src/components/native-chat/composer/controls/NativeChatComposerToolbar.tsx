@@ -48,8 +48,10 @@ export function NativeChatComposerToolbar({
     const leftGap = gap(bar.firstElementChild)
     const rightGap = gap(bar.lastElementChild)
     const groupGap = gap(bar)
-    const primaryWidth = primaryRef.current?.getBoundingClientRect().width ?? 0
-    const moreWidth = moreRef.current?.getBoundingClientRect().width ?? 0
+    const layoutWidth = (element: HTMLElement | null): number =>
+      element ? Number.parseFloat(getComputedStyle(element).width) || 0 : 0
+    const primaryWidth = layoutWidth(primaryRef.current)
+    const moreWidth = layoutWidth(moreRef.current)
     const required = (hidden: string[]): number => {
       const shown = (items: NativeChatComposerControl[]) =>
         items.filter((item) => !hidden.includes(item.id))
@@ -70,7 +72,7 @@ export function NativeChatComposerToolbar({
     for (const compact of open ? [true] : [false, true]) {
       bar.dataset.compact = String(compact)
       for (const node of nodes) {
-        widths.set(node.dataset.composerControl!, node.getBoundingClientRect().width)
+        widths.set(node.dataset.composerControl!, layoutWidth(node))
       }
       next = { compact, hidden: open ? [...menuControls.current] : [], terminal: false }
       if (required(next.hidden) <= bar.clientWidth) {
@@ -94,7 +96,7 @@ export function NativeChatComposerToolbar({
         next.terminal = required(next.hidden) > bar.clientWidth
         bar.dataset.terminal = String(next.terminal)
         const atomicWidth = Math.max(
-          primaryRef.current?.getBoundingClientRect().width ?? 0,
+          layoutWidth(primaryRef.current),
           moreWidth,
           ...controls
             .filter((item) => !next.hidden.includes(item.id))
