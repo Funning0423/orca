@@ -56,12 +56,12 @@ export function useSmoothComposerCaret({
 
     const runSync = (): void => {
       rafId = null
-      const isTyping = pendingTyping
+      const isTyping = pendingTyping || isComposing()
       const isScrollOnly = pendingScrollOnly && !pendingTyping
       pendingTyping = false
       pendingScrollOnly = false
 
-      if (isComposing() || motionPreference.matches) {
+      if (motionPreference.matches) {
         hideCaret()
         return
       }
@@ -140,6 +140,9 @@ export function useSmoothComposerCaret({
         }
         typingTimer = window.setTimeout(() => {
           typingTimer = null
+          if (isComposing()) {
+            return
+          }
           caret.removeAttribute('data-caret-typing')
           card?.removeAttribute('data-composer-typing')
         }, holdMs)
@@ -209,7 +212,7 @@ export function useSmoothComposerCaret({
     host.addEventListener('input', onInput)
     host.addEventListener('keydown', onKeyDown, true)
     host.addEventListener('keyup', onSelectionChange, true)
-    host.addEventListener('compositionstart', onSelectionChange)
+    host.addEventListener('compositionstart', onInput)
     host.addEventListener('compositionupdate', onInput)
     host.addEventListener('compositionend', onInput)
     host.addEventListener('focusin', onFocusIn)
@@ -228,7 +231,7 @@ export function useSmoothComposerCaret({
       host.removeEventListener('input', onInput)
       host.removeEventListener('keydown', onKeyDown, true)
       host.removeEventListener('keyup', onSelectionChange, true)
-      host.removeEventListener('compositionstart', onSelectionChange)
+      host.removeEventListener('compositionstart', onInput)
       host.removeEventListener('compositionupdate', onInput)
       host.removeEventListener('compositionend', onInput)
       host.removeEventListener('focusin', onFocusIn)
