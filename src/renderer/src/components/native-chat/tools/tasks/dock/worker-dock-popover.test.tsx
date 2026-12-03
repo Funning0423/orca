@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { WorkerDockRoster } from './WorkerDockRoster'
 import type { WorkerDockRowView } from './WorkerDockRow'
-import { WORKER_DOCK_CLOSE_DELAY, WORKER_DOCK_OPEN_DELAY } from './use-worker-dock-popover'
+import { WORKER_DOCK_CLOSE_DELAY } from './use-worker-dock-popover'
 import { NativeChatWorkerDockFrame } from './NativeChatWorkerDockFrame'
 import { NativeChatJumpToLatest } from '../../../viewport/scroll/NativeChatJumpToLatest'
 import {
@@ -102,6 +102,7 @@ const panel = () => document.querySelector<HTMLElement>('[data-worker-dock-card]
 const row = () => document.querySelector<HTMLElement>('[data-worker-dock-open]')!
 const mouse = { pointerType: 'mouse' }
 const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms))
+const frame = () => act(() => vi.advanceTimersToNextFrame())
 
 function enter(target: HTMLElement) {
   fireEvent.pointerOver(target, { ...mouse, relatedTarget: document.body })
@@ -111,14 +112,13 @@ function leave(target: HTMLElement) {
 }
 function hoverOpen() {
   enter(pill())
-  wait(WORKER_DOCK_OPEN_DELAY)
+  frame()
   expect(pill()).toHaveAttribute('aria-expanded', 'true')
 }
 
-it('opens only after the pointer rests on the pill, not on a quick pass', () => {
+it('cancels hover entry when the pointer leaves before the next frame', () => {
   render(<Dock onOpen={() => {}} />)
   enter(pill())
-  wait(WORKER_DOCK_OPEN_DELAY - 1)
   expect(pill()).toHaveAttribute('aria-expanded', 'false')
   leave(pill())
   wait(1000)
@@ -126,7 +126,7 @@ it('opens only after the pointer rests on the pill, not on a quick pass', () => 
   hoverOpen()
 })
 
-it('stays open while the pointer crosses from the pill to the panel, then closes after a beat', () => {
+it('stays open while the pointer crosses from the pill to the panel, then closes on the next frame', () => {
   render(<Dock onOpen={() => {}} />)
   hoverOpen()
   const card = panel()!
@@ -135,29 +135,24 @@ it('stays open while the pointer crosses from the pill to the panel, then closes
   wait(1000)
   expect(pill()).toHaveAttribute('aria-expanded', 'true')
   leave(card)
-  wait(WORKER_DOCK_CLOSE_DELAY - 1)
-  expect(pill()).toHaveAttribute('aria-expanded', 'true')
-  wait(1)
+  frame()
   expect(pill()).toHaveAttribute('aria-expanded', 'false')
 })
 
-it('stays open while the pointer crosses onto Jump to latest above the panel, then closes after a beat off both', () => {
+it('stays open while the pointer crosses onto Jump to latest above the panel, then closes on the next frame off both', () => {
   const onJump = vi.fn()
   render(<Dock onOpen={() => {}} onJump={onJump} />)
   hoverOpen()
   const jump = document.querySelector<HTMLElement>('[data-native-chat-jump-latest]')!
   // Across the gap between the panel and the button.
   leave(panel()!)
-  wait(WORKER_DOCK_CLOSE_DELAY / 2)
   fireEvent.pointerEnter(jump, mouse)
   wait(1000)
   expect(pill()).toHaveAttribute('aria-expanded', 'true')
   fireEvent.click(jump)
   expect(onJump).toHaveBeenCalledTimes(1)
   fireEvent.pointerLeave(jump, { ...mouse, relatedTarget: document.body })
-  wait(WORKER_DOCK_CLOSE_DELAY - 1)
-  expect(pill()).toHaveAttribute('aria-expanded', 'true')
-  wait(1)
+  frame()
   expect(pill()).toHaveAttribute('aria-expanded', 'false')
 })
 
@@ -351,7 +346,7 @@ it('a pending hover open is dropped when the roster empties before it fires', ()
   enter(pill())
   rerender(<Dock onOpen={() => {}} empty />)
   rerender(<Dock onOpen={() => {}} />)
-  wait(WORKER_DOCK_OPEN_DELAY * 2)
+  frame()
   expect(pill()).toHaveAttribute('aria-expanded', 'false')
 })
 

@@ -46,6 +46,7 @@ export function useDockMagnification<T extends HTMLElement>(
 ): React.RefObject<T | null> {
   const {
     amplitude = DEFAULT_AMPLITUDE,
+    maxScale = Infinity,
     influenceRadius = DEFAULT_INFLUENCE_RADIUS,
     clusterGapPx,
     response = DEFAULT_RESPONSE,
@@ -139,7 +140,7 @@ export function useDockMagnification<T extends HTMLElement>(
             fitsViewport && entry.edges
               ? (entry.edges.end - entry.edges.start) / entry.baseSize
               : centeredRoom
-          const target = Math.min(preferredScale, room)
+          const target = Math.min(preferredScale, room, maxScale)
           const current = states.get(entry.item)?.scale ?? 1
           let next = Math.min(room, current + (target - current) * stepFactor)
           if (Math.abs(target - next) <= SETTLE_EPSILON) {
@@ -210,6 +211,7 @@ export function useDockMagnification<T extends HTMLElement>(
       clusterGap,
       edgeInsetPx,
       fitViewport,
+      maxScale,
       influenceRadius,
       itemSelector,
       liftPx,

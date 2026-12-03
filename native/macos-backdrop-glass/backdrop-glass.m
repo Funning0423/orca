@@ -541,9 +541,166 @@ static napi_value configure_backdrop(napi_env env, napi_callback_info info) {
   return result;
 }
 
+@interface OrcaWindowButtonRail : NSView
+@property(nonatomic, strong) NSView *buttonHost;
+@property(nonatomic, copy) NSArray<NSButton *> *buttons;
+@property(nonatomic, copy) NSArray<NSView *> *originalParents;
+@property(nonatomic, copy) NSArray<NSValue *> *originalFrames;
+@property(nonatomic, copy) NSArray<NSNumber *> *originalAutoresizing;
+@property(nonatomic, copy) NSArray<NSNumber *> *originalFrameNotifications;
+@property(nonatomic, copy) NSArray<NSLayoutConstraint *> *originalConstraints;
+@property(nonatomic) CGFloat zoom;
+@property(nonatomic) BOOL updatingButtons;
+@end
+
+@implementation OrcaWindowButtonRail
+
+- (BOOL)isFlipped { return YES; }
+
+- (void)setFrame:(NSRect)frame {
+  // Electron's title bar proxy resizes the buttons' grandparent to a single row.
+  if (self.buttonHost && NSHeight(frame) < 52) return;
+  [super setFrame:frame];
+}
+
+- (NSView *)hitTest:(NSPoint)point {
+  NSView *hit = [super hitTest:point];
+  return hit == self || hit == self.buttonHost ? nil : hit;
+}
+
+- (void)positionButtons:(NSNotification *)notification {
+  if (self.updatingButtons || !self.window) return;
+  self.updatingButtons = YES;
+  NSView *content = self.window.contentView;
+  NSRect contentBounds = [self.buttonHost convertRect:content.bounds fromView:content];
+  [self.buttons enumerateObjectsUsingBlock:^(NSButton *button, NSUInteger i, BOOL *stop) {
+    NSSize size = self.originalFrames[i].rectValue.size;
+    button.frame = NSMakeRect(
+        NSMinX(contentBounds) + round(20 * self.zoom - size.width / 2),
+        NSMaxY(contentBounds) - 2 - 17 * i - size.height, size.width, size.height);
+  }];
+  self.updatingButtons = NO;
+}
+
+- (void)restoreButtons {
+  [NSNotificationCenter.defaultCenter removeObserver:self];
+  [self.buttons enumerateObjectsUsingBlock:^(NSButton *button, NSUInteger i, BOOL *stop) {
+    [button removeFromSuperview];
+    [self.originalParents[i] addSubview:button];
+    button.translatesAutoresizingMaskIntoConstraints = self.originalAutoresizing[i].boolValue;
+    button.postsFrameChangedNotifications = self.originalFrameNotifications[i].boolValue;
+    button.frame = self.originalFrames[i].rectValue;
+  }];
+  [NSLayoutConstraint activateConstraints:self.originalConstraints];
+  self.buttons = nil;
+  self.originalParents = nil;
+  [self removeFromSuperview];
+}
+
+- (void)windowWillEnterFullscreen:(NSNotification *)notification {
+  [self restoreButtons];
+}
+
+@end
+
+static NSMapTable<NSWindow *, OrcaWindowButtonRail *> *window_button_rails(void) {
+  static NSMapTable<NSWindow *, OrcaWindowButtonRail *> *rails;
+  static dispatch_once_t once;
+  dispatch_once(&once, ^{ rails = [NSMapTable weakToWeakObjectsMapTable]; });
+  return rails;
+}
+
+static BOOL position_window_buttons_in_rail(NSWindow *window, BOOL vertical, CGFloat zoom) {
+  NSMapTable *rails = window_button_rails();
+  OrcaWindowButtonRail *rail = [rails objectForKey:window];
+  if (!vertical) {
+    [rail restoreButtons];
+    [rails removeObjectForKey:window];
+    return YES;
+  }
+
+  NSView *content = window.contentView;
+  if (!content) return NO;
+  if (!rail || !rail.superview) {
+    NSButton *close = [window standardWindowButton:NSWindowCloseButton];
+    NSButton *minimize = [window standardWindowButton:NSWindowMiniaturizeButton];
+    NSButton *zoomButton = [window standardWindowButton:NSWindowZoomButton];
+    if (!close.superview || !minimize.superview || !zoomButton.superview) return NO;
+    rail = [[OrcaWindowButtonRail alloc] initWithFrame:content.bounds];
+    rail.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+    rail.buttonHost = [[NSView alloc] initWithFrame:rail.bounds];
+    rail.buttonHost.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+    [rail addSubview:rail.buttonHost];
+    rail.buttons = @[close, minimize, zoomButton];
+    NSMutableArray<NSView *> *parents = [NSMutableArray array];
+    NSMutableArray<NSValue *> *frames = [NSMutableArray array];
+    NSMutableArray<NSNumber *> *autoresizing = [NSMutableArray array];
+    NSMutableArray<NSNumber *> *frameNotifications = [NSMutableArray array];
+    NSMutableOrderedSet<NSLayoutConstraint *> *constraints = [NSMutableOrderedSet orderedSet];
+    for (NSButton *button in rail.buttons) {
+      [parents addObject:button.superview];
+      [frames addObject:[NSValue valueWithRect:button.frame]];
+      [autoresizing addObject:@(button.translatesAutoresizingMaskIntoConstraints)];
+      [frameNotifications addObject:@(button.postsFrameChangedNotifications)];
+      for (NSView *ancestor = button.superview; ancestor; ancestor = ancestor.superview) {
+        for (NSLayoutConstraint *constraint in ancestor.constraints) {
+          if (constraint.isActive && (constraint.firstItem == button || constraint.secondItem == button)) {
+            [constraints addObject:constraint];
+          }
+        }
+      }
+    }
+    rail.originalParents = parents;
+    rail.originalFrames = frames;
+    rail.originalAutoresizing = autoresizing;
+    rail.originalFrameNotifications = frameNotifications;
+    rail.originalConstraints = constraints.array;
+    [NSLayoutConstraint deactivateConstraints:rail.originalConstraints];
+    [content addSubview:rail positioned:NSWindowAbove relativeTo:nil];
+    for (NSButton *button in rail.buttons) {
+      [button removeFromSuperview];
+      button.translatesAutoresizingMaskIntoConstraints = YES;
+      [rail.buttonHost addSubview:button];
+      button.postsFrameChangedNotifications = YES;
+      [NSNotificationCenter.defaultCenter addObserver:rail selector:@selector(positionButtons:)
+                                                 name:NSViewFrameDidChangeNotification object:button];
+    }
+    [rails setObject:rail forKey:window];
+    [NSNotificationCenter.defaultCenter addObserver:rail
+                                           selector:@selector(windowWillEnterFullscreen:)
+                                               name:NSWindowWillEnterFullScreenNotification
+                                             object:window];
+    [NSNotificationCenter.defaultCenter addObserver:rail selector:@selector(positionButtons:)
+                                               name:NSWindowDidResizeNotification object:window];
+  }
+  rail.zoom = zoom;
+  [rail positionButtons:nil];
+  return YES;
+}
+
+static napi_value configure_window_button_rail(napi_env env, napi_callback_info info) {
+  size_t argc = 3;
+  napi_value args[3], result;
+  napi_get_cb_info(env, info, &argc, args, NULL, NULL);
+  BOOL applied = NO;
+  if (argc == 3 && [NSThread isMainThread]) {
+    NSWindow *window = window_from_handle_arg(env, args[0]);
+    bool vertical;
+    double zoom;
+    if (window && napi_get_value_bool(env, args[1], &vertical) == napi_ok &&
+        napi_get_value_double(env, args[2], &zoom) == napi_ok && isfinite(zoom)) {
+      applied = position_window_buttons_in_rail(window, vertical, zoom);
+    }
+  }
+  napi_get_boolean(env, applied, &result);
+  return result;
+}
+
 NAPI_MODULE_INIT() {
   napi_value fn = NULL;
   napi_create_function(env, "configureBackdrop", NAPI_AUTO_LENGTH, configure_backdrop, NULL, &fn);
   napi_set_named_property(env, exports, "configureBackdrop", fn);
+  napi_create_function(env, "configureWindowButtonRail", NAPI_AUTO_LENGTH, configure_window_button_rail, NULL, &fn);
+  napi_set_named_property(env, exports, "configureWindowButtonRail", fn);
   return exports;
 }

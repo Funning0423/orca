@@ -3,8 +3,6 @@ import { useLatestHandler } from '@/lib/use-latest-handler'
 import { usePrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
 import { workerDockScope } from './WorkerDockPill'
 
-// A pointer passing over the pill on its way elsewhere does not open the panel.
-export const WORKER_DOCK_OPEN_DELAY = 150
 export const WORKER_DOCK_CLOSE_DELAY = 240
 // Matches the closing grid transition.
 const EXIT_MS = 280
@@ -49,9 +47,8 @@ type WorkerDockOpener = 'hover' | 'press' | 'key'
 const pointer = (event: { pointerType: string }) =>
   event.pointerType === 'mouse' || event.pointerType === 'pen'
 
-/** Hover intent across the joined pill and its panel, and the owner of automatic dismissal: a mouse resting on the pill opens it, and
- *  leaving the zone closes it after a beat. A press on the pill pins what it opens until dismissed;
- *  a key's stays while focus is in the dock. */
+/** Pointer hover follows the joined surface on the next frame. A press pins it, and a
+ *  keyboard-opened panel follows focus. */
 export function useWorkerDockHoverIntent({
   root,
   shown,
@@ -75,6 +72,7 @@ export function useWorkerDockHoverIntent({
   onLeave: () => void
 }) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const hoverFrame = useRef<number | null>(null)
   const opener = useRef<WorkerDockOpener | null>(null)
   // The pointer on the dock, or on Jump to latest above the open panel: each reports its own leave.
   const pointerInside = useRef(false)
@@ -83,13 +81,17 @@ export function useWorkerDockHoverIntent({
   // A dialog or menu focus moved into straight from the dock: a row's, not the page's (a tour card).
   const dockDialog = useRef<Element | null>(null)
   const cancel = () => {
+    if (hoverFrame.current !== null) {
+      cancelAnimationFrame(hoverFrame.current)
+      hoverFrame.current = null
+    }
     if (timer.current) {
       clearTimeout(timer.current)
       timer.current = null
     }
   }
   const open = useLatestHandler(() => {
-    timer.current = null
+    hoverFrame.current = null
     opener.current = 'hover'
     onOpen()
   })
@@ -99,6 +101,7 @@ export function useWorkerDockHoverIntent({
     onClose()
   })
   const settle = useLatestHandler(() => {
+    hoverFrame.current = null
     timer.current = null
     const element = root.current
     if (!element || inside()) {
@@ -114,10 +117,14 @@ export function useWorkerDockHoverIntent({
     }
     dismiss()
   })
-  // Each time something that holds the panel lets go, it closes a beat later unless another holds.
   const recheck = useLatestHandler(() => {
     cancel()
-    if (expanded && (opener.current === 'hover' || opener.current === 'key')) {
+    if (!expanded || inside()) {
+      return
+    }
+    if (opener.current === 'hover') {
+      hoverFrame.current = requestAnimationFrame(settle)
+    } else if (opener.current === 'key') {
       timer.current = setTimeout(settle, WORKER_DOCK_CLOSE_DELAY)
     }
   })
@@ -207,7 +214,7 @@ export function useWorkerDockHoverIntent({
     zone.current = true
     cancel()
     if (!expanded) {
-      timer.current = setTimeout(open, WORKER_DOCK_OPEN_DELAY)
+      hoverFrame.current = requestAnimationFrame(open)
     }
   }
   const leaveZone = (event: { pointerType: string }, zone: RefObject<boolean>) => {

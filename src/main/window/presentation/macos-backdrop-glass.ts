@@ -78,3 +78,38 @@ export function configureMacBackdropGlass(
     return false
   }
 }
+
+let configureButtonRail:
+  | ((handle: Buffer, vertical: boolean, zoom: number) => boolean)
+  | null
+  | undefined
+
+export function configureMacWindowButtonRail(
+  window: BrowserWindow,
+  vertical: boolean,
+  zoom: number
+): boolean {
+  if (configureButtonRail === undefined) {
+    configureButtonRail = null
+    try {
+      const addon: unknown = requireNative(
+        join(
+          app.isPackaged ? process.resourcesPath : join(app.getAppPath(), 'out/native'),
+          'orca_backdrop_glass.node'
+        )
+      )
+      if (
+        addon &&
+        typeof addon === 'object' &&
+        'configureWindowButtonRail' in addon &&
+        typeof addon.configureWindowButtonRail === 'function'
+      ) {
+        const layout = addon.configureWindowButtonRail
+        configureButtonRail = (handle, stacked, factor) => layout(handle, stacked, factor) === true
+      }
+    } catch (error) {
+      console.warn('[window-material] Could not load the native window button layout:', error)
+    }
+  }
+  return configureButtonRail?.(window.getNativeWindowHandle(), vertical, zoom) ?? false
+}

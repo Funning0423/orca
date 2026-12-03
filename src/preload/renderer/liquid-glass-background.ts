@@ -23,6 +23,7 @@ export function installLiquidGlassBackground(argv: readonly string[]): void {
   let lastReportedWidth = 0
   let observedSidebar: Element | null = null
   let resizeObserver: ResizeObserver | null = null
+  let reportTimer: ReturnType<typeof setTimeout> | undefined
 
   const apply = (): void => {
     const root = typeof document === 'undefined' ? null : document.documentElement
@@ -67,6 +68,7 @@ export function installLiquidGlassBackground(argv: readonly string[]): void {
       return
     }
     resizeObserver?.disconnect()
+    clearTimeout(reportTimer)
     observedSidebar = target
     if (!target) {
       return
@@ -74,7 +76,8 @@ export function installLiquidGlassBackground(argv: readonly string[]): void {
     resizeObserver = new ResizeObserver((entries) => {
       const entry = entries[0]
       if (entry) {
-        reportSidebarWidth(entry.contentRect.width)
+        clearTimeout(reportTimer)
+        reportTimer = setTimeout(reportSidebarWidth, 120, entry.contentRect.width)
       }
     })
     resizeObserver.observe(target)

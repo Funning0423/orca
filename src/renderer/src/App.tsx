@@ -69,9 +69,6 @@ function App(): React.JSX.Element {
     ? 'var(--workspace-tab-row-height)'
     : WINDOW_CONTROLS_HEIGHT
   const layoutStyle: React.CSSProperties & Record<`--${string}`, string> = {
-    '--workspace-native-controls-end': layout.isFullScreen
-      ? '0px'
-      : 'calc(var(--mac-traffic-lights-width, 0px) / var(--ui-zoom-factor, 1))',
     '--collapsed-sidebar-header-width': `${layout.collapsedSidebarHeaderWidth}px`,
     ...(compactWorkspaceChrome && { '--app-header-height': windowControlsHeight })
   }

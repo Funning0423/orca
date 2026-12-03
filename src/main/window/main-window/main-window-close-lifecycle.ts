@@ -222,8 +222,18 @@ export function installMainWindowCloseLifecycle(args: {
     }
   }
   const trafficLightChannel = 'ui:sync-traffic-lights'
-  const onSyncTrafficLights = (_event: Electron.IpcMainEvent, zoomFactor: number): void => {
-    syncTrafficLightPosition(mainWindow, zoomFactor)
+  const onSyncTrafficLights = (
+    event: Electron.IpcMainEvent,
+    zoomFactor: number,
+    vertical?: boolean
+  ): void => {
+    if (event.sender === mainWindow.webContents) {
+      syncTrafficLightPosition(
+        mainWindow,
+        zoomFactor,
+        typeof vertical === 'boolean' ? vertical : undefined
+      )
+    }
   }
   ipcMain.on(trafficLightChannel, onSyncTrafficLights)
 

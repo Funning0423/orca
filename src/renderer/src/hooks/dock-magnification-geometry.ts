@@ -4,6 +4,7 @@ export type DockMagnificationAnchor = 'auto' | 'center' | 'start' | 'end'
 
 export type DockMagnificationOptions = {
   amplitude?: number
+  maxScale?: number
   influenceRadius?: number
   clusterGapPx?: number
   response?: number

@@ -1,5 +1,7 @@
 import { Fragment, useLayoutEffect, useRef } from 'react'
 import type React from 'react'
+import { hasMacTrafficLights } from './app-window-chrome'
+import { getUIZoomFactor } from './ui-zoom'
 import type { AppChromeLayout } from './use-app-chrome-layout'
 
 type LeftColumnLayout = Pick<
@@ -7,6 +9,9 @@ type LeftColumnLayout = Pick<
   | 'appRailVisible'
   | 'showSidebar'
   | 'sidebarOpen'
+  | 'sidebarWidth'
+  | 'workspaceChromeActive'
+  | 'isFullScreen'
   | 'listHiddenByRailPage'
   | 'leftTitlebarChromeLayout'
   | 'leftSidebarStyle'
@@ -39,39 +44,46 @@ export function AppShellLeftColumn({
   const railOn = layout.appRailVisible
   const overlayRailMode = railOn && !layout.listHiddenByRailPage && layout.showSidebar
   const columnRef = useRef<HTMLDivElement>(null)
+  const nativeRail = hasMacTrafficLights && overlayRailMode && layout.workspaceChromeActive
+  const verticalButtons = nativeRail && !layout.sidebarOpen && !layout.isFullScreen
+  const wasVertical = useRef(false)
   useLayoutEffect(() => {
-    const column = columnRef.current
-    const row = column?.parentElement
-    if (!column || !row) {
+    if (!hasMacTrafficLights) {
       return
     }
-    const pill = overlayRailMode
-      ? column.querySelector<HTMLElement>("[data-app-rail-group='primary']")
-      : null
+    const apply = (vertical: boolean): void => {
+      wasVertical.current = vertical
+      window.api.ui.syncTrafficLights(getUIZoomFactor(), vertical)
+    }
+    if (
+      !verticalButtons &&
+      wasVertical.current &&
+      nativeRail &&
+      !layout.isFullScreen &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      // Keep the native controls inside the column until the width transition settles.
+      const timer = window.setTimeout(() => apply(false), 580)
+      return () => window.clearTimeout(timer)
+    }
+    apply(verticalButtons)
+    return undefined
+  }, [layout.isFullScreen, nativeRail, verticalButtons])
+
+  useLayoutEffect(() => {
+    const column = columnRef.current
+    const pill = column?.querySelector<HTMLElement>("[data-app-rail-group='primary']")
+    if (!overlayRailMode || !column || !pill) {
+      return
+    }
     const measure = () => {
-      row.style.setProperty(
-        '--workspace-left-column-width',
-        `${column.getBoundingClientRect().width}px`
-      )
-      if (pill) {
-        column.style.setProperty('--sidebar-rail-height', `${pill.offsetHeight}px`)
-        column.style.setProperty(
-          '--sidebar-rail-top',
-          `${pill.getBoundingClientRect().top - column.getBoundingClientRect().top}px`
-        )
-      }
+      column.style.setProperty('--sidebar-rail-height', `${pill.offsetHeight}px`)
     }
     measure()
     const observer = new ResizeObserver(measure)
-    observer.observe(column)
-    if (pill) {
-      observer.observe(pill)
-    }
-    return () => {
-      observer.disconnect()
-      row.style.removeProperty('--workspace-left-column-width')
-    }
-  }, [overlayRailMode, railOn, layout.showSidebar, layout.leftTitlebarChromeLayout.shouldMount])
+    observer.observe(pill)
+    return () => observer.disconnect()
+  }, [overlayRailMode])
   const showVerticalRail = railOn && (!layout.appRailFoldedIntoSidebar || overlayRailMode)
   const { shouldMount, isFloating } = layout.leftTitlebarChromeLayout
   const listInColumn = layout.showSidebar && (railOn || shouldMount)
@@ -117,6 +129,7 @@ export function AppShellLeftColumn({
         ref={columnRef}
         // Rail pages' ⌘F treats focus left here (rail, list, left titlebar) as page focus.
         data-app-left-column=""
+        data-macos-rail-controls={nativeRail && !layout.isFullScreen ? '' : undefined}
         data-sidebar-open={layout.sidebarOpen ? '' : undefined}
         className={
           railOn
@@ -126,7 +139,13 @@ export function AppShellLeftColumn({
         style={layout.sidebarOpen ? layout.leftSidebarStyle : undefined}
       >
         {header}
-        {overlayRailMode ? <div aria-hidden data-sidebar-glass-outline="" /> : null}
+        {overlayRailMode ? (
+          <div
+            aria-hidden
+            data-sidebar-glass-outline=""
+            style={{ width: layout.sidebarWidth - 4 }}
+          />
+        ) : null}
         {showVerticalRail ? (
           // One stable position across views so a page switch never remounts the rail and drops keyboard focus.
           <div

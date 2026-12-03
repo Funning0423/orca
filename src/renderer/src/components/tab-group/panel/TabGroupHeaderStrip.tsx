@@ -48,14 +48,17 @@ export function TabGroupHeaderStrip({
   const isTabDragActive = useTabDragActive()
   const topStripDockRef = useDockMagnification<HTMLDivElement>({
     enabled: !isTabDragActive,
-    amplitude: 0.12,
-    influenceRadius: 68,
+    amplitude: 0.65,
+    maxScale: 1.3,
+    influenceRadius: 100,
+    response: 0.24,
+    anchor: 'start',
     clusterGapPx: 40,
     liftPx: 0,
     pushFactor: 1,
     edgeInsetPx: 0,
     fitViewport: 'cluster',
-    wholeItemInfluence: true,
+
     freezeOnPress: true,
     itemSelector: '[data-tab-strip-slot]:not(:has([data-tab-rename-input]))'
   })
@@ -97,7 +100,6 @@ export function TabGroupHeaderStrip({
       ref={topStripDockRef}
       className="flex h-(--workspace-tab-row-height) shrink-0 items-stretch border-b border-border bg-tab-bar"
       data-tab-group-strip-id={groupId}
-      data-window-left-tab-strip={reserveCollapsedSidebarHeaderSpace ? '' : undefined}
       data-whole-tab-dock=""
       data-window-tab-strip={windowTitlebar ? '' : undefined}
       data-worktree-id={worktreeId}

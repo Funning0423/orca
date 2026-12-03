@@ -1,4 +1,5 @@
 import { ipcMain, type BrowserWindow } from 'electron'
+import { configureMacWindowButtonRail } from '../presentation/macos-backdrop-glass'
 import { isMacosTahoeOrNewer } from '../desktop-integration/macos-tahoe-release'
 
 const activeRepaintJiggles = new WeakSet<BrowserWindow>()
@@ -99,8 +100,31 @@ export const TRAFFIC_LIGHT_X = 16
 export const MIN_WIDTH = 600
 export const MIN_HEIGHT = 400
 
-export function syncTrafficLightPosition(win: BrowserWindow, zoomFactor: number): void {
-  if (process.platform !== 'darwin' || win.isDestroyed()) {
+const windowsWithButtonRails = new WeakSet<BrowserWindow>()
+
+export function syncTrafficLightPosition(
+  win: BrowserWindow,
+  zoomFactor: number,
+  vertical?: boolean
+): void {
+  if (
+    process.platform !== 'darwin' ||
+    win.isDestroyed() ||
+    !Number.isFinite(zoomFactor) ||
+    zoomFactor < 0.5 ||
+    zoomFactor > 3
+  ) {
+    return
+  }
+  if (vertical !== undefined) {
+    if (vertical) {
+      windowsWithButtonRails.add(win)
+    } else {
+      windowsWithButtonRails.delete(win)
+    }
+  }
+  const inRail = windowsWithButtonRails.has(win) && !win.isFullScreen()
+  if (configureMacWindowButtonRail(win, inRail, zoomFactor) && inRail) {
     return
   }
   const y = Math.round(TITLEBAR_CSS_CENTER * zoomFactor - TRAFFIC_LIGHT_RADIUS)
