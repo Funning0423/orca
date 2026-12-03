@@ -1,3 +1,4 @@
+import { hasMacTrafficLights } from './chrome/app-window-chrome'
 import { memo, Suspense, useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useTranslate } from '@/i18n/use-translate'
@@ -253,6 +254,13 @@ export function AppWorkspaceShell(props: {
               rail={
                 <AppRail
                   listVisible={layout.showSidebar && layout.sidebarOpen}
+                  reservedWorkspacesButton={
+                    hasMacTrafficLights &&
+                    layout.workspaceChromeActive &&
+                    !layout.isFullScreen &&
+                    !layout.listHiddenByRailPage &&
+                    layout.showSidebar
+                  }
                   style={layout.leftSidebarStyle}
                 />
               }

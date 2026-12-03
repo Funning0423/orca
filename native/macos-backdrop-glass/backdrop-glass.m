@@ -546,9 +546,11 @@ static napi_value configure_backdrop(napi_env env, napi_callback_info info) {
 @property(nonatomic, copy) NSArray<NSButton *> *titleButtons;
 @property(nonatomic, copy) NSArray<NSNumber *> *titleOffsets;
 @property(nonatomic, copy) NSArray<NSNumber *> *titleHidden;
-@property(nonatomic, strong) CALayer *closeTint;
+@property(nonatomic, strong) NSButton *closeCross;
+@property(nonatomic, strong) CAShapeLayer *crossStroke;
+@property(nonatomic, copy) NSArray<NSColor *> *crossColors;
 @property(nonatomic, strong) NSTimer *timer;
-@property(nonatomic) CGFloat zoom, slotX, slotY, titleX, titleY;
+@property(nonatomic) CGFloat zoom, slotX, titleX, titleY;
 @property(nonatomic) CGFloat progress, animationFrom, target;
 @property(nonatomic) CFTimeInterval animationStart, animationDuration;
 @property(nonatomic) BOOL lightInk;
@@ -609,7 +611,8 @@ static CGFloat rail_ease(CGFloat progress) {
   NSRect contentBounds = [self convertRect:content.bounds fromView:content];
   NSSize closeSize = self.buttons[0].bounds.size;
   CGFloat closeX = mix(self.titleX + closeSize.width / 2, self.slotX * self.zoom, progress);
-  CGFloat closeY = mix(self.titleY + closeSize.height / 2, self.slotY * self.zoom, progress);
+  CGFloat closeY = self.titleY + closeSize.height / 2;
+  CGFloat crossOpacity = rail_progress(progress, 0.56, 0.96);
   [CATransaction begin];
   [CATransaction setDisableActions:YES];
   [self.buttons enumerateObjectsUsingBlock:^(NSButton *button, NSUInteger i, BOOL *stop) {
@@ -618,24 +621,26 @@ static CGFloat rail_ease(CGFloat progress) {
                           : rail_progress(progress, 0.32, 0.94);
     CGFloat titleCenter = self.titleX + closeSize.width / 2 + self.titleOffsets[i].doubleValue;
     CGFloat centerX = i == 0 ? closeX : mix(titleCenter, closeX, phase);
-    CGFloat centerY = i == 0 ? closeY : mix(self.titleY + size.height / 2, closeY, phase);
     NSRect frame = NSMakeRect(NSMinX(contentBounds) + centerX - size.width / 2,
-                             NSMinY(contentBounds) + centerY - size.height / 2,
+                             NSMinY(contentBounds) + closeY - size.height / 2,
                              size.width, size.height);
     if (!NSEqualRects(button.frame, frame)) button.frame = frame;
-    CGFloat opacity = i == 0 ? 1 : 1 - rail_progress(phase, 0.74, 1);
-    button.alphaValue = opacity;
-    button.hidden = opacity == 0;
-    button.enabled = self.titleButtons[i].enabled && opacity > 0.65;
+    CGFloat opacity = i == 0 ? 1 - crossOpacity : 1 - rail_progress(phase, 0.74, 1);
+    BOOL enabled = self.titleButtons[i].enabled && opacity > 0.65;
+    if (i == 0) enabled = self.titleButtons[i].enabled && crossOpacity < 0.5;
+    if (button.alphaValue != opacity) button.alphaValue = opacity;
+    if (button.hidden != (opacity == 0)) button.hidden = opacity == 0;
+    if (button.enabled != enabled) button.enabled = enabled;
   }];
-  NSButton *close = self.buttons.firstObject;
-  CGFloat diameter = MIN(NSWidth(close.bounds), NSHeight(close.bounds));
-  self.closeTint.frame = CGRectMake(NSMidX(close.bounds) - diameter / 2,
-                                   NSMidY(close.bounds) - diameter / 2, diameter, diameter);
-  self.closeTint.cornerRadius = diameter / 2;
-  CGFloat tint = self.lightInk ? 0.84 : 0.27;
-  self.closeTint.backgroundColor = [NSColor colorWithWhite:tint alpha:1].CGColor;
-  self.closeTint.opacity = rail_progress(progress, 0.34, 0.98);
+  NSRect crossFrame = NSMakeRect(NSMinX(contentBounds) + closeX - 11,
+                                NSMinY(contentBounds) + closeY - 11, 22, 22);
+  if (!NSEqualRects(self.closeCross.frame, crossFrame)) self.closeCross.frame = crossFrame;
+  BOOL crossEnabled = self.titleButtons[0].enabled && crossOpacity >= 0.5;
+  if (self.closeCross.alphaValue != crossOpacity) self.closeCross.alphaValue = crossOpacity;
+  if (self.closeCross.hidden != (crossOpacity == 0)) self.closeCross.hidden = crossOpacity == 0;
+  if (self.closeCross.enabled != crossEnabled) self.closeCross.enabled = crossEnabled;
+  CGColorRef ink = self.crossColors[self.lightInk ? 1 : 0].CGColor;
+  if (!CGColorEqualToColor(self.crossStroke.strokeColor, ink)) self.crossStroke.strokeColor = ink;
   [CATransaction commit];
 }
 
@@ -780,10 +785,33 @@ static BOOL position_window_buttons_in_rail(NSWindow *window, int32_t state, CGF
     rail.titleHidden = hidden;
     rail.titleOffsets = offsets;
     rail.buttons = railButtons;
-    NSButton *close = railButtons.firstObject;
-    close.wantsLayer = YES;
-    rail.closeTint = [CALayer layer];
-    [close.layer addSublayer:rail.closeTint];
+    NSButton *cross = [NSButton buttonWithTitle:@"" target:window action:@selector(performClose:)];
+    cross.identifier = @"orca-rail-close-cross";
+    cross.bordered = NO;
+    cross.wantsLayer = YES;
+    [cross setAccessibilityRole:NSAccessibilityButtonRole];
+    [cross setAccessibilitySubrole:NSAccessibilityCloseButtonSubrole];
+    if (titleButtons[0].accessibilityLabel.length > 0) {
+      [cross setAccessibilityLabel:titleButtons[0].accessibilityLabel];
+    }
+    CAShapeLayer *stroke = [CAShapeLayer layer];
+    stroke.fillColor = nil;
+    stroke.lineWidth = 1.65;
+    stroke.lineCap = kCALineCapRound;
+    stroke.frame = CGRectMake(0, 0, 22, 22);
+    CGMutablePathRef path = CGPathCreateMutable();
+    CGPathMoveToPoint(path, NULL, 7, 7);
+    CGPathAddLineToPoint(path, NULL, 15, 15);
+    CGPathMoveToPoint(path, NULL, 15, 7);
+    CGPathAddLineToPoint(path, NULL, 7, 15);
+    stroke.path = path;
+    CGPathRelease(path);
+    [cross.layer addSublayer:stroke];
+    rail.closeCross = cross;
+    rail.crossStroke = stroke;
+    rail.crossColors = @[[NSColor colorWithSRGBRed:24.0/255 green:26.0/255 blue:30.0/255 alpha:1],
+                         [NSColor colorWithSRGBRed:231.0/255 green:229.0/255 blue:225.0/255 alpha:1]];
+    [rail addSubview:cross];
     // Leave Electron's titlebar buttons in place. It may re-layout them during a Chromium commit.
     for (NSButton *button in rail.titleButtons) button.hidden = YES;
     [content addSubview:rail positioned:NSWindowAbove relativeTo:nil];
@@ -797,7 +825,6 @@ static BOOL position_window_buttons_in_rail(NSWindow *window, int32_t state, CGF
   }
   rail.zoom = zoom;
   rail.slotX = x;
-  rail.slotY = y;
   rail.titleX = titleX;
   rail.titleY = titleY;
   rail.lightInk = lightInk;

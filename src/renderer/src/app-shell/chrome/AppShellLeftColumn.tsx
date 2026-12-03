@@ -1,3 +1,10 @@
+import { Layers } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
+import { useTranslate } from '@/i18n/use-translate'
+import { useAppStore } from '@/store/index'
+import { activateListRailItem, navigateFromRail } from '@/components/app-rail/app-rail-navigation'
+import { WORKSPACE_LIST_REGION_ID } from '@/components/app-rail/app-rail-layout'
 import { Fragment, useLayoutEffect, useRef } from 'react'
 import type React from 'react'
 import { hasMacTrafficLights } from './app-window-chrome'
@@ -41,6 +48,7 @@ export function AppShellLeftColumn({
   rail: React.ReactNode
   list: React.ReactNode
 }): React.JSX.Element {
+  const t = useTranslate()
   const railOn = layout.appRailVisible
   const overlayRailMode = railOn && !layout.listHiddenByRailPage && layout.showSidebar
   const columnRef = useRef<HTMLDivElement>(null)
@@ -94,6 +102,32 @@ export function AppShellLeftColumn({
       motion.removeEventListener('change', sync)
     }
   }, [collapsed, railControls])
+
+  useLayoutEffect(() => {
+    const column = columnRef.current
+    const landing = column?.querySelector(
+      '[data-sidebar-collapse]:not([data-moving-sidebar-toggle])'
+    )
+    const stage = landing?.closest('[data-sidebar-motion-stage]')
+    if (!railControls || !column || !landing || !stage) {
+      return
+    }
+
+    const measure = (): void => {
+      const { left, top } = column.getBoundingClientRect()
+      const transform = getComputedStyle(stage).transform
+      const x = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m41
+      const anchor = landing.getBoundingClientRect()
+      column.style.setProperty('--sidebar-toggle-open-x', `${anchor.left - left - x}px`)
+      if (!collapsed) {
+        column.style.setProperty('--sidebar-toggle-top', `${anchor.top - top}px`)
+      }
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(landing)
+    return () => observer.disconnect()
+  }, [collapsed, layout.sidebarWidth, railControls])
 
   useLayoutEffect(() => {
     const column = columnRef.current
@@ -164,6 +198,35 @@ export function AppShellLeftColumn({
         style={layout.sidebarOpen ? layout.leftSidebarStyle : undefined}
       >
         {header}
+        {railControls ? (
+          <>
+            <span data-native-close-slot="" aria-hidden />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              data-moving-sidebar-toggle=""
+              data-sidebar-collapse={collapsed ? undefined : ''}
+              data-app-rail-item={collapsed ? 'workspaces' : undefined}
+              aria-label={t('auto.App.e4b9e7dff7', 'Toggle sidebar')}
+              aria-expanded={!collapsed}
+              aria-controls={WORKSPACE_LIST_REGION_ID}
+              onClick={() => {
+                if (collapsed) {
+                  navigateFromRail(() => activateListRailItem(useAppStore, 'workspaces'))
+                } else {
+                  useAppStore.getState().setSidebarOpen(false)
+                }
+              }}
+            >
+              {collapsed ? (
+                <Layers size={18} strokeWidth={1.8} />
+              ) : (
+                <SidebarToggleIcon side="left" size={18} />
+              )}
+            </Button>
+          </>
+        ) : null}
         {overlayRailMode ? (
           <div
             aria-hidden

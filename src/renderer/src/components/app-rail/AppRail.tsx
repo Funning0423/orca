@@ -43,9 +43,11 @@ import { useDockMagnification } from '@/hooks/use-dock-magnification'
 /** Icon-only app navigation below the left titlebar; one tab stop, arrow keys move within it. */
 export function AppRail({
   listVisible,
+  reservedWorkspacesButton = false,
   style
 }: {
   listVisible: boolean
+  reservedWorkspacesButton?: boolean
   style?: React.CSSProperties
 }): React.JSX.Element {
   const t = useTranslate()
@@ -129,12 +131,17 @@ export function AppRail({
           ? 'account'
           : null
   const [lastFocusedItem, setLastFocusedItem] = useState<AppRailItemId | null>(null)
-  const tabStopItem =
+  const preferredTabStop =
     lastFocusedItem && renderedItems.includes(lastFocusedItem)
       ? lastFocusedItem
       : activeItem && renderedItems.includes(activeItem)
         ? activeItem
         : renderedItems[0]
+
+  const tabStopItem =
+    reservedWorkspacesButton && preferredTabStop === 'workspaces'
+      ? renderedItems.find((item) => item !== 'workspaces')
+      : preferredTabStop
 
   const renderedKey = renderedItems.join(',')
   const renderedItemsRef = useRef(renderedItems)
@@ -251,7 +258,7 @@ export function AppRail({
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
     const items = Array.from(
       toolbarRef.current?.querySelectorAll<HTMLElement>(`[${APP_RAIL_ITEM_ATTRIBUTE}]`) ?? []
-    )
+    ).filter((item) => !reservedWorkspacesButton || item.dataset.appRailItem !== 'workspaces')
     // Capture phase + preventDefault keeps Radix menu triggers from opening on ArrowDown; menu content portals but still propagates here, so only rail buttons rove.
     const target = event.target
     const index = target instanceof HTMLElement ? items.indexOf(target) : -1
@@ -319,7 +326,6 @@ export function AppRail({
           data-dock-magnify-axis="y"
           className="flex flex-col items-center gap-2.5"
         >
-          <span aria-hidden data-native-close-slot="" />
           <RailItem tooltip={workspacesLabel}>
             <AppRailButton
               itemId="workspaces"

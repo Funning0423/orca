@@ -6286,14 +6286,41 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 }
 
 [data-native-close-slot] {
-  display: none;
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: calc(2px + var(--sidebar-glass-rail-offset, 0px));
+  inline-size: var(--chrome-pill-thickness);
+  block-size: 0;
+  pointer-events: none;
 }
 
-[data-macos-rail-controls] [data-native-close-slot] {
-  display: block;
-  inline-size: var(--chrome-pill-thickness);
-  block-size: 22px;
-  flex-shrink: 0;
+[data-macos-rail-controls]
+  :is([data-sidebar-collapse], [data-app-rail-item='workspaces']):not(
+    [data-moving-sidebar-toggle]
+  ) {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+[data-moving-sidebar-toggle] {
+  position: absolute;
+  z-index: 21;
+  top: var(--sidebar-toggle-top, calc(var(--app-header-height) + 8px));
+  left: 0;
+  translate: calc(2px + var(--sidebar-glass-rail-offset, 0px)) 0;
+  -webkit-app-region: no-drag;
+}
+
+[data-sidebar-open] > [data-moving-sidebar-toggle] {
+  translate: var(--sidebar-toggle-open-x, 0px) 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-app-left-column]:not(:has([data-sidebar-resizing='true'])) > [data-moving-sidebar-toggle] {
+    transition:
+      translate var(--sidebar-shell-motion),
+      --local-control-paint var(--workspace-glass-duration) var(--workspace-glass-easing);
+  }
 }
 
 [data-macos-rail-controls]:not([data-sidebar-open]) .titlebar-traffic-light-pad {
@@ -6318,6 +6345,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     [data-sidebar-glass-outline] {
     --rail-start: calc(2px + var(--sidebar-glass-rail-offset, 0px));
     --rail-top: calc(var(--app-header-height) + 8px);
+    --rail-bottom: calc(100% - var(--rail-top) - var(--sidebar-rail-height, 0px));
     display: block;
     position: absolute;
     inset: 0 auto 0 0;
@@ -6331,10 +6359,18 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     /* The native window already blurs the backdrop. A fixed layer clips the paint as the shape moves. */
     clip-path: inset(
       var(--rail-top) calc(100% - var(--rail-start) - var(--chrome-pill-thickness))
-        calc(100% - var(--rail-top) - var(--sidebar-rail-height, 0px)) var(--rail-start) round
-        calc(var(--chrome-pill-thickness) / 2)
+        var(--rail-bottom) var(--rail-start) round calc(var(--chrome-pill-thickness) / 2)
     );
     pointer-events: none;
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-macos-rail-controls]:not([data-sidebar-open])
+    > [data-sidebar-glass-outline] {
+    clip-path: inset(
+      0 calc(100% - var(--rail-start) - var(--chrome-pill-thickness)) var(--rail-bottom)
+        var(--rail-start) round calc(var(--chrome-pill-thickness) / 2)
+    );
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
@@ -6551,6 +6587,12 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   [data-app-left-column]
   [data-app-rail-group='primary'] {
   padding-block: 10px;
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-macos-rail-controls]
+  [data-app-rail-group='primary'] {
+  padding-block-start: 0;
 }
 
 /* Standalone magnified icons (outside a JS proximity strip) get a smooth CSS spring pop. */
@@ -7394,7 +7436,9 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 @media (prefers-reduced-motion: no-preference) {
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects])
     [data-app-left-column]
-    :is([data-sidebar-collapse], [data-app-rail-item='workspaces']) {
+    :is([data-sidebar-collapse], [data-app-rail-item='workspaces']):not(
+      [data-moving-sidebar-toggle]
+    ) {
     transition: --local-control-paint var(--workspace-glass-duration) var(--workspace-glass-easing) !important;
   }
 
