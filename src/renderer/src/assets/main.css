@@ -6344,6 +6344,15 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
     var(--glass-dark-tint) var(--workspace-glass-lightness),
     var(--glass-light-tint)
   );
+  --glass-contrast-ink: color(
+    from var(--glass-tint) xyz-d65 calc(0.9505 * max(0, sign(0.17913 - y)))
+      max(0, sign(0.17913 - y)) calc(1.089 * max(0, sign(0.17913 - y)))
+  );
+  --glass-readable-ink: color-mix(
+    in oklab,
+    var(--glass-contrast-ink) max(0%, calc(100% - abs(var(--workspace-glass-lightness) - 50%) * 3)),
+    var(--glass-ink)
+  );
   --dock-glass-surface: linear-gradient(
     148deg in oklab,
     color-mix(in oklab, var(--glass-tint) calc(53% + var(--glass-frost) * 42%), transparent),
@@ -6356,6 +6365,13 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
     color-mix(in oklab, var(--glass-ink) 10%, transparent)
   );
   --dock-glass-edge: color-mix(in oklab, var(--glass-ink) 20%, transparent);
+}
+
+@supports (color: contrast-color(white)) {
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    :is([data-app-left-column], [data-workspace-chrome] [data-tab-group-strip-id]) {
+    --glass-contrast-ink: contrast-color(var(--glass-tint));
+  }
 }
 
 :root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
@@ -6382,25 +6398,31 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
 @media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) {
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     :is([data-app-left-column], [data-workspace-chrome] [data-tab-group-strip-id]) {
-    color: var(--glass-ink);
-    --foreground: var(--glass-ink);
-    --muted-foreground: var(--glass-ink);
-    --glass-shadow-strength: min(
-      62%,
-      calc(var(--workspace-glass-lightness) * 1.65),
-      calc((100% - var(--workspace-glass-lightness)) * 1.65)
-    );
-    text-shadow:
-      0 1px 1px
-        color-mix(in oklab, var(--glass-dark-tint) var(--glass-shadow-strength), transparent),
-      0 -1px 1px
-        color-mix(in oklab, var(--glass-light-tint) var(--glass-shadow-strength), transparent);
+    color: var(--glass-readable-ink);
+    --foreground: var(--glass-readable-ink);
+    --muted-foreground: var(--glass-readable-ink);
+    text-shadow: none;
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     [data-app-left-column] {
-    --sidebar-foreground: var(--glass-ink);
-    --worktree-sidebar-foreground: var(--glass-ink);
+    --sidebar-foreground: var(--glass-readable-ink);
+    --worktree-sidebar-foreground: var(--glass-readable-ink);
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-workspace-chrome]
+    [data-tab-group-strip-id] {
+    --tab-active-foreground: var(--glass-readable-ink);
+    --tab-inactive-foreground: var(--glass-readable-ink);
+    --tab-unfocused-active-foreground: var(--glass-readable-ink);
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-workspace-chrome]
+    [data-tab-group-strip-id]
+    [data-tab-capsule-part] {
+    background: color-mix(in oklab, var(--glass-ink) 18%, transparent);
   }
 }
 
@@ -6410,6 +6432,19 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
     /* Keep this coordinated palette transition through the generic theme swap guard. */
     transition: --workspace-glass-lightness var(--workspace-glass-duration)
       var(--workspace-glass-easing) !important;
+  }
+
+  /* Follow the parent's animated palette directly instead of restarting a color transition per frame. */
+  [data-glass-palette-changing]
+    :is(
+      [data-worktree-card-surface],
+      [data-worktree-card-surface] button,
+      [data-repo-header-id],
+      [data-tab-strip-slot] > *,
+      [data-bot-sidebar-chat],
+      [data-app-rail-item]
+    ) {
+    transition-property: opacity, transform, translate, scale;
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
