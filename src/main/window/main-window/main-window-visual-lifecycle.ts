@@ -1,3 +1,4 @@
+import type { MacWindowButtonRail } from '../../../shared/window/macos-window-button-rail'
 import { ipcMain, type BrowserWindow } from 'electron'
 import { configureMacWindowButtonRail } from '../presentation/macos-backdrop-glass'
 import { isMacosTahoeOrNewer } from '../desktop-integration/macos-tahoe-release'
@@ -100,12 +101,36 @@ export const TRAFFIC_LIGHT_X = 16
 export const MIN_WIDTH = 600
 export const MIN_HEIGHT = 400
 
-const windowsWithButtonRails = new WeakSet<BrowserWindow>()
+const windowButtonRails = new WeakMap<BrowserWindow, MacWindowButtonRail>()
+
+function isWindowButtonRail(value: unknown): value is MacWindowButtonRail {
+  if (typeof value !== 'object' || value === null) {
+    return false
+  }
+  return (
+    'collapsed' in value &&
+    typeof value.collapsed === 'boolean' &&
+    'animate' in value &&
+    typeof value.animate === 'boolean' &&
+    'lightInk' in value &&
+    typeof value.lightInk === 'boolean' &&
+    'x' in value &&
+    typeof value.x === 'number' &&
+    Number.isFinite(value.x) &&
+    value.x >= 0 &&
+    value.x <= 64 &&
+    'y' in value &&
+    typeof value.y === 'number' &&
+    Number.isFinite(value.y) &&
+    value.y >= 0 &&
+    value.y <= 128
+  )
+}
 
 export function syncTrafficLightPosition(
   win: BrowserWindow,
   zoomFactor: number,
-  vertical?: boolean
+  rail?: unknown
 ): void {
   if (
     process.platform !== 'darwin' ||
@@ -116,17 +141,14 @@ export function syncTrafficLightPosition(
   ) {
     return
   }
-  if (vertical !== undefined) {
-    if (vertical) {
-      windowsWithButtonRails.add(win)
-    } else {
-      windowsWithButtonRails.delete(win)
-    }
+  if (rail === null) {
+    windowButtonRails.delete(win)
+  } else if (isWindowButtonRail(rail)) {
+    windowButtonRails.set(win, rail)
   }
-  const inRail = windowsWithButtonRails.has(win) && !win.isFullScreen()
-  if (configureMacWindowButtonRail(win, inRail, zoomFactor) && inRail) {
-    return
-  }
+  const layout = win.isFullScreen() ? undefined : windowButtonRails.get(win)
   const y = Math.round(TITLEBAR_CSS_CENTER * zoomFactor - TRAFFIC_LIGHT_RADIUS)
-  win.setWindowButtonPosition({ x: TRAFFIC_LIGHT_X, y })
+  if (!configureMacWindowButtonRail(win, layout, zoomFactor, TRAFFIC_LIGHT_X, y)) {
+    win.setWindowButtonPosition({ x: TRAFFIC_LIGHT_X, y })
+  }
 }

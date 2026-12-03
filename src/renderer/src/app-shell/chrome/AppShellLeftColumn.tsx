@@ -45,30 +45,55 @@ export function AppShellLeftColumn({
   const overlayRailMode = railOn && !layout.listHiddenByRailPage && layout.showSidebar
   const columnRef = useRef<HTMLDivElement>(null)
   const nativeRail = hasMacTrafficLights && overlayRailMode && layout.workspaceChromeActive
-  const verticalButtons = nativeRail && !layout.sidebarOpen && !layout.isFullScreen
-  const wasVertical = useRef(false)
+  const railControls = nativeRail && !layout.isFullScreen
+  const collapsed = !layout.sidebarOpen
   useLayoutEffect(() => {
     if (!hasMacTrafficLights) {
       return
     }
-    const apply = (vertical: boolean): void => {
-      wasVertical.current = vertical
-      window.api.ui.syncTrafficLights(getUIZoomFactor(), vertical)
+    const root = document.documentElement
+    const slot = columnRef.current?.querySelector('[data-native-close-slot]')
+    if (!railControls || !slot) {
+      window.api.ui.syncTrafficLights(getUIZoomFactor(), null)
+      return
     }
-    if (
-      !verticalButtons &&
-      wasVertical.current &&
-      nativeRail &&
-      !layout.isFullScreen &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      // Keep the native controls inside the column until the width transition settles.
-      const timer = window.setTimeout(() => apply(false), 580)
-      return () => window.clearTimeout(timer)
+
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let previous = ''
+    const sync = (): void => {
+      const zoom = getUIZoomFactor()
+      const box = slot.getBoundingClientRect()
+      const ink = root.dataset.liquidGlassSidebarInk
+      const rail = {
+        collapsed,
+        animate: !motion.matches,
+        x: box.x + box.width / 2,
+        y: box.y + box.height / 2,
+        lightInk: ink ? ink === 'light' : root.classList.contains('dark')
+      }
+      const key = JSON.stringify([zoom, rail])
+      if (key !== previous) {
+        previous = key
+        window.api.ui.syncTrafficLights(zoom, rail)
+      }
     }
-    apply(verticalButtons)
-    return undefined
-  }, [layout.isFullScreen, nativeRail, verticalButtons])
+    sync()
+    const observer = new ResizeObserver(sync)
+    observer.observe(slot)
+    const theme = new MutationObserver(sync)
+    theme.observe(root, {
+      attributeFilter: ['class', 'data-liquid-glass-sidebar-ink'],
+      attributes: true
+    })
+    window.addEventListener('resize', sync)
+    motion.addEventListener('change', sync)
+    return () => {
+      observer.disconnect()
+      theme.disconnect()
+      window.removeEventListener('resize', sync)
+      motion.removeEventListener('change', sync)
+    }
+  }, [collapsed, railControls])
 
   useLayoutEffect(() => {
     const column = columnRef.current
@@ -129,7 +154,7 @@ export function AppShellLeftColumn({
         ref={columnRef}
         // Rail pages' ⌘F treats focus left here (rail, list, left titlebar) as page focus.
         data-app-left-column=""
-        data-macos-rail-controls={nativeRail && !layout.isFullScreen ? '' : undefined}
+        data-macos-rail-controls={railControls ? '' : undefined}
         data-sidebar-open={layout.sidebarOpen ? '' : undefined}
         className={
           railOn

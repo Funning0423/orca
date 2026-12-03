@@ -542,63 +542,182 @@ static napi_value configure_backdrop(napi_env env, napi_callback_info info) {
 }
 
 @interface OrcaWindowButtonRail : NSView
-@property(nonatomic, strong) NSView *buttonHost;
 @property(nonatomic, copy) NSArray<NSButton *> *buttons;
-@property(nonatomic, copy) NSArray<NSView *> *originalParents;
-@property(nonatomic, copy) NSArray<NSValue *> *originalFrames;
-@property(nonatomic, copy) NSArray<NSNumber *> *originalAutoresizing;
-@property(nonatomic, copy) NSArray<NSNumber *> *originalFrameNotifications;
-@property(nonatomic, copy) NSArray<NSLayoutConstraint *> *originalConstraints;
-@property(nonatomic) CGFloat zoom;
-@property(nonatomic) BOOL updatingButtons;
+@property(nonatomic, copy) NSArray<NSButton *> *titleButtons;
+@property(nonatomic, copy) NSArray<NSNumber *> *titleOffsets;
+@property(nonatomic, copy) NSArray<NSNumber *> *titleHidden;
+@property(nonatomic, strong) CALayer *closeTint;
+@property(nonatomic, strong) NSTimer *timer;
+@property(nonatomic) CGFloat zoom, slotX, slotY, titleX, titleY;
+@property(nonatomic) CGFloat progress, animationFrom, target;
+@property(nonatomic) CFTimeInterval animationStart, animationDuration;
+@property(nonatomic) BOOL lightInk;
+- (void)restoreButtons:(BOOL)positionTitleButtons;
+- (void)moveTo:(BOOL)collapsed animated:(BOOL)animated;
 @end
 
 @implementation OrcaWindowButtonRail
 
 - (BOOL)isFlipped { return YES; }
 
-- (void)setFrame:(NSRect)frame {
-  // Electron's title bar proxy resizes the buttons' grandparent to a single row.
-  if (self.buttonHost && NSHeight(frame) < 52) return;
-  [super setFrame:frame];
-}
-
 - (NSView *)hitTest:(NSPoint)point {
   NSView *hit = [super hitTest:point];
-  return hit == self || hit == self.buttonHost ? nil : hit;
+  return hit == self ? nil : hit;
+}
+
+- (void)activateZoom:(NSButton *)sender {
+  if ((NSEvent.modifierFlags & NSEventModifierFlagOption) != 0) {
+    [self.window performZoom:sender];
+  } else {
+    [self.window toggleFullScreen:sender];
+  }
+}
+
+- (void)setProgress:(CGFloat)progress {
+  _progress = progress;
+  [self positionButtons:nil];
+}
+
+static CGFloat rail_progress(CGFloat progress, CGFloat start, CGFloat end) {
+  return MIN(1, MAX(0, (progress - start) / (end - start)));
+}
+
+static CGFloat mix(CGFloat a, CGFloat b, CGFloat progress) {
+  return a + (b - a) * progress;
+}
+
+static CGFloat bezier_coordinate(CGFloat a, CGFloat b, CGFloat t) {
+  CGFloat rest = 1 - t;
+  return 3 * rest * rest * t * a + 3 * rest * t * t * b + t * t * t;
+}
+
+static CGFloat rail_ease(CGFloat progress) {
+  CGFloat lo = 0;
+  CGFloat hi = 1;
+  for (NSInteger i = 0; i < 13; ++i) {
+    CGFloat mid = (lo + hi) / 2;
+    if (bezier_coordinate(0.30, 0.24, mid) < progress) lo = mid;
+    else hi = mid;
+  }
+  return bezier_coordinate(0.14, 1, (lo + hi) / 2);
 }
 
 - (void)positionButtons:(NSNotification *)notification {
-  if (self.updatingButtons || !self.window) return;
-  self.updatingButtons = YES;
+  if (!self.window) return;
+  CGFloat progress = self.progress;
   NSView *content = self.window.contentView;
-  NSRect contentBounds = [self.buttonHost convertRect:content.bounds fromView:content];
+  NSRect contentBounds = [self convertRect:content.bounds fromView:content];
+  NSSize closeSize = self.buttons[0].bounds.size;
+  CGFloat closeX = mix(self.titleX + closeSize.width / 2, self.slotX * self.zoom, progress);
+  CGFloat closeY = mix(self.titleY + closeSize.height / 2, self.slotY * self.zoom, progress);
+  [CATransaction begin];
+  [CATransaction setDisableActions:YES];
   [self.buttons enumerateObjectsUsingBlock:^(NSButton *button, NSUInteger i, BOOL *stop) {
-    NSSize size = self.originalFrames[i].rectValue.size;
-    button.frame = NSMakeRect(
-        NSMinX(contentBounds) + round(20 * self.zoom - size.width / 2),
-        NSMaxY(contentBounds) - 2 - 17 * i - size.height, size.width, size.height);
+    NSSize size = button.bounds.size;
+    CGFloat phase = i == 1 ? rail_progress(progress, 0.06, 0.62)
+                          : rail_progress(progress, 0.32, 0.94);
+    CGFloat titleCenter = self.titleX + closeSize.width / 2 + self.titleOffsets[i].doubleValue;
+    CGFloat centerX = i == 0 ? closeX : mix(titleCenter, closeX, phase);
+    CGFloat centerY = i == 0 ? closeY : mix(self.titleY + size.height / 2, closeY, phase);
+    NSRect frame = NSMakeRect(NSMinX(contentBounds) + centerX - size.width / 2,
+                             NSMinY(contentBounds) + centerY - size.height / 2,
+                             size.width, size.height);
+    if (!NSEqualRects(button.frame, frame)) button.frame = frame;
+    CGFloat opacity = i == 0 ? 1 : 1 - rail_progress(phase, 0.74, 1);
+    button.alphaValue = opacity;
+    button.hidden = opacity == 0;
+    button.enabled = self.titleButtons[i].enabled && opacity > 0.65;
   }];
-  self.updatingButtons = NO;
+  NSButton *close = self.buttons.firstObject;
+  CGFloat diameter = MIN(NSWidth(close.bounds), NSHeight(close.bounds));
+  self.closeTint.frame = CGRectMake(NSMidX(close.bounds) - diameter / 2,
+                                   NSMidY(close.bounds) - diameter / 2, diameter, diameter);
+  self.closeTint.cornerRadius = diameter / 2;
+  CGFloat tint = self.lightInk ? 0.84 : 0.27;
+  self.closeTint.backgroundColor = [NSColor colorWithWhite:tint alpha:1].CGColor;
+  self.closeTint.opacity = rail_progress(progress, 0.34, 0.98);
+  [CATransaction commit];
 }
 
-- (void)restoreButtons {
-  [NSNotificationCenter.defaultCenter removeObserver:self];
-  [self.buttons enumerateObjectsUsingBlock:^(NSButton *button, NSUInteger i, BOOL *stop) {
-    [button removeFromSuperview];
-    [self.originalParents[i] addSubview:button];
-    button.translatesAutoresizingMaskIntoConstraints = self.originalAutoresizing[i].boolValue;
-    button.postsFrameChangedNotifications = self.originalFrameNotifications[i].boolValue;
-    button.frame = self.originalFrames[i].rectValue;
+- (void)stopAnimation {
+  [self.timer invalidate];
+  self.timer = nil;
+}
+
+- (void)advance {
+  CGFloat elapsed = (CACurrentMediaTime() - self.animationStart) / self.animationDuration;
+  if (elapsed >= 1) {
+    self.progress = self.target;
+    [self stopAnimation];
+    if (self.target == 0) [self restoreButtons:YES];
+    return;
+  }
+  self.progress = mix(self.animationFrom, self.target, rail_ease(elapsed));
+}
+
+- (void)moveTo:(BOOL)collapsed animated:(BOOL)animated {
+  CGFloat target = collapsed ? 1 : 0;
+  if (!animated) {
+    [self stopAnimation];
+    self.target = target;
+    self.progress = target;
+    if (!collapsed) [self restoreButtons:YES];
+    return;
+  }
+  if (self.timer && self.target == target) {
+    [self positionButtons:nil];
+    return;
+  }
+  if (self.timer) {
+    CGFloat elapsed = MIN(1, (CACurrentMediaTime() - self.animationStart) / self.animationDuration);
+    self.progress = mix(self.animationFrom, self.target, rail_ease(elapsed));
+  }
+  [self stopAnimation];
+  if (self.progress == target) {
+    self.target = target;
+    [self positionButtons:nil];
+    if (!collapsed) [self restoreButtons:YES];
+    return;
+  }
+  self.animationFrom = self.progress;
+  self.target = target;
+  self.animationDuration = 0.58 * fabs(target - self.progress);
+  self.animationStart = CACurrentMediaTime();
+  [self positionButtons:nil];
+  __weak OrcaWindowButtonRail *weakSelf = self;
+  self.timer = [NSTimer timerWithTimeInterval:1.0 / 60 repeats:YES block:^(NSTimer *timer) {
+    OrcaWindowButtonRail *rail = weakSelf;
+    if (rail) [rail advance];
+    else [timer invalidate];
   }];
-  [NSLayoutConstraint activateConstraints:self.originalConstraints];
-  self.buttons = nil;
-  self.originalParents = nil;
+  [NSRunLoop.mainRunLoop addTimer:self.timer forMode:NSRunLoopCommonModes];
+}
+
+- (void)positionTitleButtons {
+  NSView *content = self.window.contentView;
+  if (!content) return;
+  [self.titleButtons enumerateObjectsUsingBlock:^(NSButton *button, NSUInteger i, BOOL *stop) {
+    if (button.hidden || !button.superview) return;
+    NSSize size = button.frame.size;
+    CGFloat x = NSMinX(content.bounds) + self.titleX + self.titleOffsets[i].doubleValue;
+    CGFloat y = content.isFlipped ? NSMinY(content.bounds) + self.titleY
+                                  : NSMaxY(content.bounds) - self.titleY - size.height;
+    button.frame = [button.superview convertRect:NSMakeRect(x, y, size.width, size.height) fromView:content];
+  }];
+}
+
+- (void)restoreButtons:(BOOL)positionTitleButtons {
+  [self stopAnimation];
+  [NSNotificationCenter.defaultCenter removeObserver:self];
+  [self.titleButtons enumerateObjectsUsingBlock:^(NSButton *button, NSUInteger i, BOOL *stop) {
+    button.hidden = self.titleHidden[i].boolValue;
+  }];
+  if (positionTitleButtons) [self positionTitleButtons];
   [self removeFromSuperview];
 }
 
 - (void)windowWillEnterFullscreen:(NSNotification *)notification {
-  [self restoreButtons];
+  [self restoreButtons:NO];
 }
 
 @end
@@ -610,61 +729,64 @@ static NSMapTable<NSWindow *, OrcaWindowButtonRail *> *window_button_rails(void)
   return rails;
 }
 
-static BOOL position_window_buttons_in_rail(NSWindow *window, BOOL vertical, CGFloat zoom) {
+static BOOL position_window_buttons_in_rail(NSWindow *window, int32_t state, CGFloat zoom,
+                                             CGFloat x, CGFloat y, BOOL lightInk, BOOL animate,
+                                             CGFloat titleX, CGFloat titleY) {
   NSMapTable *rails = window_button_rails();
   OrcaWindowButtonRail *rail = [rails objectForKey:window];
-  if (!vertical) {
-    [rail restoreButtons];
+  if (state < 0) {
+    [rail restoreButtons:NO];
     [rails removeObjectForKey:window];
-    return YES;
+    return NO;
   }
+  if ((!rail || !rail.superview) && state == 0) return NO;
 
   NSView *content = window.contentView;
   if (!content) return NO;
   if (!rail || !rail.superview) {
-    NSButton *close = [window standardWindowButton:NSWindowCloseButton];
-    NSButton *minimize = [window standardWindowButton:NSWindowMiniaturizeButton];
-    NSButton *zoomButton = [window standardWindowButton:NSWindowZoomButton];
-    if (!close.superview || !minimize.superview || !zoomButton.superview) return NO;
+    const NSWindowButton kinds[] = {NSWindowCloseButton, NSWindowMiniaturizeButton, NSWindowZoomButton};
+    NSArray<NSString *> *identifiers = @[@"orca-rail-close", @"orca-rail-minimize", @"orca-rail-zoom"];
+    NSArray<NSString *> *subroles = @[NSAccessibilityCloseButtonSubrole,
+        NSAccessibilityMinimizeButtonSubrole, NSAccessibilityZoomButtonSubrole];
     rail = [[OrcaWindowButtonRail alloc] initWithFrame:content.bounds];
     rail.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
-    rail.buttonHost = [[NSView alloc] initWithFrame:rail.bounds];
-    rail.buttonHost.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
-    [rail addSubview:rail.buttonHost];
-    rail.buttons = @[close, minimize, zoomButton];
-    NSMutableArray<NSView *> *parents = [NSMutableArray array];
-    NSMutableArray<NSValue *> *frames = [NSMutableArray array];
-    NSMutableArray<NSNumber *> *autoresizing = [NSMutableArray array];
-    NSMutableArray<NSNumber *> *frameNotifications = [NSMutableArray array];
-    NSMutableOrderedSet<NSLayoutConstraint *> *constraints = [NSMutableOrderedSet orderedSet];
-    for (NSButton *button in rail.buttons) {
-      [parents addObject:button.superview];
-      [frames addObject:[NSValue valueWithRect:button.frame]];
-      [autoresizing addObject:@(button.translatesAutoresizingMaskIntoConstraints)];
-      [frameNotifications addObject:@(button.postsFrameChangedNotifications)];
-      for (NSView *ancestor = button.superview; ancestor; ancestor = ancestor.superview) {
-        for (NSLayoutConstraint *constraint in ancestor.constraints) {
-          if (constraint.isActive && (constraint.firstItem == button || constraint.secondItem == button)) {
-            [constraints addObject:constraint];
-          }
-        }
+    NSMutableArray<NSButton *> *titleButtons = [NSMutableArray array];
+    NSMutableArray<NSButton *> *railButtons = [NSMutableArray array];
+    NSMutableArray<NSNumber *> *offsets = [NSMutableArray array];
+    NSMutableArray<NSNumber *> *hidden = [NSMutableArray array];
+    CGFloat closeCenter = 0;
+    for (NSUInteger i = 0; i < 3; i++) {
+      NSButton *original = [window standardWindowButton:kinds[i]];
+      NSButton *button = [NSWindow standardWindowButton:kinds[i] forStyleMask:window.styleMask];
+      if (!original.superview || !button) return NO;
+      CGFloat center = [original convertPoint:NSMakePoint(NSMidX(original.bounds), 0) toView:nil].x;
+      if (i == 0) closeCenter = center;
+      [offsets addObject:@(center - closeCenter)];
+      [hidden addObject:@(original.hidden)];
+      [titleButtons addObject:original];
+      [railButtons addObject:button];
+      button.identifier = identifiers[i];
+      button.target = i == 2 ? rail : window;
+      button.action = i == 0 ? @selector(performClose:) : i == 1 ? @selector(performMiniaturize:)
+                                                            : @selector(activateZoom:);
+      [button setAccessibilityRole:NSAccessibilityButtonRole];
+      [button setAccessibilitySubrole:subroles[i]];
+      if (original.accessibilityLabel.length > 0) {
+        [button setAccessibilityLabel:original.accessibilityLabel];
       }
+      [rail addSubview:button];
     }
-    rail.originalParents = parents;
-    rail.originalFrames = frames;
-    rail.originalAutoresizing = autoresizing;
-    rail.originalFrameNotifications = frameNotifications;
-    rail.originalConstraints = constraints.array;
-    [NSLayoutConstraint deactivateConstraints:rail.originalConstraints];
+    rail.titleButtons = titleButtons;
+    rail.titleHidden = hidden;
+    rail.titleOffsets = offsets;
+    rail.buttons = railButtons;
+    NSButton *close = railButtons.firstObject;
+    close.wantsLayer = YES;
+    rail.closeTint = [CALayer layer];
+    [close.layer addSublayer:rail.closeTint];
+    // Leave Electron's titlebar buttons in place. It may re-layout them during a Chromium commit.
+    for (NSButton *button in rail.titleButtons) button.hidden = YES;
     [content addSubview:rail positioned:NSWindowAbove relativeTo:nil];
-    for (NSButton *button in rail.buttons) {
-      [button removeFromSuperview];
-      button.translatesAutoresizingMaskIntoConstraints = YES;
-      [rail.buttonHost addSubview:button];
-      button.postsFrameChangedNotifications = YES;
-      [NSNotificationCenter.defaultCenter addObserver:rail selector:@selector(positionButtons:)
-                                                 name:NSViewFrameDidChangeNotification object:button];
-    }
     [rails setObject:rail forKey:window];
     [NSNotificationCenter.defaultCenter addObserver:rail
                                            selector:@selector(windowWillEnterFullscreen:)
@@ -674,22 +796,34 @@ static BOOL position_window_buttons_in_rail(NSWindow *window, BOOL vertical, CGF
                                                name:NSWindowDidResizeNotification object:window];
   }
   rail.zoom = zoom;
-  [rail positionButtons:nil];
-  return YES;
+  rail.slotX = x;
+  rail.slotY = y;
+  rail.titleX = titleX;
+  rail.titleY = titleY;
+  rail.lightInk = lightInk;
+  [rail moveTo:state == 1 animated:animate];
+  return state == 1 || rail.superview != nil;
 }
 
 static napi_value configure_window_button_rail(napi_env env, napi_callback_info info) {
-  size_t argc = 3;
-  napi_value args[3], result;
+  size_t argc = 9;
+  napi_value args[9], result;
   napi_get_cb_info(env, info, &argc, args, NULL, NULL);
   BOOL applied = NO;
-  if (argc == 3 && [NSThread isMainThread]) {
+  if (argc == 9 && [NSThread isMainThread]) {
     NSWindow *window = window_from_handle_arg(env, args[0]);
-    bool vertical;
-    double zoom;
-    if (window && napi_get_value_bool(env, args[1], &vertical) == napi_ok &&
-        napi_get_value_double(env, args[2], &zoom) == napi_ok && isfinite(zoom)) {
-      applied = position_window_buttons_in_rail(window, vertical, zoom);
+    int32_t state;
+    bool lightInk, animate;
+    double zoom, x, y, titleX, titleY;
+    if (window && napi_get_value_int32(env, args[1], &state) == napi_ok &&
+        napi_get_value_double(env, args[2], &zoom) == napi_ok &&
+        napi_get_value_double(env, args[3], &x) == napi_ok &&
+        napi_get_value_double(env, args[4], &y) == napi_ok &&
+        napi_get_value_bool(env, args[5], &lightInk) == napi_ok &&
+        napi_get_value_bool(env, args[6], &animate) == napi_ok &&
+        napi_get_value_double(env, args[7], &titleX) == napi_ok &&
+        napi_get_value_double(env, args[8], &titleY) == napi_ok) {
+      applied = position_window_buttons_in_rail(window, state, zoom, x, y, lightInk, animate, titleX, titleY);
     }
   }
   napi_get_boolean(env, applied, &result);

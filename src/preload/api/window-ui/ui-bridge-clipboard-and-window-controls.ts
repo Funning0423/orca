@@ -1,3 +1,4 @@
+import type { MacWindowButtonRail } from '../../../shared/window/macos-window-button-rail'
 import { sleepingMailUiApi } from './ui-sleeping-mail-api'
 import type { AgentSessionAttachmentClipboardTarget } from '../../../shared/agent-session/agent-session-attachments'
 import { ipcRenderer, webFrame } from 'electron'
@@ -165,8 +166,8 @@ export const uiClipboardAndWindowControlsApi = {
   ): Promise<{ ok: boolean; reason?: string }> => ipcRenderer.invoke('clipboard:writeFile', args),
   getZoomLevel: (): number => webFrame.getZoomLevel(),
   setZoomLevel: (level: number): void => webFrame.setZoomLevel(level),
-  syncTrafficLights: (zoomFactor: number, vertical?: boolean): void =>
-    ipcRenderer.send('ui:sync-traffic-lights', zoomFactor, vertical),
+  syncTrafficLights: (zoomFactor: number, rail?: MacWindowButtonRail | null): void =>
+    ipcRenderer.send('ui:sync-traffic-lights', zoomFactor, rail),
   setMarkdownEditorFocused: (focused: boolean): void => {
     ipcRenderer.send('ui:setMarkdownEditorFocused', focused)
   },

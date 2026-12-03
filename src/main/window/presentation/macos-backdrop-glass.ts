@@ -1,3 +1,4 @@
+import type { MacWindowButtonRail } from '../../../shared/window/macos-window-button-rail'
 import { app, type BrowserWindow } from 'electron'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
@@ -80,14 +81,26 @@ export function configureMacBackdropGlass(
 }
 
 let configureButtonRail:
-  | ((handle: Buffer, vertical: boolean, zoom: number) => boolean)
+  | ((
+      handle: Buffer,
+      state: number,
+      zoom: number,
+      x: number,
+      y: number,
+      lightInk: boolean,
+      animate: boolean,
+      titleX: number,
+      titleY: number
+    ) => boolean)
   | null
   | undefined
 
 export function configureMacWindowButtonRail(
   window: BrowserWindow,
-  vertical: boolean,
-  zoom: number
+  rail: MacWindowButtonRail | undefined,
+  zoom: number,
+  titleX: number,
+  titleY: number
 ): boolean {
   if (configureButtonRail === undefined) {
     configureButtonRail = null
@@ -105,11 +118,24 @@ export function configureMacWindowButtonRail(
         typeof addon.configureWindowButtonRail === 'function'
       ) {
         const layout = addon.configureWindowButtonRail
-        configureButtonRail = (handle, stacked, factor) => layout(handle, stacked, factor) === true
+        configureButtonRail = (handle, state, factor, x, y, lightInk, animate, titleX, titleY) =>
+          layout(handle, state, factor, x, y, lightInk, animate, titleX, titleY) === true
       }
     } catch (error) {
       console.warn('[window-material] Could not load the native window button layout:', error)
     }
   }
-  return configureButtonRail?.(window.getNativeWindowHandle(), vertical, zoom) ?? false
+  return (
+    configureButtonRail?.(
+      window.getNativeWindowHandle(),
+      rail ? (rail.collapsed ? 1 : 0) : -1,
+      zoom,
+      rail?.x ?? 0,
+      rail?.y ?? 0,
+      rail?.lightInk ?? false,
+      rail?.animate ?? false,
+      titleX,
+      titleY
+    ) ?? false
+  )
 }

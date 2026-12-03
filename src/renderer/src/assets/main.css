@@ -6285,19 +6285,19 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   }
 }
 
-[data-macos-rail-controls] {
-  --sidebar-native-top-room: max(
-    0px,
-    calc(52px / var(--ui-zoom-factor, 1) - var(--app-header-height) - 8px)
-  );
+[data-native-close-slot] {
+  display: none;
+}
+
+[data-macos-rail-controls] [data-native-close-slot] {
+  display: block;
+  inline-size: var(--chrome-pill-thickness);
+  block-size: 22px;
+  flex-shrink: 0;
 }
 
 [data-macos-rail-controls]:not([data-sidebar-open]) .titlebar-traffic-light-pad {
   width: 40px;
-}
-
-[data-macos-rail-controls] > [data-app-rail-slot='overlay'] {
-  top: var(--sidebar-native-top-room);
 }
 
 [data-sidebar-glass-outline] {
@@ -6317,7 +6317,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     [data-sidebar-glass-outline] {
     --rail-start: calc(2px + var(--sidebar-glass-rail-offset, 0px));
-    --rail-top: calc(var(--app-header-height) + 8px + var(--sidebar-native-top-room, 0px));
+    --rail-top: calc(var(--app-header-height) + 8px);
     display: block;
     position: absolute;
     inset: 0 auto 0 0;

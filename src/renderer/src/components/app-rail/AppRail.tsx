@@ -319,6 +319,7 @@ export function AppRail({
           data-dock-magnify-axis="y"
           className="flex flex-col items-center gap-2.5"
         >
+          <span aria-hidden data-native-close-slot="" />
           <RailItem tooltip={workspacesLabel}>
             <AppRailButton
               itemId="workspaces"

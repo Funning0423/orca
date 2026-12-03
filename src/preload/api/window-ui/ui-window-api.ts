@@ -1,3 +1,4 @@
+import type { MacWindowButtonRail } from '../../../shared/window/macos-window-button-rail'
 import type { AgentSessionAttachmentClipboardTarget } from '../../../shared/agent-session/agent-session-attachments'
 import type { ClipboardImageThumbnail } from '../../../shared/clipboard/clipboard-image'
 import type { ReadClipboardTextOptions } from '../../../shared/clipboard/clipboard-text'
@@ -60,7 +61,7 @@ export type UiWindowApi = {
   ) => Promise<{ ok: boolean; reason?: string }>
   getZoomLevel: () => number
   setZoomLevel: (level: number) => void
-  syncTrafficLights: (zoomFactor: number, vertical?: boolean) => void
+  syncTrafficLights: (zoomFactor: number, rail?: MacWindowButtonRail | null) => void
   setMarkdownEditorFocused: (focused: boolean) => void
   setRichMarkdownContextMenuTarget: (target: RichMarkdownContextMenuTableTarget | null) => void
   markPlainTextContextMenuTarget: () => void
