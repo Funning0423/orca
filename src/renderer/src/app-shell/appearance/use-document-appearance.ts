@@ -122,6 +122,12 @@ export function useDocumentAppearance(): void {
       return
     }
     const root = document.documentElement
+    if (sidebarTint?.leftSidebarAppearanceMode !== 'tinted') {
+      if (root.style.getPropertyValue(TINTED_HOST_PILL_OUTLINE_MIX_TOKEN)) {
+        root.style.removeProperty(TINTED_HOST_PILL_OUTLINE_MIX_TOKEN)
+      }
+      return
+    }
     const computed = getComputedStyle(root)
     const outlineMix = tintedSidebarHostPillOutlineMix(
       sidebarTint,

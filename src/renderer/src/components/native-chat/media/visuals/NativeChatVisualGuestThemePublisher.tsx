@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useAppStore } from '@/store/index'
+import { THEME_TRANSITION_DISABLED_CLASS } from '@/app-shell/appearance/document-theme'
 import {
   nativeChatAppearanceStyle,
   NATIVE_CHAT_APPEARANCE_ROOT_CLASS
@@ -46,8 +47,18 @@ export function NativeChatVisualGuestThemePublisher(): null {
   const style = useNativeChatStoreAppearanceStyle()
   useEffect(() => {
     publishNativeChatVisualGuestTheme()
-    const observer = new MutationObserver(publishNativeChatVisualGuestTheme)
-    observer.observe(document.documentElement, {
+    const root = document.documentElement
+    const readThemeInputs = (): string =>
+      `${[...root.classList].filter((name) => name !== THEME_TRANSITION_DISABLED_CLASS).join(' ')}\n${root.getAttribute('style')}`
+    let previous = readThemeInputs()
+    const observer = new MutationObserver(() => {
+      const next = readThemeInputs()
+      if (next !== previous) {
+        previous = next
+        publishNativeChatVisualGuestTheme()
+      }
+    })
+    observer.observe(root, {
       attributes: true,
       attributeFilter: ['class', 'style']
     })

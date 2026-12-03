@@ -4,6 +4,15 @@ const INK_ATTRIBUTE = 'data-glass-palette-ink'
 const TINT_SURFACE = '[data-sidebar-glass-outline], [data-app-rail-group="primary"]'
 const TAB_STRIP = '[data-workspace-chrome] [data-tab-group-strip-id]'
 
+const INK_CROSSOVER = 0.55
+
+function shade(value: unknown): number {
+  if (typeof value !== 'string' || !value.startsWith('invert(')) {
+    return Number.NaN
+  }
+  return Number.parseFloat(value.slice(7)) / (value.includes('%') ? 100 : 1)
+}
+
 export function useGlassPaletteInk(): void {
   useEffect(() => {
     const root = document.documentElement
@@ -31,37 +40,52 @@ export function useGlassPaletteInk(): void {
         window.cancelAnimationFrame(pending)
         frames.delete(scope)
       }
-      const activeTint = tint
-        .getAnimations()
-        .some(
-          (animation) =>
-            animation instanceof CSSTransition &&
-            animation.transitionProperty === 'filter' &&
-            animation.effect instanceof KeyframeEffect &&
-            animation.effect.pseudoElement === '::after' &&
-            (animation.playState === 'running' || animation.pending)
-        )
-      if (event.type !== 'transitionrun' && !activeTint) {
+      const fromEvent =
+        'animation' in event && event.animation instanceof CSSTransition
+          ? event.animation
+          : undefined
+      const activeTint =
+        (event.type === 'transitionrun' ? fromEvent : undefined) ??
+        tint
+          .getAnimations({ subtree: true })
+          .find(
+            (animation) =>
+              animation instanceof CSSTransition &&
+              animation.transitionProperty === 'filter' &&
+              animation.effect instanceof KeyframeEffect &&
+              animation.effect.pseudoElement === '::after' &&
+              (animation.playState === 'running' || animation.pending)
+          )
+      const effect = activeTint?.effect
+      if (!(effect instanceof KeyframeEffect)) {
         scope.removeAttribute(INK_ATTRIBUTE)
         return
       }
-
-      const targetIsDark = getComputedStyle(scope).getPropertyValue('--glass-shade').trim() === '1'
+      const keyframes = effect.getKeyframes()
+      const first = keyframes[0]
+      const last = keyframes.at(-1)
+      const from = shade(first?.filter)
+      const to = shade(last?.filter)
+      if (!first || !Number.isFinite(from) || !Number.isFinite(to) || from === to) {
+        scope.removeAttribute(INK_ATTRIBUTE)
+        return
+      }
+      const cutoff = (INK_CROSSOVER - from) / (to - from)
+      const before = from >= INK_CROSSOVER ? 'light' : 'dark'
+      const after = to >= INK_CROSSOVER ? 'light' : 'dark'
       const waitForContrast = (): void => {
         frames.delete(scope)
         if (!scope.isConnected || !tint.isConnected) {
           scope.removeAttribute(INK_ATTRIBUTE)
           return
         }
-        const filter = getComputedStyle(tint, '::after').filter
-        const shade = Number.parseFloat(filter.slice('invert('.length))
-        // Cross only when the composited tint can carry the other ink polarity.
-        const dark = shade >= (filter.includes('%') ? 55 : 0.55)
-        const ink = dark ? 'light' : 'dark'
+        // CSSTransition exposes the eased phase without forcing a computed-style read.
+        const progress = effect.getComputedTiming().progress ?? 0
+        const ink = progress < cutoff ? before : after
         if (scope.getAttribute(INK_ATTRIBUTE) !== ink) {
           scope.setAttribute(INK_ATTRIBUTE, ink)
         }
-        if (dark !== targetIsDark) {
+        if (ink !== after) {
           frames.set(scope, window.requestAnimationFrame(waitForContrast))
         }
       }
