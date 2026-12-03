@@ -27,27 +27,21 @@ export function installLiquidGlassBackground(argv: readonly string[]): void {
     if (!root) {
       return
     }
-    root.dataset.liquidGlassBackground = enabled ? 'glass' : 'solid'
-    if (enabled && (sidebarInk === 'dark' || sidebarInk === 'light')) {
-      root.dataset.liquidGlassSidebarInk = sidebarInk
-    } else {
-      delete root.dataset.liquidGlassSidebarInk
+    const set = (key: string, value: string | undefined): void => {
+      if (root.dataset[key] === value) {
+        return
+      }
+      if (value === undefined) {
+        delete root.dataset[key]
+      } else {
+        root.dataset[key] = value
+      }
     }
-    if (enabled && (footerInk === 'dark' || footerInk === 'light')) {
-      root.dataset.liquidGlassFooterInk = footerInk
-    } else {
-      delete root.dataset.liquidGlassFooterInk
-    }
-    if (enabled && (headerInk === 'dark' || headerInk === 'light')) {
-      root.dataset.liquidGlassHeaderInk = headerInk
-    } else {
-      delete root.dataset.liquidGlassHeaderInk
-    }
-    if (enabled && (searchInk === 'dark' || searchInk === 'light')) {
-      root.dataset.liquidGlassSearchInk = searchInk
-    } else {
-      delete root.dataset.liquidGlassSearchInk
-    }
+    set('liquidGlassBackground', enabled ? 'glass' : 'solid')
+    set('liquidGlassSidebarInk', enabled ? (sidebarInk ?? undefined) : undefined)
+    set('liquidGlassFooterInk', enabled ? (footerInk ?? undefined) : undefined)
+    set('liquidGlassHeaderInk', enabled ? (headerInk ?? undefined) : undefined)
+    set('liquidGlassSearchInk', enabled ? (searchInk ?? undefined) : undefined)
   }
 
   const reportSidebarWidth = (width: number): void => {

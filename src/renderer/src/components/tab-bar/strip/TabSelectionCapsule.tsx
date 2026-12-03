@@ -53,8 +53,9 @@ export function TabSelectionCapsule({ activeId }: { activeId: string | null }): 
       capsuleMotion.current = []
     }
     let overflowGap = ''
+    let overflowButton = strip.querySelector('[data-tab-overflow-start]')
     const syncOverflowMask = (bounds: DOMRect): void => {
-      const overflow = strip.querySelector('[data-tab-overflow-start]')?.getBoundingClientRect()
+      const overflow = overflowButton?.getBoundingClientRect()
       const start = overflow ? overflow.left - bounds.left : 0
       const end = overflow ? overflow.right - bounds.left : 0
       const nextGap = start < end ? `${start}:${end}` : ''
@@ -179,8 +180,13 @@ export function TabSelectionCapsule({ activeId }: { activeId: string | null }): 
     }
     scroller?.addEventListener('scroll', update, { passive: true })
     const observeSlot = new MutationObserver(() => {
+      const nextOverflowButton = strip.querySelector('[data-tab-overflow-start]')
+      const overflowChanged = overflowButton !== nextOverflowButton
+      overflowButton = nextOverflowButton
       if (observedSlot?.isConnected) {
-        syncOverflowMask(strip.getBoundingClientRect())
+        if (overflowChanged) {
+          syncOverflowMask(strip.getBoundingClientRect())
+        }
         return
       }
       slot = findSlot()

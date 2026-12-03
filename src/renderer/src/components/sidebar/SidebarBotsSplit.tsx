@@ -70,6 +70,7 @@ export function SidebarProjectsListSlot({
 }): React.JSX.Element {
   const projectDockRef = useDockMagnification<HTMLDivElement>({
     axis: 'y',
+    axisOnly: true,
     amplitude: 0.09,
     influenceRadius: 45,
     liftPx: 0,

@@ -6313,109 +6313,79 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   background-color: #ffffff;
 }
 
-@property --workspace-glass-lightness {
-  syntax: '<percentage>';
-  inherits: true;
-  initial-value: 100%;
-}
-
 :root {
   --workspace-glass-duration: 360ms;
   --workspace-glass-easing: cubic-bezier(0.25, 0.65, 0.3, 1);
   --dock-solid-surface: color-mix(in oklab, var(--foreground) 7%, var(--background));
   --dock-solid-edge: color-mix(in oklab, var(--foreground) 13%, transparent);
-  --glass-dark-tint: oklch(0.24 0.012 260);
-  --glass-light-tint: oklch(0.97 0.004 260);
+  --glass-dark-ink: rgb(24 26 30);
+  --glass-light-ink: rgb(231 229 225);
   --glass-frost: calc(
     (var(--liquid-glass-left-alpha-light, 0.18) + var(--liquid-glass-left-alpha-dark, 0.2)) / 2
   );
-}
-
-:root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-  :is([data-app-left-column], [data-workspace-chrome] [data-tab-group-strip-id]) {
-  --workspace-glass-lightness: 100%;
-  --glass-tint: color-mix(
-    in oklab,
-    var(--glass-light-tint) var(--workspace-glass-lightness),
-    var(--glass-dark-tint)
-  );
-  --glass-ink: color-mix(
-    in oklab,
-    var(--glass-dark-tint) var(--workspace-glass-lightness),
-    var(--glass-light-tint)
-  );
-  --glass-contrast-ink: color(
-    from var(--glass-tint) xyz-d65 calc(0.9505 * max(0, sign(0.17913 - y)))
-      max(0, sign(0.17913 - y)) calc(1.089 * max(0, sign(0.17913 - y)))
-  );
-  --glass-readable-ink: color-mix(
-    in oklab,
-    var(--glass-contrast-ink) max(0%, calc(100% - abs(var(--workspace-glass-lightness) - 50%) * 3)),
-    var(--glass-ink)
-  );
   --dock-glass-surface: linear-gradient(
     148deg in oklab,
-    color-mix(in oklab, var(--glass-tint) calc(53% + var(--glass-frost) * 42%), transparent),
-    color-mix(in oklab, var(--glass-tint) calc(38% + var(--glass-frost) * 36%), transparent) 52%,
-    color-mix(in oklab, var(--glass-tint) calc(48% + var(--glass-frost) * 38%), transparent)
+    color-mix(in oklab, var(--glass-light-ink) calc(53% + var(--glass-frost) * 42%), transparent),
+    color-mix(in oklab, var(--glass-light-ink) calc(38% + var(--glass-frost) * 36%), transparent)
+      52%,
+    color-mix(in oklab, var(--glass-light-ink) calc(48% + var(--glass-frost) * 38%), transparent)
   );
-  --dock-glass-selection: linear-gradient(
-    148deg in oklab,
-    color-mix(in oklab, var(--glass-ink) 24%, transparent),
-    color-mix(in oklab, var(--glass-ink) 10%, transparent)
-  );
-  --dock-glass-edge: color-mix(in oklab, var(--glass-ink) 20%, transparent);
 }
 
-@supports (color: contrast-color(white)) {
-  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-    :is([data-app-left-column], [data-workspace-chrome] [data-tab-group-strip-id]) {
-    --glass-contrast-ink: contrast-color(var(--glass-tint));
-  }
+[data-app-left-column],
+[data-tab-group-strip-id] {
+  --glass-shade: 0;
+  --glass-ink: var(--glass-dark-ink);
 }
 
-:root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-  :is([data-app-left-column], [data-workspace-chrome] [data-tab-group-strip-id]) {
-  --workspace-glass-lightness: 0%;
+:root.dark :is([data-app-left-column], [data-tab-group-strip-id]),
+:root[data-liquid-glass-sidebar-ink='light'] [data-app-left-column] {
+  --glass-shade: 1;
+  --glass-ink: var(--glass-light-ink);
 }
 
-:root[data-liquid-glass-background='glass'][data-liquid-glass-sidebar-ink='dark']:not(
-    [data-reduce-effects],
-    [data-theme-background]
-  )
-  [data-app-left-column] {
-  --workspace-glass-lightness: 100%;
-}
-
-:root[data-liquid-glass-background='glass'][data-liquid-glass-sidebar-ink='light']:not(
-    [data-reduce-effects],
-    [data-theme-background]
-  )
-  [data-app-left-column] {
-  --workspace-glass-lightness: 0%;
+:root[data-liquid-glass-sidebar-ink='dark'] [data-app-left-column] {
+  --glass-shade: 0;
+  --glass-ink: var(--glass-dark-ink);
 }
 
 @media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) {
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-glass-palette-ink='dark'] {
+    --glass-ink: var(--glass-dark-ink);
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-glass-palette-ink='light'] {
+    --glass-ink: var(--glass-light-ink);
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     :is([data-app-left-column], [data-workspace-chrome] [data-tab-group-strip-id]) {
-    color: var(--glass-readable-ink);
-    --foreground: var(--glass-readable-ink);
-    --muted-foreground: var(--glass-readable-ink);
+    color: var(--glass-ink);
+    --foreground: var(--glass-ink);
+    --muted-foreground: var(--glass-ink);
+    --dock-glass-selection: linear-gradient(
+      148deg in oklab,
+      color-mix(in oklab, var(--glass-ink) 24%, transparent),
+      color-mix(in oklab, var(--glass-ink) 10%, transparent)
+    );
+    --dock-glass-edge: color-mix(in oklab, var(--glass-ink) 20%, transparent);
     text-shadow: none;
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     [data-app-left-column] {
-    --sidebar-foreground: var(--glass-readable-ink);
-    --worktree-sidebar-foreground: var(--glass-readable-ink);
+    --sidebar-foreground: var(--glass-ink);
+    --worktree-sidebar-foreground: var(--glass-ink);
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     [data-workspace-chrome]
     [data-tab-group-strip-id] {
-    --tab-active-foreground: var(--glass-readable-ink);
-    --tab-inactive-foreground: var(--glass-readable-ink);
-    --tab-unfocused-active-foreground: var(--glass-readable-ink);
+    --tab-active-foreground: var(--glass-ink);
+    --tab-inactive-foreground: var(--glass-ink);
+    --tab-unfocused-active-foreground: var(--glass-ink);
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
@@ -6426,44 +6396,6 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   }
 }
 
-@media (prefers-reduced-motion: no-preference) and (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) {
-  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-    :is([data-app-left-column], [data-workspace-chrome] [data-tab-group-strip-id]) {
-    /* Keep this coordinated palette transition through the generic theme swap guard. */
-    transition: --workspace-glass-lightness var(--workspace-glass-duration)
-      var(--workspace-glass-easing) !important;
-  }
-
-  /* Follow the parent's animated palette directly instead of restarting a color transition per frame. */
-  [data-glass-palette-changing]
-    :is(
-      [data-worktree-card-surface],
-      [data-worktree-card-surface] button,
-      [data-repo-header-id],
-      [data-tab-strip-slot] > *,
-      [data-bot-sidebar-chat],
-      [data-app-rail-item]
-    ) {
-    transition-property: opacity, transform, translate, scale;
-  }
-
-  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-    [data-app-left-column]
-    :is(
-      [data-sidebar-search-trigger],
-      [data-sidebar-footer-toolbar],
-      .titlebar-left,
-      .titlebar-left .sidebar-toggle,
-      .titlebar-left .titlebar-icon-button
-    ) {
-    transition:
-      color var(--workspace-glass-duration) var(--workspace-glass-easing),
-      background-color var(--workspace-glass-duration) var(--workspace-glass-easing),
-      filter var(--workspace-glass-duration) var(--workspace-glass-easing),
-      text-shadow var(--workspace-glass-duration) var(--workspace-glass-easing);
-  }
-}
-
 [data-app-rail-group='primary'],
 [data-workspace-chrome] [data-tab-group-strip-id]::before {
   background: var(--dock-solid-surface);
@@ -6471,7 +6403,13 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
 }
 
 [data-app-rail-group='primary'] {
+  position: relative;
+  isolation: isolate;
   border-radius: 9999px;
+}
+
+[data-app-rail-group='primary']::after {
+  z-index: -1;
 }
 
 :root:not([data-theme-background])
@@ -6493,21 +6431,71 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
 @media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) {
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     :is([data-sidebar-glass-outline], [data-app-rail-group='primary']) {
-    background: var(--dock-glass-surface);
+    background: transparent;
     backdrop-filter: blur(min(14px, var(--liquid-glass-css-blur, 8px))) saturate(160%);
-    box-shadow:
-      inset 0 0 0 1px var(--dock-glass-edge),
-      inset 0 1px 1px color-mix(in oklab, white 32%, transparent);
+    box-shadow: none;
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     [data-workspace-chrome]
     [data-tab-group-strip-id]::before {
-    background: var(--dock-glass-surface);
+    background: transparent;
     backdrop-filter: blur(min(14px, var(--liquid-glass-css-blur, 8px))) saturate(160%);
+    box-shadow: none;
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    :is([data-sidebar-glass-outline], [data-app-rail-group='primary'])::after,
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-workspace-chrome]
+    [data-tab-group-strip-id]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    filter: invert(var(--glass-shade));
+    background: var(--dock-glass-surface);
     box-shadow:
-      inset 0 0 0 1px var(--dock-glass-edge),
+      inset 0 0 0 1px color-mix(in oklab, var(--glass-dark-ink) 20%, transparent),
       inset 0 1px 1px color-mix(in oklab, white 32%, transparent);
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-workspace-chrome]
+    [data-tab-group-strip-id]::after {
+    z-index: -1;
+    inset: 2px var(--workspace-pane-inset-end) 2px var(--workspace-pane-inset-start);
+    border-radius: 9999px;
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-app-left-column]:has(> [data-sidebar-glass-outline])
+    [data-app-rail-group='primary']::after {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+      :is([data-sidebar-glass-outline], [data-app-rail-group='primary'])::after,
+    :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+      [data-workspace-chrome]
+      [data-tab-group-strip-id]::after {
+      /* Theme swaps suppress descendant paint transitions, so only the composited tint opts back in. */
+      transition: filter var(--workspace-glass-duration) var(--workspace-glass-easing) !important;
+    }
+
+    [data-glass-palette-ink]
+      :is(
+        [data-worktree-card-surface],
+        [data-worktree-card-surface] button,
+        [data-repo-header-id],
+        [data-tab-strip-slot] > *,
+        [data-bot-sidebar-chat],
+        [data-app-rail-item]
+      ) {
+      transition-property: opacity, transform, translate, scale;
+    }
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
@@ -6533,8 +6521,8 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
       [data-repo-header-id],
       [data-worktree-card-surface]:not([data-repo-header-id] *, [data-worktree-card-surface] *)
     ) {
-    translate: 0 var(--dock-y, 0px);
-    scale: 1 var(--dock-scale, 1);
+    translate: 0;
+    scale: 1;
     transition-property: background-color, color, border-color, box-shadow, opacity;
   }
 }

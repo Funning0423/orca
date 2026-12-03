@@ -5,6 +5,7 @@ import {
   type ItemMotionState,
   type MeasuredEntry
 } from './dock-magnification-geometry'
+import { clearDockStyles, applyDockStyles } from './dock-magnification-styles'
 
 /** Open Menu Bar DockMagnification profile (DockMagnification.swift / HomeDockScript.swift). */
 const DEFAULT_AMPLITUDE = 0.62
@@ -28,6 +29,7 @@ export type DockMagnificationOptions = {
   anchor?: DockMagnificationAnchor
   itemSelector?: string
   edgeInsetPx?: number
+  axisOnly?: boolean
 }
 
 export function computeDockTargetScale(
@@ -45,14 +47,6 @@ function prefersReducedMotion(): boolean {
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
   )
-}
-
-function clearDockStyles(item: HTMLElement): void {
-  item.style.removeProperty('--dock-scale')
-  item.style.removeProperty('--dock-x')
-  item.style.removeProperty('--dock-y')
-  item.style.removeProperty('--dock-lift')
-  item.style.removeProperty('--dock-z')
 }
 
 function splitSpatialClusters(entries: MeasuredEntry[], gapThreshold: number): MeasuredEntry[][] {
@@ -110,7 +104,8 @@ export function useDockMagnification<T extends HTMLElement>(
     axis = 'x',
     anchor = 'auto',
     itemSelector = '[data-dock-magnify-item]',
-    edgeInsetPx
+    edgeInsetPx,
+    axisOnly = false
   } = options
   const clusterGap = clusterGapPx ?? influenceRadius * 0.65
 
@@ -144,6 +139,7 @@ export function useDockMagnification<T extends HTMLElement>(
       const entries = measuredRef.current
       const clusters = splitSpatialClusters(entries, clusterGap)
       let needsMoreFrames = false
+      const paintOptions = { axis, axisOnly, amplitude, liftPx }
 
       clusters.forEach((cluster, clusterIndex) => {
         const growths: number[] = []
@@ -198,26 +194,21 @@ export function useDockMagnification<T extends HTMLElement>(
               )
             : idealShift
 
+          const previous = states.get(entry.item)
           if (next === 1 && Math.abs(shift) <= 0.05) {
-            states.delete(entry.item)
-            clearDockStyles(entry.item)
+            if (previous) {
+              states.delete(entry.item)
+              clearDockStyles(entry.item, axisOnly)
+            }
+            continue
+          }
+          if (previous?.scale === next && previous.shift === shift) {
             continue
           }
 
-          states.set(entry.item, { scale: next, shift })
-          const normalized = amplitude > 0 ? Math.max(0, (next - 1) / amplitude) : 0
-          const shiftPx = `${shift.toFixed(2)}px`
-          entry.item.style.setProperty('--dock-scale', next.toFixed(4))
-          if (axis === 'x') {
-            entry.item.style.setProperty('--dock-x', shiftPx)
-            entry.item.style.setProperty('--dock-y', '0px')
-            entry.item.style.setProperty('--dock-lift', `${(-liftPx * normalized).toFixed(2)}px`)
-          } else {
-            entry.item.style.setProperty('--dock-x', `${(liftPx * 0.65 * normalized).toFixed(2)}px`)
-            entry.item.style.setProperty('--dock-y', shiftPx)
-            entry.item.style.setProperty('--dock-lift', '0px')
-          }
-          entry.item.style.setProperty('--dock-z', String(Math.round(normalized * 20)))
+          const motion = { scale: next, shift }
+          states.set(entry.item, motion)
+          applyDockStyles(entry.item, motion, paintOptions)
         }
       })
 
@@ -231,6 +222,7 @@ export function useDockMagnification<T extends HTMLElement>(
       amplitude,
       anchor,
       axis,
+      axisOnly,
       clusterGap,
       edgeInsetPx,
       influenceRadius,
@@ -284,7 +276,7 @@ export function useDockMagnification<T extends HTMLElement>(
       const items = container.querySelectorAll<HTMLElement>(itemSelector)
       for (const item of items) {
         statesRef.current.delete(item)
-        clearDockStyles(item)
+        clearDockStyles(item, axisOnly)
       }
     }
 
@@ -321,7 +313,7 @@ export function useDockMagnification<T extends HTMLElement>(
       document.removeEventListener('visibilitychange', onVisibilityChange)
       onReset()
     }
-  }, [axis, edgeInsetPx, itemSelector, scheduleFrame])
+  }, [axis, axisOnly, edgeInsetPx, itemSelector, scheduleFrame])
 
   return containerRef
 }

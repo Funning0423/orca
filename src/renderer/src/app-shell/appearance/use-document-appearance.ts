@@ -22,6 +22,7 @@ import {
 } from './left-sidebar-appearance'
 import { useCodeEditorThemeStore } from '../../store/appearance/code-editor-theme'
 import { useAppThemePaint } from './use-app-theme-paint'
+import { useGlassPaletteInk } from './use-glass-palette-ink'
 import {
   usePluginAppThemeSync,
   usePluginTerminalPaletteRefresh
@@ -86,37 +87,7 @@ export function useDocumentAppearance(): void {
     )
     rootStyle.setProperty('--liquid-glass-css-blur', `${profile.cssBlurPx}px`)
   }, [liquidGlassTranslucency])
-  useEffect(() => {
-    const root = document.documentElement
-    const syncGlassPaletteTransition = (event: TransitionEvent): void => {
-      if (
-        event.propertyName !== '--workspace-glass-lightness' ||
-        !(event.target instanceof HTMLElement)
-      ) {
-        return
-      }
-      const surface = event.target
-      const active =
-        event.type === 'transitionrun' ||
-        surface
-          .getAnimations()
-          .some(
-            (animation) =>
-              animation instanceof CSSTransition &&
-              animation.transitionProperty === event.propertyName &&
-              animation.playState === 'running'
-          )
-      surface.toggleAttribute('data-glass-palette-changing', active)
-    }
-    const events = ['transitionrun', 'transitioncancel', 'transitionend'] as const
-    events.forEach((name) => root.addEventListener(name, syncGlassPaletteTransition))
-    return () => {
-      events.forEach((name) => root.removeEventListener(name, syncGlassPaletteTransition))
-      root.querySelectorAll('[data-glass-palette-changing]').forEach((surface) => {
-        surface.removeAttribute('data-glass-palette-changing')
-      })
-    }
-  }, [])
+  useGlassPaletteInk()
   // Why re-parse: the theme list keeps the registration as received, and a newer host may send
   // a background this build cannot paint; it must drop to no image, never reach CSS.
   const registeredBackground = pluginTheme?.background
