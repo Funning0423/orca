@@ -4830,9 +4830,14 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
 
 /* Merged single-worktree project rows: apply one unified flat pill across the repo icon and label,
    and strip redundant nested card inset so all project titles share the exact 38px vertical axis. */
+[data-repo-header-id] [role='option'][data-worktree-id] {
+  padding-inline: 0 !important;
+}
+
 [data-repo-header-id] [data-worktree-card-surface] {
-  margin-left: 0;
-  padding-left: 0 !important;
+  width: 100%;
+  margin-inline: 0;
+  padding-inline: 0 !important;
   border-width: 0;
 }
 
@@ -5473,6 +5478,11 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
 
   [data-workspace-chrome] [data-tab-capsule-ready] .terminal-tab-strip {
     mask-image: none;
+  }
+
+  [data-workspace-chrome] [data-tab-capsule-ready] [data-active-tab-dock] {
+    min-width: min(144px, 100%);
+    max-width: 100%;
   }
 }
 
@@ -6388,11 +6398,12 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
     [data-app-left-column] {
     --sidebar-foreground: var(--glass-ink);
     --worktree-sidebar-foreground: var(--glass-ink);
+    transition-property: background-color;
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     [data-app-left-column]
-    :is([data-sidebar-section-header], [data-repo-header-id])
+    :is([data-sidebar-section-header], [data-repo-header-actions])
     button:not([aria-disabled='true'], :disabled),
   :root[data-liquid-glass-background='glass']:not(
       [data-reduce-effects],
