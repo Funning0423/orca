@@ -23,7 +23,6 @@ import {
 
 /** The Match Terminal app theme while the requested mode's slot selects it, else null. */
 function useTerminalAppTheme(selected: boolean): TerminalAppTheme | null {
-  const systemPrefersDark = useSystemPrefersDark()
   // Why only these fields: unrelated settings writes must not re-derive and repaint the theme.
   const inputs = useAppStore(
     useShallow((s) =>
@@ -43,6 +42,7 @@ function useTerminalAppTheme(selected: boolean): TerminalAppTheme | null {
         : null
     )
   )
+  const systemPrefersDark = useSystemPrefersDark(inputs?.theme === 'system')
   return useMemo(
     () =>
       inputs ? synthesizeTerminalAppTheme(inputs, systemPrefersDark, browserColorProbe) : null,
@@ -85,7 +85,8 @@ export function useAppThemePaint(): AppThemePaintState {
   const appPainted = useRef<Readonly<Record<string, string>>>({})
 
   useEffect(() => {
-    if (theme) {
+    const classes = document.documentElement.classList
+    if (theme && (classes.contains('dark') !== dark || classes.contains('light') === dark)) {
       // Why the painted mode: Match Terminal may show a terminal theme of the other mode.
       applyDocumentTheme(dark ? 'dark' : 'light')
     }

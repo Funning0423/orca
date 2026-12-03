@@ -256,7 +256,7 @@ export function SidebarBotsSection({
                   'inline-flex shrink-0 transition-opacity duration-150',
                   newMenuOpen
                     ? 'opacity-100'
-                    : 'opacity-55 group-hover/sidebar-header:opacity-100 group-focus-within/sidebar-header:opacity-100'
+                    : 'opacity-90 group-hover/sidebar-header:opacity-100 group-focus-within/sidebar-header:opacity-100'
                 )}
               >
                 <BotSidebarNewMenu

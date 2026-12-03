@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useAppStore } from '@/store/index'
 import { THEME_TRANSITION_DISABLED_CLASS } from '@/app-shell/appearance/document-theme'
+import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
 import {
   nativeChatAppearanceStyle,
   NATIVE_CHAT_APPEARANCE_ROOT_CLASS
@@ -46,7 +47,12 @@ export function publishNativeChatVisualGuestTheme(): void {
 export function NativeChatVisualGuestThemePublisher(): null {
   const style = useNativeChatStoreAppearanceStyle()
   useEffect(() => {
-    publishNativeChatVisualGuestTheme()
+    const refreshMountedGuests = (): void => {
+      if (webviewRegistry.size || document.querySelector('webview')) {
+        publishNativeChatVisualGuestTheme()
+      }
+    }
+    refreshMountedGuests()
     const root = document.documentElement
     const readThemeInputs = (): string =>
       `${[...root.classList].filter((name) => name !== THEME_TRANSITION_DISABLED_CLASS).join(' ')}\n${root.getAttribute('style')}`
@@ -55,7 +61,7 @@ export function NativeChatVisualGuestThemePublisher(): null {
       const next = readThemeInputs()
       if (next !== previous) {
         previous = next
-        publishNativeChatVisualGuestTheme()
+        refreshMountedGuests()
       }
     })
     observer.observe(root, {

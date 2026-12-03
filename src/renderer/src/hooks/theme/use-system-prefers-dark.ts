@@ -61,10 +61,13 @@ export function subscribeToSystemPrefersDarkChange(onChange: () => void): () => 
   }
 }
 
-export function useSystemPrefersDark(): boolean {
+const subscribeInactive = (): (() => void) => () => {}
+const defaultDark = (): boolean => true
+
+export function useSystemPrefersDark(enabled = true): boolean {
   return useSyncExternalStore(
-    subscribeToSystemPrefersDarkChange,
-    getSystemPrefersDarkSnapshot,
-    () => true
+    enabled ? subscribeToSystemPrefersDarkChange : subscribeInactive,
+    enabled ? getSystemPrefersDarkSnapshot : defaultDark,
+    defaultDark
   )
 }

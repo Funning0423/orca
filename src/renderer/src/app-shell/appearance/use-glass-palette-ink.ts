@@ -6,6 +6,15 @@ const TAB_STRIP = '[data-workspace-chrome] [data-tab-group-strip-id]'
 
 const INK_CROSSOVER = 0.55
 
+type TrackedTint = {
+  animation: CSSTransition
+  tint: HTMLElement
+  effect: KeyframeEffect
+  from: number
+  to: number
+  settled: boolean
+}
+
 function shade(value: unknown): number {
   if (typeof value !== 'string' || !value.startsWith('invert(')) {
     return Number.NaN
@@ -16,7 +25,49 @@ function shade(value: unknown): number {
 export function useGlassPaletteInk(): void {
   useEffect(() => {
     const root = document.documentElement
-    const frames = new Map<HTMLElement, number>()
+    const tints = new Map<HTMLElement, TrackedTint>()
+    let frame: number | undefined
+
+    const update = (): void => {
+      frame = undefined
+      const moving: { scope: HTMLElement; track: TrackedTint; crossed: boolean }[] = []
+      for (const [scope, track] of tints) {
+        if (!scope.isConnected || !track.tint.isConnected || track.settled) {
+          tints.delete(scope)
+          scope.removeAttribute(INK_ATTRIBUTE)
+          continue
+        }
+        const progress = track.effect.getComputedTiming().progress ?? 0
+        const cutoff = (INK_CROSSOVER - track.from) / (track.to - track.from)
+        moving.push({ scope, track, crossed: progress >= cutoff })
+      }
+      let pending = false
+      for (const { scope, track, crossed } of moving) {
+        // Tint tracks heading to the same palette switch foregrounds in the same paint.
+        const ready =
+          crossed &&
+          moving.every(({ track: other, crossed: otherCrossed }) => {
+            const sameChange =
+              track.to >= INK_CROSSOVER === other.to >= INK_CROSSOVER &&
+              track.from >= INK_CROSSOVER === other.from >= INK_CROSSOVER
+            return !sameChange || otherCrossed
+          })
+        const ink = (ready ? track.to : track.from) >= INK_CROSSOVER ? 'light' : 'dark'
+        if (scope.getAttribute(INK_ATTRIBUTE) !== ink) {
+          scope.setAttribute(INK_ATTRIBUTE, ink)
+        }
+        pending = pending || !ready
+      }
+      if (pending) {
+        frame = window.requestAnimationFrame(update)
+      }
+    }
+
+    const scheduleUpdate = (): void => {
+      if (frame === undefined) {
+        frame = window.requestAnimationFrame(update)
+      }
+    }
 
     const sync = (event: TransitionEvent): void => {
       const tint = event.target
@@ -35,30 +86,24 @@ export function useGlassPaletteInk(): void {
       if (!scope) {
         return
       }
-      const pending = frames.get(scope)
-      if (pending !== undefined) {
-        window.cancelAnimationFrame(pending)
-        frames.delete(scope)
-      }
-      const fromEvent =
+      const animation =
         'animation' in event && event.animation instanceof CSSTransition
           ? event.animation
           : undefined
-      const activeTint =
-        (event.type === 'transitionrun' ? fromEvent : undefined) ??
-        tint
-          .getAnimations({ subtree: true })
-          .find(
-            (animation) =>
-              animation instanceof CSSTransition &&
-              animation.transitionProperty === 'filter' &&
-              animation.effect instanceof KeyframeEffect &&
-              animation.effect.pseudoElement === '::after' &&
-              (animation.playState === 'running' || animation.pending)
-          )
-      const effect = activeTint?.effect
+      if (!animation) {
+        return
+      }
+      const previous = tints.get(scope)
+      if (event.type !== 'transitionrun') {
+        if (previous?.animation === animation) {
+          // A replacement transition can claim the ink before the next paint.
+          previous.settled = true
+          scheduleUpdate()
+        }
+        return
+      }
+      const effect = animation.effect
       if (!(effect instanceof KeyframeEffect)) {
-        scope.removeAttribute(INK_ATTRIBUTE)
         return
       }
       const keyframes = effect.getKeyframes()
@@ -67,37 +112,23 @@ export function useGlassPaletteInk(): void {
       const from = shade(first?.filter)
       const to = shade(last?.filter)
       if (!first || !Number.isFinite(from) || !Number.isFinite(to) || from === to) {
-        scope.removeAttribute(INK_ATTRIBUTE)
         return
       }
-      const cutoff = (INK_CROSSOVER - from) / (to - from)
-      const before = from >= INK_CROSSOVER ? 'light' : 'dark'
-      const after = to >= INK_CROSSOVER ? 'light' : 'dark'
-      const waitForContrast = (): void => {
-        frames.delete(scope)
-        if (!scope.isConnected || !tint.isConnected) {
-          scope.removeAttribute(INK_ATTRIBUTE)
-          return
-        }
-        // CSSTransition exposes the eased phase without forcing a computed-style read.
-        const progress = effect.getComputedTiming().progress ?? 0
-        const ink = progress < cutoff ? before : after
-        if (scope.getAttribute(INK_ATTRIBUTE) !== ink) {
-          scope.setAttribute(INK_ATTRIBUTE, ink)
-        }
-        if (ink !== after) {
-          frames.set(scope, window.requestAnimationFrame(waitForContrast))
-        }
+      tints.set(scope, { animation, tint, effect, from, to, settled: false })
+      if (!scope.hasAttribute(INK_ATTRIBUTE)) {
+        scope.setAttribute(INK_ATTRIBUTE, from >= INK_CROSSOVER ? 'light' : 'dark')
       }
-      waitForContrast()
+      scheduleUpdate()
     }
 
     const events = ['transitionrun', 'transitionend', 'transitioncancel'] as const
     events.forEach((name) => root.addEventListener(name, sync))
     return () => {
       events.forEach((name) => root.removeEventListener(name, sync))
-      frames.forEach((frame) => window.cancelAnimationFrame(frame))
-      root.querySelectorAll(`[${INK_ATTRIBUTE}]`).forEach((scope) => {
+      if (frame !== undefined) {
+        window.cancelAnimationFrame(frame)
+      }
+      tints.forEach((_track, scope) => {
         scope.removeAttribute(INK_ATTRIBUTE)
       })
     }

@@ -5460,9 +5460,19 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   border-right-color: transparent;
 }
 
+[data-workspace-chrome]
+  [data-tab-capsule-ready]
+  [data-testid='tab-strip-scroll-indicator']:not([data-tab-strip-scroll-expanded]) {
+  opacity: 0;
+}
+
 @container tab-strip (width < 260px) {
   [data-tab-group-strip-id] div:has(> [data-tab-capsule-mask]) [data-pinned-home-with-strip] {
     flex-basis: 40px;
+  }
+
+  [data-workspace-chrome] [data-tab-capsule-ready] .terminal-tab-strip {
+    mask-image: none;
   }
 }
 
@@ -6381,6 +6391,43 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-app-left-column]
+    :is([data-sidebar-section-header], [data-repo-header-id])
+    button:not([aria-disabled='true'], :disabled),
+  :root[data-liquid-glass-background='glass']:not(
+      [data-reduce-effects],
+      [data-theme-background]
+    ):is(.dark, .light, [data-liquid-glass-sidebar-ink])
+    [data-app-left-column]
+    :is(
+      [data-sidebar-search-trigger],
+      [data-sidebar-search-trigger] > svg,
+      [data-bot-chat-summary]
+    ) {
+    color: var(--glass-ink);
+    transition-property: opacity, background-color;
+  }
+
+  :root[data-liquid-glass-background='glass']:not(
+      [data-reduce-effects],
+      [data-theme-background]
+    ):is(.dark, .light, [data-liquid-glass-sidebar-ink])
+    [data-app-left-column]
+    [data-sidebar-search-trigger]
+    > svg {
+    opacity: 1;
+  }
+
+  :root[data-liquid-glass-background='glass']:not(
+      [data-reduce-effects],
+      [data-theme-background]
+    ):is(.dark, .light, [data-liquid-glass-sidebar-ink])
+    [data-app-left-column]
+    [data-sidebar-search-trigger]:hover {
+    background: color-mix(in oklab, var(--glass-ink) 8%, transparent);
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     [data-workspace-chrome]
     [data-tab-group-strip-id] {
     --tab-active-foreground: var(--glass-ink);
@@ -6490,6 +6537,9 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
         [data-worktree-card-surface],
         [data-worktree-card-surface] button,
         [data-repo-header-id],
+        [data-repo-header-id] button,
+        [data-sidebar-section-header] button,
+        [data-sidebar-search-trigger],
         [data-tab-strip-slot] > *,
         [data-bot-sidebar-chat],
         [data-app-rail-item]
