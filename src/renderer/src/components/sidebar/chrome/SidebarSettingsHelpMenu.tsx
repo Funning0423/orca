@@ -1,5 +1,5 @@
 import React from 'react'
-import { CircleHelp, Settings } from 'lucide-react'
+import { MessageCircleQuestionMark, SlidersHorizontal } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -53,7 +53,7 @@ export function SidebarSettingsHelpMenu(): React.JSX.Element {
             aria-label={t('auto.components.sidebar.SidebarSettingsHelpMenu.a428c25998', 'Settings')}
             onClick={openSettingsPage}
           >
-            <Settings className="size-[18px]" strokeWidth={1.8} />
+            <SlidersHorizontal className="size-[18px]" strokeWidth={1.8} />
           </Button>
         </TooltipTrigger>
         <TooltipContent side="top" sideOffset={4} className="flex items-center gap-1.5">
@@ -71,7 +71,7 @@ export function SidebarSettingsHelpMenu(): React.JSX.Element {
             type="button"
             aria-label={t('auto.components.sidebar.SidebarSettingsHelpMenu.2991a0106c', 'Help')}
           >
-            <CircleHelp className="size-[18px]" strokeWidth={1.8} />
+            <MessageCircleQuestionMark className="size-[18px]" strokeWidth={1.8} />
           </Button>
         }
       />

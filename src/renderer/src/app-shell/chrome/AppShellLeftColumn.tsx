@@ -1,3 +1,5 @@
+import { SidebarSearchButton } from '@/components/sidebar/chrome/SidebarSearchButton'
+import { selectActivityInboxEnabled } from '@/lib/activity-center-enabled'
 import { Layers } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
@@ -52,9 +54,26 @@ export function AppShellLeftColumn({
   const railOn = layout.appRailVisible
   const overlayRailMode = railOn && !layout.listHiddenByRailPage && layout.showSidebar
   const columnRef = useRef<HTMLDivElement>(null)
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const searchAllowed = useAppStore(
+    (s) => !(selectActivityInboxEnabled(s) && s.sidebarBody === 'agents')
+  )
+  const initializedToggle = useRef(false)
   const nativeRail = hasMacTrafficLights && overlayRailMode && layout.workspaceChromeActive
   const railControls = nativeRail && !layout.isFullScreen
   const collapsed = !layout.sidebarOpen
+  useLayoutEffect(() => {
+    const toggle = toggleRef.current
+    if (!toggle) {
+      initializedToggle.current = false
+      return
+    }
+    if (!collapsed || !initializedToggle.current) {
+      toggle.toggleAttribute('data-sidebar-toggle-landed', collapsed)
+    }
+    initializedToggle.current = true
+  }, [collapsed, railControls])
+
   useLayoutEffect(() => {
     if (!hasMacTrafficLights) {
       return
@@ -118,7 +137,20 @@ export function AppShellLeftColumn({
       const transform = getComputedStyle(stage).transform
       const x = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m41
       const anchor = landing.getBoundingClientRect()
-      column.style.setProperty('--sidebar-toggle-open-x', `${anchor.left - left - x}px`)
+      const openX = anchor.left - left - x
+      column.style.setProperty('--sidebar-toggle-open-x', `${openX}px`)
+      const slot = column.querySelector('[data-native-close-slot]')?.getBoundingClientRect()
+      if (slot && anchor.width > 0) {
+        const angle = ((openX - (slot.left - left)) * 360) / (Math.PI * anchor.width)
+        column.style.setProperty('--sidebar-toggle-roll', `${-angle}deg`)
+      }
+      const search = column
+        .querySelector('[data-sidebar-search-trigger]:not([data-rolling-sidebar-search])')
+        ?.getBoundingClientRect()
+      if (search?.width) {
+        column.style.setProperty('--sidebar-search-left', `${search.left - left - x}px`)
+        column.style.setProperty('--sidebar-search-width', `${search.width}px`)
+      }
       if (!collapsed) {
         column.style.setProperty('--sidebar-toggle-top', `${anchor.top - top}px`)
       }
@@ -127,7 +159,7 @@ export function AppShellLeftColumn({
     const observer = new ResizeObserver(measure)
     observer.observe(landing)
     return () => observer.disconnect()
-  }, [collapsed, layout.sidebarWidth, railControls])
+  }, [collapsed, layout.sidebarWidth, railControls, searchAllowed])
 
   useLayoutEffect(() => {
     const column = columnRef.current
@@ -201,7 +233,14 @@ export function AppShellLeftColumn({
         {railControls ? (
           <>
             <span data-native-close-slot="" aria-hidden />
+            {searchAllowed ? <SidebarSearchButton rolling inert={collapsed} /> : null}
             <Button
+              ref={toggleRef}
+              onTransitionEnd={(event) => {
+                if (event.target === event.currentTarget && event.propertyName === 'transform') {
+                  event.currentTarget.toggleAttribute('data-sidebar-toggle-landed', collapsed)
+                }
+              }}
               type="button"
               variant="ghost"
               size="icon-sm"
@@ -219,11 +258,14 @@ export function AppShellLeftColumn({
                 }
               }}
             >
-              {collapsed ? (
-                <Layers size={18} strokeWidth={1.8} />
-              ) : (
-                <SidebarToggleIcon side="left" size={18} />
-              )}
+              <span data-sidebar-toggle-roll="" aria-hidden>
+                <span data-sidebar-toggle-panel-mark="">
+                  <SidebarToggleIcon side="left" size={18} />
+                </span>
+                <span data-sidebar-toggle-rail-mark="">
+                  <Layers size={18} strokeWidth={1.8} />
+                </span>
+              </span>
             </Button>
           </>
         ) : null}

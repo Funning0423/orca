@@ -11,9 +11,13 @@ const SidebarToolbar = React.memo(function SidebarToolbar(): React.JSX.Element {
   const floatingTerminalOpen = useAppStore((s) => s.floatingWorkspacePanelOpen)
   const dockRef = useDockMagnification<HTMLDivElement>({
     itemSelector: 'button',
-    amplitude: 0.56,
-    influenceRadius: 108,
-    liftPx: 4,
+    amplitude: 0.44,
+    influenceRadius: 78,
+    clusterGapPx: 1000,
+    wholeItemInfluence: true,
+    fitViewport: 'cluster',
+    edgeInsetPx: 4,
+    liftPx: 3,
     anchor: 'auto'
   })
   return (

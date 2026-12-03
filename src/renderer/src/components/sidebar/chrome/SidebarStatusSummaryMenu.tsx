@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Activity, PanelBottom, PanelsTopLeft } from 'lucide-react'
+import { Gauge, PanelBottom, PanelsTopLeft } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
 import {
@@ -68,7 +68,7 @@ export function SidebarStatusSummaryMenu({
               aria-label={label}
               className="relative"
             >
-              <Activity className="size-[18px]" strokeWidth={1.8} aria-hidden />
+              <Gauge className="size-[18px]" strokeWidth={1.8} aria-hidden />
               {showDot ? (
                 <span
                   aria-hidden

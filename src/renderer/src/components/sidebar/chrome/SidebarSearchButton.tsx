@@ -1,0 +1,55 @@
+import { Search } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { useAppStore } from '@/store/index'
+import { useTranslate } from '@/i18n/use-translate'
+import { useBotsEnabled } from '@/lib/bot-catalog'
+import { useShortcutKeyComboDetails } from '@/lib/keyboard/useShortcutLabel'
+import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
+import { SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME } from './sidebar-nav-controls'
+
+export function SidebarSearchButton({
+  rolling = false,
+  inert = false
+}: {
+  rolling?: boolean
+  inert?: boolean
+}): React.JSX.Element {
+  const t = useTranslate()
+  useTranslation()
+  const botsEnabled = useBotsEnabled()
+  const worktreePaletteShortcutCombos = useShortcutKeyComboDetails('worktree.palette')
+  const openModal = useAppStore((s) => s.openModal)
+  return (
+    <button
+      type="button"
+      data-sidebar-search-trigger=""
+      data-rolling-sidebar-search={rolling ? '' : undefined}
+      inert={inert || undefined}
+      onClick={() => openModal('worktree-palette')}
+      aria-label={
+        botsEnabled
+          ? t('bots.palette.sidebarSearchLabel', 'Search bots, workspaces, and browser tabs')
+          : t('auto.components.sidebar.SidebarNav.0c3395fd32', 'Search worktrees and browser tabs')
+      }
+      className="group flex min-w-0 flex-1 items-center gap-2 rounded-lg bg-worktree-sidebar-foreground/[0.05] px-2.5 py-2 text-left text-[13px] font-normal tracking-tight text-worktree-sidebar-foreground/65 transition-colors hover:bg-worktree-sidebar-foreground/[0.08] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+    >
+      <Search
+        className={`size-[18px] shrink-0 ${SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME}`}
+        strokeWidth={1.8}
+      />
+      <span className="flex-1">{t('auto.components.sidebar.SidebarNav.80611a8b10', 'Search')}</span>
+      <span className="pointer-events-none hidden shrink-0 items-center gap-1 group-hover:flex group-focus-within:flex">
+        {worktreePaletteShortcutCombos.map((combo) => (
+          <ShortcutKeyCombo
+            key={combo.keys.join('-')}
+            keys={combo.keys}
+            doubleTap={combo.doubleTap}
+            className="inline-flex gap-0.5"
+            keyCapClassName="min-w-4 border-worktree-sidebar-border/80 bg-worktree-sidebar-foreground/8 px-1 py-px text-[9px] text-worktree-sidebar-foreground/55 shadow-none"
+            separatorClassName="text-[9px] text-worktree-sidebar-foreground/45"
+          />
+        ))}
+      </span>
+    </button>
+  )
+}

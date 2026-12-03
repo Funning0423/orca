@@ -5,7 +5,7 @@ import {
   BookOpen,
   CalendarClock,
   Files,
-  LayoutGrid,
+  Grid2X2,
   List,
   Smartphone
 } from 'lucide-react'
@@ -98,7 +98,7 @@ export function SidebarAppNavigationMenu(): React.JSX.Element {
               aria-label={label}
               className="relative"
             >
-              <LayoutGrid className="size-[18px]" strokeWidth={1.8} aria-hidden />
+              <Grid2X2 className="size-[18px]" strokeWidth={1.8} aria-hidden />
               {hasActivity ? (
                 <span
                   aria-hidden

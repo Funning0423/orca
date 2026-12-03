@@ -23,7 +23,8 @@ function attachSidebarOverscroll(root: HTMLDivElement): () => void {
   let travel = 0
   let release: ReturnType<typeof setTimeout> | undefined
 
-  function reset(): void {
+  function reset(immediate = false): void {
+    active?.toggleAttribute('data-sidebar-scroll-released', immediate)
     active?.style.removeProperty('--sidebar-scroll-stretch')
     active = null
     travel = 0
@@ -46,12 +47,13 @@ function attachSidebarOverscroll(root: HTMLDivElement): () => void {
       event.deltaY < 0 ? list.scrollTop : list.scrollHeight - list.clientHeight - list.scrollTop
     if (remaining > 4) {
       clearTimeout(release)
-      reset()
+      reset(true)
       return
     }
     if (active !== content) {
-      reset()
+      reset(true)
       active = content
+      content.removeAttribute('data-sidebar-scroll-released')
     }
     const distance =
       event.deltaMode === WheelEvent.DOM_DELTA_PIXEL ? event.deltaY : event.deltaY * 16
@@ -59,11 +61,8 @@ function attachSidebarOverscroll(root: HTMLDivElement): () => void {
     // A reverse impulse releases the previous edge and returns control to ordinary scrolling.
     if (Math.sign(travel) === Math.sign(distance) || travel === 0) {
       clearTimeout(release)
-      reset()
+      reset(true)
       return
-    }
-    if (event.cancelable && remaining <= 1) {
-      event.preventDefault()
     }
     const extent = Math.max(1, list.clientHeight * 0.18)
     const displacement =
@@ -73,11 +72,12 @@ function attachSidebarOverscroll(root: HTMLDivElement): () => void {
     release = setTimeout(reset, WHEEL_RELEASE_MS)
   }
 
-  root.addEventListener('wheel', onWheel, { capture: true, passive: false })
-  reducedMotion.addEventListener('change', reset)
+  const onMotionPreference = (): void => reset(true)
+  root.addEventListener('wheel', onWheel, { capture: true, passive: true })
+  reducedMotion.addEventListener('change', onMotionPreference)
   return () => {
     root.removeEventListener('wheel', onWheel, true)
-    reducedMotion.removeEventListener('change', reset)
+    reducedMotion.removeEventListener('change', onMotionPreference)
     clearTimeout(release)
     reset()
   }
