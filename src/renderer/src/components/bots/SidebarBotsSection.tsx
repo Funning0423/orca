@@ -133,7 +133,9 @@ export function SidebarBotsSection({
     [savedFacts, activeWorkspaceId, homeWorkersByHostIdentity]
   )
   const entries = useBotSidebarArrangement(savedEntries, savedHomeWorkers, asleepIds)
-  const listRef = useSidebarRowMagnification('[data-worktree-card-surface], [data-bot-panel-row]')
+  const listRef = useSidebarRowMagnification(
+    '[data-worktree-card-surface], [data-bot-panel-row], [data-bot-sidebar-chat]'
+  )
   // Search shows the list in place and nothing drags while it is open. Its toggle lives only in the
   // unfolded header, so a search always starts unfolded.
   const search = useBotSidebarSearch({ listRef, savedEntries, onOpenBot })
@@ -220,7 +222,7 @@ export function SidebarBotsSection({
       return
     }
     botSidebarVirtualScrollers.get(listRef.current)?.(pendingRenameKey)
-  }, [pendingRenameKey, collapsed])
+  }, [pendingRenameKey, collapsed, listRef])
   const toggleBots = (): void => {
     if (!search.endForFold()) {
       toggleCollapsedGroup(BOTS_GROUP_KEY)

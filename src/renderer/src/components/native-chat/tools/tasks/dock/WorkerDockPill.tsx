@@ -1,5 +1,11 @@
 import { useTranslate } from '@/i18n/use-translate'
-import { useEffect, useLayoutEffect, type KeyboardEvent, type RefObject } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  type KeyboardEvent,
+  type ReactNode,
+  type RefObject
+} from 'react'
 import { ChevronUp } from 'lucide-react'
 import { useLatestHandler } from '@/lib/use-latest-handler'
 import { cn } from '@/lib/class-names'
@@ -21,6 +27,41 @@ const CHIP_FLOOR = '--native-chat-worker-chip-floor'
 // Raised over the transcript, opaque even when the chat's message-box surface is translucent.
 export const WORKER_DOCK_SURFACE_CLASS =
   'pointer-events-auto border border-border bg-chat-canvas bg-[linear-gradient(var(--color-chat-composer-surface),var(--color-chat-composer-surface))] text-foreground'
+
+export function WorkerDockPanelFrame({
+  card,
+  mounted,
+  expanded,
+  children
+}: {
+  card: RefObject<HTMLDivElement | null>
+  mounted: boolean
+  expanded: boolean
+  children: ReactNode
+}) {
+  return (
+    <div data-worker-dock-clip="">
+      <div>
+        {mounted && (
+          <div
+            ref={card}
+            data-worker-dock-panel=""
+            data-worker-dock-card={expanded ? '' : undefined}
+            data-state={expanded ? 'open' : 'closed'}
+            inert={!expanded}
+            className={cn(
+              WORKER_DOCK_SURFACE_CLASS,
+              'relative z-20 flex w-full flex-col rounded-xl shadow-floating',
+              !expanded && 'pointer-events-none'
+            )}
+          >
+            {children}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
 
 /** The chip's one dot: the worst state among the workers. Red needs you, the dot grid while
  *  work runs, yellow waiting, green done; false (nothing could be read) is a grey ring. */

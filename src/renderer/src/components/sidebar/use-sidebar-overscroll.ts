@@ -1,7 +1,8 @@
 import { useEffect, type RefObject } from 'react'
 
 const LISTS = '[data-bot-sidebar-list], [data-worktree-sidebar]'
-const MAX_DISPLACEMENT = 22
+const RESISTANCE = 0.55
+const WHEEL_RELEASE_MS = 115
 
 export function useSidebarOverscroll(
   ref: RefObject<HTMLDivElement | null>,
@@ -19,13 +20,13 @@ export function useSidebarOverscroll(
 function attachSidebarOverscroll(root: HTMLDivElement): () => void {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   let active: HTMLElement | null = null
-  let displacement = 0
+  let travel = 0
   let release: ReturnType<typeof setTimeout> | undefined
 
   function reset(): void {
     active?.style.removeProperty('--sidebar-scroll-stretch')
     active = null
-    displacement = 0
+    travel = 0
   }
 
   function onWheel(event: WheelEvent): void {
@@ -48,22 +49,28 @@ function attachSidebarOverscroll(root: HTMLDivElement): () => void {
       reset()
       return
     }
-    if (event.cancelable && remaining <= 1) {
-      event.preventDefault()
-    }
     if (active !== content) {
       reset()
       active = content
     }
     const distance =
       event.deltaMode === WheelEvent.DOM_DELTA_PIXEL ? event.deltaY : event.deltaY * 16
-    displacement = Math.max(
-      -MAX_DISPLACEMENT,
-      Math.min(MAX_DISPLACEMENT, displacement - distance * 0.22)
-    )
+    travel -= distance
+    // A reverse impulse releases the previous edge and returns control to ordinary scrolling.
+    if (Math.sign(travel) === Math.sign(distance) || travel === 0) {
+      clearTimeout(release)
+      reset()
+      return
+    }
+    if (event.cancelable && remaining <= 1) {
+      event.preventDefault()
+    }
+    const extent = Math.max(1, list.clientHeight * 0.18)
+    const displacement =
+      Math.sign(travel) * extent * (1 - 1 / (1 + (RESISTANCE * Math.abs(travel)) / extent))
     content.style.setProperty('--sidebar-scroll-stretch', `${displacement}px`)
     clearTimeout(release)
-    release = setTimeout(reset, 70)
+    release = setTimeout(reset, WHEEL_RELEASE_MS)
   }
 
   root.addEventListener('wheel', onWheel, { capture: true, passive: false })

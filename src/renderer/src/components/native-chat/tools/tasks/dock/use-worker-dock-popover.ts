@@ -6,8 +6,8 @@ import { workerDockScope } from './WorkerDockPill'
 // A pointer passing over the pill on its way elsewhere does not open the panel.
 export const WORKER_DOCK_OPEN_DELAY = 150
 export const WORKER_DOCK_CLOSE_DELAY = 240
-// Matches the panel's exit animation (duration-150).
-const EXIT_MS = 150
+// Matches the closing grid transition.
+const EXIT_MS = 280
 // A row's dialog or menu is portalled out of the dock: one focus moved into from the dock keeps a
 // keyboard-opened panel. Pointer leave ignores dialogs.
 const KEEPS_OPEN = '[role="dialog"],[role="alertdialog"],[role="menu"]'

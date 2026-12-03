@@ -1,4 +1,4 @@
-import { Fragment } from 'react'
+import { Fragment, useLayoutEffect, useRef } from 'react'
 import type React from 'react'
 import type { AppChromeLayout } from './use-app-chrome-layout'
 
@@ -38,6 +38,20 @@ export function AppShellLeftColumn({
 }): React.JSX.Element {
   const railOn = layout.appRailVisible
   const overlayRailMode = railOn && !layout.listHiddenByRailPage && layout.showSidebar
+  const columnRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const column = columnRef.current
+    const pill = column?.querySelector<HTMLElement>("[data-app-rail-group='primary']")
+    if (!overlayRailMode || !column || !pill) {
+      return
+    }
+    const measure = () =>
+      column.style.setProperty('--sidebar-rail-height', `${pill.offsetHeight}px`)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(pill)
+    return () => observer.disconnect()
+  }, [overlayRailMode])
   const showVerticalRail = railOn && (!layout.appRailFoldedIntoSidebar || overlayRailMode)
   const { shouldMount, isFloating } = layout.leftTitlebarChromeLayout
   const listInColumn = layout.showSidebar && (railOn || shouldMount)
@@ -80,6 +94,7 @@ export function AppShellLeftColumn({
       // Remove the collapsed header from flex layout so panes reclaim the left edge.
       <div
         key="left-column"
+        ref={columnRef}
         // Rail pages' ⌘F treats focus left here (rail, list, left titlebar) as page focus.
         data-app-left-column=""
         data-sidebar-open={layout.sidebarOpen ? '' : undefined}
@@ -91,6 +106,7 @@ export function AppShellLeftColumn({
         style={layout.sidebarOpen ? layout.leftSidebarStyle : undefined}
       >
         {header}
+        {overlayRailMode ? <div aria-hidden data-sidebar-glass-outline="" /> : null}
         {showVerticalRail ? (
           // One stable position across views so a page switch never remounts the rail and drops keyboard focus.
           <div
