@@ -4841,6 +4841,11 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   border-width: 0;
 }
 
+[data-repo-header-id] [data-worktree-card-surface] [data-worktree-card-status-slot] {
+  width: 0.875rem;
+  margin-inline-end: 0.125rem;
+}
+
 [data-repo-header-id]:has([data-worktree-card-active='primary']) {
   margin-inline: 6px;
   width: calc(100% - 12px);
@@ -4870,9 +4875,7 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   --worktree-sidebar-active: rgb(0 0 0 / 0.115);
   --muted-foreground: rgb(15 18 24 / 0.82);
   text-shadow: 0 0.5px 1px rgb(255 255 255 / 0.34);
-  transition:
-    color 160ms ease,
-    background-color 160ms ease;
+  transition: background-color 160ms ease;
 }
 
 :root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
@@ -6398,7 +6401,6 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
     [data-app-left-column] {
     --sidebar-foreground: var(--glass-ink);
     --worktree-sidebar-foreground: var(--glass-ink);
-    transition-property: background-color;
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
