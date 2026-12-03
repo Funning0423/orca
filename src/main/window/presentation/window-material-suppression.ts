@@ -4,6 +4,7 @@ import {
   LIQUID_GLASS_FOOTER_INK_CHANNEL,
   LIQUID_GLASS_HEADER_INK_CHANNEL,
   LIQUID_GLASS_SEARCH_INK_CHANNEL,
+  LIQUID_GLASS_TABS_INK_CHANNEL,
   LIQUID_GLASS_SIDEBAR_INK_CHANNEL,
   LIQUID_GLASS_SIDEBAR_WIDTH_CHANNEL,
   liquidGlassTranslucencyPreference,
@@ -56,21 +57,31 @@ export function installMainWindowMaterial(
     initialGlass || legacy !== 'off' ? CLEAR_WINDOW_BACKGROUND : opaqueWindowBackground()
   let legacySuppressed = false
   let sampleWidth = DEFAULT_SIDEBAR_SAMPLE_WIDTH
-  let lastSidebarBrightness: number | null = null
-  let lastFooterBrightness: number | null = null
-  let lastHeaderBrightness: number | null = null
-  let lastSearchBrightness: number | null = null
-  let publishedSidebarInk: LiquidGlassSidebarInk | null = null
-  let publishedFooterInk: LiquidGlassSidebarInk | null = null
-  let publishedHeaderInk: LiquidGlassSidebarInk | null = null
-  let publishedSearchInk: LiquidGlassSidebarInk | null = null
   let appliedBlurRadius = -1
   let appliedSampleWidth = -1
   let backdropControllerActive = false
-  const sidebarTracker = createLiquidGlassContrastTracker()
-  const footerTracker = createLiquidGlassContrastTracker()
-  const headerTracker = createLiquidGlassContrastTracker()
-  const searchTracker = createLiquidGlassContrastTracker()
+  // Keep this order in step with the backdrop addon's sampled regions.
+  const zones = [
+    LIQUID_GLASS_SIDEBAR_INK_CHANNEL,
+    LIQUID_GLASS_FOOTER_INK_CHANNEL,
+    LIQUID_GLASS_HEADER_INK_CHANNEL,
+    LIQUID_GLASS_SEARCH_INK_CHANNEL,
+    LIQUID_GLASS_TABS_INK_CHANNEL
+  ].map(
+    (
+      channel
+    ): {
+      channel: string
+      tracker: ReturnType<typeof createLiquidGlassContrastTracker>
+      brightness: number | null
+      ink: LiquidGlassSidebarInk | null
+    } => ({
+      channel,
+      tracker: createLiquidGlassContrastTracker(),
+      brightness: null,
+      ink: null
+    })
+  )
 
   const currentSurface = () => {
     const settings = settingsSource?.getSettings()
@@ -82,101 +93,61 @@ export function installMainWindowMaterial(
   }
 
   const publishZoneInk = (
-    channel:
-      | typeof LIQUID_GLASS_SIDEBAR_INK_CHANNEL
-      | typeof LIQUID_GLASS_FOOTER_INK_CHANNEL
-      | typeof LIQUID_GLASS_HEADER_INK_CHANNEL
-      | typeof LIQUID_GLASS_SEARCH_INK_CHANNEL,
+    zone: (typeof zones)[number],
     ink: LiquidGlassSidebarInk | null
   ): void => {
-    if (channel === LIQUID_GLASS_SIDEBAR_INK_CHANNEL) {
-      publishedSidebarInk = ink
-    } else if (channel === LIQUID_GLASS_FOOTER_INK_CHANNEL) {
-      publishedFooterInk = ink
-    } else if (channel === LIQUID_GLASS_HEADER_INK_CHANNEL) {
-      publishedHeaderInk = ink
-    } else {
-      publishedSearchInk = ink
-    }
+    zone.ink = ink
     if (!window.webContents.isDestroyed()) {
-      window.webContents.send(channel, ink)
+      window.webContents.send(zone.channel, ink)
     }
   }
 
-  const recomputeInks = (forcePublish = false): void => {
-    if (!glass) {
-      if (publishedSidebarInk !== null || forcePublish) {
-        sidebarTracker.reset()
-        publishZoneInk(LIQUID_GLASS_SIDEBAR_INK_CHANNEL, null)
-      }
-      if (publishedFooterInk !== null || forcePublish) {
-        footerTracker.reset()
-        publishZoneInk(LIQUID_GLASS_FOOTER_INK_CHANNEL, null)
-      }
-      if (publishedHeaderInk !== null || forcePublish) {
-        headerTracker.reset()
-        publishZoneInk(LIQUID_GLASS_HEADER_INK_CHANNEL, null)
-      }
-      if (publishedSearchInk !== null || forcePublish) {
-        searchTracker.reset()
-        publishZoneInk(LIQUID_GLASS_SEARCH_INK_CHANNEL, null)
-      }
-      return
-    }
+  const recomputeInks = (): void => {
     const { leftAlpha, themeDark } = currentSurface()
-    if (lastSidebarBrightness !== null) {
-      const { ink, changed } = sidebarTracker.consume(lastSidebarBrightness, leftAlpha, themeDark)
-      if (changed || publishedSidebarInk !== ink || forcePublish) {
-        publishZoneInk(LIQUID_GLASS_SIDEBAR_INK_CHANNEL, ink)
-      }
-    }
-    if (lastFooterBrightness !== null) {
-      const { ink, changed } = footerTracker.consume(lastFooterBrightness, leftAlpha, themeDark)
-      if (changed || publishedFooterInk !== ink || forcePublish) {
-        publishZoneInk(LIQUID_GLASS_FOOTER_INK_CHANNEL, ink)
-      }
-    }
-    if (lastHeaderBrightness !== null) {
-      // Titlebar icons sit directly on raw transparent glass (no veil), so evaluate pure desktop luma.
-      const { ink, changed } = headerTracker.consume(lastHeaderBrightness, 0, themeDark)
-      if (changed || publishedHeaderInk !== ink || forcePublish) {
-        publishZoneInk(LIQUID_GLASS_HEADER_INK_CHANNEL, ink)
-      }
-    }
-    if (lastSearchBrightness !== null) {
-      const { ink, changed } = searchTracker.consume(lastSearchBrightness, leftAlpha, themeDark)
-      if (changed || publishedSearchInk !== ink || forcePublish) {
-        publishZoneInk(LIQUID_GLASS_SEARCH_INK_CHANNEL, ink)
+    for (const zone of zones) {
+      if (!glass) {
+        if (zone.ink !== null) {
+          zone.tracker.reset()
+          publishZoneInk(zone, null)
+        }
+      } else if (zone.brightness !== null) {
+        const directBackdrop =
+          zone.channel === LIQUID_GLASS_HEADER_INK_CHANNEL ||
+          zone.channel === LIQUID_GLASS_TABS_INK_CHANNEL
+        const { ink, changed } = zone.tracker.consume(
+          zone.brightness,
+          directBackdrop ? 0 : leftAlpha,
+          themeDark
+        )
+        if (changed || zone.ink !== ink) {
+          publishZoneInk(zone, ink)
+        }
       }
     }
   }
 
-  const handleLuma = (brightness: number, zone = 0): void => {
-    if (window.isDestroyed() || !glass) {
+  const handleLuma = (brightness: number, zoneIndex = 0): void => {
+    const zone = zones[zoneIndex]
+    if (
+      !zone ||
+      window.isDestroyed() ||
+      !glass ||
+      !Number.isFinite(brightness) ||
+      brightness < 0 ||
+      brightness > 1
+    ) {
       return
     }
-    if (!Number.isFinite(brightness) || brightness < 0 || brightness > 1) {
-      return
-    }
-    if (zone === 1) {
-      lastFooterBrightness = brightness
-    } else if (zone === 2) {
-      lastHeaderBrightness = brightness
-    } else if (zone === 3) {
-      lastSearchBrightness = brightness
-    } else {
-      lastSidebarBrightness = brightness
-    }
+    zone.brightness = brightness
     recomputeInks()
   }
 
   const publish = (): void => {
     if (!window.webContents.isDestroyed()) {
       window.webContents.send(LIQUID_GLASS_BACKGROUND_CHANNEL, glass)
-      window.webContents.send(LIQUID_GLASS_SIDEBAR_INK_CHANNEL, glass ? publishedSidebarInk : null)
-      window.webContents.send(LIQUID_GLASS_FOOTER_INK_CHANNEL, glass ? publishedFooterInk : null)
-      window.webContents.send(LIQUID_GLASS_HEADER_INK_CHANNEL, glass ? publishedHeaderInk : null)
-      window.webContents.send(LIQUID_GLASS_SEARCH_INK_CHANNEL, glass ? publishedSearchInk : null)
+      for (const zone of zones) {
+        window.webContents.send(zone.channel, glass ? zone.ink : null)
+      }
     }
   }
 
@@ -191,10 +162,9 @@ export function installMainWindowMaterial(
         backdropControllerActive = false
         appliedBlurRadius = -1
         appliedSampleWidth = -1
-        lastSidebarBrightness = null
-        lastFooterBrightness = null
-        lastHeaderBrightness = null
-        lastSearchBrightness = null
+        for (const zone of zones) {
+          zone.brightness = null
+        }
       }
       return
     }

@@ -41,17 +41,37 @@ export function AppShellLeftColumn({
   const columnRef = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const column = columnRef.current
-    const pill = column?.querySelector<HTMLElement>("[data-app-rail-group='primary']")
-    if (!overlayRailMode || !column || !pill) {
+    const row = column?.parentElement
+    if (!column || !row) {
       return
     }
-    const measure = () =>
-      column.style.setProperty('--sidebar-rail-height', `${pill.offsetHeight}px`)
+    const pill = overlayRailMode
+      ? column.querySelector<HTMLElement>("[data-app-rail-group='primary']")
+      : null
+    const measure = () => {
+      row.style.setProperty(
+        '--workspace-left-column-width',
+        `${column.getBoundingClientRect().width}px`
+      )
+      if (pill) {
+        column.style.setProperty('--sidebar-rail-height', `${pill.offsetHeight}px`)
+        column.style.setProperty(
+          '--sidebar-rail-top',
+          `${pill.getBoundingClientRect().top - column.getBoundingClientRect().top}px`
+        )
+      }
+    }
     measure()
     const observer = new ResizeObserver(measure)
-    observer.observe(pill)
-    return () => observer.disconnect()
-  }, [overlayRailMode])
+    observer.observe(column)
+    if (pill) {
+      observer.observe(pill)
+    }
+    return () => {
+      observer.disconnect()
+      row.style.removeProperty('--workspace-left-column-width')
+    }
+  }, [overlayRailMode, railOn, layout.showSidebar, layout.leftTitlebarChromeLayout.shouldMount])
   const showVerticalRail = railOn && (!layout.appRailFoldedIntoSidebar || overlayRailMode)
   const { shouldMount, isFloating } = layout.leftTitlebarChromeLayout
   const listInColumn = layout.showSidebar && (railOn || shouldMount)

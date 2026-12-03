@@ -2,6 +2,24 @@ export type DockMagnificationAxis = 'x' | 'y'
 
 export type DockMagnificationAnchor = 'auto' | 'center' | 'start' | 'end'
 
+export type DockMagnificationOptions = {
+  amplitude?: number
+  influenceRadius?: number
+  clusterGapPx?: number
+  response?: number
+  liftPx?: number
+  pushFactor?: number
+  axis?: DockMagnificationAxis
+  anchor?: DockMagnificationAnchor
+  itemSelector?: string
+  edgeInsetPx?: number
+  freezeOnPress?: boolean
+  enabled?: boolean
+  wholeItemInfluence?: boolean
+  axisOnly?: boolean
+  fitViewport?: boolean | 'cluster'
+}
+
 export type ItemMotionState = {
   scale: number
   shift: number
@@ -20,7 +38,8 @@ export function measureDockItems(
   itemSelector: string,
   axis: DockMagnificationAxis,
   states: WeakMap<HTMLElement, ItemMotionState>,
-  edgeInsetPx: number | undefined
+  edgeInsetPx: number | undefined,
+  measureTabStrip = false
 ): MeasuredEntry[] {
   const entries: MeasuredEntry[] = []
   const clips = new Map<Element, DOMRect>()
@@ -41,13 +60,20 @@ export function measureDockItems(
       item.matches(':has(> button:disabled, > [aria-disabled="true"])')
     let edges: MeasuredEntry['edges']
     if (edgeInsetPx !== undefined) {
+      const dock = measureTabStrip ? item.closest('[data-tab-dock]') : null
       const viewport =
+        dock ??
         item.closest(
           '[data-tab-strip-scroller], [data-tab-dock], [data-worktree-sidebar], [data-bot-sidebar-list]'
-        ) ?? container
+        ) ??
+        container
       let clip = clips.get(viewport)
       if (!clip) {
         clip = viewport.getBoundingClientRect()
+        const scroller = dock?.querySelector('[data-tab-strip-scroller]')?.getBoundingClientRect()
+        if (scroller) {
+          clip.width = Math.max(scroller.right - clip.left, 0)
+        }
         clips.set(viewport, clip)
       }
       edges = {
@@ -62,7 +88,8 @@ export function measureDockItems(
 
 export function splitSpatialClusters(
   entries: MeasuredEntry[],
-  gapThreshold: number
+  gapThreshold: number,
+  separateViewports = false
 ): MeasuredEntry[][] {
   if (entries.length <= 1) {
     return entries.length === 1 ? [entries] : []
@@ -72,7 +99,10 @@ export function splitSpatialClusters(
     const prev = entries[i - 1]
     const curr = entries[i]
     const edgeGap = curr.restingCenter - prev.restingCenter - (prev.baseSize + curr.baseSize) / 2
-    if (edgeGap > gapThreshold) {
+    const viewportChanged =
+      separateViewports &&
+      (curr.edges?.start !== prev.edges?.start || curr.edges?.end !== prev.edges?.end)
+    if (edgeGap > gapThreshold || viewportChanged) {
       clusters.push([curr])
     } else {
       clusters.at(-1)?.push(curr)
@@ -99,4 +129,33 @@ export function resolveClusterAnchor(
     return 'end'
   }
   return 'center'
+}
+
+/** Clamp a strip as one row so clamping the last tab cannot push it into the preceding tab. */
+export function fitDockClusterPrefix(
+  cluster: MeasuredEntry[],
+  growths: number[],
+  prefix: number,
+  totalGrowth: number
+): number {
+  const first = cluster[0]
+  const end = cluster.at(-1)
+  const edges = first?.edges
+  if (!first || !end || !edges || totalGrowth <= 0) {
+    return prefix
+  }
+
+  const minimum = edges.start - (first.restingCenter - first.baseSize / 2)
+  const maximum = edges.end - (end.restingCenter + end.baseSize / 2) - totalGrowth
+  if (minimum <= maximum) {
+    return Math.max(minimum, Math.min(prefix, maximum))
+  }
+
+  // In a scrolling strip, protect the hovered tab and let neighbors clip at the scroll edges.
+  const peak = growths.indexOf(Math.max(...growths))
+  const tab = cluster[peak]
+  const before = growths.slice(0, peak).reduce((sum, growth) => sum + growth, 0)
+  const left = tab.restingCenter - tab.baseSize / 2 + before
+  const right = left + tab.baseSize + growths[peak]
+  return Math.max(edges.start - left, Math.min(prefix, edges.end - right))
 }

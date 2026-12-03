@@ -5616,14 +5616,27 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 [data-workspace-chrome] .group\/tab-group > [data-tab-group-strip-id] {
   position: relative;
   isolation: isolate;
+  --tab-strip-paint-start: calc(
+    var(--workspace-pane-inset-start) + var(--tab-native-controls-inset, 0px)
+  );
   padding-inline: var(--workspace-pane-inset-start) var(--workspace-pane-inset-end);
+}
+
+[data-workspace-chrome] [data-window-left-tab-strip] {
+  --tab-native-controls-inset: max(
+    0px,
+    calc(var(--workspace-native-controls-end, 0px) - var(--workspace-left-column-width, 0px))
+  );
+  --tab-strip-paint-start: calc(
+    var(--workspace-pane-inset-start) + var(--tab-native-controls-inset)
+  );
 }
 
 [data-workspace-chrome] .group\/tab-group > [data-tab-group-strip-id]::before {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: 2px var(--workspace-pane-inset-end) auto var(--workspace-pane-inset-start);
+  inset: 2px var(--workspace-pane-inset-end) auto var(--tab-strip-paint-start);
   block-size: var(--chrome-pill-thickness);
   border-radius: 9999px;
   pointer-events: none;
@@ -5663,6 +5676,23 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 
 [data-tab-dock-icon] {
   transform: translateX(var(--dock-x, 0px)) scale(var(--dock-scale, 1));
+}
+
+[data-whole-tab-dock] [data-tab-strip-slot][style*='--dock-x'] {
+  --tab-dock-scale: var(--dock-scale, 1);
+  translate: var(--dock-x, 0px);
+  scale: var(--tab-dock-scale) calc(1 + (var(--tab-dock-scale) - 1) * 0.5);
+  z-index: calc(10 + var(--dock-z, 0));
+}
+
+[data-whole-tab-dock] [data-pinned-home-slot]:has([data-tab-strip-slot][style*='--dock-x']) {
+  position: relative;
+  z-index: 1;
+  overflow: visible;
+}
+
+[data-whole-tab-dock] [data-tab-strip-slot] [data-tab-dock-icon] {
+  transform: none;
 }
 
 [data-workspace-chrome]
@@ -5933,7 +5963,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     > [data-chat-tab-body] {
     background-color: color-mix(
       in srgb,
-      var(--chat-canvas) var(--liquid-glass-stage-mix-light, 66%),
+      var(--chat-canvas) max(43%, calc(var(--liquid-glass-stage-mix-light, 66%) - 18%)),
       transparent
     );
     backdrop-filter: blur(var(--liquid-glass-css-blur, 14px));
@@ -5947,7 +5977,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     > [data-chat-tab-body] {
     background-color: color-mix(
       in srgb,
-      var(--chat-canvas) var(--liquid-glass-stage-mix-dark, 63%),
+      var(--chat-canvas) max(59%, calc(var(--liquid-glass-stage-mix-dark, 63%) - 8%)),
       transparent
     );
   }
@@ -6247,12 +6277,12 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
    Interactive Motion System, Open Menu Bar Top Dock & ChatGPT Black/White/Sky-Blue Accent
    ============================================================================ */
 
-[data-tab-sidebar-spacer='expanded'] {
-  width: 0;
+[data-tab-sidebar-spacer] {
+  width: var(--tab-native-controls-inset, 0px);
 }
 
 [data-tab-sidebar-spacer='collapsed'] {
-  width: var(--collapsed-sidebar-header-width);
+  width: max(var(--collapsed-sidebar-header-width), var(--tab-native-controls-inset, 0px));
 }
 
 @media (prefers-reduced-transparency: no-preference) {
@@ -6286,76 +6316,76 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     [data-sidebar-glass-outline] {
     display: block;
     position: absolute;
-    inset: calc(var(--app-header-height) + 8px) 3px auto;
+    inset-block-start: var(--sidebar-rail-top, calc(var(--app-header-height) + 8px));
+    inset-inline-start: calc(2px + var(--sidebar-glass-rail-offset, 0px));
+    inline-size: calc(100% - 4px);
     block-size: var(--sidebar-rail-height, 0px);
-    max-block-size: calc(100% - var(--app-header-height) - 16px);
-    translate: var(--sidebar-glass-rail-offset, 0px);
-    border-radius: calc(var(--radius) + 8px);
-    contain: layout size;
+    z-index: 0;
+    background: linear-gradient(
+      148deg in oklab,
+      color-mix(in oklab, var(--glass-ink) 22%, transparent),
+      color-mix(in oklab, var(--glass-ink) 8%, transparent) 52%,
+      color-mix(in oklab, var(--glass-ink) 17%, transparent)
+    );
+    backdrop-filter: blur(min(14px, var(--liquid-glass-css-blur, 8px))) saturate(160%);
+    box-shadow: inset 0 1px 1px color-mix(in oklab, var(--glass-light-ink) 45%, transparent);
+    border-radius: calc(var(--chrome-pill-thickness) / 2);
     pointer-events: none;
   }
 
-  :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
-      [data-theme-background]
-    )
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-app-left-column]:has(> [data-sidebar-glass-outline]) {
+    --sidebar-shell-motion: 580ms cubic-bezier(0.3, 0.14, 0.24, 1);
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     [data-sidebar-open]
     > [data-sidebar-glass-outline] {
     inset-block-start: calc(var(--app-header-height) + var(--workspace-pane-inset-top));
+    inset-inline-start: 3px;
     block-size: calc(
       100% - var(--app-header-height) - var(--workspace-pane-inset-top) -
         var(--workspace-pane-inset-bottom)
     );
-    max-block-size: none;
-    translate: 0;
+    border-radius: calc(var(--radius) + 8px);
   }
-}
-@media (prefers-reduced-motion: no-preference) and (prefers-reduced-transparency: no-preference) {
-  :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
-      [data-theme-background]
-    )
-    :is(
-      [data-app-left-column]:has(> [data-sidebar-glass-outline]) [data-sidebar-content-shell],
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-sidebar-glass-outline]
+    ~ [data-left-column-list] {
+    position: relative;
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-sidebar-glass-outline]
+    ~ [data-app-rail-slot]
+    [data-app-rail-group='primary'] {
+    background: transparent;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-sidebar-glass-outline]
+    ~ [data-app-rail-slot]
+    [data-app-rail-group='primary']::after {
+    content: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sidebar-glass-outline] {
+      transition:
+        inset-block-start var(--sidebar-shell-motion),
+        inset-inline-start var(--sidebar-shell-motion),
+        block-size var(--sidebar-shell-motion),
+        border-radius var(--sidebar-shell-motion);
+    }
+
+    :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
       [data-app-left-column]:has(> [data-sidebar-glass-outline])
-        + [data-workspace-chrome]
-        [data-tab-sidebar-spacer]
-    ) {
-    transition-duration: 210ms;
-    transition-delay: 0ms;
-  }
-
-  :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
-      [data-theme-background]
-    )
-    :is(
-      [data-app-left-column]:has(> [data-sidebar-glass-outline])
-        [data-sidebar-content-shell][data-sidebar-open='true'],
-      [data-app-left-column]:has(> [data-sidebar-glass-outline])
-        + [data-workspace-chrome]
-        [data-tab-sidebar-spacer='expanded']
-    ) {
-    transition-delay: 65ms;
-  }
-
-  [data-sidebar-glass-outline] {
-    transition:
-      block-size 180ms cubic-bezier(0.35, 0, 0.25, 1) 210ms,
-      inset-block-start 180ms cubic-bezier(0.35, 0, 0.25, 1) 210ms,
-      translate 240ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  [data-sidebar-open] > [data-sidebar-glass-outline] {
-    transition:
-      block-size 260ms cubic-bezier(0.22, 1, 0.36, 1),
-      inset-block-start 260ms cubic-bezier(0.22, 1, 0.36, 1),
-      translate 240ms cubic-bezier(0.22, 1, 0.36, 1) 65ms;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) and (prefers-reduced-transparency: no-preference) {
-  [data-sidebar-glass-outline] {
-    box-shadow: inset 0 0 0 1px var(--dock-glass-edge);
-    opacity: 0.5;
-    mask-image: linear-gradient(black, transparent);
+      [data-sidebar-content-shell]:not([data-sidebar-resizing='true']) {
+      transition: width var(--sidebar-shell-motion);
+    }
   }
 }
 
@@ -6505,9 +6535,19 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     box-shadow 150ms ease;
 }
 
-[data-floating-right-sidebar-toggle] [data-dock-magnify-item]:hover:not(:disabled) {
-  --dock-scale: 1.38;
-  --dock-lift: -2px;
+[data-floating-right-sidebar-toggle] {
+  -webkit-app-region: no-drag;
+  inset-block-start: 6px;
+  inset-inline-end: calc(var(--window-controls-width, 0px) + var(--workspace-pane-inset-end));
+  inline-size: var(--chrome-pill-thickness);
+  block-size: var(--chrome-pill-thickness);
+}
+
+[data-floating-right-sidebar-toggle] > button {
+  margin: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  transform-origin: center;
 }
 
 [data-dock-magnify-item]:active:not(:disabled),
@@ -6646,6 +6686,12 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   --glass-ink: var(--glass-dark-ink);
 }
 
+@property --tab-glass-paint {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgb(212 210 207);
+}
+
 @property --search-glass-surface {
   syntax: '<color>';
   inherits: false;
@@ -6692,6 +6738,49 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     [data-app-left-column] {
     --sidebar-foreground: var(--glass-ink);
     --worktree-sidebar-foreground: var(--glass-ink);
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-workspace-chrome] {
+    --tab-glass-paint: rgb(212 210 207);
+    --tab-glass-ink: contrast-color(var(--tab-glass-paint));
+  }
+
+  :root.dark[data-liquid-glass-background='glass']:not(
+      [data-liquid-glass-tabs-ink],
+      [data-reduce-effects],
+      [data-theme-background]
+    )
+    [data-workspace-chrome],
+  :root[data-liquid-glass-background='glass'][data-liquid-glass-tabs-ink='light']:not(
+      [data-reduce-effects],
+      [data-theme-background]
+    )
+    [data-workspace-chrome] {
+    --tab-glass-paint: rgb(45 47 50);
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-workspace-chrome]
+    :is([data-tab-group-strip-id], [data-floating-right-sidebar-toggle]) {
+    --glass-ink: var(--tab-glass-ink);
+    --foreground: var(--tab-glass-ink);
+    --muted-foreground: var(--tab-glass-ink);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+      [data-workspace-chrome] {
+      transition: --tab-glass-paint var(--workspace-glass-duration) var(--workspace-glass-easing) !important;
+    }
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-workspace-chrome]
+    :is([data-tab-group-strip-id], [data-floating-right-sidebar-toggle])
+    :is([data-tab-id], .tab-label, button) {
+    /* Ink must switch on the paint's frame, without a second foreground color tween. */
+    transition-property: background-color, border-color, box-shadow, opacity;
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
@@ -6784,7 +6873,8 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     [data-workspace-chrome]
     [data-tab-group-strip-id]
     [data-tab-capsule-part] {
-    background: color-mix(in oklab, var(--glass-ink) 18%, transparent);
+    /* Keep selection legible while palette polarity changes over the moving material. */
+    background: color-mix(in srgb, contrast-color(var(--tab-glass-ink)) 16%, transparent);
   }
 }
 
@@ -6837,10 +6927,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-    [data-app-rail-group='primary']::after,
-  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-    [data-workspace-chrome]
-    [data-tab-group-strip-id]::after {
+    [data-app-rail-group='primary']::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -6853,11 +6940,9 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     [data-workspace-chrome]
-    [data-tab-group-strip-id]::after {
-    z-index: -1;
-    inset: 2px var(--workspace-pane-inset-end) auto var(--workspace-pane-inset-start);
-    block-size: var(--chrome-pill-thickness);
-    border-radius: 9999px;
+    [data-tab-group-strip-id]::before {
+    background: color-mix(in srgb, var(--tab-glass-paint) 94%, transparent);
+    box-shadow: inset 0 1px 1px color-mix(in srgb, var(--tab-glass-ink) 14%, transparent);
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
@@ -6900,10 +6985,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
           [data-sidebar-projects-module],
           [data-sidebar-footer-toolbar]
         )
-      )::after,
-    :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-      [data-workspace-chrome]
-      [data-tab-group-strip-id]::after {
+      )::after {
       /* Theme swaps suppress descendant paint transitions, so only the composited tint opts back in. */
       transition: filter var(--workspace-glass-duration) var(--workspace-glass-easing) !important;
     }
@@ -7224,7 +7306,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects])
     [data-workspace-chrome]
     [data-chat-tab-body] {
-    background-color: color-mix(in srgb, var(--chat-canvas) 46%, transparent);
+    background-color: color-mix(in srgb, var(--chat-canvas) 40%, transparent);
     backdrop-filter: blur(var(--liquid-glass-css-blur, 14px));
   }
 
@@ -7287,10 +7369,12 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   --worker-dock-morph-ease: cubic-bezier(0.22, 1, 0.36, 1);
   interpolate-size: allow-keywords;
   width: fit-content;
+  border-radius: 13px;
 }
 
 [data-worker-dock-motion='open'] {
   width: min(100%, 36.25rem);
+  border-radius: var(--radius-xl);
 }
 
 [data-worker-dock-clip] {
@@ -7309,13 +7393,12 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   overflow: hidden;
 }
 
-[data-worker-dock-panel] {
-  margin-bottom: 8px;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   [data-worker-dock-motion] {
-    transition: width 280ms var(--worker-dock-morph-ease);
+    transition:
+      width 280ms var(--worker-dock-morph-ease),
+      border-radius 280ms var(--worker-dock-morph-ease),
+      translate 280ms var(--worker-dock-morph-ease);
   }
 
   [data-worker-dock-clip] {

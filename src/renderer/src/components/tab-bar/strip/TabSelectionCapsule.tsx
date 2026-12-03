@@ -186,6 +186,10 @@ export function TabSelectionCapsule({ activeId }: { activeId: string | null }): 
       observer.observe(scroller)
     }
     scroller?.addEventListener('scroll', update, { passive: true })
+    const hoverObserver = new MutationObserver(update)
+    if (slot) {
+      hoverObserver.observe(slot, { attributeFilter: ['style'] })
+    }
     const observeSlot = new MutationObserver(() => {
       const nextOverflowButton = strip.querySelector('[data-tab-overflow-start]')
       const overflowChanged = overflowButton !== nextOverflowButton
@@ -203,6 +207,7 @@ export function TabSelectionCapsule({ activeId }: { activeId: string | null }): 
       if (observedSlot) {
         observer.unobserve(observedSlot)
       }
+      hoverObserver.disconnect()
       observedSlot = slot
       const nextScroller = slot?.closest<HTMLElement>(SCROLLER)
       if (scroller !== nextScroller) {
@@ -218,6 +223,7 @@ export function TabSelectionCapsule({ activeId }: { activeId: string | null }): 
       }
       if (slot) {
         observer.observe(slot)
+        hoverObserver.observe(slot, { attributeFilter: ['style'] })
       }
       update()
     })
@@ -225,6 +231,7 @@ export function TabSelectionCapsule({ activeId }: { activeId: string | null }): 
     reduced.addEventListener('change', settle)
     return () => {
       observeSlot.disconnect()
+      hoverObserver.disconnect()
       stopWatchingPage()
       observer.disconnect()
       scroller?.removeEventListener('scroll', update)

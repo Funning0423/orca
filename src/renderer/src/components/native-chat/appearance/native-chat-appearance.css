@@ -540,27 +540,26 @@
     .native-chat-composer-floating {
     background: linear-gradient(
       180deg,
-      color-mix(in srgb, var(--chat-composer-opaque-surface) 48%, transparent),
-      color-mix(in srgb, var(--chat-composer-opaque-surface) 32%, transparent)
+      color-mix(in srgb, var(--chat-composer-opaque-surface) 32%, transparent),
+      color-mix(in srgb, var(--chat-composer-opaque-surface) 23%, transparent)
     );
-    border-color: color-mix(in srgb, var(--chat-source-foreground) 18%, transparent);
+    border-color: color-mix(in srgb, var(--chat-source-foreground) 8%, transparent);
     backdrop-filter: blur(min(8px, var(--liquid-glass-css-blur, 8px)));
-    box-shadow: var(--shadow-xs);
+    box-shadow: none;
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
       [data-theme-background]
     )
     .native-chat-composer-floating:focus-within {
-    border-color: color-mix(in srgb, var(--chat-source-foreground) 30%, transparent);
+    border-color: color-mix(in srgb, var(--chat-source-foreground) 19%, transparent);
   }
 }
 
 /* Liquid Glass floating capsules & status cards above the composer and inside bot threads. */
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   [data-worker-dock-float]
-  [data-worker-dock-morph='closed'] {
-  border-radius: 9999px;
+  [data-worker-dock-motion='closed'] {
   background: linear-gradient(180deg, rgb(255 255 255 / 0.56), rgb(255 255 255 / 0.38));
   border-color: rgb(255 255 255 / 0.68);
   backdrop-filter: blur(22px) saturate(175%);
@@ -572,7 +571,7 @@
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   [data-worker-dock-float]
-  [data-worker-dock-morph='open'] {
+  [data-worker-dock-motion='open'] {
   background: linear-gradient(180deg, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.56));
   border-color: rgb(255 255 255 / 0.68);
   backdrop-filter: blur(26px) saturate(175%);
@@ -585,11 +584,11 @@
     [data-theme-background]
   )
   [data-worker-dock-float]
-  [data-worker-dock-morph='closed'],
+  [data-worker-dock-motion='closed'],
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   .native-chat-appearance[data-native-chat-scheme='dark']
   [data-worker-dock-float]
-  [data-worker-dock-morph='closed'] {
+  [data-worker-dock-motion='closed'] {
   background: linear-gradient(180deg, rgb(44 49 64 / 0.62), rgb(26 30 40 / 0.48));
   border-color: rgb(255 255 255 / 0.2);
   backdrop-filter: blur(22px) saturate(165%);
@@ -602,11 +601,11 @@
     [data-theme-background]
   )
   [data-worker-dock-float]
-  [data-worker-dock-morph='open'],
+  [data-worker-dock-motion='open'],
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   .native-chat-appearance[data-native-chat-scheme='dark']
   [data-worker-dock-float]
-  [data-worker-dock-morph='open'] {
+  [data-worker-dock-motion='open'] {
   background: linear-gradient(180deg, rgb(34 38 50 / 0.78), rgb(22 25 34 / 0.68));
   border-color: rgb(255 255 255 / 0.18);
   backdrop-filter: blur(26px) saturate(165%);
@@ -709,7 +708,7 @@
 
   :root[data-liquid-glass-background='glass']
     :is(
-      [data-worker-dock-float] [data-worker-dock-morph],
+      [data-worker-dock-float] [data-worker-dock-motion],
       [data-bot-conversation-recipient-pill],
       [data-native-chat-usage-limit],
       [data-native-chat-bot-event][data-kind='handoff'],

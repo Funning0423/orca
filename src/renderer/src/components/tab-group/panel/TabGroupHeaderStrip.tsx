@@ -14,6 +14,7 @@ import type { ClientHostedBrowserRow } from '../../../../../shared/browser/clien
 import { useClientHostedBrowserRows } from '@/runtime/browser/client-hosting/client-hosted-browser-row-state'
 import { resolveClientHostedBrowserRowStripGroupId } from '../../tab-bar/browser-tabs/client-hosted-browser-row-strip-placement'
 import { holdTabStripPointerGestureUntilRelease } from '../../tab-bar/strip/tab-strip-pointer-gesture'
+import { useTabDragActive } from '../drag/tab-drag-context'
 import { useDockMagnification } from '@/hooks/use-dock-magnification'
 
 const EMPTY_GROUPS: readonly TabGroup[] = []
@@ -44,14 +45,19 @@ export function TabGroupHeaderStrip({
   const rightSidebarOpen = useAppStore((state) => state.rightSidebarOpen)
   const sidebarOpen = useAppStore((state) => state.sidebarOpen)
   const reserveRightTitlebarSpace = reserveClosedExplorerToggleSpace && !rightSidebarOpen
+  const isTabDragActive = useTabDragActive()
   const topStripDockRef = useDockMagnification<HTMLDivElement>({
-    amplitude: 0.24,
-    influenceRadius: 108,
-    clusterGapPx: Number.POSITIVE_INFINITY,
+    enabled: !isTabDragActive,
+    amplitude: 0.12,
+    influenceRadius: 68,
+    clusterGapPx: 40,
     liftPx: 0,
     pushFactor: 1,
-    edgeInsetPx: 2,
-    itemSelector: '[data-tab-dock-icon]'
+    edgeInsetPx: 0,
+    fitViewport: 'cluster',
+    wholeItemInfluence: true,
+    freezeOnPress: true,
+    itemSelector: '[data-tab-strip-slot]:not(:has([data-tab-rename-input]))'
   })
   const model = useTabGroupWorkspaceModel({ groupId, worktreeId })
   const {
@@ -91,6 +97,8 @@ export function TabGroupHeaderStrip({
       ref={topStripDockRef}
       className="flex h-(--workspace-tab-row-height) shrink-0 items-stretch border-b border-border bg-tab-bar"
       data-tab-group-strip-id={groupId}
+      data-window-left-tab-strip={reserveCollapsedSidebarHeaderSpace ? '' : undefined}
+      data-whole-tab-dock=""
       data-window-tab-strip={windowTitlebar ? '' : undefined}
       data-worktree-id={worktreeId}
       onPointerDownCapture={holdTabStripPointerGesture}

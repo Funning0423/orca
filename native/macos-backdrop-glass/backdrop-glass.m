@@ -325,6 +325,11 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
     targetRect = flipped
       ? CGRectMake(iconStartX, 0, iconW, headerH)
       : CGRectMake(iconStartX, bounds.size.height - headerH, iconW, headerH);
+  } else if (_activeZone == 4) {
+    // The tab bar has its own material, independent of the sidebar's titlebar controls.
+    CGFloat tabsStartX = MIN((CGFloat)88.0, bounds.size.width * 0.25);
+    targetRect = CGRectMake(tabsStartX, flipped ? 4.0 : bounds.size.height - headerH - 4.0,
+                            bounds.size.width - tabsStartX, headerH);
   } else if (_activeZone == 3) {
     targetRect = flipped
       ? CGRectMake(0, headerH, w, searchH)
@@ -354,7 +359,7 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
                                                    if (!strongSelf || !strongSelf.active || !strongSelf.backdropLayer) {
                                                      return;
                                                    }
-                                                   strongSelf.activeZone = (strongSelf.activeZone + 1) % 4;
+                                                   strongSelf.activeZone = (strongSelf.activeZone + 1) % 5;
                                                    strongSelf.zoneSwitchTime = CACurrentMediaTime();
                                                    [CATransaction begin];
                                                    [CATransaction setDisableActions:YES];

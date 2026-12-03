@@ -35,20 +35,20 @@ export function useWorkerDockCardBudget({
   useLayoutEffect(() => {
     const row = root.current
     const element = card.current
+    const surface = element?.closest<HTMLElement>('[data-worker-dock-motion]')
     const pane = row?.closest('[data-native-chat-root]')
     // Jump to latest's cramped state belongs to the main transcript only, not a subagent sheet.
     const scope = workerDockScope(row)
     const box = chip.current
-    if (!open || !row || !element || !box || !pane || !scope) {
+    if (!open || !row || !element || !surface || !box || !pane || !scope) {
       return
     }
     const measure = () => {
       const paneTop = pane.getBoundingClientRect().top
       // The chip's row, not the card: the card may be dropped below it (see `drop`).
       const bottom = row.getBoundingClientRect().top
-      // Besides the list: the chip and the 8px gap above it, the panel's chrome (bulk actions,
-      // padding, borders), then Jump to latest's room and 8px of air.
-      const chrome = box.offsetHeight + 8 + element.offsetHeight - (list.current?.offsetHeight ?? 0)
+      // The shell edge, chip, and panel chrome use the space beside the list and Jump to latest.
+      const chrome = box.offsetHeight + 2 + element.offsetHeight - (list.current?.offsetHeight ?? 0)
       const room = bottom - paneTop - chrome - JUMP_ROOM - 8
       const next = Math.max(WORKER_DOCK_ROW, Math.min(WORKER_DOCK_ROW * MAX_ROWS, room))
       setBudget(next)
@@ -59,16 +59,16 @@ export function useWorkerDockCardBudget({
       // rather than rising past the pane's top, 4px below it.
       const drop = Math.max(0, chrome + next - (bottom - paneTop - 4))
       if (drop) {
-        element.style.setProperty('translate', `0 ${drop}px`)
+        surface.style.setProperty('translate', `0 ${drop}px`)
       } else {
-        element.style.removeProperty('translate')
+        surface.style.removeProperty('translate')
       }
     }
     measure()
     if (typeof ResizeObserver === 'undefined') {
       return () => {
         scope.removeAttribute(CRAMPED)
-        element.style.removeProperty('translate')
+        surface.style.removeProperty('translate')
       }
     }
     // The card rides the transcript's end, which rises as anything under it grows (the message box,
@@ -84,7 +84,7 @@ export function useWorkerDockCardBudget({
     return () => {
       observer.disconnect()
       scope.removeAttribute(CRAMPED)
-      element.style.removeProperty('translate')
+      surface.style.removeProperty('translate')
     }
   }, [root, chip, card, list, open, rows, placement])
   return budget

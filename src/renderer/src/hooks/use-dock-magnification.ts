@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef } from 'react'
 import {
+  fitDockClusterPrefix,
   measureDockItems,
   resolveClusterAnchor,
   splitSpatialClusters,
-  type DockMagnificationAnchor,
-  type DockMagnificationAxis,
+  type DockMagnificationOptions,
   type ItemMotionState,
   type MeasuredEntry
 } from './dock-magnification-geometry'
@@ -18,24 +18,6 @@ const DEFAULT_LIFT_PX = 4
 const DEFAULT_PUSH_FACTOR = 1.05
 const SETTLE_EPSILON = 0.0012
 const FRAME_MS_60HZ = 1000 / 60
-
-export type DockMagnificationOptions = {
-  amplitude?: number
-  influenceRadius?: number
-  clusterGapPx?: number
-  response?: number
-  liftPx?: number
-  pushFactor?: number
-  axis?: DockMagnificationAxis
-  anchor?: DockMagnificationAnchor
-  itemSelector?: string
-  edgeInsetPx?: number
-  freezeOnPress?: boolean
-  enabled?: boolean
-  wholeItemInfluence?: boolean
-  axisOnly?: boolean
-  fitViewport?: boolean
-}
 
 export function computeDockTargetScale(
   distancePx: number,
@@ -100,12 +82,20 @@ export function useDockMagnification<T extends HTMLElement>(
 
       const pointerPos = pointerPosRef.current
       const states = statesRef.current
+      const packViewport = fitViewport === 'cluster'
       if (!measuredRef.current) {
-        measuredRef.current = measureDockItems(container, itemSelector, axis, states, edgeInsetPx)
+        measuredRef.current = measureDockItems(
+          container,
+          itemSelector,
+          axis,
+          states,
+          edgeInsetPx,
+          packViewport
+        )
       }
 
       const entries = measuredRef.current
-      const clusters = splitSpatialClusters(entries, clusterGap)
+      const clusters = splitSpatialClusters(entries, clusterGap, packViewport)
       let needsMoreFrames = false
       const paintOptions = { axis, axisOnly, amplitude, liftPx }
 
@@ -168,6 +158,10 @@ export function useDockMagnification<T extends HTMLElement>(
         let prefix =
           clusterAnchor === 'start' ? 0 : clusterAnchor === 'end' ? -totalGrowth : -totalGrowth / 2
 
+        if (packViewport) {
+          prefix = fitDockClusterPrefix(cluster, growths, prefix, totalGrowth)
+        }
+
         for (let i = 0; i < cluster.length; i++) {
           const entry = cluster[i]
           const next = nextScales[i]
@@ -176,7 +170,7 @@ export function useDockMagnification<T extends HTMLElement>(
           prefix += growth
           const halfSize = (entry.baseSize * next) / 2
           let shift = idealShift
-          if (entry.edges) {
+          if (entry.edges && !packViewport) {
             const start = entry.edges.start - entry.restingCenter + halfSize
             const end = entry.edges.end - entry.restingCenter - halfSize
             shift = inwardFits[i]

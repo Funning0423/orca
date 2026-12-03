@@ -5,6 +5,7 @@ import {
   LIQUID_GLASS_FOOTER_INK_CHANNEL,
   LIQUID_GLASS_HEADER_INK_CHANNEL,
   LIQUID_GLASS_SEARCH_INK_CHANNEL,
+  LIQUID_GLASS_TABS_INK_CHANNEL,
   LIQUID_GLASS_SIDEBAR_INK_CHANNEL,
   LIQUID_GLASS_SIDEBAR_WIDTH_CHANNEL
 } from '../../shared/app-lifecycle/windows/window-material'
@@ -18,6 +19,7 @@ export function installLiquidGlassBackground(argv: readonly string[]): void {
   let footerInk: 'dark' | 'light' | null = null
   let headerInk: 'dark' | 'light' | null = null
   let searchInk: 'dark' | 'light' | null = null
+  let tabsInk: 'dark' | 'light' | null = null
   let lastReportedWidth = 0
   let observedSidebar: Element | null = null
   let resizeObserver: ResizeObserver | null = null
@@ -41,6 +43,7 @@ export function installLiquidGlassBackground(argv: readonly string[]): void {
     set('liquidGlassSidebarInk', enabled ? (sidebarInk ?? undefined) : undefined)
     set('liquidGlassFooterInk', enabled ? (footerInk ?? undefined) : undefined)
     set('liquidGlassHeaderInk', enabled ? (headerInk ?? undefined) : undefined)
+    set('liquidGlassTabsInk', enabled ? (tabsInk ?? undefined) : undefined)
     set('liquidGlassSearchInk', enabled ? (searchInk ?? undefined) : undefined)
   }
 
@@ -106,6 +109,7 @@ export function installLiquidGlassBackground(argv: readonly string[]): void {
         footerInk = null
         headerInk = null
         searchInk = null
+        tabsInk = null
       }
       apply()
     })
@@ -119,6 +123,10 @@ export function installLiquidGlassBackground(argv: readonly string[]): void {
     })
     ipcRenderer.on(LIQUID_GLASS_HEADER_INK_CHANNEL, (_event, value: unknown) => {
       headerInk = value === 'dark' || value === 'light' ? value : null
+      apply()
+    })
+    ipcRenderer.on(LIQUID_GLASS_TABS_INK_CHANNEL, (_event, value: unknown) => {
+      tabsInk = value === 'dark' || value === 'light' ? value : null
       apply()
     })
     ipcRenderer.on(LIQUID_GLASS_SEARCH_INK_CHANNEL, (_event, value: unknown) => {

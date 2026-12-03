@@ -49,11 +49,7 @@ export function WorkerDockPanelFrame({
             data-worker-dock-card={expanded ? '' : undefined}
             data-state={expanded ? 'open' : 'closed'}
             inert={!expanded}
-            className={cn(
-              WORKER_DOCK_SURFACE_CLASS,
-              'relative z-20 flex w-full flex-col rounded-xl shadow-floating',
-              !expanded && 'pointer-events-none'
-            )}
+            className="flex w-full flex-col"
           >
             {children}
           </div>

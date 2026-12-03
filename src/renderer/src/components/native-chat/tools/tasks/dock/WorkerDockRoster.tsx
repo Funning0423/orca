@@ -268,22 +268,16 @@ export function WorkerDockRoster(props: {
         })
       }
     >
-      {/* The panel opens 8px above the chip; both are one hover zone. The chip
-          comes first in the DOM, so Tab from it reaches the panel it discloses. */}
+      {/* The chip comes first in tab order and forms the bottom of the same painted surface. */}
       <div
         ref={stack}
         data-worker-dock-motion={props.expanded ? 'open' : 'closed'}
-        className="pointer-events-none absolute bottom-0 left-1/2 flex max-w-full -translate-x-1/2 flex-col-reverse items-center"
+        className={cn(
+          WORKER_DOCK_SURFACE_CLASS,
+          'absolute bottom-0 left-1/2 z-20 flex max-w-full -translate-x-1/2 flex-col-reverse items-center overflow-hidden shadow-sm'
+        )}
       >
-        <div
-          ref={chipBox}
-          data-worker-dock-chip=""
-          className={cn(
-            WORKER_DOCK_SURFACE_CLASS,
-            // Above the panel, which a short pane may drop over it.
-            'relative z-30 flex max-w-full overflow-hidden rounded-xl shadow-sm'
-          )}
-        >
+        <div ref={chipBox} data-worker-dock-chip="" className="flex max-w-full">
           <WorkerDockPill
             pill={pill}
             glyph={

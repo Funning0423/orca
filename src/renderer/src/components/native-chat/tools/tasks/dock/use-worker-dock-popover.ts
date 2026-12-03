@@ -49,8 +49,7 @@ type WorkerDockOpener = 'hover' | 'press' | 'key'
 const pointer = (event: { pointerType: string }) =>
   event.pointerType === 'mouse' || event.pointerType === 'pen'
 
-/** Hover intent over the pill and its panel, one zone (the panel bridges the gap to the pill), and
- *  the one owner of when the panel closes by itself: a mouse resting on the pill opens it, and
+/** Hover intent across the joined pill and its panel, and the owner of automatic dismissal: a mouse resting on the pill opens it, and
  *  leaving the zone closes it after a beat. A press on the pill pins what it opens until dismissed;
  *  a key's stays while focus is in the dock. */
 export function useWorkerDockHoverIntent({

@@ -272,14 +272,7 @@ export function AppWorkspaceShell(props: {
                 {showsFloatingRightSidebarToggle(layout) && (
                   <div
                     data-floating-right-sidebar-toggle=""
-                    className="absolute top-0 z-10 flex h-(--app-header-height) items-center"
-                    style={
-                      {
-                        // Why: --window-controls-width keeps the toggle clear of the fixed window-controls overlay (138px on custom chrome, 0px otherwise); no internal spacer — one would cover the pane-actions Ellipsis button with an unclickable div.
-                        right: 'var(--window-controls-width)',
-                        WebkitAppRegion: 'no-drag'
-                      } as React.CSSProperties
-                    }
+                    className="absolute z-10 grid place-items-center"
                   >
                     <RightSidebarToggle />
                   </div>
