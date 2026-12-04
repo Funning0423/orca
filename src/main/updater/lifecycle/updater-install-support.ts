@@ -87,7 +87,8 @@ export abstract class UpdaterInstallSupport extends UpdaterCheckState {
       this.macTeamDownloadDeferred = true
       this.autoUpdater.autoInstallOnAppQuit = false
     }
-    return !obsolete && !this.holdUpdateForTeamPolicy(version)
+    const blocked = this.isOfficialUpdateBlockedForLocalBuild()
+    return !blocked && !obsolete && !this.holdUpdateForTeamPolicy(version)
   }
 
   protected getKnownReleaseUrl(): string | undefined {
@@ -149,6 +150,7 @@ export abstract class UpdaterInstallSupport extends UpdaterCheckState {
 
   protected canProceedWithInstall(version: string, trigger: UpdateInstallTrigger): boolean {
     if (
+      this.isOfficialUpdateBlockedForLocalBuild() ||
       this.holdUpdateForTeamPolicy(version) ||
       (trigger === 'team-policy' && !this.isRequiredTeamUpdate(version))
     ) {

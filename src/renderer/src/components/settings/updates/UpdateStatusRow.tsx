@@ -41,6 +41,14 @@ function lineCopy(line: UpdateStatusLine, t: Translate, intlLocale: string): Lin
   switch (line.kind) {
     case 'none':
       return null
+    case 'local-custom-build':
+      return {
+        full: t(
+          'settings.about.status.localCustomBuild',
+          'Local custom build · official auto-updates disabled'
+        ),
+        narrow: t('settings.about.status.localCustomBuildNarrow', 'Local custom build')
+      }
     case 'checking':
       return { full: t('settings.about.status.checking', 'Checking…') }
     case 'up-to-date':

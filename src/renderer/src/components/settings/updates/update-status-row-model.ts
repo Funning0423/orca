@@ -3,6 +3,7 @@ import { isDelayedUpdatePending } from '../../../../../shared/updater/update-del
 
 export type UpdateStatusLine =
   | { kind: 'none' }
+  | { kind: 'local-custom-build' }
   | { kind: 'checking' }
   | { kind: 'up-to-date' }
   | { kind: 'held'; version: string; availableAt: number }
@@ -56,6 +57,8 @@ export type UpdateStatusRowContext = {
   canSkipDelay: boolean
   /** The team turned updates off, so no check can run from here. */
   updatesDisabledByTeam?: boolean
+  /** Local custom builds disable official auto-updates so upstream releases cannot overwrite local changes. */
+  updatesDisabledByLocalBuild?: boolean
   now: number
 }
 
@@ -85,6 +88,15 @@ export function getUpdateStatusRowModel(
   status: UpdateStatus,
   ctx: UpdateStatusRowContext
 ): UpdateStatusRowModel {
+  if (ctx.updatesDisabledByLocalBuild === true && status.source !== 'local') {
+    return {
+      line: { kind: 'local-custom-build' },
+      action: act('check', false, true),
+      details: null,
+      notesVersion: null,
+      secondaryCheck: null
+    }
+  }
   const model = getPrimaryModel(status, ctx)
   const teamOff = ctx.updatesDisabledByTeam === true
   const primary =

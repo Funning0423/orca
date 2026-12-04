@@ -36,6 +36,13 @@ export abstract class UpdaterDownloadInstall extends UpdaterRequiredRestart {
     }
 
     const version = this.getPendingInstallVersion()
+    if (this.abortOfficialInstallForLocalBuild()) {
+      recordUpdaterLifecycle('local_custom_build_update_blocked', {
+        phase: 'install',
+        version: version || null
+      })
+      return
+    }
     if (this.holdUpdateForTeamPolicy(version)) {
       this.sendToMainWindow('updater:quitAndInstallAborted')
       return
@@ -71,6 +78,10 @@ export abstract class UpdaterDownloadInstall extends UpdaterRequiredRestart {
     status: UpdateStatus,
     { eligible, backgroundCheck }: { eligible: boolean; backgroundCheck: boolean }
   ): void {
+    if (this.isOfficialUpdateBlockedForLocalBuild()) {
+      this.clearAvailableUpdateContext()
+      return
+    }
     if (status.state === 'available' && this.holdUpdateForTeamPolicy(status.version)) {
       return
     }
@@ -201,6 +212,20 @@ export abstract class UpdaterDownloadInstall extends UpdaterRequiredRestart {
     }
     const version =
       this.currentStatus.state === 'available' ? this.currentStatus.version : this.availableVersion
+    if (this.isOfficialUpdateBlockedForLocalBuild()) {
+      recordUpdaterLifecycle('local_custom_build_update_blocked', {
+        phase: 'download',
+        version: version || null
+      })
+      this.clearAvailableUpdateContext()
+      this.sendStatus({
+        state: 'error',
+        ...updaterCodedMessage('localCustomBuildUpdatesDisabled'),
+        ...(version ? { version } : {}),
+        retryable: false
+      })
+      return
+    }
     if (!version || this.holdUpdateForTeamPolicy(version)) {
       return
     }

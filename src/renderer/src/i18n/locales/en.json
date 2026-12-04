@@ -2206,7 +2206,8 @@
       "modeNotifyDescription": "Checks in the background and notifies you when an update is ready.",
       "modeAutoDescription": "Downloads eligible updates and restarts to install them automatically.",
       "teamDisabled": "Disabled by your team",
-      "teamRequired": "Required by your team"
+      "teamRequired": "Required by your team",
+      "localBuildDisabled": "Disabled for local custom build"
     },
     "cloudConsole": {
       "manageInBrowser": "Manage in browser",
@@ -2496,6 +2497,8 @@
         "unvetted": "Unvetted builds can break. Downgrades allowed."
       },
       "status": {
+        "localCustomBuild": "Local custom build · official auto-updates disabled",
+        "localCustomBuildNarrow": "Local custom build",
         "checking": "Checking…",
         "upToDate": "Up to date",
         "heldUntil": "{{version}} on hold until {{date}}",
@@ -26880,7 +26883,8 @@
       "rateLimitedInMinutes_other": "GitHub rate limit reached. Try again in about {{count}} minutes.",
       "rateLimitedInMinutesSignedOut_one": "GitHub rate limit reached. Try again in about {{count}} minute, or run `gh auth login` so Orca can use your account's higher limit.",
       "rateLimitedInMinutesSignedOut_other": "GitHub rate limit reached. Try again in about {{count}} minutes, or run `gh auth login` so Orca can use your account's higher limit.",
-      "teamUpdatePolicy": "Your team manages Orca updates."
+      "teamUpdatePolicy": "Your team manages Orca updates.",
+      "localCustomBuildUpdatesDisabled": "Automatic official updates are disabled on this local custom build to prevent overwriting local modifications."
     },
     "automatic": {
       "downloading": "Downloading Orca {{version}}…",

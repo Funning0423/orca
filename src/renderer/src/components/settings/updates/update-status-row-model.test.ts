@@ -182,4 +182,25 @@ describe('getUpdateStatusRowModel', () => {
       })
     ).toEqual(['unsupported-system', 'check', false, 'unsupported-system'])
   })
+
+  it('locks official updates into a clear disabled state on local custom builds', () => {
+    const localOff = { updatesDisabledByLocalBuild: true }
+    expect(row({ state: 'idle' }, localOff)).toEqual(['local-custom-build', 'check', true, null])
+    expect(row({ state: 'available', version: '1.4.290', changelog: null }, localOff)).toEqual([
+      'local-custom-build',
+      'check',
+      true,
+      null
+    ])
+    expect(row({ state: 'downloaded', version: '1.4.290' }, localOff)).toEqual([
+      'local-custom-build',
+      'check',
+      true,
+      null
+    ])
+    expect(
+      getUpdateStatusRowModel({ state: 'downloaded', version: '1.4.290' }, { ...ctx, ...localOff })
+        .secondaryCheck
+    ).toBeNull()
+  })
 })

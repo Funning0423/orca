@@ -205,9 +205,12 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
       autoUpdater.allowDowngrade = false
       autoUpdater.disableDifferentialDownload = false
     }
+    const isLocalCustomBuild = this.isLocalCustomBuild()
     // Implicit quit install requires interactive mode and an explicit non-root/AppImage marker; serve requires handoff.
     this.implicitInstallOnQuit =
-      this.updateInstallMode === 'interactive' && getLinuxPackageType() === 'non-root'
+      !isLocalCustomBuild &&
+      this.updateInstallMode === 'interactive' &&
+      getLinuxPackageType() === 'non-root'
     autoUpdater.autoInstallOnAppQuit = false
     this.applyTeamPolicyBeforeQuit()
     // MacUpdater ignores quitAndInstall arguments; only the surviving CLI supervisor may relaunch serve.
@@ -224,7 +227,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
     }
 
     // Security: never re-add a verifyUpdateCodeSignature override — a no-op disables electron-updater's built-in Authenticode check and accepts any installer.
-    if (this.activeUpdateSource === 'release') {
+    if (this.activeUpdateSource === 'release' && !isLocalCustomBuild) {
       autoUpdater.setFeedURL(
         getGenericUpdateFeedOptions('https://github.com/stablyai/orca/releases/latest/download')
       )
@@ -317,11 +320,13 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
       }
     })
 
-    this.startAutomaticUpdateMonitors({
-      lastUpdateCheckAt: opts?.getLastUpdateCheckAt?.() ?? null,
-      forceImmediate: Boolean(
-        previousPolicy?.forceUpdates || requiredMinimumVersion(previousPolicy, app.getVersion())
-      )
-    })
+    if (!isLocalCustomBuild) {
+      this.startAutomaticUpdateMonitors({
+        lastUpdateCheckAt: opts?.getLastUpdateCheckAt?.() ?? null,
+        forceImmediate: Boolean(
+          previousPolicy?.forceUpdates || requiredMinimumVersion(previousPolicy, app.getVersion())
+        )
+      })
+    }
   }
 }

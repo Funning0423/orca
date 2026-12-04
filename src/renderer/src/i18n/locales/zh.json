@@ -1365,7 +1365,8 @@
     "automaticUpdates": {
       "title": "自动更新",
       "description": "在支持此功能的桌面安装中，Orca 会在定期检查时下载符合条件的更新，并自动重启以完成安装",
-      "saveFailed": "无法保存自动更新设置"
+      "saveFailed": "无法保存自动更新设置",
+      "localBuildDisabled": "本地定制构建已禁用"
     },
     "cloudConsole": {
       "manageInBrowser": "在浏览器中管理",
@@ -1563,6 +1564,8 @@
         "retryAllNarrow": "全部重试"
       },
       "status": {
+        "localCustomBuild": "本地定制构建 · 已禁用官方自动覆盖更新",
+        "localCustomBuildNarrow": "本地定制构建",
         "browserBlockGuidance": "结束浏览器进程（PID {{pids}}）后重试。其服务器会继续运行。",
         "browserBlockGuidanceMany": "结束浏览器进程（PID {{pids}}）后重试。这些服务器会继续运行。",
         "blocked": "已阻止",
@@ -26169,6 +26172,7 @@
       "rateLimitedInMinutes_other": "已达到 GitHub 速率限制。请约 {{count}} 分钟后重试",
       "rateLimitedInMinutesSignedOut_other": "已达到 GitHub 速率限制。请约 {{count}} 分钟后重试，或运行 `gh auth login`，以便 Orca 使用你账户的更高限额",
       "teamUpdatePolicy": "你的团队管理着 Orca 更新",
+      "localCustomBuildUpdatesDisabled": "当前为本地定制构建，已禁用官方自动更新以防止覆盖本地修改",
       "automaticInstallCheckpointFailed": "Orca 无法在重启前保存当前窗口。请重试安装更新",
       "automaticInstallTerminalBusy": "重启会结束部分终端会话。Orca 会在之后检查更新时重试",
       "macStagingTimeout": "macOS 仍在准备更新。如果长时间停留在此状态，请退出并重新打开 Orca"

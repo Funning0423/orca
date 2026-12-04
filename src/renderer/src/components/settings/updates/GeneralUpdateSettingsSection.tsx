@@ -16,6 +16,7 @@ import {
   teamDisablesUpdatesFor
 } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
 import { resolveAutomaticUpdateMode } from '../../../../../shared/updater/automatic-update-mode'
+import { isLocalBuildVersion } from '../../../../../shared/updater/release-channel'
 import { getBuiltInAppIconUrl } from '../appearance/app-icon-urls'
 import { UpdateStatusRow } from './UpdateStatusRow'
 import { getUpdateStatusRowModel } from './update-status-row-model'
@@ -50,10 +51,12 @@ export function GeneralUpdateSettingsSection({
   )
   const teamDelayDays = teamPolicy?.updateDelayDays
   const updatesDisabledByTeam = teamDisablesUpdatesFor(teamPolicy, appVersion)
-  // The delay only matters when something will check: hidden when the team turns updates off, or
-  // when the user turned checks off and the team neither sets a delay nor forces updates.
+  const updatesDisabledByLocalBuild = isLocalBuildVersion(appVersion)
+  // The delay only matters when something will check: hidden when the team turns updates off, on
+  // local custom builds, or when the user turned checks off and the team neither sets a delay nor forces updates.
   const showUpdateDelay =
     !updatesDisabledByTeam &&
+    !updatesDisabledByLocalBuild &&
     (automaticUpdateMode !== 'off' ||
       teamDelayDays !== undefined ||
       teamPolicy?.forceUpdates === true)
@@ -117,6 +120,7 @@ export function GeneralUpdateSettingsSection({
     retainedVersion: nextRetainedVersion,
     canSkipDelay: teamDelayDays === undefined,
     updatesDisabledByTeam,
+    updatesDisabledByLocalBuild,
     now
   })
 

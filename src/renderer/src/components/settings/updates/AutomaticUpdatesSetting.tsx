@@ -12,6 +12,7 @@ import {
   resolveAutomaticUpdateMode,
   type AutomaticUpdateMode
 } from '../../../../../shared/updater/automatic-update-mode'
+import { isLocalBuildVersion } from '../../../../../shared/updater/release-channel'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip'
 import { SettingsRow, SettingsSegmentedControl } from '../form-controls/SettingsFormControls'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
@@ -36,8 +37,9 @@ export function AutomaticUpdatesSetting({
   const [saving, setSaving] = useState(false)
   const { title, description } = getAutomaticUpdatesSettingCopy(t)
 
-  const teamDisabled = teamDisablesUpdatesFor(teamPolicy, appVersion)
-  const teamForced = !teamDisabled && teamPolicy?.forceUpdates === true
+  const localBuildDisabled = isLocalBuildVersion(appVersion)
+  const teamDisabled = !localBuildDisabled && teamDisablesUpdatesFor(teamPolicy, appVersion)
+  const teamForced = !localBuildDisabled && !teamDisabled && teamPolicy?.forceUpdates === true
 
   function selectMode(next: AutomaticUpdateMode): void {
     if (next === mode) {
@@ -52,7 +54,7 @@ export function AutomaticUpdatesSetting({
   }
 
   const modeDescription = getAutomaticUpdateModeDescription(mode, t)
-  const locked = teamDisabled || teamForced
+  const locked = localBuildDisabled || teamDisabled || teamForced
 
   return (
     <SearchableSetting
@@ -79,7 +81,11 @@ export function AutomaticUpdatesSetting({
           )
         }
         control={
-          teamDisabled ? (
+          localBuildDisabled ? (
+            <span className="text-settings-detail font-medium text-muted-foreground">
+              {t('settings.automaticUpdates.localBuildDisabled', 'Disabled for local custom build')}
+            </span>
+          ) : teamDisabled ? (
             <span className="text-settings-detail font-medium text-muted-foreground">
               {t('settings.automaticUpdates.teamDisabled', 'Disabled by your team')}
             </span>

@@ -3,16 +3,43 @@ import { loadElectronAutoUpdater, type ElectronAutoUpdater } from '../electron-u
 import { statusesEqual } from '../releases/updater-fallback'
 import type { UpdateCheckOptions, UpdateStatus } from '../../../shared/updater/update-status-types'
 import type { AutomaticUpdateMode } from '../../../shared/updater/automatic-update-mode'
+import { isLocalBuildVersion } from '../../../shared/updater/release-channel'
 import { isTeamUpdatesDisabled, requiredMinimumVersion } from '../releases/updater-release-policy'
 import { UpdaterState as BaseUpdaterState } from './updater-state'
 import { isMacInstallerReady } from '../mac-install/updater-mac-install'
 
 export abstract class UpdaterStatus extends BaseUpdaterState {
+  protected isLocalCustomBuild(): boolean {
+    return isLocalBuildVersion(app.getVersion())
+  }
+
+  protected isOfficialUpdateBlockedForLocalBuild(): boolean {
+    if (!this.isLocalCustomBuild() || this.activeUpdateSource === 'local') {
+      return false
+    }
+    if (this.autoUpdater) {
+      this.autoUpdater.autoDownload = false
+      this.autoUpdater.autoInstallOnAppQuit = false
+    }
+    return true
+  }
+
+  protected abortOfficialInstallForLocalBuild(): boolean {
+    if (!this.isOfficialUpdateBlockedForLocalBuild()) {
+      return false
+    }
+    this.sendToMainWindow('updater:quitAndInstallAborted')
+    return true
+  }
+
   protected isTeamUpdatesDisabled(): boolean {
     return isTeamUpdatesDisabled(this.getTeamUpdatePolicy?.(), app.getVersion())
   }
 
   protected getEffectiveAutomaticUpdateMode(): AutomaticUpdateMode {
+    if (this.isLocalCustomBuild()) {
+      return 'off'
+    }
     const team = this.getTeamUpdatePolicy?.()
     const currentVersion = app.getVersion()
     if (isTeamUpdatesDisabled(team, currentVersion)) {

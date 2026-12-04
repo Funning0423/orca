@@ -129,6 +129,25 @@ export function isAdhocVersion(version: string): boolean {
   return ADHOC_VERSION.test(normalizeTagToVersion(version))
 }
 
+/** Local custom builds carry a `local` prerelease identifier (e.g. `1.4.290-local.<ts>.<commit>`). */
+export function isLocalBuildVersion(version: string | null | undefined): boolean {
+  if (!version) {
+    return false
+  }
+  const normalized = normalizeTagToVersion(version.trim())
+  if (!isValidAppVersion(normalized)) {
+    return false
+  }
+  const dashIndex = normalized.indexOf('-')
+  if (dashIndex === -1) {
+    return false
+  }
+  return normalized
+    .slice(dashIndex + 1)
+    .split('.')
+    .includes('local')
+}
+
 export function parseHourlyVersionStamp(version: string): Date | null {
   return parseStampedVersion(version, HOURLY_VERSION)
 }

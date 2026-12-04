@@ -32,7 +32,6 @@
   },
   "agentCliUpdate": {
     "antigravityProduct": "Antigravity CLI",
-    "dshProduct": "DeepSeek Harness",
     "auggieProduct": "Auggie",
     "claudeProduct": "Claude Code",
     "codebuddyProduct": "CodeBuddy Code",
@@ -41,6 +40,7 @@
     "copilotShortProduct": "Copilot CLI",
     "cursorProduct": "Cursor CLI",
     "devinProduct": "Devin CLI",
+    "dshProduct": "DeepSeek Harness",
     "gooseProduct": "Goose CLI",
     "grokProduct": "Grok Build",
     "hermesProduct": "Hermes Agent",
@@ -2823,8 +2823,7 @@
         "botCount_one": "{{count}} bot",
         "botCount_other": "{{count}} bots",
         "fileCount_one": "{{count}} file",
-        "fileCount_other": "{{count}} files",
-        "placeholder": "Ask anything, @ to mention files, / for commands"
+        "fileCount_other": "{{count}} files"
       },
       "composerErrors": {
         "commandTakesNoArguments": "Use /{{name}} without arguments.",
@@ -4273,6 +4272,7 @@
       "linuxPackageNoSudo": "No sudo command was found in the system directories, so Orca cannot build a safe install command. Show the package and install it with your package manager.",
       "linuxPackageNotRegular": "The downloaded package is no longer a valid file in the update cache. Download the update again, or get it from the official release page.",
       "linuxPackageReadFailed": "Orca could not read the downloaded package. Download the update again, or get it from the official release page.",
+      "localCustomBuildUpdatesDisabled": "Automatic official updates are disabled on this local custom build to prevent overwriting local modifications.",
       "macStagingTimeout": "macOS is still preparing the update. If this persists, quit and reopen Orca.",
       "rateLimitedInMinute": "GitHub rate limit reached. Try again in about a minute.",
       "rateLimitedInMinuteSignedOut": "GitHub rate limit reached. Try again in about a minute, or run `gh auth login` so Orca can use your account's higher limit.",

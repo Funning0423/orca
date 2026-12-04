@@ -63,6 +63,12 @@ export abstract class UpdaterRequiredRestart extends UpdaterRemoteStatus {
   }
 
   applyTeamPolicyBeforeQuit(): void {
+    if (this.isLocalCustomBuild()) {
+      if (this.autoUpdater) {
+        this.autoUpdater.autoInstallOnAppQuit = false
+      }
+      return
+    }
     if (this.autoUpdater && this.implicitInstallOnQuit) {
       const version = this.getPendingInstallVersion()
       this.autoUpdater.autoInstallOnAppQuit =

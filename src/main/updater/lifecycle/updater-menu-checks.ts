@@ -54,6 +54,15 @@ export abstract class UpdaterMenuChecks extends UpdaterScheduling {
       void this.checkForLocalBuildFromMenu()
       return
     }
+    if (this.isLocalCustomBuild()) {
+      this.sendStatus({
+        state: 'error',
+        ...updaterCodedMessage('localCustomBuildUpdatesDisabled'),
+        retryable: false,
+        userInitiated: true
+      })
+      return
+    }
     if (options?.targetTag && options.channel) {
       void this.checkForPinnedBuild(options.channel, options.targetTag)
       return
