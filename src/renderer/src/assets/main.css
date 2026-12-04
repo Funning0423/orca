@@ -7871,7 +7871,8 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   }
 }
 
-[data-app-left-column] :is([data-bot-sidebar-list], [data-worktree-sidebar]) {
+[data-sidebar-content-shell]
+  :is([data-sidebar-content-viewport], [data-bot-sidebar-list], [data-worktree-sidebar]) {
   overscroll-behavior-y: none;
 }
 

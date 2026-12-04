@@ -404,7 +404,7 @@ export const VirtualizedWorktreeViewport = React.memo(function VirtualizedWorktr
       >
         <div
           role="presentation"
-          className="relative w-full overflow-clip"
+          className="relative w-full min-h-full overflow-clip"
           style={{ height: `${virtualization.virtualizer.getTotalSize()}px` }}
         >
           <div

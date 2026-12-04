@@ -108,7 +108,7 @@ export function BotSidebarVirtualRows<Entry extends { id: string }>({
   // starts below it, and a stale measure can only misjudge the spacers.
   const { gaps, tail } = flowSpacers(virtualRows, totalSize)
   return (
-    <div className="shrink-0 overflow-clip">
+    <div className="min-h-full shrink-0 overflow-clip">
       <div ref={rowsRef} data-sidebar-scroll-content="">
         {/* flatMap, not map: nested arrays would key rows by window position and remount them on scroll. */}
         {virtualRows.flatMap(({ key, index }, position) => {
