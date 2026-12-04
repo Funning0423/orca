@@ -55,6 +55,25 @@ export function BotItemHeader({
   const t = useTranslate()
   const header = useRef<HTMLDivElement | null>(null)
   useScrollPaddingBelow(scrollRef, header)
+  useEffect(() => {
+    const root = scrollRef.current
+    const node = header.current
+    if (!root || !node) {
+      return
+    }
+    const pane = node.closest('[data-bot-item-pane]')
+    const sync = (): void => {
+      const scrolled = root.scrollTop > 2
+      node.toggleAttribute('data-scrolled-under', scrolled)
+      pane?.toggleAttribute('data-item-header-scrolled', scrolled)
+    }
+    sync()
+    root.addEventListener('scroll', sync, { passive: true })
+    return () => {
+      root.removeEventListener('scroll', sync)
+      pane?.removeAttribute('data-item-header-scrolled')
+    }
+  }, [scrollRef])
   const now = useNow(60_000)
   const snoozed = isBotItemSnoozed(item, now)
   return (
