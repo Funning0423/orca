@@ -168,10 +168,13 @@ export function BotItemPaneFrame({
       ref={root}
       data-bot-item-pane=""
       tabIndex={-1}
-      className="@container/item-pane flex min-h-0 flex-1 flex-col pt-2 outline-none"
+      className="@container/item-pane flex min-h-0 flex-1 flex-col outline-none"
       onKeyDown={(event) => handleBotItemPaneKeyDown(event, root.current, comment.current, onBack)}
     >
-      <div className="flex items-center gap-1 px-3.5 pb-1 text-xs text-muted-foreground">
+      <div
+        data-bot-item-back-row=""
+        className="flex items-center gap-1 px-3.5 pt-2 pb-1 text-xs text-muted-foreground"
+      >
         <Button variant="ghost" size="xs" onClick={onBack}>
           <ArrowLeft />
           {t('bots.items.tab', 'Home')}
