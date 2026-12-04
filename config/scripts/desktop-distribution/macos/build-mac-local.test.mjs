@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   LOCAL_BUILD_BASE_VERSION_FLOOR,
+  buildElectronBuilderArgs,
   createLocalBuildVersion,
   resolveLocalBuildBaseVersion
 } from './build-mac-local.mjs'
@@ -33,5 +34,26 @@ describe('build-mac-local version baseline', () => {
       envOverride: 'v1.5.2'
     })
     expect(base).toBe('1.5.2')
+  })
+
+  it('defaults local mac builds to the host architecture while forwarding extra flags', () => {
+    expect(buildElectronBuilderArgs(['--dir'], 'arm64')).toEqual([
+      'exec',
+      'electron-builder',
+      '--config',
+      'config/electron-builder.config.cjs',
+      '--mac',
+      '--arm64',
+      '--dir'
+    ])
+    expect(buildElectronBuilderArgs(['--x64', '--dir'], 'arm64')).toEqual([
+      'exec',
+      'electron-builder',
+      '--config',
+      'config/electron-builder.config.cjs',
+      '--mac',
+      '--x64',
+      '--dir'
+    ])
   })
 })

@@ -110,19 +110,37 @@ export function getLocalBuildIdentity() {
   }
 }
 
+export function buildElectronBuilderArgs(extraArgs = [], hostArch = process.arch) {
+  const hasExplicitArch = extraArgs.some(
+    (arg) =>
+      arg === '--arm64' || arg === '--x64' || arg === '--universal' || arg.startsWith('--arch=')
+  )
+  const archArgs = hasExplicitArch
+    ? []
+    : hostArch === 'arm64' || hostArch === 'x64'
+      ? [`--${hostArch}`]
+      : []
+  return [
+    'exec',
+    'electron-builder',
+    '--config',
+    'config/electron-builder.config.cjs',
+    '--mac',
+    ...archArgs,
+    ...extraArgs
+  ]
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === resolve(import.meta.filename)) {
   const identity = getLocalBuildIdentity()
+  const builderArgs = buildElectronBuilderArgs(process.argv.slice(2))
   console.log(`[build:mac] local update version ${identity.version} (base ${identity.baseVersion})`)
-  execFileSync(
-    process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm',
-    ['exec', 'electron-builder', '--config', 'config/electron-builder.config.cjs', '--mac'],
-    {
-      env: {
-        ...process.env,
-        ORCA_BUILD_COMMIT: identity.commit,
-        ORCA_LOCAL_BUILD_VERSION: identity.version
-      },
-      stdio: 'inherit'
-    }
-  )
+  execFileSync(process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm', builderArgs, {
+    env: {
+      ...process.env,
+      ORCA_BUILD_COMMIT: identity.commit,
+      ORCA_LOCAL_BUILD_VERSION: identity.version
+    },
+    stdio: 'inherit'
+  })
 }
