@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react'
 
 const SEARCH = '[data-sidebar-search-trigger]'
+const FOOTER_BUTTONS = '[data-sidebar-footer-toolbar] button'
 const SCROLLPORTS =
   '[data-bot-sidebar-list], [data-worktree-sidebar], [data-sidebar-content-viewport]'
 const ROWS = [
@@ -8,9 +9,10 @@ const ROWS = [
   '[data-sidebar-reveal-header]',
   '[data-bot-sidebar-list] :is([data-worktree-card-surface], [data-bot-panel-row], [data-bot-sidebar-chat])',
   '[data-worktree-virtual-row]',
-  '[data-sidebar-footer-toolbar] button'
+  FOOTER_BUTTONS
 ].join(', ')
-const REVEAL_TRAVEL = 8
+const CONTROL_TRAVEL = 8
+const ROW_TRAVEL = 10
 const REVEAL_DURATION = 300
 const CLOSE_DURATION = 185
 const SEARCH_CLOSE_DURATION = 580
@@ -71,6 +73,13 @@ export function useSidebarContentReveal(
       return
     }
 
+    const animations = reveals.current
+    const previous = new Map<HTMLElement, number>()
+    animations.forEach(({ movement, from, to }, node) => {
+      const progress = movement.effect?.getComputedTiming().progress ?? 0
+      previous.set(node, from + (to - from) * progress)
+    })
+
     const clips = new Map<Element, DOMRect>()
     const box = (node: Element): DOMRect => {
       let rect = clips.get(node)
@@ -96,8 +105,11 @@ export function useSidebarContentReveal(
       if (bounds.width === 0 || bounds.height === 0) {
         return []
       }
-      let top = bounds.top
-      let bottom = bounds.bottom
+      const dropsIn = !node.matches(`${SEARCH}, ${FOOTER_BUTTONS}`)
+      // Keep a partly clipped row in the same slot when its reveal reverses.
+      const restOffset = dropsIn ? (1 - (previous.get(node) ?? 1)) * ROW_TRAVEL : 0
+      let top = bounds.top + restOffset
+      let bottom = bounds.bottom + restOffset
       for (
         let port = node.closest(SCROLLPORTS);
         port;
@@ -107,29 +119,26 @@ export function useSidebarContentReveal(
         top = Math.max(top, limit.top)
         bottom = Math.min(bottom, limit.bottom)
       }
-      return bottom > top ? [{ node, top }] : []
+      return bottom > top ? [{ node, top, dropsIn }] : []
     })
     visible.sort((a, b) => a.top - b.top)
 
-    const animations = reveals.current
-    const previous = new Map<HTMLElement, number>()
-    animations.forEach(({ movement, ink, from, to }, node) => {
-      const progress = movement.effect?.getComputedTiming().progress ?? 0
-      previous.set(node, from + (to - from) * progress)
+    animations.forEach(({ movement, ink }) => {
       movement.cancel()
       ink.cancel()
     })
     animations.clear()
 
     const step = Math.min(17, LAST_ROW_DELAY / Math.max(1, visible.length - 1))
-    visible.forEach(({ node }, index) => {
+    visible.forEach(({ node, dropsIn }, index) => {
       const from = previous.get(node) ?? (open ? 0 : 1)
       const to = Number(open)
       if (open && Math.abs(from - to) < 0.01) {
         return
       }
       const rollingSearch = node.hasAttribute('data-rolling-sidebar-search')
-      const travel = rollingSearch ? 0 : REVEAL_TRAVEL
+      const travelX = dropsIn || rollingSearch ? 0 : CONTROL_TRAVEL
+      const travelY = dropsIn ? ROW_TRAVEL : 0
       const closeDuration = rollingSearch ? SEARCH_CLOSE_DURATION : CLOSE_DURATION
       const timing: KeyframeAnimationOptions = {
         delay: open && !previous.has(node) ? index * step : 0,
@@ -139,7 +148,9 @@ export function useSidebarContentReveal(
       }
       const progress = [from, to]
       const movement = node.animate(
-        progress.map((value) => ({ translate: `${(value - 1) * travel}px 0px` })),
+        progress.map((value) => ({
+          translate: `${(value - 1) * travelX}px ${(value - 1) * travelY}px`
+        })),
         { ...timing, composite: 'add' }
       )
       const ink = node.animate(
