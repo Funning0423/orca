@@ -56,6 +56,7 @@ export function SidebarSectionHeader({
   return (
     <div
       ref={headerRef}
+      data-sidebar-reveal-header=""
       data-sidebar-section-header={fold ? sectionId : undefined}
       className={cn(
         'group/sidebar-header mt-2 flex h-8 min-w-0 shrink-0 items-center justify-between gap-1.5 px-2',

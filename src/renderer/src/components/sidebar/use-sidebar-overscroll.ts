@@ -1,20 +1,17 @@
 import { useEffect, type RefObject } from 'react'
 
 const LISTS = '[data-bot-sidebar-list], [data-worktree-sidebar]'
+const MODULES = '[data-sidebar-bots-split], [data-sidebar-projects-module]'
+const VIEWPORT = '[data-sidebar-content-viewport]'
 const CONTENT_SELECTOR = '[data-sidebar-scroll-content]'
 const RESISTANCE = 0.55
 const MAX_EXTENT_PX = 40
 const MIN_EXTENT_PX = 18
 const WHEEL_RELEASE_MS = 64
-const SPRING_STIFFNESS = 320
-const SPRING_DAMPING = 34
+const SPRING_RATE = 20
 const SETTLE_DISPLACEMENT_PX = 0.15
-const SETTLE_VELOCITY_PX = 1
-// Small decaying deltas after a flick are macOS trackpad momentum tail frames; don't let them
-// freeze the list at peak displacement or cancel an active spring-back.
 const INERTIA_TAIL_DELTA_PX = 3.5
-const INERTIA_TAIL_HOLD_MS = 90
-const INERTIA_TAIL_COOLDOWN_MS = 280
+const INERTIA_TAIL_COOLDOWN_MS = 140
 
 export function useSidebarOverscroll(
   ref: RefObject<HTMLDivElement | null>,
@@ -36,6 +33,10 @@ function clearElement(element: HTMLElement | null): void {
   element.style.removeProperty('translate')
   element.style.removeProperty('--sidebar-scroll-stretch')
   element.removeAttribute('data-sidebar-scroll-released')
+}
+
+function remainingScroll(list: HTMLElement, delta: number): number {
+  return delta < 0 ? list.scrollTop : list.scrollHeight - list.clientHeight - list.scrollTop
 }
 
 function resolveExtent(list: HTMLElement): number {
@@ -61,17 +62,19 @@ function displacementToTravel(displacement: number, extent: number): number {
 export function attachSidebarOverscroll(root: HTMLElement): () => void {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   let active: HTMLElement | null = null
+  let activeList: HTMLElement | null = null
   let activeExtent = MIN_EXTENT_PX
   let travel = 0
   let displacement = 0
-  let velocity = 0
   let peakAbsDelta = 0
-  let lastStrongWheelMs = 0
+  let previousAbsDelta = 0
+  let decliningSamples = 0
   let tailCooldownUntilMs = 0
   let tailCooldownSign = 0
+  let tailCeiling = INERTIA_TAIL_DELTA_PX
+  let tailList: HTMLElement | null = null
   let releaseTimer: ReturnType<typeof setTimeout> | undefined
   let springRaf = 0
-  let lastFrameMs = 0
 
   function stopTimers(): void {
     if (releaseTimer !== undefined) {
@@ -88,11 +91,12 @@ export function attachSidebarOverscroll(root: HTMLElement): () => void {
     stopTimers()
     clearElement(active)
     active = null
+    activeList = null
     travel = 0
     displacement = 0
-    velocity = 0
     peakAbsDelta = 0
-    lastStrongWheelMs = 0
+    previousAbsDelta = 0
+    decliningSamples = 0
   }
 
   function clearAll(): void {
@@ -115,25 +119,17 @@ export function attachSidebarOverscroll(root: HTMLElement): () => void {
     if (springRaf !== 0) {
       return
     }
-    lastFrameMs = performance.now()
+    const startedAt = performance.now()
+    const initialDisplacement = displacement
     const step = (now: number): void => {
       if (!active || !active.isConnected) {
         clearNow()
         return
       }
-      const dt = Math.min(0.032, Math.max(0.001, (now - lastFrameMs) / 1000))
-      lastFrameMs = now
-      const accel = -SPRING_STIFFNESS * displacement - SPRING_DAMPING * velocity
-      velocity += accel * dt
-      displacement += velocity * dt
-      if (
-        Math.abs(displacement) < SETTLE_DISPLACEMENT_PX &&
-        Math.abs(velocity) < SETTLE_VELOCITY_PX
-      ) {
-        if (tailCooldownSign === 0 && displacement !== 0) {
-          tailCooldownSign = Math.sign(displacement)
-        }
-        tailCooldownUntilMs = performance.now() + INERTIA_TAIL_COOLDOWN_MS
+      // The critically damped return follows elapsed time even if the renderer misses frames.
+      const progress = Math.max(0, now - startedAt) * (SPRING_RATE / 1000)
+      displacement = initialDisplacement * (1 + progress) * Math.exp(-progress)
+      if (Math.abs(displacement) < SETTLE_DISPLACEMENT_PX) {
         clearNow()
         return
       }
@@ -160,52 +156,67 @@ export function attachSidebarOverscroll(root: HTMLElement): () => void {
     if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
       return
     }
-    const list = event.target instanceof Element ? event.target.closest<HTMLElement>(LISTS) : null
-    const content = list?.querySelector<HTMLElement>(CONTENT_SELECTOR)
-    if (!list || !content) {
+    const target = event.target
+    if (!(target instanceof Element)) {
       return
     }
-    const remaining =
-      event.deltaY < 0
-        ? list.scrollTop
-        : Math.max(0, list.scrollHeight - list.clientHeight - list.scrollTop)
-    if (remaining > 4) {
-      clearNow()
+    const innerList = target.closest<HTMLElement>(LISTS)
+    const list = innerList ?? target.closest(MODULES)?.querySelector<HTMLElement>(LISTS)
+    const content = list?.querySelector<HTMLElement>(CONTENT_SELECTOR)
+    if (!list || !content || list.clientHeight === 0) {
+      return
+    }
+    const viewport = !innerList ? target.closest<HTMLElement>(VIEWPORT) : null
+    if (
+      (viewport && remainingScroll(viewport, event.deltaY) > 1) ||
+      remainingScroll(list, event.deltaY) > 1
+    ) {
+      if (activeList === list) {
+        clearNow()
+      }
       return
     }
 
     const distance =
-      event.deltaMode === WheelEvent.DOM_DELTA_PIXEL ? event.deltaY : event.deltaY * 16
+      event.deltaMode === WheelEvent.DOM_DELTA_PIXEL
+        ? event.deltaY
+        : event.deltaY * (event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? list.clientHeight : 16)
     const absDistance = Math.abs(distance)
+    const direction = Math.sign(-distance)
     const now = performance.now()
-    const extent = resolveExtent(list)
+    const hasMomentum = 'momentum' in event && event.momentum === true
+    const sameDirection = active === content && direction === Math.sign(displacement)
 
     if (active && active !== content) {
       clearNow()
     }
-
-    const sameOverscrollDirection =
-      active === content && displacement !== 0 && Math.sign(-distance) === Math.sign(displacement)
-    const inSettledTailCooldown =
-      !active &&
-      absDistance <= INERTIA_TAIL_DELTA_PX &&
-      now <= tailCooldownUntilMs &&
-      Math.sign(-distance) === tailCooldownSign
-    if (inSettledTailCooldown) {
-      tailCooldownUntilMs = now + INERTIA_TAIL_COOLDOWN_MS
-      return
+    if (!sameDirection) {
+      peakAbsDelta = 0
+      decliningSamples = 0
+      previousAbsDelta = 0
     }
-    const isInertiaTail =
-      sameOverscrollDirection &&
-      absDistance <= INERTIA_TAIL_DELTA_PX &&
-      (springRaf !== 0 ||
-        (peakAbsDelta >= INERTIA_TAIL_DELTA_PX * 2 &&
-          now - lastStrongWheelMs >= INERTIA_TAIL_HOLD_MS))
+    if (!hasMomentum && sameDirection && absDistance < previousAbsDelta * 0.88) {
+      decliningSamples++
+    } else {
+      decliningSamples = 0
+    }
+    peakAbsDelta = Math.max(peakAbsDelta, absDistance)
+    previousAbsDelta = absDistance
+    const decaying =
+      !hasMomentum && sameDirection && decliningSamples >= 2 && absDistance <= peakAbsDelta * 0.35
+    const inTailCooldown =
+      list === tailList &&
+      direction === tailCooldownSign &&
+      now <= tailCooldownUntilMs &&
+      absDistance <= tailCeiling
 
-    if (isInertiaTail) {
-      tailCooldownSign = Math.sign(displacement)
-      if (springRaf === 0 && releaseTimer === undefined) {
-        startSpringBack()
+    if (hasMomentum || decaying || inTailCooldown) {
+      tailList = list
+      tailCooldownSign = direction
+      tailCeiling = Math.max(INERTIA_TAIL_DELTA_PX, absDistance)
+      tailCooldownUntilMs = now + INERTIA_TAIL_COOLDOWN_MS
+      if (active === content) {
+        release()
       }
       return
     }
@@ -213,19 +224,13 @@ export function attachSidebarOverscroll(root: HTMLElement): () => void {
     if (springRaf !== 0) {
       cancelAnimationFrame(springRaf)
       springRaf = 0
-      velocity = 0
       travel = displacementToTravel(displacement, activeExtent)
     }
 
+    const extent = resolveExtent(list)
     active = content
+    activeList = list
     activeExtent = extent
-    if (absDistance > INERTIA_TAIL_DELTA_PX) {
-      peakAbsDelta = Math.max(peakAbsDelta, absDistance)
-      lastStrongWheelMs = now
-    } else if (lastStrongWheelMs === 0) {
-      lastStrongWheelMs = now
-    }
-
     const maxTravel = extent * 4
     const nextTravel = Math.max(-maxTravel, Math.min(maxTravel, travel - distance))
     const crossedZero = travel !== 0 && Math.sign(nextTravel) !== Math.sign(travel)
@@ -236,7 +241,6 @@ export function attachSidebarOverscroll(root: HTMLElement): () => void {
 
     travel = nextTravel
     displacement = travelToDisplacement(travel, extent)
-    velocity = 0
     content.style.translate = `0px ${displacement.toFixed(2)}px`
     scheduleRelease()
   }
@@ -246,7 +250,7 @@ export function attachSidebarOverscroll(root: HTMLElement): () => void {
       return
     }
     const list = event.target instanceof Element ? event.target.closest<HTMLElement>(LISTS) : null
-    if (!list) {
+    if (!list || list !== activeList) {
       return
     }
     const atTop = list.scrollTop <= 1
@@ -256,7 +260,7 @@ export function attachSidebarOverscroll(root: HTMLElement): () => void {
     }
   }
 
-  const onReleaseTrigger = (): void => {
+  function release(): void {
     if (active) {
       if (releaseTimer !== undefined) {
         clearTimeout(releaseTimer)
@@ -274,17 +278,17 @@ export function attachSidebarOverscroll(root: HTMLElement): () => void {
 
   root.addEventListener('wheel', onWheel, { capture: true, passive: true })
   root.addEventListener('scroll', onScroll, { capture: true, passive: true })
-  root.addEventListener('pointerdown', onReleaseTrigger, { capture: true, passive: true })
-  root.addEventListener('pointercancel', onReleaseTrigger, { passive: true })
-  window.addEventListener('blur', onReleaseTrigger)
+  root.addEventListener('pointerdown', release, { capture: true, passive: true })
+  root.addEventListener('pointercancel', release, { passive: true })
+  window.addEventListener('blur', release)
   document.addEventListener('visibilitychange', onVisibilityChange)
   reducedMotion.addEventListener('change', onMotionPreference)
   return () => {
     root.removeEventListener('wheel', onWheel, true)
     root.removeEventListener('scroll', onScroll, true)
-    root.removeEventListener('pointerdown', onReleaseTrigger, true)
-    root.removeEventListener('pointercancel', onReleaseTrigger)
-    window.removeEventListener('blur', onReleaseTrigger)
+    root.removeEventListener('pointerdown', release, true)
+    root.removeEventListener('pointercancel', release)
+    window.removeEventListener('blur', release)
     document.removeEventListener('visibilitychange', onVisibilityChange)
     reducedMotion.removeEventListener('change', onMotionPreference)
     clearAll()

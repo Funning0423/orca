@@ -11,6 +11,7 @@ import { Fragment, useLayoutEffect, useRef } from 'react'
 import type React from 'react'
 import { hasMacTrafficLights } from './app-window-chrome'
 import { getUIZoomFactor } from './ui-zoom'
+import { useSidebarContentReveal } from './use-sidebar-content-reveal'
 import type { AppChromeLayout } from './use-app-chrome-layout'
 
 type LeftColumnLayout = Pick<
@@ -62,6 +63,7 @@ export function AppShellLeftColumn({
   const nativeRail = hasMacTrafficLights && overlayRailMode && layout.workspaceChromeActive
   const railControls = nativeRail && !layout.isFullScreen
   const collapsed = !layout.sidebarOpen
+  useSidebarContentReveal(columnRef, layout.sidebarOpen && !layout.listHiddenByRailPage)
   useLayoutEffect(() => {
     const toggle = toggleRef.current
     if (!toggle) {
