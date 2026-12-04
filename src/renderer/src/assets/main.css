@@ -6066,7 +6066,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   right: calc(var(--window-controls-width, 0px) + 12px) !important;
 }
 
-/* Right sidebar utility drawer: one unified floating rounded card (no double-painted inner seam or "+" cross). */
+/* Right sidebar utility drawer: mirrors the left sidebar's luminous liquid glass card and specular rim. */
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   [data-right-sidebar-shell]:is([data-right-sidebar-open='true'], [data-stack-right-sidebar] *) {
   position: relative;
@@ -6077,14 +6077,88 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   --muted-foreground: rgb(15 19 27 / 0.84);
   --git-decoration-ignored: rgb(24 28 38 / 0.68);
   margin: 6px 6px 6px 2px;
-  border-radius: 16px;
+  border-radius: 18px;
   overflow: hidden;
-  background-color: rgb(255 255 255 / var(--liquid-glass-right-sidebar-alpha-light, 0.48));
-  backdrop-filter: blur(var(--liquid-glass-css-blur, 14px));
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, rgb(255 255 255) 74%, transparent),
+    color-mix(in oklab, rgb(255 255 255) 58%, transparent) 50%,
+    color-mix(in oklab, rgb(255 255 255) 68%, transparent)
+  );
+  backdrop-filter: blur(var(--liquid-glass-css-blur, 18px)) saturate(165%);
   text-shadow: 0 0.5px 0 rgb(255 255 255 / 0.28);
   box-shadow:
-    0 10px 28px -16px rgb(0 0 0 / 0.18),
+    inset 0 1px 1px rgb(255 255 255 / 0.62),
+    0 12px 30px -16px rgb(0 0 0 / 0.16),
     0 0 0 0.5px rgb(0 0 0 / 0.08);
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-right-sidebar-shell]
+  .right-sidebar-header-drag {
+  background: transparent;
+  border-bottom: 1px solid rgb(0 0 0 / 0.055);
+}
+
+:root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
+    [data-theme-background]
+  )
+  [data-right-sidebar-shell]
+  .right-sidebar-header-drag {
+  background: transparent;
+  border-bottom-color: rgb(255 255 255 / 0.08);
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  :is([data-right-sidebar-shell] .sidebar-toggle, [data-floating-right-sidebar-toggle] > button) {
+  position: relative;
+  isolation: isolate;
+  width: var(--chrome-pill-thickness);
+  height: var(--chrome-pill-thickness);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--foreground);
+  box-shadow: none;
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  :is(
+    [data-right-sidebar-shell] .sidebar-toggle,
+    [data-floating-right-sidebar-toggle] > button
+  )::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.56),
+    rgb(255 255 255 / 0.26) 52%,
+    rgb(255 255 255 / 0.42)
+  );
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.65),
+    0 0 0 0.5px rgb(0 0 0 / 0.08);
+}
+
+:root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
+    [data-theme-background]
+  )
+  :is(
+    [data-right-sidebar-shell] .sidebar-toggle,
+    [data-floating-right-sidebar-toggle] > button
+  )::after {
+  background: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.16),
+    rgb(255 255 255 / 0.06) 52%,
+    rgb(255 255 255 / 0.11)
+  );
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.2),
+    0 0 0 0.5px rgb(255 255 255 / 0.1);
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
@@ -6257,12 +6331,18 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   --sidebar-foreground: rgb(248 250 252);
   --muted-foreground: rgb(236 240 248 / 0.86);
   --git-decoration-ignored: rgb(220 226 238 / 0.72);
-  background-color: rgb(14 15 20 / var(--liquid-glass-right-sidebar-alpha-dark, 0.52));
-  backdrop-filter: blur(var(--liquid-glass-css-blur, 14px));
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, rgb(28 31 39) 72%, transparent),
+    color-mix(in oklab, rgb(18 20 26) 60%, transparent) 50%,
+    color-mix(in oklab, rgb(24 27 34) 68%, transparent)
+  );
+  backdrop-filter: blur(var(--liquid-glass-css-blur, 18px)) saturate(155%);
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.28);
   box-shadow:
-    0 12px 30px -16px rgb(0 0 0 / 0.46),
-    0 0 0 0.5px rgb(0 0 0 / 0.34);
+    inset 0 1px 1px rgb(255 255 255 / 0.14),
+    0 14px 32px -16px rgb(0 0 0 / 0.48),
+    0 0 0 0.5px rgb(255 255 255 / 0.08);
 }
 
 :root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
@@ -6722,25 +6802,89 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     visibility 0s linear 160ms;
 }
 
+[data-right-sidebar-glass-outline] {
+  display: none;
+}
+
+@media (prefers-reduced-transparency: no-preference) {
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-right-sidebar-container]:not([data-stack-right-sidebar] *)
+    > [data-right-sidebar-glass-outline] {
+    display: block;
+    position: absolute;
+    inset: 6px 6px 6px 2px;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      148deg in oklab,
+      color-mix(in oklab, var(--glass-ink) 22%, transparent),
+      color-mix(in oklab, var(--glass-ink) 8%, transparent) 52%,
+      color-mix(in oklab, var(--glass-ink) 17%, transparent)
+    );
+    clip-path: inset(0 0 0 0 round 18px);
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-right-sidebar-container][data-right-sidebar-open='false']:not(
+      [data-stack-right-sidebar] *
+    )
+    > [data-right-sidebar-glass-outline] {
+    clip-path: inset(
+      0 0 calc(100% - var(--chrome-pill-thickness)) calc(100% - var(--chrome-pill-thickness)) round
+        calc(var(--chrome-pill-thickness) / 2)
+    );
+    opacity: 1;
+    visibility: visible;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+      [data-right-sidebar-container]:not(
+        [data-sidebar-resizing='true'],
+        [data-stack-right-sidebar] *
+      ) {
+      transition: width var(--sidebar-shell-motion);
+    }
+
+    [data-right-sidebar-glass-outline] {
+      will-change: clip-path;
+      transition:
+        clip-path var(--sidebar-shell-motion),
+        opacity 160ms ease 420ms,
+        visibility 0s linear 580ms;
+    }
+
+    [data-right-sidebar-container][data-right-sidebar-open='false']
+      > [data-right-sidebar-glass-outline] {
+      transition:
+        clip-path var(--sidebar-shell-motion),
+        opacity 140ms ease,
+        visibility 0s linear 0s;
+    }
+  }
+}
+
 [data-right-sidebar-shell] {
   will-change: opacity, transform;
   opacity: 1;
   visibility: visible;
   transform: translate3d(0, 0, 0);
   transition:
-    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1) 40ms,
-    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms cubic-bezier(0.22, 1, 0.36, 1) 80ms,
+    transform var(--sidebar-shell-motion),
     visibility 0s linear 0s;
 }
 
 [data-right-sidebar-shell][data-right-sidebar-open='false'] {
   opacity: 0;
   visibility: hidden;
-  transform: translate3d(18px, 0, 0);
+  transform: translate3d(16px, 0, 0);
   pointer-events: none;
   transition:
     opacity 150ms cubic-bezier(0.4, 0, 1, 1),
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
     visibility 0s linear 240ms;
 }
 
@@ -7123,18 +7267,19 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     ):is(.dark, .light, [data-liquid-glass-sidebar-ink])
     [data-app-left-column]
     :is([data-sidebar-search-trigger], [data-sidebar-footer-toolbar] button) {
-    /* A painted local surface gives the foreground a definite background throughout the transition. */
-    --search-glass-surface: color-mix(
-      in srgb,
-      rgb(45 47 50) calc(var(--search-glass-darkness, var(--glass-shade)) * 100%),
-      rgb(212 210 207)
-    );
-    background: color-mix(in srgb, var(--search-glass-surface) 80%, transparent);
-    color: var(--glass-search-ink, var(--glass-ink));
-    color: contrast-color(var(--search-glass-surface));
-    backdrop-filter: blur(12px);
+    background: transparent;
+    color: var(--glass-ink);
+    backdrop-filter: none;
+    box-shadow: none;
+    isolation: isolate;
     text-shadow: none;
     transition: none;
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-app-left-column]
+    [data-sidebar-search-trigger]:not([data-rolling-sidebar-search]) {
+    position: relative;
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
@@ -7171,8 +7316,8 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
       :hover,
       :focus-visible
     ) {
-    background: color-mix(in srgb, var(--search-glass-surface) 80%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent);
+    background: transparent;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--glass-ink) 18%, transparent);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -7276,7 +7421,14 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     [data-app-left-column]
-    :is([data-sidebar-bots-split], [data-sidebar-projects-module])::after {
+    :is(
+      [data-sidebar-bots-split],
+      [data-sidebar-projects-module],
+      [data-sidebar-search-trigger],
+      [data-sidebar-collapse],
+      [data-app-rail-item='workspaces'],
+      [data-sidebar-footer-toolbar] button
+    )::after {
     content: '';
     position: absolute;
     z-index: -1;
@@ -7297,7 +7449,12 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
       :is(
         [data-app-rail-group='primary'],
-        :is([data-sidebar-bots-split], [data-sidebar-projects-module])
+        [data-sidebar-bots-split],
+        [data-sidebar-projects-module],
+        [data-sidebar-search-trigger],
+        [data-sidebar-collapse],
+        [data-app-rail-item='workspaces'],
+        [data-sidebar-footer-toolbar] button
       )::after {
       /* Theme swaps suppress descendant paint transitions, so only the composited tint opts back in. */
       transition: filter var(--workspace-glass-duration) var(--workspace-glass-easing) !important;
@@ -7589,16 +7746,25 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects])
     [data-app-left-column]
     :is([data-sidebar-collapse], [data-app-rail-item='workspaces']) {
-    --local-control-shade: var(--search-glass-darkness, var(--glass-shade));
-    --local-control-paint: color-mix(
-      in srgb,
-      rgb(45 47 50) calc(var(--local-control-shade) * 100%),
-      rgb(212 210 207)
-    );
-    color: contrast-color(var(--local-control-paint));
-    background-color: color-mix(in srgb, var(--local-control-paint) 76%, transparent);
-    backdrop-filter: blur(10px);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 18%, transparent);
+    color: var(--glass-ink);
+    background-color: transparent;
+    backdrop-filter: none;
+    box-shadow: none;
+    isolation: isolate;
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects])
+    [data-app-left-column]
+    :is([data-sidebar-collapse], [data-app-rail-item='workspaces']):not(
+      [data-moving-sidebar-toggle]
+    ) {
+    position: relative;
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects])
+    [data-app-left-column]
+    :is([data-sidebar-collapse], [data-app-rail-item='workspaces']):is(:hover, :focus-visible) {
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--glass-ink) 18%, transparent);
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects])
@@ -7686,22 +7852,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   :root[data-liquid-glass-background='glass']
     [data-macos-rail-controls]:not(:has([data-sidebar-resizing='true']))
     > [data-rolling-sidebar-search] {
-    transition:
-      clip-path var(--sidebar-shell-motion),
-      --search-glass-surface var(--workspace-glass-duration) var(--workspace-glass-easing) !important;
-  }
-
-  [data-sidebar-scroll-content] {
-    translate: 0 var(--sidebar-scroll-stretch, 0px);
-    transition: translate 360ms cubic-bezier(0.18, 0.78, 0.26, 1);
-  }
-
-  [data-sidebar-scroll-content][style*='--sidebar-scroll-stretch'] {
-    transition-duration: 42ms;
-  }
-
-  [data-sidebar-scroll-content][data-sidebar-scroll-released] {
-    transition: none;
+    transition: clip-path var(--sidebar-shell-motion) !important;
   }
 }
 

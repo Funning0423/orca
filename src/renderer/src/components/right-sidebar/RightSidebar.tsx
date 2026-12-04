@@ -305,6 +305,7 @@ function RightSidebarInner({ stacked = false }: { stacked?: boolean }): React.JS
         inert={!rightSidebarOpen || undefined}
         className="relative flex-shrink-0 flex flex-row overflow-hidden"
       >
+        <div aria-hidden data-right-sidebar-glass-outline="" />
         <div
           data-right-sidebar-shell=""
           data-right-sidebar-open={rightSidebarOpen ? 'true' : 'false'}
