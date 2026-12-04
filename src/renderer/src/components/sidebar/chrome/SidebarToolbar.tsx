@@ -12,9 +12,8 @@ const SidebarToolbar = React.memo(function SidebarToolbar(): React.JSX.Element {
   const dockRef = useDockMagnification<HTMLDivElement>({
     itemSelector: 'button',
     amplitude: 0.44,
-    influenceRadius: 78,
-    clusterGapPx: 1000,
-    wholeItemInfluence: true,
+    influenceRadius: 88,
+    clusterGapPx: 24,
     fitViewport: 'cluster',
     edgeInsetPx: 4,
     liftPx: 3,

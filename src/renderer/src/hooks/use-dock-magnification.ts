@@ -3,11 +3,13 @@ import {
   fitDockClusterPrefix,
   measureDockItems,
   resolveClusterAnchor,
+  resolveEntryScaleBounds,
   splitSpatialClusters,
   type DockMagnificationOptions,
   type ItemMotionState,
   type MeasuredEntry
 } from './dock-magnification-geometry'
+import { attachDockPointerTracker } from './dock-magnification-pointer'
 import { clearDockStyles, applyDockStyles } from './dock-magnification-styles'
 
 /** Open Menu Bar DockMagnification profile (DockMagnification.swift / HomeDockScript.swift). */
@@ -95,7 +97,18 @@ export function useDockMagnification<T extends HTMLElement>(
       }
 
       const entries = measuredRef.current
-      const clusters = splitSpatialClusters(entries, clusterGap, packViewport)
+      if (entries.some((entry) => !entry.item.isConnected)) {
+        measuredRef.current = measureDockItems(
+          container,
+          itemSelector,
+          axis,
+          states,
+          edgeInsetPx,
+          packViewport
+        )
+      }
+      const activeEntries = measuredRef.current
+      const clusters = splitSpatialClusters(activeEntries, clusterGap, packViewport)
       let needsMoreFrames = false
       const paintOptions = { axis, axisOnly, amplitude, liftPx }
 
@@ -118,31 +131,7 @@ export function useDockMagnification<T extends HTMLElement>(
             pointerPos !== null && !entry.disabled
               ? computeDockTargetScale(distance, amplitude, influenceRadius)
               : 1
-          const centeredRoom = entry.edges
-            ? Math.max(
-                1,
-                (2 *
-                  Math.min(
-                    entry.restingCenter - entry.edges.start,
-                    entry.edges.end - entry.restingCenter
-                  )) /
-                  entry.baseSize
-              )
-            : Infinity
-          const fitsViewport =
-            fitViewport &&
-            entry.edges &&
-            centeredRoom >= 1 &&
-            entry.restingCenter - entry.baseSize / 2 >= entry.edges.start - 0.5 &&
-            entry.restingCenter + entry.baseSize / 2 <= entry.edges.end + 0.5
-          const viewportRoom =
-            fitsViewport && entry.edges
-              ? (entry.edges.end - entry.edges.start) / entry.baseSize
-              : centeredRoom
-          const room =
-            entry.scrollerWidth === undefined
-              ? viewportRoom
-              : Math.min(viewportRoom, Math.max(1, entry.scrollerWidth / entry.baseSize))
+          const { room, fitsViewport } = resolveEntryScaleBounds(entry, fitViewport)
           const target = Math.min(preferredScale, room)
           const current = states.get(entry.item)?.scale ?? 1
           let next = Math.min(room, current + (target - current) * stepFactor)
@@ -241,20 +230,29 @@ export function useDockMagnification<T extends HTMLElement>(
         scheduleFrame()
       }
     }
-    const onPointerMove = (event: PointerEvent): void => {
-      if (event.pointerType === 'touch' || reduced.matches || event.buttons !== 0) {
-        return
+    const pointerTracker = attachDockPointerTracker({
+      container,
+      axis,
+      axisOnly,
+      amplitude,
+      liftPx,
+      reduced,
+      hasActivePointer: () => pointerPosRef.current !== null,
+      onActivePos: (pos, enteredFresh) => {
+        if (enteredFresh) {
+          measuredRef.current = null
+        }
+        pointerPosRef.current = pos
+        scheduleFrame()
+      },
+      onLeaveEnvelope: () => {
+        pointerPosRef.current = null
+        scheduleFrame()
       }
-      pointerPosRef.current = axis === 'x' ? event.clientX : event.clientY
-      invalidate()
-    }
-
-    const onPointerLeave = (): void => {
-      pointerPosRef.current = null
-      scheduleFrame()
-    }
+    })
 
     const onReset = (): void => {
+      pointerTracker.stopWindowTracking()
       pointerPosRef.current = null
       measuredRef.current = null
       lastTimestampRef.current = null
@@ -270,6 +268,7 @@ export function useDockMagnification<T extends HTMLElement>(
     }
 
     const onPointerDown = (): void => {
+      pointerTracker.stopWindowTracking()
       if (!freezeOnPress) {
         onReset()
         return
@@ -289,9 +288,6 @@ export function useDockMagnification<T extends HTMLElement>(
       }
     }
 
-    container.addEventListener('pointermove', onPointerMove, { passive: true })
-    container.addEventListener('pointerenter', onPointerMove, { passive: true })
-    container.addEventListener('pointerleave', onPointerLeave, { passive: true })
     container.addEventListener('pointercancel', onReset, { passive: true })
     if (edgeInsetPx !== undefined || freezeOnPress) {
       container.addEventListener('pointerdown', onPointerDown, { passive: true })
@@ -299,24 +295,36 @@ export function useDockMagnification<T extends HTMLElement>(
     container.addEventListener('scroll', invalidate, { capture: true, passive: true })
     const observer = new ResizeObserver(invalidate)
     observer.observe(container)
+    const mutationObserver = new MutationObserver(invalidate)
+    mutationObserver.observe(container, { childList: true, subtree: true })
     reduced.addEventListener('change', onReset)
     window.addEventListener('blur', onReset)
     document.addEventListener('visibilitychange', onVisibilityChange)
 
     return () => {
-      container.removeEventListener('pointermove', onPointerMove)
-      container.removeEventListener('pointerenter', onPointerMove)
-      container.removeEventListener('pointerleave', onPointerLeave)
+      pointerTracker.dispose()
       container.removeEventListener('pointercancel', onReset)
       container.removeEventListener('pointerdown', onPointerDown)
       container.removeEventListener('scroll', invalidate, true)
       observer.disconnect()
+      mutationObserver.disconnect()
       reduced.removeEventListener('change', onReset)
       window.removeEventListener('blur', onReset)
       document.removeEventListener('visibilitychange', onVisibilityChange)
       onReset()
     }
-  }, [axis, axisOnly, containerRef, edgeInsetPx, enabled, freezeOnPress, itemSelector, step])
+  }, [
+    amplitude,
+    axis,
+    axisOnly,
+    containerRef,
+    edgeInsetPx,
+    enabled,
+    freezeOnPress,
+    itemSelector,
+    liftPx,
+    step
+  ])
 
   return containerRef
 }

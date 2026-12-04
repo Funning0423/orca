@@ -6943,7 +6943,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 [data-dock-magnify-item],
 [data-dock-magnify-buttons] button {
   position: relative;
-  z-index: var(--dock-z, auto);
+  z-index: var(--dock-z, 0);
   transform: translate3d(var(--dock-x, 0px), calc(var(--dock-y, 0px) + var(--dock-lift, 0px)), 0)
     scale(var(--dock-scale, 1));
   transform-origin: center bottom;
@@ -6964,6 +6964,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   width: 34px;
   height: 34px;
   flex-shrink: 0;
+  isolation: isolate;
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
@@ -7216,7 +7217,6 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     --tab-glass-paint: rgb(212 210 207);
     --tab-glass-ink: contrast-color(var(--tab-glass-paint));
     --tab-glass-tint: rgb(from var(--tab-glass-paint) calc(255 - r) calc(255 - g) calc(255 - b));
-    --tab-glass-ink-edge: color-mix(in srgb, contrast-color(var(--tab-glass-ink)) 72%, transparent);
   }
 
   :root.dark[data-liquid-glass-background='glass']:not(
@@ -7239,21 +7239,6 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     --glass-ink: var(--tab-glass-ink);
     --foreground: var(--tab-glass-ink);
     --muted-foreground: var(--tab-glass-ink);
-  }
-
-  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-    [data-workspace-chrome]
-    [data-tab-group-strip-id]
-    .tab-label {
-    paint-order: stroke fill;
-    -webkit-text-stroke: 1.3px var(--tab-glass-ink-edge);
-  }
-
-  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-    [data-workspace-chrome]
-    :is([data-tab-group-strip-id] button, [data-floating-right-sidebar-toggle])
-    svg {
-    filter: drop-shadow(0 0 0.7px var(--tab-glass-ink-edge));
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -7350,6 +7335,13 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
       transition:
         --search-glass-surface var(--workspace-glass-duration) var(--workspace-glass-easing),
         box-shadow 180ms ease !important;
+    }
+
+    :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+      [data-app-left-column]
+      [data-sidebar-footer-toolbar]
+      button {
+      transition: box-shadow 180ms ease !important;
     }
   }
 

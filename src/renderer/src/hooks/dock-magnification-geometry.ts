@@ -141,6 +141,39 @@ export function resolveClusterAnchor(
   return 'center'
 }
 
+export function resolveEntryScaleBounds(
+  entry: MeasuredEntry,
+  fitViewport: boolean | 'cluster'
+): { room: number; fitsViewport: boolean } {
+  const centeredRoom = entry.edges
+    ? Math.max(
+        1,
+        (2 *
+          Math.min(
+            entry.restingCenter - entry.edges.start,
+            entry.edges.end - entry.restingCenter
+          )) /
+          entry.baseSize
+      )
+    : Infinity
+  const fitsViewport = Boolean(
+    fitViewport &&
+    entry.edges &&
+    centeredRoom >= 1 &&
+    entry.restingCenter - entry.baseSize / 2 >= entry.edges.start - 0.5 &&
+    entry.restingCenter + entry.baseSize / 2 <= entry.edges.end + 0.5
+  )
+  const viewportRoom =
+    fitsViewport && entry.edges
+      ? (entry.edges.end - entry.edges.start) / entry.baseSize
+      : centeredRoom
+  const room =
+    entry.scrollerWidth === undefined
+      ? viewportRoom
+      : Math.min(viewportRoom, Math.max(1, entry.scrollerWidth / entry.baseSize))
+  return { room, fitsViewport }
+}
+
 /** Clamp a strip as one row so clamping the last tab cannot push it into the preceding tab. */
 export function fitDockClusterPrefix(
   cluster: MeasuredEntry[],
@@ -161,11 +194,72 @@ export function fitDockClusterPrefix(
     return Math.max(minimum, Math.min(prefix, maximum))
   }
 
-  // In a scrolling strip, protect the hovered tab and let neighbors clip at the scroll edges.
-  const peak = growths.indexOf(Math.max(...growths))
-  const tab = cluster[peak]
-  const before = growths.slice(0, peak).reduce((sum, growth) => sum + growth, 0)
-  const left = tab.restingCenter - tab.baseSize / 2 + before
-  const right = left + tab.baseSize + growths[peak]
-  return Math.max(edges.start - left, Math.min(prefix, edges.end - right))
+  // Blend per-item bounds by growth weight so crossing a peak never causes a single-frame jump.
+  let weightedLower = 0
+  let weightedUpper = 0
+  let before = 0
+  for (let i = 0; i < cluster.length; i++) {
+    const entry = cluster[i]
+    const growth = growths[i]
+    const weight = growth / totalGrowth
+    if (weight > 0) {
+      const left = entry.restingCenter - entry.baseSize / 2 + before
+      const right = left + entry.baseSize + growth
+      weightedLower += weight * (edges.start - left)
+      weightedUpper += weight * (edges.end - right)
+    }
+    before += growth
+  }
+
+  if (weightedLower <= weightedUpper) {
+    return Math.max(weightedLower, Math.min(prefix, weightedUpper))
+  }
+  return (weightedLower + weightedUpper) / 2
+}
+
+export type DockEnvelopeRect = {
+  left: number
+  right: number
+  top: number
+  bottom: number
+}
+
+/** Keeps hover active across magnified item tops that protrude past the toolbar box. */
+export function isPointerWithinDockEnvelope(
+  clientX: number,
+  clientY: number,
+  rect: DockEnvelopeRect,
+  {
+    axis,
+    axisOnly,
+    maxCrossSize,
+    amplitude,
+    liftPx,
+    padPx = 4
+  }: {
+    axis: DockMagnificationAxis
+    axisOnly: boolean
+    maxCrossSize: number
+    amplitude: number
+    liftPx: number
+    padPx?: number
+  }
+): boolean {
+  const protrusion = axisOnly
+    ? 0
+    : Math.ceil(maxCrossSize * Math.max(0, amplitude) + Math.max(0, liftPx))
+  if (axis === 'x') {
+    return (
+      clientX >= rect.left - padPx &&
+      clientX <= rect.right + padPx &&
+      clientY >= rect.top - protrusion - padPx &&
+      clientY <= rect.bottom + padPx
+    )
+  }
+  return (
+    clientX >= rect.left - padPx &&
+    clientX <= rect.right + protrusion + padPx &&
+    clientY >= rect.top - padPx &&
+    clientY <= rect.bottom + padPx
+  )
 }
