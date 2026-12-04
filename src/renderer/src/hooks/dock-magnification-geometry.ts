@@ -1,3 +1,15 @@
+export const DEFAULT_AMPLITUDE = 0.62
+export const DEFAULT_INFLUENCE_RADIUS = 108
+
+export function computeDockTargetScale(
+  distancePx: number,
+  amplitude = DEFAULT_AMPLITUDE,
+  influenceRadius = DEFAULT_INFLUENCE_RADIUS
+): number {
+  const influence = Math.max(0, 1 - Math.abs(distancePx) / influenceRadius)
+  return 1 + amplitude * influence * influence
+}
+
 export type DockMagnificationAxis = 'x' | 'y'
 
 export type DockMagnificationAnchor = 'auto' | 'center' | 'start' | 'end'
@@ -14,6 +26,7 @@ export type DockMagnificationOptions = {
   itemSelector?: string
   edgeInsetPx?: number
   freezeOnPress?: boolean
+  pauseStationaryHoverOnScroll?: boolean
   enabled?: boolean
   wholeItemInfluence?: boolean
   axisOnly?: boolean

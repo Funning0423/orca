@@ -1,7 +1,8 @@
 import { useDockMagnification } from '@/hooks/use-dock-magnification'
 
 export function useSidebarRowMagnification(
-  itemSelector: string
+  itemSelector: string,
+  options: { pauseStationaryHoverOnScroll?: boolean } = {}
 ): React.RefObject<HTMLDivElement | null> {
   return useDockMagnification<HTMLDivElement>({
     axis: 'y',
@@ -14,6 +15,7 @@ export function useSidebarRowMagnification(
     liftPx: 0,
     itemSelector,
     wholeItemInfluence: true,
-    freezeOnPress: true
+    freezeOnPress: true,
+    pauseStationaryHoverOnScroll: options.pauseStationaryHoverOnScroll
   })
 }

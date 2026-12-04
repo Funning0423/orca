@@ -67,7 +67,8 @@ export function SidebarProjectsListSlot({
   children: React.ReactNode
 }): React.JSX.Element {
   const projectDockRef = useSidebarRowMagnification(
-    '[data-repo-header-id], [data-worktree-card-surface]:not([data-repo-header-id] *, [data-worktree-card-surface] *)'
+    '[data-repo-header-id], [data-worktree-card-surface]:not([data-repo-header-id] *, [data-worktree-card-surface] *)',
+    { pauseStationaryHoverOnScroll: true }
   )
   return (
     <div

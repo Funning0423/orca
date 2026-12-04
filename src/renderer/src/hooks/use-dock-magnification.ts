@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef } from 'react'
 import {
+  computeDockTargetScale,
+  DEFAULT_AMPLITUDE,
+  DEFAULT_INFLUENCE_RADIUS,
   fitDockClusterPrefix,
   measureDockItems,
   resolveClusterAnchor,
@@ -9,34 +12,22 @@ import {
   type ItemMotionState,
   type MeasuredEntry
 } from './dock-magnification-geometry'
+import { trackDockScroll } from './dock-magnification-scroll'
 import { attachDockPointerTracker } from './dock-magnification-pointer'
-import { clearDockStyles, applyDockStyles } from './dock-magnification-styles'
+import {
+  clearDockStyles,
+  applyDockStyles,
+  clearMountedDockStyles
+} from './dock-magnification-styles'
 
 /** Open Menu Bar DockMagnification profile (DockMagnification.swift / HomeDockScript.swift). */
-const DEFAULT_AMPLITUDE = 0.62
-const DEFAULT_INFLUENCE_RADIUS = 108
 const DEFAULT_RESPONSE = 0.24
 const DEFAULT_LIFT_PX = 4
 const DEFAULT_PUSH_FACTOR = 1.05
 const SETTLE_EPSILON = 0.0012
 const FRAME_MS_60HZ = 1000 / 60
 
-export function computeDockTargetScale(
-  distancePx: number,
-  amplitude = DEFAULT_AMPLITUDE,
-  influenceRadius = DEFAULT_INFLUENCE_RADIUS
-): number {
-  const influence = Math.max(0, 1 - Math.abs(distancePx) / influenceRadius)
-  return 1 + amplitude * influence * influence
-}
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  )
-}
+export { computeDockTargetScale } from './dock-magnification-geometry'
 
 /**
  * Applies Open Menu Bar / macOS Dock hover magnification with real-time prefix-sum neighbor
@@ -58,6 +49,7 @@ export function useDockMagnification<T extends HTMLElement>(
     itemSelector = '[data-dock-magnify-item]',
     edgeInsetPx,
     freezeOnPress = false,
+    pauseStationaryHoverOnScroll = false,
     enabled = true,
     wholeItemInfluence = false,
     axisOnly = false,
@@ -220,7 +212,7 @@ export function useDockMagnification<T extends HTMLElement>(
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     const scheduleFrame = (): void => {
-      if (frameRef.current === null && !prefersReducedMotion()) {
+      if (frameRef.current === null && !reduced.matches) {
         frameRef.current = window.requestAnimationFrame((time) => step(time, container))
       }
     }
@@ -230,29 +222,7 @@ export function useDockMagnification<T extends HTMLElement>(
         scheduleFrame()
       }
     }
-    const pointerTracker = attachDockPointerTracker({
-      container,
-      axis,
-      axisOnly,
-      amplitude,
-      liftPx,
-      reduced,
-      hasActivePointer: () => pointerPosRef.current !== null,
-      onActivePos: (pos, enteredFresh) => {
-        if (enteredFresh) {
-          measuredRef.current = null
-        }
-        pointerPosRef.current = pos
-        scheduleFrame()
-      },
-      onLeaveEnvelope: () => {
-        pointerPosRef.current = null
-        scheduleFrame()
-      }
-    })
-
-    const onReset = (): void => {
-      pointerTracker.stopWindowTracking()
+    const clearMotion = (): void => {
       pointerPosRef.current = null
       measuredRef.current = null
       lastTimestampRef.current = null
@@ -260,14 +230,50 @@ export function useDockMagnification<T extends HTMLElement>(
         window.cancelAnimationFrame(frameRef.current)
         frameRef.current = null
       }
-      const items = container.querySelectorAll<HTMLElement>(itemSelector)
-      for (const item of items) {
-        statesRef.current.delete(item)
-        clearDockStyles(item, axisOnly)
+      clearMountedDockStyles(container, itemSelector, statesRef.current, axisOnly)
+    }
+
+    const scrolling = trackDockScroll(container, {
+      pauseStationaryHover: pauseStationaryHoverOnScroll,
+      getPosition: () => pointerPosRef.current,
+      clearMotion,
+      resumeMotion: (position) => {
+        pointerPosRef.current = position
+        invalidate()
+      },
+      invalidate
+    })
+    const pointerTracker = attachDockPointerTracker({
+      container,
+      axis,
+      axisOnly,
+      amplitude,
+      liftPx,
+      reduced,
+      hasActivePointer: () => pointerPosRef.current !== null || scrolling.isParked(),
+      onActivePos: (pos, enteredFresh) => {
+        if (enteredFresh || scrolling.isParked()) {
+          measuredRef.current = null
+        }
+        scrolling.pointerMoved()
+        pointerPosRef.current = pos
+        scheduleFrame()
+      },
+      onLeaveEnvelope: () => {
+        scrolling.clear()
+        pointerPosRef.current = null
+        scheduleFrame()
       }
+    })
+
+    const onReset = (): void => {
+      scrolling.clear()
+      pointerTracker.stopWindowTracking()
+      clearMotion()
     }
 
     const onPointerDown = (): void => {
+      scrolling.clear()
       pointerTracker.stopWindowTracking()
       if (!freezeOnPress) {
         onReset()
@@ -292,11 +298,6 @@ export function useDockMagnification<T extends HTMLElement>(
     if (edgeInsetPx !== undefined || freezeOnPress) {
       container.addEventListener('pointerdown', onPointerDown, { passive: true })
     }
-    container.addEventListener('scroll', invalidate, { capture: true, passive: true })
-    const observer = new ResizeObserver(invalidate)
-    observer.observe(container)
-    const mutationObserver = new MutationObserver(invalidate)
-    mutationObserver.observe(container, { childList: true, subtree: true })
     reduced.addEventListener('change', onReset)
     window.addEventListener('blur', onReset)
     document.addEventListener('visibilitychange', onVisibilityChange)
@@ -305,9 +306,7 @@ export function useDockMagnification<T extends HTMLElement>(
       pointerTracker.dispose()
       container.removeEventListener('pointercancel', onReset)
       container.removeEventListener('pointerdown', onPointerDown)
-      container.removeEventListener('scroll', invalidate, true)
-      observer.disconnect()
-      mutationObserver.disconnect()
+      scrolling.dispose()
       reduced.removeEventListener('change', onReset)
       window.removeEventListener('blur', onReset)
       document.removeEventListener('visibilitychange', onVisibilityChange)
@@ -323,6 +322,7 @@ export function useDockMagnification<T extends HTMLElement>(
     freezeOnPress,
     itemSelector,
     liftPx,
+    pauseStationaryHoverOnScroll,
     step
   ])
 

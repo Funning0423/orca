@@ -13,6 +13,18 @@ export function clearDockStyles(item: HTMLElement, axisOnly: boolean): void {
   item.style.removeProperty('--dock-z')
 }
 
+export function clearMountedDockStyles(
+  container: HTMLElement,
+  selector: string,
+  states: WeakMap<HTMLElement, ItemMotionState>,
+  axisOnly: boolean
+): void {
+  for (const item of container.querySelectorAll<HTMLElement>(selector)) {
+    states.delete(item)
+    clearDockStyles(item, axisOnly)
+  }
+}
+
 export function applyDockStyles(
   item: HTMLElement,
   { scale, shift }: ItemMotionState,
