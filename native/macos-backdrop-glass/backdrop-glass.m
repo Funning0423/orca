@@ -550,7 +550,7 @@ static napi_value configure_backdrop(napi_env env, napi_callback_info info) {
 @property(nonatomic, strong) CAShapeLayer *crossStroke;
 @property(nonatomic, copy) NSArray<NSColor *> *crossColors;
 @property(nonatomic, strong) NSTimer *timer;
-@property(nonatomic) CGFloat zoom, slotX, titleX, titleY;
+@property(nonatomic) CGFloat zoom, slotX, slotY, titleX, titleY;
 @property(nonatomic) CGFloat progress, animationFrom, target;
 @property(nonatomic) CFTimeInterval animationStart, animationDuration;
 @property(nonatomic) BOOL lightInk;
@@ -611,7 +611,8 @@ static CGFloat rail_ease(CGFloat progress) {
   NSRect contentBounds = [self convertRect:content.bounds fromView:content];
   NSSize closeSize = self.buttons[0].bounds.size;
   CGFloat closeX = mix(self.titleX + closeSize.width / 2, self.slotX * self.zoom, progress);
-  CGFloat closeY = self.titleY + closeSize.height / 2;
+  CGFloat targetY = self.slotY > 0 ? self.slotY * self.zoom : self.titleY + closeSize.height / 2;
+  CGFloat closeY = mix(self.titleY + closeSize.height / 2, targetY, progress);
   CGFloat crossOpacity = rail_progress(progress, 0.56, 0.96);
   [CATransaction begin];
   [CATransaction setDisableActions:YES];
@@ -825,6 +826,7 @@ static BOOL position_window_buttons_in_rail(NSWindow *window, int32_t state, CGF
   }
   rail.zoom = zoom;
   rail.slotX = x;
+  rail.slotY = y;
   rail.titleX = titleX;
   rail.titleY = titleY;
   rail.lightInk = lightInk;

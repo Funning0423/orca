@@ -85,8 +85,8 @@ export const BotItemActivityCard = forwardRef<HTMLDivElement, CardProps>(
     ref
   ) {
     return (
-      // Opaque under the surface's tint so the Activity rail never shows through.
-      <div className="relative my-1.5 rounded-[12px] bg-sidebar">
+      // Draw the timeline connector only in the outer inter-card gap so it never bleeds through glass cards.
+      <div className="relative my-1.5 rounded-[12px] [&:not(:last-child)]:after:pointer-events-none [&:not(:last-child)]:after:absolute [&:not(:last-child)]:after:top-full [&:not(:last-child)]:after:left-[25.5px] [&:not(:last-child)]:after:h-3 [&:not(:last-child)]:after:w-px [&:not(:last-child)]:after:bg-foreground/12">
         <div
           ref={ref}
           {...surface}

@@ -6116,6 +6116,36 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-right-sidebar-shell]:is([data-right-sidebar-open='true'], [data-stack-right-sidebar] *)
+  [data-bot-item-header] {
+  background-color: rgb(255 255 255 / 0.72);
+  backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: 0 6px 14px -10px rgb(0 0 0 / 0.14);
+}
+
+:root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
+    [data-theme-background]
+  )
+  [data-right-sidebar-shell]:is([data-right-sidebar-open='true'], [data-stack-right-sidebar] *)
+  [data-bot-item-header] {
+  background-color: rgb(20 22 28 / 0.78);
+  backdrop-filter: blur(20px) saturate(150%);
+  box-shadow: 0 8px 16px -10px rgb(0 0 0 / 0.42);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
+      [data-theme-background]
+    )
+    [data-right-sidebar-shell]:is([data-right-sidebar-open='true'], [data-stack-right-sidebar] *)
+    [data-bot-item-header] {
+    background-color: var(--background);
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   [data-right-sidebar-shell]:is(
     [data-right-sidebar-open='true'],
     [data-stack-right-sidebar] *
@@ -6287,11 +6317,38 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 
 [data-native-close-slot] {
   position: absolute;
-  inset-block-start: 0;
+  inset-block-start: var(--collapsed-rail-top, 6px);
   inset-inline-start: calc(2px + var(--sidebar-glass-rail-offset, 0px));
   inline-size: var(--chrome-pill-thickness);
-  block-size: 0;
+  block-size: var(--chrome-pill-thickness);
   pointer-events: none;
+}
+
+[data-native-close-divider] {
+  position: absolute;
+  z-index: 20;
+  inset-block-start: calc(
+    (
+        var(--collapsed-rail-top, 6px) + var(--chrome-pill-thickness) +
+          var(--sidebar-toggle-top, calc(var(--app-header-height) + 8px))
+      ) /
+      2
+  );
+  inset-inline-start: calc(
+    2px + var(--sidebar-glass-rail-offset, 0px) + (var(--chrome-pill-thickness) - 16px) / 2
+  );
+  inline-size: 16px;
+  block-size: 1px;
+  border-radius: 9999px;
+  background-color: color-mix(in srgb, var(--foreground) 16%, transparent);
+  opacity: 0;
+  transform: scaleX(0.5);
+  pointer-events: none;
+}
+
+[data-macos-rail-controls]:not([data-sidebar-open]) > [data-native-close-divider] {
+  opacity: 1;
+  transform: scaleX(1);
 }
 
 [data-macos-rail-controls]
@@ -6383,6 +6440,18 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   [data-sidebar-toggle-roll] > span {
     transition: opacity 90ms ease;
   }
+
+  [data-native-close-divider] {
+    transition:
+      opacity 100ms ease,
+      transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  [data-macos-rail-controls]:not([data-sidebar-open]) > [data-native-close-divider] {
+    transition:
+      opacity 180ms ease 140ms,
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1) 120ms;
+  }
 }
 
 [data-macos-rail-controls]:not([data-sidebar-open]) .titlebar-traffic-light-pad {
@@ -6427,11 +6496,16 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-native-close-divider] {
+    background-color: color-mix(in oklab, var(--glass-ink) 20%, transparent);
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     [data-macos-rail-controls]:not([data-sidebar-open])
     > [data-sidebar-glass-outline] {
     clip-path: inset(
-      0 calc(100% - var(--rail-start) - var(--chrome-pill-thickness)) var(--rail-bottom)
-        var(--rail-start) round calc(var(--chrome-pill-thickness) / 2)
+      var(--collapsed-rail-top, 6px) calc(100% - var(--rail-start) - var(--chrome-pill-thickness))
+        var(--rail-bottom) var(--rail-start) round calc(var(--chrome-pill-thickness) / 2)
     );
   }
 

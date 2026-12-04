@@ -80,14 +80,14 @@ export function BotItemActivityList({
     (eventId: string) => revealBotItemComment(list.current, eventId, 'focus'),
     []
   )
-  // The rail runs through the cards' avatar column; each card sits on the panel fill over it.
+  // Connectors are drawn only in the outer gaps between cards so no line ever crosses a card surface.
   return (
     <BotItemOwnFaceProvider bot={bot}>
       <div
         ref={list}
         // Comments and events quote into the item's comment box, as replies do into chat's composer.
         {...NATIVE_CHAT_QUOTE_SOURCE_PROPS}
-        className="@container/item-activity relative flex flex-col before:absolute before:inset-y-2.5 before:left-[25.5px] before:w-px before:bg-foreground/12"
+        className="@container/item-activity relative flex flex-col"
       >
         {entries.map((entry) => {
           if (entry.kind === 'comment') {

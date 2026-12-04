@@ -233,6 +233,7 @@ export function AppShellLeftColumn({
         {railControls ? (
           <>
             <span data-native-close-slot="" aria-hidden />
+            <span data-native-close-divider="" aria-hidden />
             {searchAllowed ? <SidebarSearchButton rolling inert={collapsed} /> : null}
             <Button
               ref={toggleRef}
