@@ -8363,6 +8363,41 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     color: var(--foreground);
   }
 
+  /* Match repo monogram badges to local dark/light glass polarity so colored initials stay crisp on dark wallpaper in light theme. */
+  :root[data-liquid-glass-background='glass'][data-liquid-glass-sidebar-ink='light']:not(
+      [data-reduce-effects],
+      [data-theme-background]
+    )
+    [data-app-left-column]
+    [data-repo-mark-letters],
+  :root[data-liquid-glass-background='glass'][data-liquid-glass-tabs-ink='light']:not(
+      [data-reduce-effects],
+      [data-theme-background]
+    )
+    [data-workspace-chrome]
+    [data-tab-group-strip-id]
+    [data-repo-mark-letters] {
+    background-color: var(--mark-bg-dark);
+    color: var(--mark-fg-dark);
+  }
+
+  :root[data-liquid-glass-background='glass'][data-liquid-glass-sidebar-ink='dark']:not(
+      [data-reduce-effects],
+      [data-theme-background]
+    )
+    [data-app-left-column]
+    [data-repo-mark-letters],
+  :root[data-liquid-glass-background='glass'][data-liquid-glass-tabs-ink='dark']:not(
+      [data-reduce-effects],
+      [data-theme-background]
+    )
+    [data-workspace-chrome]
+    [data-tab-group-strip-id]
+    [data-repo-mark-letters] {
+    background-color: var(--mark-bg-light);
+    color: var(--mark-fg-light);
+  }
+
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     [data-app-rail-group='primary'] {
     background: transparent;

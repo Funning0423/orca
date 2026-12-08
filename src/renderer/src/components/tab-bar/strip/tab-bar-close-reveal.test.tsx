@@ -277,6 +277,9 @@ describe('OpenMenuBar glass tab pill & close button reveal contract', () => {
     expect(css).toMatch(
       /\[data-liquid-glass-footer-ink='dark'\][\s\S]*?\[data-sidebar-footer-toolbar\]\s+button\s*\{[\s\S]*?color:\s*rgb\(14 17 24\);/
     )
+    expect(css).toContain('[data-repo-mark-letters]')
+    expect(css).toContain('background-color: var(--mark-bg-dark);')
+    expect(css).toContain('color: var(--mark-fg-dark);')
 
     // #8 Right sidebar uses transparent top header + OpenMenuBar glass pill track + flush reading body card.
     expect(css).toContain('[data-right-sidebar-pill-track]')

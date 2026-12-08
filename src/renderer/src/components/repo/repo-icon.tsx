@@ -174,6 +174,7 @@ export function RepoIconGlyph({
     }
     return (
       <span
+        data-repo-mark-letters=""
         className={cn(
           'inline-flex items-center justify-center overflow-hidden rounded-[22%] bg-(--mark-bg-light) font-semibold leading-none text-(--mark-fg-light) [container-type:size] dark:bg-(--mark-bg-dark) dark:text-(--mark-fg-dark)',
           className,
