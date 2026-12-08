@@ -82,9 +82,9 @@ export default function NewExternalWorktreesInboxLine({
           aria-label={reviewAriaLabel}
           onClick={onReview}
           className={cn(
-            'flex min-h-8 w-full min-w-0 items-center gap-2 rounded-md border border-worktree-sidebar-border px-2 py-1.5',
+            'flex min-h-8 w-full min-w-0 items-center gap-2 rounded-lg border border-black/[0.08] bg-white/65 px-2.5 py-1.5 dark:border-white/[0.1] dark:bg-white/[0.06]',
             'text-[11px] leading-none text-muted-foreground transition-colors',
-            'hover:bg-worktree-sidebar-accent hover:text-worktree-sidebar-accent-foreground',
+            'hover:bg-white/90 hover:text-worktree-sidebar-accent-foreground dark:hover:bg-white/[0.11]',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-worktree-sidebar-ring',
             'disabled:pointer-events-none disabled:opacity-60'
           )}

@@ -15,7 +15,7 @@ export function SortableTabCloseButton({
   return (
     <button
       className={cn(
-        'tab-close-reveal-btn relative z-10 flex h-[18px] items-center justify-center rounded-full shrink-0 text-muted-foreground hover:bg-foreground/10 hover:text-foreground focus-visible:bg-foreground/10 focus-visible:text-foreground'
+        'tab-close-reveal-btn relative z-10 flex h-5 items-center justify-center rounded-full shrink-0 text-current focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-current/40'
       )}
       // Why: stable accessible name lets E2E drive the real close path instead of calling the store.
       aria-label={t('auto.components.tab.bar.SortableTab.6df69d9388', 'Close tab {{value0}}', {

@@ -99,6 +99,7 @@ export function renderTabBarSurface(
   } = strip
   const { tabStripRef, tabStripOverflowState, scrollTabStrip, subscribeToStripResize } =
     tabStripNavigation
+  const hasTabs = orderedItems.length + clientHostedBrowserRows.length > 0
   const singleTab = orderedItems.length + clientHostedBrowserRows.length === 1
   const includeTopTabBorder = tabStripChrome !== 'floating-panel'
   const renderItems = (
@@ -117,12 +118,8 @@ export function renderTabBarSurface(
       itemOffset
     })
 
-  return (
-    <div
-      ref={surfaceRef}
-      data-tab-dock={tabStripChrome === 'default' ? '' : undefined}
-      className="relative flex items-stretch h-full overflow-hidden flex-1 min-w-0"
-    >
+  const tabTrackContents = (
+    <>
       {tabStripChrome === 'default' && (
         <TabSelectionCapsule activeId={activeClientHostedBrowserRowId ?? activeVisibleTabId} />
       )}
@@ -229,6 +226,27 @@ export function renderTabBarSurface(
           </TooltipContent>
         </Tooltip>
       ) : null}
+    </>
+  )
+
+  return (
+    <div
+      ref={surfaceRef}
+      data-tab-dock={tabStripChrome === 'default' ? '' : undefined}
+      className="relative flex items-stretch h-full overflow-hidden flex-1 min-w-0"
+    >
+      {tabStripChrome === 'default' ? (
+        <div
+          data-tab-pill-track=""
+          data-tab-pill-empty={hasTabs ? undefined : ''}
+          className="relative flex min-w-0 max-w-full w-fit shrink items-stretch"
+          style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+        >
+          {tabTrackContents}
+        </div>
+      ) : (
+        tabTrackContents
+      )}
       <DropdownMenu
         open={newTabMenuOpen}
         onOpenChange={setNewTabMenuOpen}
@@ -238,7 +256,7 @@ export function renderTabBarSurface(
         <DropdownMenuTrigger asChild>
           {/* Why: "+" hides whole rather than clip, so Tab never lands on it (rendered-tab-strip.ts). */}
           <button
-            className={`tab-dock-plus-btn ml-1.5 my-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground ${newTabButtonHideClassName(
+            className={`tab-dock-plus-btn ml-1.5 my-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${newTabButtonHideClassName(
               strip
             )}`}
             style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}

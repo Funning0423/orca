@@ -7,7 +7,7 @@ import {
 
 const SCROLLER = '[data-tab-strip-scroller]'
 const MAX_DOCK_CAPSULE_SCALE = 1.3
-const CAPSULE_SIDE_INSET = 2
+const CAPSULE_SIDE_INSET = 1
 
 export function TabSelectionCapsule({ activeId }: { activeId: string | null }): React.JSX.Element {
   const ref = useRef<HTMLSpanElement>(null)
@@ -128,11 +128,7 @@ export function TabSelectionCapsule({ activeId }: { activeId: string | null }): 
               : old.left
             : null
         const fromWidth =
-          from !== null && remaining > 0
-            ? end.getBoundingClientRect().right - bounds.left - from
-            : old?.width
-        const fromCapWidth =
-          from !== null && remaining > 0 ? startCap.getBoundingClientRect().width : null
+          from !== null && remaining > 0 ? capsule.getBoundingClientRect().width : old?.width
         cancelMotion()
         if (!strip.hasAttribute('data-tab-capsule-ready')) {
           strip.dataset.tabCapsuleReady = ''
@@ -156,27 +152,15 @@ export function TabSelectionCapsule({ activeId }: { activeId: string | null }): 
             ...TAB_SELECTION_MOTION,
             duration: switched ? TAB_SELECTION_MOTION.duration : remaining
           }
-          const fromCap = fromCapWidth ?? Math.min(radius, fromWidth / 2)
-          // Grow the flat middle and move the fixed ends on the same timeline.
           capsuleMotion.current = [
-            capsule.animate([{ transform: offset(from) }, { transform: offset(left) }], timing),
-            center.animate(
-              [{ transform: middle(fromWidth, fromCap) }, { transform: middle(width, capWidth) }],
-              timing
-            ),
-            end.animate(
-              [{ transform: endCap(fromWidth, fromCap) }, { transform: endCap(width, capWidth) }],
+            capsule.animate(
+              [
+                { transform: offset(from), width: `${fromWidth}px` },
+                { transform: offset(left), width: `${width}px` }
+              ],
               timing
             )
           ]
-          if (fromCap !== capWidth) {
-            capsuleMotion.current.push(
-              startCap.animate(
-                [{ transform: capScale(fromCap) }, { transform: capScale(capWidth) }],
-                timing
-              )
-            )
-          }
         }
       }
       last.current = { id: activeId, left, width }
@@ -186,6 +170,48 @@ export function TabSelectionCapsule({ activeId }: { activeId: string | null }): 
       canSlide = false
       update()
       canSlide = true
+    }
+    let transitionFrame = 0
+    let activeWidthTransitions = 0
+    let transitionDeadline = 0
+    const stopTransitionSync = (): void => {
+      activeWidthTransitions = 0
+      if (transitionFrame) {
+        cancelAnimationFrame(transitionFrame)
+        transitionFrame = 0
+      }
+    }
+    const tickTransitionSync = (now: number): void => {
+      update()
+      if (activeWidthTransitions > 0 && now < transitionDeadline) {
+        transitionFrame = requestAnimationFrame(tickTransitionSync)
+      } else {
+        stopTransitionSync()
+      }
+    }
+    const isTabWidthTransition = (event: TransitionEvent): boolean =>
+      event.propertyName === 'width' ||
+      event.propertyName === 'min-width' ||
+      event.propertyName === 'max-width'
+    const onTransitionRun = (event: TransitionEvent): void => {
+      if (reduced.matches || !isTabWidthTransition(event)) {
+        return
+      }
+      activeWidthTransitions += 1
+      transitionDeadline = performance.now() + 420
+      if (!transitionFrame) {
+        transitionFrame = requestAnimationFrame(tickTransitionSync)
+      }
+    }
+    const onTransitionFinish = (event: TransitionEvent): void => {
+      if (!isTabWidthTransition(event)) {
+        return
+      }
+      activeWidthTransitions = Math.max(0, activeWidthTransitions - 1)
+      update()
+      if (activeWidthTransitions === 0) {
+        stopTransitionSync()
+      }
     }
     update()
     const stopWatchingPage = subscribeChatTabPage(groupId, update)
@@ -198,6 +224,9 @@ export function TabSelectionCapsule({ activeId }: { activeId: string | null }): 
       observer.observe(scroller)
     }
     scroller?.addEventListener('scroll', update, { passive: true })
+    strip.addEventListener('transitionrun', onTransitionRun)
+    strip.addEventListener('transitionend', onTransitionFinish)
+    strip.addEventListener('transitioncancel', onTransitionFinish)
     const hoverObserver = new MutationObserver(update)
     if (slot) {
       hoverObserver.observe(slot, { attributeFilter: ['style'] })
@@ -242,6 +271,10 @@ export function TabSelectionCapsule({ activeId }: { activeId: string | null }): 
     observeSlot.observe(strip, { subtree: true, childList: true })
     reduced.addEventListener('change', settle)
     return () => {
+      stopTransitionSync()
+      strip.removeEventListener('transitionrun', onTransitionRun)
+      strip.removeEventListener('transitionend', onTransitionFinish)
+      strip.removeEventListener('transitioncancel', onTransitionFinish)
       observeSlot.disconnect()
       hoverObserver.disconnect()
       stopWatchingPage()

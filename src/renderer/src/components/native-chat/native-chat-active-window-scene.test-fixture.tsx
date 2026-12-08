@@ -88,27 +88,29 @@ export function ActiveWindowScene({
         <SidebarBotsSplit>
           <SidebarBotsSection onOpenBot={noop} reorderable />
         </SidebarBotsSplit>
-        <SidebarHeader onWorkspaceBoardMenuOpenChange={noop} collapsible />
-        <SidebarProjectsListSlot botsShown>
-          <div className="flex flex-col gap-0.5 px-2 pb-2">
-            <div className="flex items-center gap-1.5 px-1.5 py-1 text-xs font-medium text-muted-foreground">
-              <RepoMark repo={FIXTURE_REPO} />
-              <span className="truncate">{FIXTURE_REPO.displayName}</span>
+        <div data-sidebar-projects-module="" className="flex min-h-0 shrink flex-col">
+          <SidebarHeader onWorkspaceBoardMenuOpenChange={noop} collapsible />
+          <SidebarProjectsListSlot botsShown>
+            <div className="flex flex-col gap-0.5 px-2 pb-2">
+              <div className="flex items-center gap-1.5 px-1.5 py-1 text-xs font-medium text-muted-foreground">
+                <RepoMark repo={FIXTURE_REPO} />
+                <span className="truncate">{FIXTURE_REPO.displayName}</span>
+              </div>
+              <WorktreeCard
+                worktree={FIXTURE_PROJECT_WORKTREE}
+                repo={FIXTURE_REPO}
+                isActive={mode === 'project'}
+                isActiveSurface={mode === 'project'}
+              />
+              <WorktreeCard
+                worktree={FIXTURE_WORKER_WORKTREE}
+                repo={FIXTURE_REPO}
+                isActive={mode === 'worker'}
+                isActiveSurface={mode === 'worker'}
+              />
             </div>
-            <WorktreeCard
-              worktree={FIXTURE_PROJECT_WORKTREE}
-              repo={FIXTURE_REPO}
-              isActive={mode === 'project'}
-              isActiveSurface={mode === 'project'}
-            />
-            <WorktreeCard
-              worktree={FIXTURE_WORKER_WORKTREE}
-              repo={FIXTURE_REPO}
-              isActive={mode === 'worker'}
-              isActiveSurface={mode === 'worker'}
-            />
-          </div>
-        </SidebarProjectsListSlot>
+          </SidebarProjectsListSlot>
+        </div>
       </SidebarContentViewport>
       <div className="relative mt-auto shrink-0">
         <SidebarToolbar />
@@ -130,122 +132,137 @@ export function ActiveWindowScene({
             rail={<AppRail listVisible={layout.sidebarOpen} style={layout.leftSidebarStyle} />}
             list={sidebarList}
           />
-          <div className="group/tab-group relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-            <div
-              className="h-(--workspace-tab-row-height) shrink-0 bg-tab-bar"
-              data-tab-group-strip-id={tab.groupId}
-            >
-              <div className="@container/tab-strip flex h-full items-stretch px-2">
-                <TabBar
-                  tabs={[]}
-                  agentSessionTabs={[tab]}
-                  activeTabId={tab.id}
-                  activeTabType="agent-session"
-                  worktreeId={tab.worktreeId}
-                  groupId={tab.groupId}
-                  expandedPaneByTabId={{}}
-                  showAgentLaunchItems={false}
-                  onActivate={noop}
-                  onActivateAgentSession={noop}
-                  onClose={noop}
-                  onCloseOthers={noop}
-                  onCloseToRight={noop}
-                  onCloseToLeft={noop}
-                  onNewTerminalTab={noop}
-                  onNewBrowserTab={noop}
-                  onSetCustomTitle={noop}
-                  onSetTabColor={noop}
-                  onTogglePaneExpand={noop}
-                />
-              </div>
-            </div>
-            <div
-              data-native-chat-root="true"
-              className="native-chat-appearance relative flex min-h-0 flex-1 flex-col bg-chat-canvas"
-              style={nativeChatAppearanceStyle(
-                fontSize !== undefined || codeFontSize !== undefined
-                  ? { nativeChatAppearance: { fontSize, codeFontSize } }
-                  : {}
-              )}
-            >
-              <NativeChatHeaderSlotContext value={headerSlotValue}>
-                <NativeChatPaneHeader
-                  tabId={tab.id}
-                  worktreeId={tab.worktreeId}
-                  groupId={tab.groupId}
-                  nativeChat={{ sessionId: tab.entityId, agent: 'claude' }}
-                  focused
-                  colorScheme={undefined}
-                />
-                <NativeChatDockTranscript>
-                  <NativeChatMessageList session={session} isWorking={false} expandSignal={false} />
-                </NativeChatDockTranscript>
-                <NativeChatDock>
-                  {mode === 'worker' ? (
-                    <div className="mx-auto w-full max-w-(--chat-content-max-width) px-4 pb-2">
-                      <NativeChatApprovalCard
-                        approval={{
-                          title: 'Apply layout changes to renderer?',
-                          description: 'Write access: /fictional/orca-ui/src/renderer',
-                          decisionReason: 'Modifies active workspace shell styling.',
-                          detail: 'update src/renderer/src/assets/main.css\n+24 -11',
-                          options: [
-                            { label: 'Allow', send: 'accept' },
-                            { label: 'Allow for session', send: 'acceptForSession' },
-                            { label: 'Deny', send: 'decline' }
-                          ]
-                        }}
-                        onChoose={noop}
+          <div
+            data-workspace-chrome=""
+            className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
+          >
+            <div data-app-page-column="" className="flex min-h-0 min-w-0 flex-1 flex-col">
+              <div className="group/tab-group relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+                <div
+                  className="h-(--workspace-tab-row-height) shrink-0 bg-tab-bar"
+                  data-tab-group-strip-id={tab.groupId}
+                >
+                  <div className="@container/tab-strip flex h-full items-stretch">
+                    <TabBar
+                      tabs={[]}
+                      agentSessionTabs={[tab]}
+                      activeTabId={tab.id}
+                      activeTabType="agent-session"
+                      worktreeId={tab.worktreeId}
+                      groupId={tab.groupId}
+                      expandedPaneByTabId={{}}
+                      showAgentLaunchItems={false}
+                      onActivate={noop}
+                      onActivateAgentSession={noop}
+                      onClose={noop}
+                      onCloseOthers={noop}
+                      onCloseToRight={noop}
+                      onCloseToLeft={noop}
+                      onNewTerminalTab={noop}
+                      onNewBrowserTab={noop}
+                      onSetCustomTitle={noop}
+                      onSetTabColor={noop}
+                      onTogglePaneExpand={noop}
+                    />
+                  </div>
+                </div>
+                <div
+                  data-tab-group-body-id={tab.groupId}
+                  data-chat-tab-body=""
+                  data-native-chat-root="true"
+                  className="native-chat-appearance relative flex min-h-0 flex-1 flex-col bg-chat-canvas"
+                  style={nativeChatAppearanceStyle(
+                    fontSize !== undefined || codeFontSize !== undefined
+                      ? { nativeChatAppearance: { fontSize, codeFontSize } }
+                      : {}
+                  )}
+                >
+                  <NativeChatHeaderSlotContext value={headerSlotValue}>
+                    <NativeChatPaneHeader
+                      tabId={tab.id}
+                      worktreeId={tab.worktreeId}
+                      groupId={tab.groupId}
+                      nativeChat={{ sessionId: tab.entityId, agent: 'claude' }}
+                      focused
+                      colorScheme={undefined}
+                    />
+                    <NativeChatDockTranscript>
+                      <NativeChatMessageList
+                        session={session}
+                        isWorking={false}
+                        expandSignal={false}
                       />
-                    </div>
-                  ) : null}
-                  <NativeChatComposerField
-                    draftScopeKey={`fixture:active-window:${mode}:${fontSize ?? 'default'}`}
-                    textareaRef={{ current: null }}
-                    draft={draft}
-                    disabled={false}
-                    hasPty
-                    canSend
-                    autocomplete={{ mode: 'none' }}
-                    mentionFiles={{ files: [], loading: false, failed: false }}
-                    activeSuggestion={0}
-                    notices={[]}
-                    imageAttachments={[]}
-                    sendButtonDisabled
-                    isWorking={false}
-                    attachDisabled={false}
-                    dictationDisabled={false}
-                    isDictating={false}
-                    isDictationHoldMode={false}
-                    imeEnterGesture={IME}
-                    onDraftChange={noop}
-                    onTextareaSelect={noop}
-                    onKeyDown={noop}
-                    onImeSettled={noop}
-                    onPaste={noop}
-                    pickerListboxId={`fixture-picker-${mode}`}
-                    onChoosePickerItem={noop}
-                    onRetrySkills={noop}
-                    onChooseMentionFile={noop}
-                    onRemoveImageAttachment={noop}
-                    onAttach={noop}
-                    onDictationToggle={noop}
-                    onDictationHoldStart={noop}
-                    onDictationHoldEnd={noop}
-                    onSend={noop}
-                    sessionOptionsSurface={null}
-                    sessionOptionsSnapshot={[]}
-                    contextUsage={{
-                      usedTokens: 24_000,
-                      windowTokens: 100_000,
-                      percentage: 24,
-                      estimated: false,
-                      rows: []
-                    }}
-                    workspaceControl={<NativeChatComposerWorkspacePopover terminalTabId={tab.id} />}
-                  />
-                </NativeChatDock>
-              </NativeChatHeaderSlotContext>
+                    </NativeChatDockTranscript>
+                    <NativeChatDock>
+                      {mode === 'worker' ? (
+                        <div className="mx-auto w-full max-w-(--chat-content-max-width) px-4 pb-2">
+                          <NativeChatApprovalCard
+                            approval={{
+                              title: 'Apply layout changes to renderer?',
+                              description: 'Write access: /fictional/orca-ui/src/renderer',
+                              decisionReason: 'Modifies active workspace shell styling.',
+                              detail: 'update src/renderer/src/assets/main.css\n+24 -11',
+                              options: [
+                                { label: 'Allow', send: 'accept' },
+                                { label: 'Allow for session', send: 'acceptForSession' },
+                                { label: 'Deny', send: 'decline' }
+                              ]
+                            }}
+                            onChoose={noop}
+                          />
+                        </div>
+                      ) : null}
+                      <NativeChatComposerField
+                        draftScopeKey={`fixture:active-window:${mode}:${fontSize ?? 'default'}`}
+                        textareaRef={{ current: null }}
+                        draft={draft}
+                        disabled={false}
+                        hasPty
+                        canSend
+                        autocomplete={{ mode: 'none' }}
+                        mentionFiles={{ files: [], loading: false, failed: false }}
+                        activeSuggestion={0}
+                        notices={[]}
+                        imageAttachments={[]}
+                        sendButtonDisabled
+                        isWorking={false}
+                        attachDisabled={false}
+                        dictationDisabled={false}
+                        isDictating={false}
+                        isDictationHoldMode={false}
+                        imeEnterGesture={IME}
+                        onDraftChange={noop}
+                        onTextareaSelect={noop}
+                        onKeyDown={noop}
+                        onImeSettled={noop}
+                        onPaste={noop}
+                        pickerListboxId={`fixture-picker-${mode}`}
+                        onChoosePickerItem={noop}
+                        onRetrySkills={noop}
+                        onChooseMentionFile={noop}
+                        onRemoveImageAttachment={noop}
+                        onAttach={noop}
+                        onDictationToggle={noop}
+                        onDictationHoldStart={noop}
+                        onDictationHoldEnd={noop}
+                        onSend={noop}
+                        sessionOptionsSurface={null}
+                        sessionOptionsSnapshot={[]}
+                        contextUsage={{
+                          usedTokens: 24_000,
+                          windowTokens: 100_000,
+                          percentage: 24,
+                          estimated: false,
+                          rows: []
+                        }}
+                        workspaceControl={
+                          <NativeChatComposerWorkspacePopover terminalTabId={tab.id} />
+                        }
+                      />
+                    </NativeChatDock>
+                  </NativeChatHeaderSlotContext>
+                </div>
+              </div>
             </div>
           </div>
         </div>

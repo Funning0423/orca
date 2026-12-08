@@ -11,7 +11,10 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { NativeChatDeliveryNotice } from './NativeChatMessageRow'
 import { NativeChatRewindAction } from '../actions/NativeChatRewindAction'
 import type { NativeChatRewindSurface } from '../actions/use-native-chat-rewind-host'
-import { NativeChatUserMessageBody } from './NativeChatUserMessageBody'
+import {
+  NativeChatUserMessageBody,
+  stripHoistedAttachmentTokens
+} from './NativeChatUserMessageBody'
 import { NativeChatCopyButton } from '../actions/NativeChatCopyButton'
 import { NativeChatMessageTimestamp } from './NativeChatMessageTimestamp'
 import { useFoldedIntoBotRequest } from '../../bot-request-folded-mail'
@@ -27,6 +30,7 @@ import {
 import { NativeChatConnectorNoAccessNote } from '../../NativeChatConnectorNoAccessNote'
 import { NativeChatDetailsDisclosure } from '../diagnostics/NativeChatProviderDetails'
 import { NativeChatImageAttachments } from '../../media/images/NativeChatImageAttachments'
+import { NativeChatTextAttachmentPills } from '../../media/text/NativeChatTextAttachments'
 import type { deriveNativeChatRowContent } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-row-content'
 
 const USER_META_REVEAL =
@@ -101,6 +105,9 @@ export function NativeChatUserMessageRow({
   const folded = useFoldedIntoBotRequest(from)
   // A Slack message draws its markup; copy keeps `markdown`, its readable form.
   const drawn = message.drawnMarkdown
+  const hasBubbleText = markdown
+    ? !structuredAttachments || stripHoistedAttachmentTokens(drawn ?? markdown).length > 0
+    : false
   if (folded) {
     return <div ref={rowRef} hidden />
   }
@@ -111,7 +118,7 @@ export function NativeChatUserMessageRow({
       data-native-chat-message-id={markdown ? message.id : undefined}
       data-native-chat-rewind-item={rewind && !sending ? message.id : undefined}
       data-native-chat-slack-posted={slackPost?.state === 'posted' ? message.id : undefined}
-      className={cn('group relative flex flex-col gap-0.5', from ? 'items-start' : 'items-end')}
+      className={cn('group relative flex flex-col gap-1.5', from ? 'items-start' : 'items-end')}
     >
       {!from && message.asker ? <NativeChatConnectorAskerTag asker={message.asker} /> : null}
       {!from &&
@@ -144,31 +151,47 @@ export function NativeChatUserMessageRow({
           onRefolded={onRefolded}
         />
       ) : (
-        <NativeChatUserBubble>
+        <>
+          {markdown && structuredAttachments ? (
+            <NativeChatTextAttachmentPills
+              content={drawn ?? markdown}
+              structured={structuredAttachments}
+              runtimeContext={runtimeContext}
+            />
+          ) : null}
           {markdown ? (
             <>
+              <div className="flex max-w-[82%] flex-wrap justify-end empty:hidden">
+                <NativeChatImageAttachments
+                  blocks={prose}
+                  runtimeContext={runtimeContext}
+                  enablePreview={runtimeContext !== undefined}
+                />
+              </div>
+              {hasBubbleText ? (
+                <NativeChatUserBubble>
+                  <NativeChatUserMessageBody
+                    messageId={message.id}
+                    markdown={markdown}
+                    drawnMarkdown={drawn}
+                    structuredAttachments={structuredAttachments}
+                    renderAttachments={false}
+                    runtimeContext={runtimeContext}
+                    onRefolded={onRefolded}
+                  />
+                </NativeChatUserBubble>
+              ) : null}
+            </>
+          ) : (
+            <NativeChatUserBubble>
               <NativeChatImageAttachments
                 blocks={prose}
                 runtimeContext={runtimeContext}
                 enablePreview={runtimeContext !== undefined}
               />
-              <NativeChatUserMessageBody
-                messageId={message.id}
-                markdown={markdown}
-                drawnMarkdown={drawn}
-                structuredAttachments={structuredAttachments}
-                runtimeContext={runtimeContext}
-                onRefolded={onRefolded}
-              />
-            </>
-          ) : (
-            <NativeChatImageAttachments
-              blocks={prose}
-              runtimeContext={runtimeContext}
-              enablePreview={runtimeContext !== undefined}
-            />
+            </NativeChatUserBubble>
           )}
-        </NativeChatUserBubble>
+        </>
       )}
       {message.sentAs === 'goal' ? (
         <div className="flex items-center gap-1 text-xs text-chat-foreground-faint">

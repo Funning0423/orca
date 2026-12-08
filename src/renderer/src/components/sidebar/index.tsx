@@ -244,7 +244,10 @@ function Sidebar({
     <div
       key="projects"
       data-sidebar-projects-module=""
-      className={cn('flex min-h-0 flex-col', !projectsCollapsed && 'flex-1')}
+      className={cn(
+        'flex min-h-0 flex-col',
+        sidebarBody === 'agents' ? 'flex-1' : !projectsCollapsed && 'shrink'
+      )}
     >
       <SidebarHeader
         activityInbox={activityInbox}

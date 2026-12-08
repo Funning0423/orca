@@ -5485,41 +5485,115 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   background-color: transparent;
 }
 
-/* Independent top-left titlebar luma adaptation (Zone 2): adapts sidebar toggle & history icons
-   directly to the top 40px backdrop strip even when the lower sidebar sits over opposite brightness. */
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-app-left-column]
+  .titlebar-left
+  :is(.titlebar-icon-button, .sidebar-toggle) {
+  border-radius: 9999px;
+  overflow: hidden;
+  color: rgb(22 25 32);
+  background: linear-gradient(180deg, rgb(247 248 250 / 0.88), rgb(237 239 243 / 0.84));
+  backdrop-filter: blur(20px) saturate(175%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.92),
+    0 0 0 0.5px rgb(0 0 0 / 0.085),
+    0 1px 3px rgb(0 0 0 / 0.05);
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-app-left-column]
+  .titlebar-left
+  :is(.titlebar-icon-button, .sidebar-toggle):is(:hover, :focus-visible):not(:disabled) {
+  background: rgb(244 246 250 / 0.96);
+  color: rgb(10 12 18);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255),
+    0 0 0 0.5px rgb(0 0 0 / 0.14),
+    0 2px 6px -1px rgb(0 0 0 / 0.09);
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-app-left-column]
+  .titlebar-left
+  :is(.titlebar-icon-button, .sidebar-toggle):active:not(:disabled) {
+  background: rgb(232 236 244 / 0.98);
+  color: rgb(10 12 18);
+}
+
+:root.dark[data-liquid-glass-background='glass']:not(
+    [data-liquid-glass-header-ink='dark'],
+    [data-reduce-effects],
+    [data-theme-background]
+  )
+  [data-app-left-column]
+  .titlebar-left
+  :is(.titlebar-icon-button, .sidebar-toggle),
+:root[data-liquid-glass-background='glass'][data-liquid-glass-header-ink='light']:not(
+    [data-reduce-effects]
+  ):not([data-theme-background])
+  [data-app-left-column]
+  .titlebar-left
+  :is(.titlebar-icon-button, .sidebar-toggle) {
+  color: rgb(246 248 252);
+  background: linear-gradient(180deg, rgb(44 47 56 / 0.84), rgb(30 33 41 / 0.8));
+  backdrop-filter: blur(20px) saturate(165%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 0 0 0.5px rgb(255 255 255 / 0.12),
+    0 2px 6px rgb(0 0 0 / 0.3);
+}
+
+:root.dark[data-liquid-glass-background='glass']:not(
+    [data-liquid-glass-header-ink='dark'],
+    [data-reduce-effects],
+    [data-theme-background]
+  )
+  [data-app-left-column]
+  .titlebar-left
+  :is(.titlebar-icon-button, .sidebar-toggle):is(:hover, :focus-visible):not(:disabled),
+:root[data-liquid-glass-background='glass'][data-liquid-glass-header-ink='light']:not(
+    [data-reduce-effects]
+  ):not([data-theme-background])
+  [data-app-left-column]
+  .titlebar-left
+  :is(.titlebar-icon-button, .sidebar-toggle):is(:hover, :focus-visible):not(:disabled) {
+  background: rgb(56 60 72 / 0.9);
+  color: rgb(255 255 255);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.24),
+    0 0 0 0.5px rgb(255 255 255 / 0.2),
+    0 3px 8px -2px rgb(0 0 0 / 0.42);
+}
+
+:root.dark[data-liquid-glass-background='glass']:not(
+    [data-liquid-glass-header-ink='dark'],
+    [data-reduce-effects],
+    [data-theme-background]
+  )
+  [data-app-left-column]
+  .titlebar-left
+  :is(.titlebar-icon-button, .sidebar-toggle):active:not(:disabled),
+:root[data-liquid-glass-background='glass'][data-liquid-glass-header-ink='light']:not(
+    [data-reduce-effects]
+  ):not([data-theme-background])
+  [data-app-left-column]
+  .titlebar-left
+  :is(.titlebar-icon-button, .sidebar-toggle):active:not(:disabled) {
+  background: rgb(66 71 86 / 0.94);
+  color: rgb(255 255 255);
+}
+
 :root[data-liquid-glass-background='glass'][data-liquid-glass-header-ink='dark']:not(
     [data-reduce-effects]
   ):not([data-theme-background])
   [data-app-left-column]
   .titlebar-left {
-  color: rgb(14 17 24 / 0.9);
+  color: rgb(14 17 24 / 0.92);
   --foreground: rgb(14 17 24);
   --worktree-sidebar-foreground: rgb(14 17 24);
   --muted-foreground: rgb(14 17 24 / 0.88);
   --accent: rgb(0 0 0 / 0.085);
   --accent-foreground: rgb(10 12 18);
-}
-
-:root[data-liquid-glass-background='glass'][data-liquid-glass-header-ink='dark']:not(
-    [data-reduce-effects]
-  ):not([data-theme-background])
-  [data-app-left-column]
-  .titlebar-left
-  :is(.sidebar-toggle, .titlebar-icon-button) {
-  color: rgb(14 17 24 / 0.9);
-  background: transparent;
-  box-shadow: none;
-  filter: drop-shadow(0 0.5px 1px rgb(255 255 255 / 0.38));
-}
-
-:root[data-liquid-glass-background='glass'][data-liquid-glass-header-ink='dark']:not(
-    [data-reduce-effects]
-  ):not([data-theme-background])
-  [data-app-left-column]
-  .titlebar-left
-  :is(.sidebar-toggle, .titlebar-icon-button):hover:not(:disabled) {
-  background: rgb(0 0 0 / 0.085);
-  color: rgb(10 12 18);
 }
 
 :root[data-liquid-glass-background='glass'][data-liquid-glass-header-ink='light']:not(
@@ -5533,28 +5607,6 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   --muted-foreground: rgb(245 247 252 / 0.92);
   --accent: rgb(255 255 255 / 0.16);
   --accent-foreground: rgb(255 255 255);
-}
-
-:root[data-liquid-glass-background='glass'][data-liquid-glass-header-ink='light']:not(
-    [data-reduce-effects]
-  ):not([data-theme-background])
-  [data-app-left-column]
-  .titlebar-left
-  :is(.sidebar-toggle, .titlebar-icon-button) {
-  color: rgb(250 251 254 / 0.94);
-  background: transparent;
-  box-shadow: none;
-  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.5));
-}
-
-:root[data-liquid-glass-background='glass'][data-liquid-glass-header-ink='light']:not(
-    [data-reduce-effects]
-  ):not([data-theme-background])
-  [data-app-left-column]
-  .titlebar-left
-  :is(.sidebar-toggle, .titlebar-icon-button):hover:not(:disabled) {
-  background: rgb(255 255 255 / 0.16);
-  color: rgb(255 255 255);
 }
 
 /* Independent search pill luma adaptation (Zone 3): keeps Search icon, text & shortcut pill crisp
@@ -5619,19 +5671,116 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   padding-inline: var(--workspace-pane-inset-start) var(--workspace-pane-inset-end);
 }
 
-[data-workspace-chrome] .group\/tab-group > [data-tab-group-strip-id]::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 2px var(--workspace-pane-inset-end) auto var(--workspace-pane-inset-start);
-  block-size: var(--chrome-pill-thickness);
-  border-radius: 9999px;
-  pointer-events: none;
-}
-
 [data-workspace-chrome] [data-tab-dock] {
   isolation: isolate;
   width: 100%;
+  align-items: center;
+}
+
+/* OpenMenuBar-inspired content-hugging pill track: wraps tabs tightly and leaves empty titlebar transparent. */
+[data-tab-pill-track] {
+  --tab-track-bg: rgb(232 234 238);
+  --tab-track-border: rgb(0 0 0 / 0.085);
+  --tab-track-specular: rgb(255 255 255 / 0.72);
+  --tab-track-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+  --tab-divider-color: rgb(0 0 0 / 0.14);
+  --tab-hover-bg: rgb(0 0 0 / 0.045);
+  --tab-capsule-bg: rgb(255 255 255 / 0.98);
+  --tab-capsule-border: rgb(0 0 0 / 0.11);
+  --tab-capsule-specular: rgb(255 255 255 / 0.98);
+  --tab-capsule-shadow: rgb(0 0 0 / 0.11);
+  --tab-capsule-shadow-ambient: rgb(0 0 0 / 0.06);
+  position: relative;
+  isolation: isolate;
+  padding-inline: 2px;
+  border-radius: 9999px;
+  overflow: clip;
+  background: var(--tab-track-bg);
+  box-shadow:
+    inset 0 1px 0 var(--tab-track-specular),
+    0 0 0 0.5px var(--tab-track-border),
+    var(--tab-track-shadow);
+}
+
+:root.dark [data-tab-pill-track] {
+  --tab-track-bg: rgb(24 26 32);
+  --tab-track-border: rgb(255 255 255 / 0.11);
+  --tab-track-specular: rgb(255 255 255 / 0.09);
+  --tab-track-shadow: 0 2px 8px -3px rgb(0 0 0 / 0.36);
+  --tab-divider-color: rgb(255 255 255 / 0.17);
+  --tab-hover-bg: rgb(255 255 255 / 0.07);
+  --tab-capsule-bg: rgb(58 61 70);
+  --tab-capsule-border: rgb(255 255 255 / 0.18);
+  --tab-capsule-specular: rgb(255 255 255 / 0.2);
+  --tab-capsule-shadow: rgb(0 0 0 / 0.44);
+  --tab-capsule-shadow-ambient: rgb(0 0 0 / 0.24);
+}
+
+[data-workspace-chrome] [data-tab-pill-track] {
+  block-size: var(--chrome-pill-thickness);
+  margin-block: auto;
+}
+
+[data-tab-pill-track][data-tab-pill-empty] {
+  padding-inline: 0;
+  background: transparent;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+[data-tab-pill-track] [data-tab-strip-slot] {
+  position: relative;
+}
+
+[data-tab-pill-track] [data-tab-strip-slot] > [data-tab-id] {
+  padding-inline: 10px;
+}
+
+[data-tab-pill-track] [data-tab-strip-slot] > [data-active='true'] {
+  font-weight: 500;
+}
+
+/* Subtle inset pill hover on inactive tabs without touching ::before/::after drop indicators. */
+[data-tab-pill-track][data-tab-capsule-ready] [data-tab-strip-slot] > [data-active='false']:hover {
+  padding-block: 3px;
+  border-radius: 9999px;
+  background: var(--tab-hover-bg);
+  background-clip: content-box;
+}
+
+/* OpenMenuBar-style short centered vertical separators between unselected tabs. */
+[data-tab-pill-track] [data-tab-strip-scroller] > [data-tab-strip-slot]:not(:last-child)::after,
+[data-tab-pill-track] [data-pinned-home-with-strip] > [data-tab-strip-slot]::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: 50%;
+  width: 1px;
+  height: 14px;
+  border-radius: 9999px;
+  transform: translateY(-50%);
+  background: var(--tab-divider-color);
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+[data-tab-pill-track]
+  :is(
+    [data-tab-strip-slot]:has(> [data-active='true']),
+    [data-tab-strip-slot]:hover,
+    [data-tab-strip-slot]:has(+ [data-tab-strip-slot] > [data-active='true']),
+    [data-tab-strip-slot]:has(+ [data-tab-strip-slot]:hover)
+  )::after,
+[data-tab-pill-track]
+  [data-pinned-home-with-strip]:has(
+    ~ .group\/tab-strip
+      [data-tab-strip-scroller]
+      > [data-tab-strip-slot]:first-child
+      > [data-active='true'],
+    ~ .group\/tab-strip [data-tab-strip-scroller] > [data-tab-strip-slot]:first-child:hover
+  )
+  > [data-tab-strip-slot]::after {
+  opacity: 0;
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
@@ -5662,29 +5811,16 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 }
 
 [data-tab-dock-icon] {
-  transform: translateX(var(--dock-x, 0px)) scale(var(--dock-scale, 1));
-}
-
-[data-whole-tab-dock] [data-tab-strip-slot][style*='--dock-x'] {
-  --tab-dock-scale: var(--dock-scale, 1);
-  translate: var(--dock-x, 0px);
-  scale: var(--tab-dock-scale) 1;
-  z-index: calc(10 + var(--dock-z, 0));
-}
-
-[data-whole-tab-dock] [data-pinned-home-slot]:has([data-tab-strip-slot][style*='--dock-x']) {
-  position: relative;
-  z-index: 1;
-  overflow: visible;
+  transform-origin: center;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 [data-whole-tab-dock] [data-tab-strip-slot] [data-tab-dock-icon] {
-  transform: none;
+  transform: scale(clamp(1, calc(1 + (var(--dock-scale, 1) - 1) * 0.5), 1.07));
 }
 
-/* Grow the glyphs without increasing the tab row's painted height or its vertical hit box. */
-[data-whole-tab-dock] [data-tab-strip-slot] :is(.tab-label, [data-tab-dock-icon]) {
-  scale: 1 var(--tab-dock-scale, 1);
+[data-tab-strip-slot]:hover [data-tab-dock-icon] {
+  transform: scale(1.06);
 }
 
 [data-workspace-chrome]
@@ -5739,32 +5875,25 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   display: block;
 }
 
-[data-tab-selection-capsule],
-[data-tab-capsule-part] {
+[data-tab-selection-capsule] {
   position: absolute;
   inset: 0 auto 0 0;
+  box-sizing: border-box;
+  border-radius: 9999px;
+  contain: layout style;
+  background: var(
+    --tab-capsule-bg,
+    color-mix(in srgb, var(--tab-active) 87%, var(--tab-active-foreground, var(--foreground)) 13%)
+  );
+  border: 0.75px solid var(--tab-capsule-border, rgb(0 0 0 / 0.1));
+  box-shadow:
+    inset 0 1px 0 var(--tab-capsule-specular, rgb(255 255 255 / 0.96)),
+    0 1px 2.5px var(--tab-capsule-shadow, rgb(0 0 0 / 0.11)),
+    0 0.5px 1px var(--tab-capsule-shadow-ambient, rgb(0 0 0 / 0.06));
 }
 
 [data-tab-capsule-part] {
-  width: var(--tab-capsule-radius);
-  transform-origin: left center;
-  background: color-mix(
-    in srgb,
-    var(--tab-active) 87%,
-    var(--tab-active-foreground, var(--foreground)) 13%
-  );
-}
-
-[data-tab-capsule-part='start'] {
-  border-radius: 100% 0 0 100% / 50% 0 0 50%;
-}
-
-[data-tab-capsule-part='center'] {
-  width: 1px;
-}
-
-[data-tab-capsule-part='end'] {
-  border-radius: 0 100% 100% 0 / 0 50% 50% 0;
+  display: none;
 }
 
 [data-tab-capsule-ready] [data-tab-strip-slot] > :is(.bg-tab-active, .bg-tab-inactive) {
@@ -5877,21 +6006,14 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 }
 
 @media (forced-colors: active) {
-  [data-tab-group-strip-id]::before {
+  [data-tab-pill-track]:not([data-tab-pill-empty]) {
     border: 1px solid CanvasText;
   }
 
-  [data-tab-capsule-part] {
+  [data-tab-selection-capsule] {
     background: transparent;
-    border-block: 1px solid Highlight;
-  }
-
-  [data-tab-capsule-part='start'] {
-    border-left: 1px solid Highlight;
-  }
-
-  [data-tab-capsule-part='end'] {
-    border-right: 1px solid Highlight;
+    border: 1px solid Highlight;
+    box-shadow: none;
   }
 }
 
@@ -5936,9 +6058,23 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   [data-workspace-chrome]
-  [data-app-page-column]
   :is(
     .group\/tab-group:not([data-split-group]),
+    .group\/tab-group:not([data-split-group]):has([data-native-chat-root]),
+    .group\/tab-group:not([data-split-group]):not(:has([data-native-chat-root]))
+      > [data-tab-group-strip-id],
+    .workspace-tab-drag-strip,
+    [data-tab-group-strip-id]
+  ),
+:root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
+    [data-theme-background]
+  )
+  [data-workspace-chrome]
+  :is(
+    .group\/tab-group:not([data-split-group]),
+    .group\/tab-group:not([data-split-group]):has([data-native-chat-root]),
+    .group\/tab-group:not([data-split-group]):not(:has([data-native-chat-root]))
+      > [data-tab-group-strip-id],
     .workspace-tab-drag-strip,
     [data-tab-group-strip-id]
   ) {
@@ -6062,7 +6198,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   [data-floating-right-sidebar-toggle] {
-  top: 6px;
+  top: 2px;
   right: calc(var(--window-controls-width, 0px) + 12px) !important;
 }
 
@@ -6117,16 +6253,28 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   height: var(--chrome-pill-thickness);
   border: none;
   border-radius: 9999px;
+  outline: none;
   background: transparent;
-  color: var(--foreground);
+  color: rgb(22 25 32);
   box-shadow: none;
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  :is([data-right-sidebar-shell] .sidebar-toggle, [data-floating-right-sidebar-toggle] > button):is(
+    :hover,
+    :focus-visible,
+    :active
+  ):not(:disabled) {
+  background: transparent;
+  color: rgb(10 12 18);
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   [data-right-sidebar-shell]
   .sidebar-toggle {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
+  overflow: hidden;
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
@@ -6140,33 +6288,118 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(
-    160deg,
-    rgb(255 255 255 / 0.56),
-    rgb(255 255 255 / 0.26) 52%,
-    rgb(255 255 255 / 0.42)
-  );
+  background: rgb(255 255 255 / 0.82);
+  backdrop-filter: blur(22px) saturate(185%);
   box-shadow:
-    inset 0 1px 1px rgb(255 255 255 / 0.65),
-    0 0 0 0.5px rgb(0 0 0 / 0.08);
+    inset 0 1px 0 rgb(255 255 255 / 0.92),
+    0 0 0 0.5px rgb(0 0 0 / 0.11),
+    0 2px 8px -3px rgb(0 0 0 / 0.09);
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
-:root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
-    [data-theme-background]
-  )
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  :is([data-right-sidebar-shell] .sidebar-toggle, [data-floating-right-sidebar-toggle] > button):is(
+    :hover,
+    :focus-visible
+  ):not(:disabled)::after {
+  background: rgb(244 246 250 / 0.96);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255),
+    0 0 0 0.5px rgb(0 0 0 / 0.15),
+    0 3px 10px -3px rgb(0 0 0 / 0.13);
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   :is(
     [data-right-sidebar-shell] .sidebar-toggle,
     [data-floating-right-sidebar-toggle] > button
-  )::after {
-  background: linear-gradient(
-    160deg,
-    rgb(255 255 255 / 0.16),
-    rgb(255 255 255 / 0.06) 52%,
-    rgb(255 255 255 / 0.11)
-  );
+  ):active:not(:disabled)::after {
+  background: rgb(232 236 244 / 0.98);
+}
+
+:root.dark[data-liquid-glass-background='glass']:not([data-liquid-glass-tabs-ink='dark']):not(
+    [data-reduce-effects]
+  ):not([data-theme-background])
+  :is([data-right-sidebar-shell] .sidebar-toggle, [data-floating-right-sidebar-toggle] > button),
+:root[data-liquid-glass-background='glass'][data-liquid-glass-tabs-ink='light']:not(
+    [data-reduce-effects]
+  ):not([data-theme-background])
+  [data-floating-right-sidebar-toggle]
+  > button.sidebar-toggle {
+  color: rgb(242 245 250);
+}
+
+:root.dark[data-liquid-glass-background='glass']:not([data-liquid-glass-tabs-ink='dark']):not(
+    [data-reduce-effects]
+  ):not([data-theme-background])
+  :is([data-right-sidebar-shell] .sidebar-toggle, [data-floating-right-sidebar-toggle] > button):is(
+    :hover,
+    :focus-visible,
+    :active
+  ):not(:disabled),
+:root[data-liquid-glass-background='glass'][data-liquid-glass-tabs-ink='light']:not(
+    [data-reduce-effects]
+  ):not([data-theme-background])
+  [data-floating-right-sidebar-toggle]
+  > button.sidebar-toggle:is(:hover, :focus-visible, :active):not(:disabled) {
+  background: transparent;
+  color: rgb(255 255 255);
+}
+
+:root.dark[data-liquid-glass-background='glass']:not([data-liquid-glass-tabs-ink='dark']):not(
+    [data-reduce-effects]
+  ):not([data-theme-background])
+  :is(
+    [data-right-sidebar-shell] .sidebar-toggle,
+    [data-floating-right-sidebar-toggle] > button
+  )::after,
+:root[data-liquid-glass-background='glass'][data-liquid-glass-tabs-ink='light']:not(
+    [data-reduce-effects]
+  ):not([data-theme-background])
+  [data-floating-right-sidebar-toggle]
+  > button.sidebar-toggle::after {
+  background: rgb(22 24 32 / 0.78);
+  backdrop-filter: blur(22px) saturate(170%);
   box-shadow:
-    inset 0 1px 1px rgb(255 255 255 / 0.2),
-    0 0 0 0.5px rgb(255 255 255 / 0.1);
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 0 0 0.5px rgb(255 255 255 / 0.15),
+    0 3px 10px -3px rgb(0 0 0 / 0.42);
+}
+
+:root.dark[data-liquid-glass-background='glass']:not([data-liquid-glass-tabs-ink='dark']):not(
+    [data-reduce-effects]
+  ):not([data-theme-background])
+  :is([data-right-sidebar-shell] .sidebar-toggle, [data-floating-right-sidebar-toggle] > button):is(
+    :hover,
+    :focus-visible
+  ):not(:disabled)::after,
+:root[data-liquid-glass-background='glass'][data-liquid-glass-tabs-ink='light']:not(
+    [data-reduce-effects]
+  ):not([data-theme-background])
+  [data-floating-right-sidebar-toggle]
+  > button.sidebar-toggle:is(:hover, :focus-visible):not(:disabled)::after {
+  background: rgb(50 54 66 / 0.88);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.24),
+    0 0 0 0.5px rgb(255 255 255 / 0.24),
+    0 4px 12px -3px rgb(0 0 0 / 0.5);
+}
+
+:root.dark[data-liquid-glass-background='glass']:not([data-liquid-glass-tabs-ink='dark']):not(
+    [data-reduce-effects]
+  ):not([data-theme-background])
+  :is(
+    [data-right-sidebar-shell] .sidebar-toggle,
+    [data-floating-right-sidebar-toggle] > button
+  ):active:not(:disabled)::after,
+:root[data-liquid-glass-background='glass'][data-liquid-glass-tabs-ink='light']:not(
+    [data-reduce-effects]
+  ):not([data-theme-background])
+  [data-floating-right-sidebar-toggle]
+  > button.sidebar-toggle:active:not(:disabled)::after {
+  background: rgb(62 67 82 / 0.92);
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
@@ -6939,31 +7172,39 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   overflow-y: auto;
 }
 
-/* 2. Open Menu Bar macOS Dock hover magnification with real-time prefix-sum neighbor displacement. */
+/* 2. Bounded Apple-native hover micro-scale: outer controls never overflow their module bounds;
+   only inner SVG glyphs gently scale (<= 1.09x) inside the padded circular/pill frame. */
 [data-dock-magnify-item],
 [data-dock-magnify-buttons] button {
   position: relative;
   z-index: var(--dock-z, 0);
-  transform: translate3d(var(--dock-x, 0px), calc(var(--dock-y, 0px) + var(--dock-lift, 0px)), 0)
-    scale(var(--dock-scale, 1));
-  transform-origin: center bottom;
-  will-change: transform;
+  transform: none;
+  transform-origin: center;
   transition:
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 150ms ease,
     color 150ms ease,
     box-shadow 150ms ease,
     border-color 150ms ease;
 }
 
-[data-dock-magnify-axis='y'] button,
-[data-dock-magnify-axis='y'] [data-dock-magnify-item] {
-  transform-origin: left center;
+[data-dock-magnify-item] svg,
+[data-dock-magnify-buttons] button svg {
+  transform-origin: center;
+  transform: scale(clamp(1, calc(1 + (var(--dock-scale, 1) - 1) * 0.5), 1.09));
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-dock-magnify-item]:hover:not(:disabled) svg,
+[data-dock-magnify-buttons] button:hover:not(:disabled) svg {
+  transform: scale(1.08);
 }
 
 [data-sidebar-footer-toolbar] button {
   width: 34px;
   height: 34px;
   flex-shrink: 0;
+  overflow: hidden;
   isolation: isolate;
 }
 
@@ -7009,7 +7250,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 
 [data-floating-right-sidebar-toggle] {
   -webkit-app-region: no-drag;
-  inset-block-start: 6px;
+  inset-block-start: 2px;
   inset-inline-end: calc(var(--window-controls-width, 0px) + var(--workspace-pane-inset-end));
   inline-size: var(--chrome-pill-thickness);
   block-size: var(--chrome-pill-thickness);
@@ -7024,8 +7265,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 
 [data-dock-magnify-item]:active:not(:disabled),
 [data-dock-magnify-buttons] button:active:not(:disabled) {
-  transform: translate3d(var(--dock-x, 0px), calc(var(--dock-y, 0px) + var(--dock-lift, 0px)), 0)
-    scale(calc(var(--dock-scale, 1) * 0.92));
+  transform: scale(0.95);
 }
 
 .sidebar-toggle {
@@ -7033,89 +7273,227 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 }
 
 .tab-dock-plus-btn {
-  background: color-mix(in srgb, var(--foreground) 6%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 8%, transparent);
+  overflow: hidden;
+  outline: none;
+  background: rgb(255 255 255 / 0.92);
+  color: rgb(32 35 42);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    0 0 0 0.5px rgb(0 0 0 / 0.11),
+    0 1px 2px rgb(0 0 0 / 0.05);
+  transition:
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    color 160ms ease;
 }
 
-.tab-dock-plus-btn:hover {
-  background: color-mix(in srgb, var(--orca-sky, #4da3ff) 14%, var(--background));
+.tab-dock-plus-btn:is(:hover, :focus-visible):not(:disabled) {
+  background: rgb(244 246 250);
+  color: rgb(12 14 19);
   box-shadow:
-    inset 0 0 0 1px var(--orca-sky-border, rgb(77 163 255 / 0.28)),
-    0 2px 8px -3px rgb(77 163 255 / 0.32);
+    inset 0 1px 0 rgb(255 255 255),
+    0 0 0 0.5px rgb(0 0 0 / 0.15),
+    0 2px 6px -1px rgb(0 0 0 / 0.1);
+}
+
+.tab-dock-plus-btn:is(:active, [aria-expanded='true'], [data-state='open']):not(:disabled) {
+  background: rgb(232 236 244);
+  color: rgb(10 12 18);
+}
+
+.tab-dock-plus-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+:root.dark .tab-dock-plus-btn,
+:root[data-liquid-glass-tabs-ink='light'] .tab-dock-plus-btn {
+  background: rgb(32 34 42 / 0.92);
+  color: rgb(236 239 246);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.15),
+    0 0 0 0.5px rgb(255 255 255 / 0.13),
+    0 2px 6px -2px rgb(0 0 0 / 0.36);
+}
+
+:root.dark .tab-dock-plus-btn:is(:hover, :focus-visible):not(:disabled),
+:root[data-liquid-glass-tabs-ink='light']
+  .tab-dock-plus-btn:is(:hover, :focus-visible):not(:disabled) {
+  background: rgb(52 56 68 / 0.94);
+  color: rgb(255 255 255);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.24),
+    0 0 0 0.5px rgb(255 255 255 / 0.22),
+    0 3px 8px -2px rgb(0 0 0 / 0.44);
+}
+
+:root.dark
+  .tab-dock-plus-btn:is(:active, [aria-expanded='true'], [data-state='open']):not(:disabled),
+:root[data-liquid-glass-tabs-ink='light']
+  .tab-dock-plus-btn:is(:active, [aria-expanded='true'], [data-state='open']):not(:disabled) {
+  background: rgb(62 67 82 / 0.96);
+  color: rgb(255 255 255);
+}
+
+[data-workspace-chrome] [data-tab-dock] .tab-dock-plus-btn {
+  width: var(--chrome-pill-thickness);
+  height: var(--chrome-pill-thickness);
+}
+
+[data-workspace-chrome] [data-tab-dock] .tab-dock-plus-btn svg {
+  width: 15px;
+  height: 15px;
 }
 
 .tab-dock-plus-btn svg {
+  transform-origin: center;
   transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.tab-dock-plus-btn:hover svg {
-  transform: rotate(90deg);
+.tab-dock-plus-btn:hover:not(:disabled) svg {
+  transform: rotate(90deg) scale(1.08);
 }
 
-/* 3. Open Menu Bar hover push-right close ("×") button reveal on tabs. */
+/* Overflow scroll chevrons inside the tab pill track keep atomic contrast across light & dark glass. */
+[data-tab-pill-track] :is([data-tab-overflow-start], [data-tab-overflow-end]) {
+  overflow: hidden;
+  border-radius: 9999px;
+  color: var(--tab-inactive-foreground);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+[data-tab-pill-track] :is([data-tab-overflow-start], [data-tab-overflow-end]) svg {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-tab-pill-track]
+  :is([data-tab-overflow-start], [data-tab-overflow-end]):is(:hover, :focus-visible):not(
+    :disabled
+  ) {
+  background-color: rgb(0 0 0 / 0.08);
+  color: rgb(15 17 22);
+}
+
+[data-tab-pill-track]
+  :is([data-tab-overflow-start], [data-tab-overflow-end]):hover:not(:disabled)
+  svg {
+  transform: scale(1.08);
+}
+
+:root.dark
+  [data-tab-pill-track]
+  :is([data-tab-overflow-start], [data-tab-overflow-end]):is(:hover, :focus-visible):not(:disabled),
+:root[data-liquid-glass-tabs-ink='light']
+  [data-tab-pill-track]
+  :is([data-tab-overflow-start], [data-tab-overflow-end]):is(:hover, :focus-visible):not(
+    :disabled
+  ) {
+  background-color: rgb(255 255 255 / 0.16);
+  color: rgb(255 255 255);
+}
+
+/* 3. OpenMenuBar 1:1 hover push-right close ("×") reveal & collapse motion.
+   Layout width expands +22px over 300ms ease-in-out (TabSelectionMotion.duration),
+   while the glyph itself unfolds via scaleX(0.05 -> 1) + opacity over 220ms ease-in-out. */
 [data-tab-strip-slot] {
-  transition: min-width 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    min-width 300ms ease-in-out,
+    max-width 300ms ease-in-out;
+}
+
+[data-tab-strip-slot] > * {
+  transition: max-width 300ms ease-in-out;
 }
 
 [data-tab-strip-slot]:has([data-tab-close-button='true']):is(:hover, :focus-within) {
-  min-width: 164px;
+  min-width: 166px;
+  max-width: 322px;
+}
+
+[data-tab-strip-slot]:has([data-tab-close-button='true']):is(:hover, :focus-within) > .group {
+  max-width: 322px;
 }
 
 .tab-close-reveal-btn {
   width: 0;
   min-width: 0;
+  height: 20px;
   margin-left: 0;
   padding: 0;
   opacity: 0;
   overflow: hidden;
   pointer-events: none;
-  transform: translateX(-6px) scaleX(0.18);
-  transform-origin: left center;
+  color: inherit;
+  transform: scaleX(0.05);
+  transform-origin: center center;
+  will-change: transform, opacity;
   transition:
-    width 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    margin-left 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 150ms ease,
-    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 140ms ease,
-    color 140ms ease;
+    width 300ms ease-in-out,
+    margin-left 300ms ease-in-out,
+    opacity 220ms ease-in-out,
+    transform 220ms ease-in-out,
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.tab-close-reveal-btn svg,
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-app-page-column]
+  [data-tab-group-strip-id]
+  .tab-close-reveal-btn
+  svg.lucide {
+  width: 11px;
+  height: 11px;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .group:hover .tab-close-reveal-btn,
 .group:focus-within .tab-close-reveal-btn {
-  width: 18px;
-  margin-left: 4px;
-  opacity: 1;
+  width: 20px;
+  margin-left: 2px;
+  opacity: 0.72;
   pointer-events: auto;
-  transform: translateX(0) scaleX(1);
+  transform: scaleX(1);
+}
+
+.group:hover .tab-close-reveal-btn:hover,
+.group:focus-within .tab-close-reveal-btn:hover,
+.group:hover .tab-close-reveal-btn:focus-visible,
+.group:focus-within .tab-close-reveal-btn:focus-visible {
+  opacity: 1;
+  background-color: rgb(0 0 0 / 0.085);
+}
+
+:root.dark .group:hover .tab-close-reveal-btn:hover,
+:root.dark .group:focus-within .tab-close-reveal-btn:hover,
+:root.dark .group:hover .tab-close-reveal-btn:focus-visible,
+:root.dark .group:focus-within .tab-close-reveal-btn:focus-visible,
+:root[data-liquid-glass-background='glass'][data-liquid-glass-tabs-ink='light']
+  .group:hover
+  .tab-close-reveal-btn:hover,
+:root[data-liquid-glass-background='glass'][data-liquid-glass-tabs-ink='light']
+  .group:focus-within
+  .tab-close-reveal-btn:hover {
+  background-color: rgb(255 255 255 / 0.16);
+}
+
+.group:hover .tab-close-reveal-btn:active,
+.group:focus-within .tab-close-reveal-btn:active {
+  transform: scale(0.9);
 }
 
 @media (hover: none) {
   .tab-close-reveal-btn {
-    width: 18px;
-    margin-left: 4px;
+    width: 20px;
+    margin-left: 2px;
     opacity: 0.78;
     pointer-events: auto;
     transform: none;
   }
-}
-
-@container tab-strip (width >= 150px) {
-  :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
-      [data-theme-background]
-    )
-    [data-workspace-chrome]
-    [data-tab-dock]
-    [data-tab-strip-slot]:has([data-tab-close-button='true']):is(:hover, :focus-within) {
-    min-width: 144px;
-  }
-}
-
-:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
-  [data-workspace-chrome]
-  [data-tab-dock]
-  .tab-close-reveal-btn {
-  width: 18px;
-  margin-left: 4px;
 }
 
 /* 4. ChatGPT Black / White / Airy Sky-Blue interactive highlights (switches, active tabs, active sidebar pills). */
@@ -7251,7 +7629,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     [data-workspace-chrome]
     :is([data-tab-group-strip-id], [data-floating-right-sidebar-toggle])
-    :is([data-tab-id], .tab-label, button) {
+    :is([data-tab-id], .tab-label, button:not(.tab-close-reveal-btn)) {
     /* Ink must switch on the paint's frame, without a second foreground color tween. */
     transition-property: background-color, border-color, box-shadow, opacity;
   }
@@ -7270,16 +7648,10 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     transition-property: opacity, background-color;
   }
 
-  :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
-      [data-theme-background]
-    ):is(.dark, .light, [data-liquid-glass-sidebar-ink])
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     [data-app-left-column]
     :is([data-sidebar-search-trigger], [data-sidebar-footer-toolbar] button) {
-    background: transparent;
     color: var(--glass-ink);
-    backdrop-filter: none;
-    box-shadow: none;
-    isolation: isolate;
     text-shadow: none;
     transition: none;
   }
@@ -7290,18 +7662,14 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     position: relative;
   }
 
-  :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
-      [data-theme-background]
-    ):is(.dark, .light, [data-liquid-glass-sidebar-ink])
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     [data-app-left-column]
     [data-sidebar-search-trigger]
     :is(svg, kbd, span) {
     color: inherit;
   }
 
-  :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
-      [data-theme-background]
-    ):is(.dark, .light, [data-liquid-glass-sidebar-ink])
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     [data-app-left-column]
     [data-sidebar-search-trigger]
     > svg {
@@ -7314,18 +7682,6 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     kbd {
     background: transparent;
     border-color: color-mix(in srgb, currentColor 25%, transparent);
-  }
-
-  :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
-      [data-theme-background]
-    ):is(.dark, .light, [data-liquid-glass-sidebar-ink])
-    [data-app-left-column]
-    :is([data-sidebar-search-trigger], [data-sidebar-footer-toolbar] button):is(
-      :hover,
-      :focus-visible
-    ) {
-    background: transparent;
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--glass-ink) 18%, transparent);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -7345,25 +7701,169 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     }
   }
 
+  /* OpenMenuBar Liquid Glass top tab pill track, elevated capsule & standalone circular "+". */
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     [data-workspace-chrome]
     [data-tab-group-strip-id] {
-    --tab-active-foreground: var(--glass-ink);
-    --tab-inactive-foreground: var(--glass-ink);
-    --tab-unfocused-active-foreground: var(--glass-ink);
+    --tab-active-foreground: rgb(15 17 22);
+    --tab-inactive-foreground: rgb(32 36 44 / 0.88);
+    --tab-unfocused-active-foreground: rgb(32 36 44 / 0.78);
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     [data-workspace-chrome]
-    [data-tab-group-strip-id]
-    [data-tab-capsule-part] {
-    /* Keep selection legible while palette polarity changes over the moving material. */
-    background: color-mix(in srgb, contrast-color(var(--tab-glass-ink)) 16%, transparent);
+    [data-tab-pill-track]:not([data-tab-pill-empty]) {
+    --tab-track-bg: rgb(235 236 240 / 0.8);
+    --tab-track-border: rgb(0 0 0 / 0.1);
+    --tab-track-specular: rgb(255 255 255 / 0.72);
+    --tab-track-shadow: 0 2px 10px -4px rgb(0 0 0 / 0.1);
+    --tab-divider-color: rgb(0 0 0 / 0.15);
+    --tab-hover-bg: rgb(0 0 0 / 0.05);
+    --tab-capsule-bg: rgb(255 255 255 / 0.96);
+    --tab-capsule-border: rgb(0 0 0 / 0.12);
+    --tab-capsule-specular: rgb(255 255 255 / 0.98);
+    --tab-capsule-shadow: rgb(0 0 0 / 0.12);
+    --tab-capsule-shadow-ambient: rgb(0 0 0 / 0.06);
+    backdrop-filter: blur(22px) saturate(185%);
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-workspace-chrome]
+    .tab-dock-plus-btn {
+    background: rgb(255 255 255 / 0.82);
+    color: rgb(22 25 32);
+    backdrop-filter: blur(22px) saturate(185%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.92),
+      0 0 0 0.5px rgb(0 0 0 / 0.11),
+      0 2px 8px -3px rgb(0 0 0 / 0.09);
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-workspace-chrome]
+    .tab-dock-plus-btn:is(:hover, :focus-visible):not(:disabled) {
+    background: rgb(244 246 250 / 0.96);
+    color: rgb(10 12 18);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255),
+      0 0 0 0.5px rgb(0 0 0 / 0.15),
+      0 3px 10px -3px rgb(0 0 0 / 0.13);
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-workspace-chrome]
+    .tab-dock-plus-btn:is(:active, [aria-expanded='true'], [data-state='open']):not(:disabled) {
+    background: rgb(232 236 244 / 0.98);
+    color: rgb(10 12 18);
+  }
+
+  :root.dark[data-liquid-glass-background='glass']:not(
+      [data-liquid-glass-tabs-ink='dark'],
+      [data-reduce-effects],
+      [data-theme-background]
+    )
+    [data-workspace-chrome]
+    [data-tab-group-strip-id],
+  :root[data-liquid-glass-background='glass'][data-liquid-glass-tabs-ink='light']:not(
+      [data-reduce-effects],
+      [data-theme-background]
+    )
+    [data-workspace-chrome]
+    [data-tab-group-strip-id] {
+    --tab-active-foreground: rgb(255 255 255);
+    --tab-inactive-foreground: rgb(232 235 242 / 0.82);
+    --tab-unfocused-active-foreground: rgb(232 235 242 / 0.72);
+  }
+
+  :root.dark[data-liquid-glass-background='glass']:not(
+      [data-liquid-glass-tabs-ink='dark'],
+      [data-reduce-effects],
+      [data-theme-background]
+    )
+    [data-workspace-chrome]
+    [data-tab-pill-track]:not([data-tab-pill-empty]),
+  :root[data-liquid-glass-background='glass'][data-liquid-glass-tabs-ink='light']:not(
+      [data-reduce-effects],
+      [data-theme-background]
+    )
+    [data-workspace-chrome]
+    [data-tab-pill-track]:not([data-tab-pill-empty]) {
+    --tab-track-bg: rgb(16 18 24 / 0.78);
+    --tab-track-border: rgb(255 255 255 / 0.14);
+    --tab-track-specular: rgb(255 255 255 / 0.14);
+    --tab-track-shadow: 0 4px 14px -4px rgb(0 0 0 / 0.42);
+    --tab-divider-color: rgb(255 255 255 / 0.18);
+    --tab-hover-bg: rgb(255 255 255 / 0.08);
+    --tab-capsule-bg: rgb(62 65 76 / 0.92);
+    --tab-capsule-border: rgb(255 255 255 / 0.22);
+    --tab-capsule-specular: rgb(255 255 255 / 0.24);
+    --tab-capsule-shadow: rgb(0 0 0 / 0.48);
+    --tab-capsule-shadow-ambient: rgb(0 0 0 / 0.24);
+    backdrop-filter: blur(22px) saturate(170%);
+  }
+
+  :root.dark[data-liquid-glass-background='glass']:not(
+      [data-liquid-glass-tabs-ink='dark'],
+      [data-reduce-effects],
+      [data-theme-background]
+    )
+    [data-workspace-chrome]
+    .tab-dock-plus-btn,
+  :root[data-liquid-glass-background='glass'][data-liquid-glass-tabs-ink='light']:not(
+      [data-reduce-effects],
+      [data-theme-background]
+    )
+    [data-workspace-chrome]
+    .tab-dock-plus-btn {
+    background: rgb(22 24 32 / 0.78);
+    color: rgb(242 245 250);
+    backdrop-filter: blur(22px) saturate(170%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.16),
+      0 0 0 0.5px rgb(255 255 255 / 0.15),
+      0 3px 10px -3px rgb(0 0 0 / 0.42);
+  }
+
+  :root.dark[data-liquid-glass-background='glass']:not(
+      [data-liquid-glass-tabs-ink='dark'],
+      [data-reduce-effects],
+      [data-theme-background]
+    )
+    [data-workspace-chrome]
+    .tab-dock-plus-btn:is(:hover, :focus-visible):not(:disabled),
+  :root[data-liquid-glass-background='glass'][data-liquid-glass-tabs-ink='light']:not(
+      [data-reduce-effects],
+      [data-theme-background]
+    )
+    [data-workspace-chrome]
+    .tab-dock-plus-btn:is(:hover, :focus-visible):not(:disabled) {
+    background: rgb(50 54 66 / 0.88);
+    color: rgb(255 255 255);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.24),
+      0 0 0 0.5px rgb(255 255 255 / 0.24),
+      0 4px 12px -3px rgb(0 0 0 / 0.5);
+  }
+
+  :root.dark[data-liquid-glass-background='glass']:not(
+      [data-liquid-glass-tabs-ink='dark'],
+      [data-reduce-effects],
+      [data-theme-background]
+    )
+    [data-workspace-chrome]
+    .tab-dock-plus-btn:is(:active, [aria-expanded='true'], [data-state='open']):not(:disabled),
+  :root[data-liquid-glass-background='glass'][data-liquid-glass-tabs-ink='light']:not(
+      [data-reduce-effects],
+      [data-theme-background]
+    )
+    [data-workspace-chrome]
+    .tab-dock-plus-btn:is(:active, [aria-expanded='true'], [data-state='open']):not(:disabled) {
+    background: rgb(62 67 82 / 0.92);
+    color: rgb(255 255 255);
   }
 }
 
-[data-app-rail-group='primary'],
-[data-workspace-chrome] [data-tab-group-strip-id]::before {
+[data-app-rail-group='primary'] {
   background: var(--dock-solid-surface);
   box-shadow: inset 0 0 0 1px var(--dock-solid-edge);
 }
@@ -7390,20 +7890,166 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     [data-bot-sidebar-chat][aria-current='true'],
     [data-app-rail-item][aria-current='page']
   ) {
-  background: var(--dock-solid-surface);
-  box-shadow: inset 0 0 0 1px var(--dock-solid-edge);
+  border-radius: 10px;
+  background: rgb(255 255 255);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.07),
+    0 0 0 0.5px rgb(0 0 0 / 0.07);
+}
+
+:root.dark:not([data-theme-background])
+  [data-app-left-column]
+  :is(
+    [data-worktree-card-active='primary']:not(
+      [data-repo-header-id] *,
+      .worktree-sidebar-family-root *
+    ),
+    [data-repo-header-id]:has([data-worktree-card-active='primary']),
+    [data-worktree-family-segment='primary'],
+    [data-bot-sidebar-chat][aria-current='true'],
+    [data-app-rail-item][aria-current='page']
+  ) {
+  background: rgb(255 255 255 / 0.12);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 0 0 0.5px rgb(255 255 255 / 0.1);
 }
 
 @media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) {
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-    [data-app-rail-group='primary'] {
-    background: transparent;
-    box-shadow: none;
+    [data-app-left-column] {
+    --sidebar-plate-control-bg: linear-gradient(
+      180deg,
+      rgb(241 242 246 / 0.92),
+      rgb(233 235 240 / 0.9)
+    );
+    --sidebar-plate-control-hover-bg: linear-gradient(
+      180deg,
+      rgb(252 252 254 / 0.96),
+      rgb(243 244 248 / 0.94)
+    );
+    --sidebar-plate-module-bg: linear-gradient(
+      180deg,
+      rgb(248 249 252 / 0.88),
+      rgb(240 242 246 / 0.85)
+    );
+    --sidebar-plate-specular: rgb(255 255 255 / 0.92);
+    --sidebar-plate-border: rgb(0 0 0 / 0.085);
+    --sidebar-plate-control-shadow: 0 1px 3px rgb(0 0 0 / 0.06);
+    --sidebar-plate-module-shadow: 0 4px 16px -10px rgb(0 0 0 / 0.1);
+    --sidebar-selection-bg: rgb(255 255 255 / 0.97);
+    --sidebar-selection-shadow:
+      0 1px 3px rgb(0 0 0 / 0.09), 0 0 0 0.5px rgb(0 0 0 / 0.075), inset 0 1px 0 rgb(255 255 255);
+  }
+
+  :root.dark[data-liquid-glass-background='glass']:not(
+      [data-liquid-glass-sidebar-ink='dark'],
+      [data-reduce-effects],
+      [data-theme-background]
+    )
+    [data-app-left-column],
+  :root[data-liquid-glass-background='glass'][data-liquid-glass-sidebar-ink='light']:not(
+      [data-reduce-effects],
+      [data-theme-background]
+    )
+    [data-app-left-column] {
+    --sidebar-plate-control-bg: linear-gradient(180deg, rgb(44 47 56 / 0.86), rgb(30 33 41 / 0.82));
+    --sidebar-plate-control-hover-bg: linear-gradient(
+      180deg,
+      rgb(58 62 74 / 0.92),
+      rgb(44 47 56 / 0.88)
+    );
+    --sidebar-plate-module-bg: linear-gradient(180deg, rgb(32 35 44 / 0.84), rgb(23 26 33 / 0.8));
+    --sidebar-plate-specular: rgb(255 255 255 / 0.15);
+    --sidebar-plate-border: rgb(255 255 255 / 0.11);
+    --sidebar-plate-control-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+    --sidebar-plate-module-shadow: 0 8px 20px -10px rgb(0 0 0 / 0.44);
+    --sidebar-selection-bg: rgb(255 255 255 / 0.16);
+    --sidebar-selection-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.22), 0 0 0 0.5px rgb(255 255 255 / 0.15),
+      0 2px 6px -2px rgb(0 0 0 / 0.34);
+  }
+
+  :root[data-liquid-glass-background='glass'][data-liquid-glass-search-ink='light']:not(
+      [data-reduce-effects],
+      [data-theme-background]
+    )
+    [data-app-left-column]
+    :is([data-sidebar-search-trigger], [data-sidebar-collapse]) {
+    --sidebar-plate-control-bg: linear-gradient(180deg, rgb(44 47 56 / 0.86), rgb(30 33 41 / 0.82));
+    --sidebar-plate-control-hover-bg: linear-gradient(
+      180deg,
+      rgb(58 62 74 / 0.92),
+      rgb(44 47 56 / 0.88)
+    );
+    --sidebar-plate-specular: rgb(255 255 255 / 0.15);
+    --sidebar-plate-border: rgb(255 255 255 / 0.11);
+    --sidebar-plate-control-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+    color: rgb(246 248 252);
+  }
+
+  :root[data-liquid-glass-background='glass'][data-liquid-glass-search-ink='dark']:not(
+      [data-reduce-effects],
+      [data-theme-background]
+    )
+    [data-app-left-column]
+    :is([data-sidebar-search-trigger], [data-sidebar-collapse]) {
+    --sidebar-plate-control-bg: linear-gradient(
+      180deg,
+      rgb(241 242 246 / 0.92),
+      rgb(233 235 240 / 0.9)
+    );
+    --sidebar-plate-control-hover-bg: linear-gradient(
+      180deg,
+      rgb(252 252 254 / 0.96),
+      rgb(243 244 248 / 0.94)
+    );
+    --sidebar-plate-specular: rgb(255 255 255 / 0.92);
+    --sidebar-plate-border: rgb(0 0 0 / 0.085);
+    --sidebar-plate-control-shadow: 0 1px 3px rgb(0 0 0 / 0.06);
+    color: rgb(14 17 24);
+  }
+
+  :root[data-liquid-glass-background='glass'][data-liquid-glass-footer-ink='light']:not(
+      [data-reduce-effects],
+      [data-theme-background]
+    )
+    [data-app-left-column]
+    [data-sidebar-footer-toolbar] {
+    --sidebar-plate-control-bg: linear-gradient(180deg, rgb(44 47 56 / 0.86), rgb(30 33 41 / 0.82));
+    --sidebar-plate-control-hover-bg: linear-gradient(
+      180deg,
+      rgb(58 62 74 / 0.92),
+      rgb(44 47 56 / 0.88)
+    );
+    --sidebar-plate-specular: rgb(255 255 255 / 0.15);
+    --sidebar-plate-border: rgb(255 255 255 / 0.11);
+    --sidebar-plate-control-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+  }
+
+  :root[data-liquid-glass-background='glass'][data-liquid-glass-footer-ink='dark']:not(
+      [data-reduce-effects],
+      [data-theme-background]
+    )
+    [data-app-left-column]
+    [data-sidebar-footer-toolbar] {
+    --sidebar-plate-control-bg: linear-gradient(
+      180deg,
+      rgb(241 242 246 / 0.92),
+      rgb(233 235 240 / 0.9)
+    );
+    --sidebar-plate-control-hover-bg: linear-gradient(
+      180deg,
+      rgb(252 252 254 / 0.96),
+      rgb(243 244 248 / 0.94)
+    );
+    --sidebar-plate-specular: rgb(255 255 255 / 0.92);
+    --sidebar-plate-border: rgb(0 0 0 / 0.085);
+    --sidebar-plate-control-shadow: 0 1px 3px rgb(0 0 0 / 0.06);
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-    [data-workspace-chrome]
-    [data-tab-group-strip-id]::before {
+    [data-app-rail-group='primary'] {
     background: transparent;
     box-shadow: none;
   }
@@ -7415,16 +8061,12 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     inset: 0;
     border-radius: inherit;
     pointer-events: none;
-    filter: invert(var(--glass-shade));
-    background: var(--dock-glass-surface);
-    box-shadow: inset 0 1px 1px color-mix(in oklab, var(--glass-light-ink) 45%, transparent);
-  }
-
-  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-    [data-workspace-chrome]
-    [data-tab-group-strip-id]::before {
-    background: color-mix(in srgb, var(--tab-glass-tint) 16%, transparent);
-    box-shadow: inset 0 1px 1px color-mix(in srgb, var(--tab-glass-ink) 14%, transparent);
+    background: var(--sidebar-plate-control-bg);
+    backdrop-filter: blur(22px) saturate(175%);
+    box-shadow:
+      inset 0 1px 0 var(--sidebar-plate-specular),
+      0 0 0 0.5px var(--sidebar-plate-border),
+      var(--sidebar-plate-control-shadow);
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
@@ -7432,49 +8074,60 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     :is([data-sidebar-bots-split], [data-sidebar-projects-module]) {
     position: relative;
     isolation: isolate;
+    border-radius: 16px;
   }
 
+  /* Apple frosted module plates hug actual Bots & Projects content; empty void below stays completely clear. */
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     [data-app-left-column]
-    :is(
-      [data-sidebar-bots-split],
-      [data-sidebar-projects-module],
-      [data-sidebar-search-trigger],
-      [data-sidebar-collapse],
-      [data-app-rail-item='workspaces'],
-      [data-sidebar-footer-toolbar] button
-    )::after {
+    :is([data-sidebar-bots-split], [data-sidebar-projects-module])::after {
     content: '';
     position: absolute;
     z-index: -1;
     inset: 0;
     border-radius: inherit;
     pointer-events: none;
-    filter: invert(var(--glass-shade));
-    background: linear-gradient(
-      160deg,
-      color-mix(in oklab, var(--glass-light-ink) 34%, transparent),
-      color-mix(in oklab, var(--glass-light-ink) 14%, transparent) 50%,
-      color-mix(in oklab, var(--glass-light-ink) 24%, transparent)
-    );
-    box-shadow: inset 0 1px 1px color-mix(in oklab, var(--glass-light-ink) 45%, transparent);
+    background: var(--sidebar-plate-module-bg);
+    backdrop-filter: blur(24px) saturate(180%);
+    box-shadow:
+      inset 0 1px 0 var(--sidebar-plate-specular),
+      0 0 0 0.5px var(--sidebar-plate-border),
+      var(--sidebar-plate-module-shadow);
+  }
+
+  /* Direct frosted glass plates on sidebar controls (avoids clip-path blocking ::after backdrop-filter). */
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-app-left-column]
+    :is(
+      [data-sidebar-search-trigger],
+      [data-sidebar-collapse],
+      [data-app-rail-item='workspaces'],
+      [data-sidebar-footer-toolbar] button
+    ) {
+    background: var(--sidebar-plate-control-bg);
+    backdrop-filter: blur(22px) saturate(175%);
+    box-shadow:
+      inset 0 1px 0 var(--sidebar-plate-specular),
+      0 0 0 0.5px var(--sidebar-plate-border),
+      var(--sidebar-plate-control-shadow);
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-app-left-column]
+    :is(
+      [data-sidebar-search-trigger],
+      [data-sidebar-collapse],
+      [data-app-rail-item='workspaces'],
+      [data-sidebar-footer-toolbar] button
+    ):is(:hover, :focus-visible) {
+    background: var(--sidebar-plate-control-hover-bg);
+    box-shadow:
+      inset 0 1px 0 var(--sidebar-plate-specular),
+      0 0 0 1px color-mix(in oklab, var(--glass-ink) 18%, transparent),
+      var(--sidebar-plate-control-shadow);
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-      :is(
-        [data-app-rail-group='primary'],
-        [data-sidebar-bots-split],
-        [data-sidebar-projects-module],
-        [data-sidebar-search-trigger],
-        [data-sidebar-collapse],
-        [data-app-rail-item='workspaces'],
-        [data-sidebar-footer-toolbar] button
-      )::after {
-      /* Theme swaps suppress descendant paint transitions, so only the composited tint opts back in. */
-      transition: filter var(--workspace-glass-duration) var(--workspace-glass-easing) !important;
-    }
-
     [data-glass-palette-ink]
       :is(
         [data-worktree-card-surface],
@@ -7502,8 +8155,9 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
       [data-bot-sidebar-chat][aria-current='true'],
       [data-app-rail-item][aria-current='page']
     ) {
-    background: var(--dock-glass-selection);
-    box-shadow: inset 0 0 0 1px var(--dock-glass-edge);
+    border-radius: 10px;
+    background: var(--sidebar-selection-bg);
+    box-shadow: var(--sidebar-selection-shadow);
   }
 }
 
@@ -7536,9 +8190,12 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   [data-right-sidebar-container],
   [data-right-sidebar-shell],
   [data-dock-magnify-item],
+  [data-dock-magnify-item] svg,
   [data-dock-magnify-buttons] button,
+  [data-dock-magnify-buttons] button svg,
   [data-tab-dock-icon],
   [data-tab-strip-slot],
+  [data-tab-strip-slot] > *,
   .tab-close-reveal-btn,
   .tab-dock-plus-btn svg {
     transition: none !important;
@@ -7762,10 +8419,6 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     [data-app-left-column]
     :is([data-sidebar-collapse], [data-app-rail-item='workspaces']) {
     color: var(--glass-ink);
-    background-color: transparent;
-    backdrop-filter: none;
-    box-shadow: none;
-    isolation: isolate;
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects])
@@ -7774,12 +8427,6 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
       [data-moving-sidebar-toggle]
     ) {
     position: relative;
-  }
-
-  :root[data-liquid-glass-background='glass']:not([data-reduce-effects])
-    [data-app-left-column]
-    :is([data-sidebar-collapse], [data-app-rail-item='workspaces']):is(:hover, :focus-visible) {
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--glass-ink) 18%, transparent);
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects])

@@ -293,10 +293,10 @@ export function AppRail({
   const primaryDockRef = useDockMagnification<HTMLDivElement>({
     axis: 'y',
     anchor: 'center',
-    amplitude: 0.34,
+    amplitude: 0.16,
     influenceRadius: 60,
     liftPx: 0,
-    pushFactor: 1,
+    pushFactor: 0,
     wholeItemInfluence: true,
     freezeOnPress: true,
     itemSelector: 'button'

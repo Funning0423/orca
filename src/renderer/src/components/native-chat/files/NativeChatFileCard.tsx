@@ -21,7 +21,7 @@ export function NativeChatFileCard({
   meta,
   action
 }: {
-  variant: 'row' | 'card'
+  variant: 'row' | 'card' | 'pill'
   path: string
   name: string
   /** The directory shown after the name in a row. */
@@ -30,7 +30,17 @@ export function NativeChatFileCard({
   action: NativeChatFileCardAction | null
 }): React.JSX.Element {
   const row = variant === 'row'
-  const content = (
+  const pill = variant === 'pill'
+  const content = pill ? (
+    <>
+      <span className="flex size-4 shrink-0 items-center justify-center text-chat-foreground-faint">
+        <FileTypeIcon filePath={path} className="size-3.5" />
+      </span>
+      <span className="min-w-0 truncate text-xs font-normal leading-5 text-chat-foreground-strong">
+        {name}
+      </span>
+    </>
+  ) : (
     <>
       <span
         className={cn(
@@ -57,10 +67,12 @@ export function NativeChatFileCard({
   )
   const className = cn(
     'flex min-w-0 items-center text-left text-xs text-chat-foreground-faint',
-    row
-      ? 'h-6 flex-1 gap-2 rounded-md pl-1.5 pr-2'
-      : // Never wider than its column, so a long name truncates instead of overflowing a narrow chat.
-        'max-w-[min(18rem,100%)] gap-2.5 rounded-lg border border-chat-code-border px-2.5 py-2'
+    pill
+      ? 'native-chat-attachment-pill max-w-[min(24rem,100%)] gap-2 rounded-full border px-3.5 py-1.5'
+      : row
+        ? 'h-6 flex-1 gap-2 rounded-md pl-1.5 pr-2'
+        : // Never wider than its column, so a long name truncates instead of overflowing a narrow chat.
+          'max-w-[min(18rem,100%)] gap-2.5 rounded-lg border border-chat-code-border px-2.5 py-2'
   )
   if (!action) {
     return (

@@ -92,6 +92,7 @@ export function NativeChatAssistantMessageRow({
     activeTurnIsWorking !== true
 
   const showSpeakerHeader = startsAssistantGroup && !isSystem && !inSheet
+  const hasBubbleBody = !isSystem && (Boolean(shownWords) || hasImages || quiet.nothingToReport)
 
   return (
     <div
@@ -112,37 +113,70 @@ export function NativeChatAssistantMessageRow({
           turnBot={turnBot}
         />
       ) : null}
-      <NativeChatImageAttachments
-        blocks={prose}
-        runtimeContext={runtimeContext}
-        enablePreview={runtimeContext !== undefined}
-      />
-      {shownWords ? (
-        <NativeChatPacedMarkdown
-          rowKey={message.id}
-          data-native-chat-find-entry={isSystem ? undefined : message.id}
-          savedRevision={message.journalRevision}
-          content={shownWords}
-          variant="document"
-          className="text-sm"
-          renderCodeBlock={isSystem ? NativeChatPlainCodeBlock : NativeChatCodeBlock}
-          linkifyFilePaths
-          {...(isSystem ? {} : NATIVE_CHAT_QUOTE_SOURCE_PROPS)}
-          visualMessageId={message.role === 'assistant' ? message.id : undefined}
-          // Only the live turn’s prose frontier can be mid-sentence; structured rows have no per-row streaming flag.
-          streaming={streaming}
-        />
-      ) : null}
-      {quiet.nothingToReport ? (
-        <p className="text-xs text-chat-foreground-faint">
-          {t('bots.chat.nothingToReport', 'Nothing to report')}
-        </p>
-      ) : null}
+      {hasBubbleBody ? (
+        <div
+          data-native-chat-assistant-bubble=""
+          className="native-chat-assistant-bubble w-fit min-w-0 max-w-[min(92%,740px)] rounded-[20px] px-4.5 py-3 text-sm text-chat-foreground"
+        >
+          <NativeChatImageAttachments
+            blocks={prose}
+            runtimeContext={runtimeContext}
+            enablePreview={runtimeContext !== undefined}
+          />
+          {shownWords ? (
+            <NativeChatPacedMarkdown
+              rowKey={message.id}
+              data-native-chat-find-entry={message.id}
+              savedRevision={message.journalRevision}
+              content={shownWords}
+              variant="document"
+              className="min-w-0 max-w-full text-sm"
+              renderCodeBlock={NativeChatCodeBlock}
+              linkifyFilePaths
+              {...NATIVE_CHAT_QUOTE_SOURCE_PROPS}
+              visualMessageId={message.role === 'assistant' ? message.id : undefined}
+              // Only the live turn’s prose frontier can be mid-sentence; structured rows have no per-row streaming flag.
+              streaming={streaming}
+            />
+          ) : null}
+          {quiet.nothingToReport ? (
+            <p className="text-xs text-chat-foreground-faint">
+              {t('bots.chat.nothingToReport', 'Nothing to report')}
+            </p>
+          ) : null}
+        </div>
+      ) : (
+        <>
+          <NativeChatImageAttachments
+            blocks={prose}
+            runtimeContext={runtimeContext}
+            enablePreview={runtimeContext !== undefined}
+          />
+          {shownWords ? (
+            <NativeChatPacedMarkdown
+              rowKey={message.id}
+              data-native-chat-find-entry={isSystem ? undefined : message.id}
+              savedRevision={message.journalRevision}
+              content={shownWords}
+              variant="document"
+              className="text-sm"
+              renderCodeBlock={isSystem ? NativeChatPlainCodeBlock : NativeChatCodeBlock}
+              linkifyFilePaths
+              {...(isSystem ? {} : NATIVE_CHAT_QUOTE_SOURCE_PROPS)}
+              visualMessageId={message.role === 'assistant' ? message.id : undefined}
+              // Only the live turn’s prose frontier can be mid-sentence; structured rows have no per-row streaming flag.
+              streaming={streaming}
+            />
+          ) : null}
+        </>
+      )}
       {/* Tool runs rebuild and reorder their images as reads finish. */}
       {toolRun ? (
-        <NativeChatGalleryMessageContext value={null}>
-          <NativeChatToolRun {...toolRun} />
-        </NativeChatGalleryMessageContext>
+        <div className={hasBubbleBody ? 'mt-2' : undefined}>
+          <NativeChatGalleryMessageContext value={null}>
+            <NativeChatToolRun {...toolRun} />
+          </NativeChatGalleryMessageContext>
+        </div>
       ) : null}
       {showControls ? (
         <NativeChatAgentControls

@@ -48,13 +48,13 @@ export function TabGroupHeaderStrip({
   const isTabDragActive = useTabDragActive()
   const topStripDockRef = useDockMagnification<HTMLDivElement>({
     enabled: !isTabDragActive,
-    amplitude: 0.65,
-    influenceRadius: 100,
+    amplitude: 0.12,
+    influenceRadius: 96,
     response: 0.24,
     anchor: 'start',
     clusterGapPx: 40,
     liftPx: 0,
-    pushFactor: 1,
+    pushFactor: 0,
     edgeInsetPx: 0,
     fitViewport: 'cluster',
     freezeOnPress: true,

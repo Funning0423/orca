@@ -75,8 +75,10 @@ export function SidebarProjectsListSlot({
       ref={projectDockRef}
       data-sidebar-projects-list=""
       data-sidebar-row-motion="projects"
-      className={cn('flex min-h-0 flex-1 flex-col', collapsed && 'hidden')}
-      style={botsShown ? { minHeight: SIDEBAR_PROJECTS_MIN_LIST_HEIGHT } : undefined}
+      className={cn('flex min-h-0 shrink flex-col', collapsed && 'hidden')}
+      style={
+        botsShown ? { minHeight: `min(100%, ${SIDEBAR_PROJECTS_MIN_LIST_HEIGHT}px)` } : undefined
+      }
     >
       {children}
     </div>
@@ -184,7 +186,7 @@ export function SidebarBotsSplit({
         projectsFirst ? 'scroll-mt-1 pt-1' : 'scroll-mb-1',
         '[[data-sidebar-content-viewport]>&]:-mr-1 [[data-sidebar-content-viewport]>&]:pr-1',
         'has-[[data-bot-sidebar-search=single-row]]:min-h-34 has-[[data-bot-sidebar-search=multiple-rows]]:min-h-47',
-        fillsSidebar ? 'flex-1' : 'max-h-[40%]'
+        fillsSidebar ? 'max-h-full shrink' : 'max-h-[40%]'
       )}
     >
       {children}

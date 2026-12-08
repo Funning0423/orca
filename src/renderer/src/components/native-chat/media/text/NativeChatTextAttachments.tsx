@@ -68,10 +68,12 @@ function StructuredAttachmentScope({ children }: { children: ReactNode }) {
 
 function AttachmentButton({
   path,
-  runtimeContext
+  runtimeContext,
+  variant = 'card'
 }: {
   path: string
   runtimeContext?: RuntimeFileOperationArgs | null
+  variant?: 'card' | 'pill'
 }) {
   const t = useTranslate()
   useUiLanguageRevision()
@@ -89,7 +91,7 @@ function AttachmentButton({
   return (
     <>
       <NativeChatFileCard
-        variant="card"
+        variant={variant}
         path={path}
         name={name}
         // Type only in v1: a size would need an owner-scoped read per attachment.
@@ -109,6 +111,39 @@ function AttachmentButton({
         />
       ) : null}
     </>
+  )
+}
+
+export function NativeChatTextAttachmentPills({
+  content,
+  structured,
+  runtimeContext
+}: {
+  content: string
+  structured: boolean
+  runtimeContext?: RuntimeFileOperationArgs | null
+}): React.JSX.Element | null {
+  const paths = useMemo(
+    () => (structured ? nativeChatTextAttachmentPaths(content) : []),
+    [content, structured]
+  )
+  if (paths.length === 0) {
+    return null
+  }
+  return (
+    <div
+      data-native-chat-user-attachments=""
+      className="flex max-w-[82%] flex-wrap justify-end gap-1.5"
+    >
+      {paths.map((path) => (
+        <AttachmentButton
+          key={JSON.stringify([path, runtimeContext])}
+          path={path}
+          runtimeContext={runtimeContext}
+          variant="pill"
+        />
+      ))}
+    </div>
   )
 }
 
