@@ -12,16 +12,6 @@ import {
   type NativeChatComposerWorkspaceTarget
 } from './native-chat-composer-workspace'
 import { NativeChatComposerWorkspace } from './NativeChatComposerWorkspace'
-import { NativeChatAntigravityAuthChip } from '../../antigravity-auth/NativeChatAntigravityAuthChip'
-
-/** Empty-hidden slot so urgent Antigravity auth notices still surface while the workspace strip is folded. */
-export function NativeChatComposerAuthFooter(): React.JSX.Element {
-  return (
-    <div className="mt-1.5 flex justify-end px-2 empty:hidden">
-      <NativeChatAntigravityAuthChip textClassName="text-2xs" />
-    </div>
-  )
-}
 
 /** Compact toolbar trigger holding the relocated machine, checkout, branch, Slack mirror, and auth controls. */
 export function NativeChatComposerWorkspacePopover({

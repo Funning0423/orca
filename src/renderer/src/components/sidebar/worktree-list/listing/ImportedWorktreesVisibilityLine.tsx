@@ -137,7 +137,7 @@ export default function ImportedWorktreesVisibilityLine({
   return (
     <section
       aria-busy={pending}
-      className={cn('mx-1 my-0.5 ml-3 text-worktree-sidebar-foreground', className)}
+      className={cn('mx-1 my-0.5 pl-[34px] text-worktree-sidebar-foreground', className)}
     >
       <div
         className={cn(

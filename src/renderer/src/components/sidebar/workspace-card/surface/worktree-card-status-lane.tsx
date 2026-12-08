@@ -49,7 +49,7 @@ export function WorktreeCardStatusLane({
         newCardStyle={card.newCardStyle}
         hasBranchIdentity={Boolean(card.branchIdentityDisplay)}
         reviewStale={reviewStale}
-        hideQuietStatus={Boolean(card.projectLabel)}
+        hideQuietStatus={Boolean(card.projectLabel) || card.compactLine}
       />
     </div>
   )

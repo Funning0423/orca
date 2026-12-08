@@ -36,13 +36,34 @@
   margin-top: 0;
 }
 
+.native-chat-markdown > :last-child,
+.native-chat-markdown > :is(ul, ol):last-child > li:last-child > p:last-child {
+  margin-bottom: 0;
+}
+
 /* Balanced paragraph and list rhythm keeps long Chinese replies cohesive without large empty gaps. */
 .native-chat-markdown p {
   margin-block: 0.65em;
 }
 
+.native-chat-markdown > p:first-child {
+  margin-top: 0;
+}
+
+.native-chat-markdown > p:last-child {
+  margin-bottom: 0;
+}
+
 .native-chat-markdown :is(ul, ol) {
   margin-block: 0.55em;
+}
+
+.native-chat-markdown > :is(ul, ol):first-child {
+  margin-top: 0;
+}
+
+.native-chat-markdown > :is(ul, ol):last-child {
+  margin-bottom: 0;
 }
 
 .native-chat-markdown li {

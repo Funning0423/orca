@@ -74,8 +74,8 @@
                   "el": "RuntimeHostMark",
                   "when": "host.kind == 'runtime' && place.lineHostLabel == null && (!vars.v2 || !vars.hostBadge)"
                 },
-                { "el": "LineAgents", "when": "place.compactLine" },
-                { "el": "LineAgentMore", "when": "place.compactLine" },
+                { "el": "LineAgents", "when": "false" },
+                { "el": "LineAgentMore", "when": "false" },
                 {
                   "el": "Title",
                   "props": { "dimWhenRead": "=vars.v1", "tooltip": "=!vars.hoverDetails" }

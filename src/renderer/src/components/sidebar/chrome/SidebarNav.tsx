@@ -129,12 +129,12 @@ const SidebarNav = React.memo(function SidebarNav({ showSearch = true }: { showS
   }, [updateSettings])
 
   if (!showSearch) {
-    return <div className="flex justify-end px-2 pt-2 pb-1">{collapseButton}</div>
+    return <div className="flex justify-end pl-2 pr-1 pt-2 pb-1">{collapseButton}</div>
   }
 
   return (
     <div
-      className="flex flex-col gap-0.5 px-2 pt-2 pb-1"
+      className="flex flex-col gap-0.5 pl-2 pr-1 pt-2 pb-1"
       data-contextual-tour-target="sidebar-navigation"
     >
       <div className="flex items-center justify-end gap-1">

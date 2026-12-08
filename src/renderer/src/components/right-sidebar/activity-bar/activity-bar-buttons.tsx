@@ -300,7 +300,10 @@ export function ActivityBarButton({
       ) : null}
 
       {active && isTop && !isPill && (
-        <div className="absolute bottom-0 left-[25%] right-[25%] h-[2px] bg-activity-bar-indicator rounded-t" />
+        <div
+          data-activity-underline=""
+          className="absolute bottom-0 left-[25%] right-[25%] h-[2px] bg-activity-bar-indicator rounded-t"
+        />
       )}
       {active && !isTop && (
         <div className="absolute right-0 top-[25%] bottom-[25%] w-[2px] bg-activity-bar-indicator rounded-l" />

@@ -72,6 +72,7 @@ export function BotChatStatusSlot({
   className,
   iconClassName = 'size-3',
   stop = null,
+  liveOnly = false,
   onClick
 }: {
   chat: Pick<BotChatTreeChat, 'origin' | 'live'>
@@ -79,13 +80,38 @@ export function BotChatStatusSlot({
   iconClassName?: string
   /** Stopped on its usage limit while quiet: the corner shows the stopped mark. */
   stop?: BotUsageLimitStop | null
+  /** Sidebar rows stay icon-free when idle and render at most one compact live glyph when active. */
+  liveOnly?: boolean
   onClick?: (event: React.MouseEvent) => void
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const t = useTranslate()
   const kind = useChatKindLabel(chat.origin)
   const liveState = useBotChatStateLabel(chat.live)
   const stopped = liveState === null && stop !== null
   const state = stopped ? usageLimitStopTip(t, stop) : liveState
+  if (liveOnly) {
+    if (!state) {
+      return null
+    }
+    return (
+      <StateIndicatorTooltip label={`${kind} · ${state}`}>
+        <span
+          aria-hidden
+          data-bot-chat-live-indicator=""
+          className={cn('relative flex size-3 shrink-0 items-center justify-center', className)}
+          onClick={onClick}
+        >
+          {stopped ? (
+            <GaugeMaxIcon className="size-3 text-status-warning" strokeWidth={2.5} />
+          ) : chat.live === 'replying' ? (
+            <AgentWorkingSpinner className="size-3" />
+          ) : (
+            <span className="block size-2 rounded-full bg-agent-question" />
+          )}
+        </span>
+      </StateIndicatorTooltip>
+    )
+  }
   const Icon = ORIGIN_ICONS[chat.origin]
   return (
     <StateIndicatorTooltip label={state ? `${kind} · ${state}` : kind}>

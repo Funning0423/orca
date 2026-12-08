@@ -17,8 +17,8 @@ export const LINEAGE_IMMEDIATE_PARENT_STEP =
 export const LINEAGE_NESTED_ROW_SURFACE_INSET = 0
 export const LINEAGE_CHILDREN_INLINE_OFFSET = 0
 export const LEGACY_STATUS_LANE_CENTER = 8
-// Why: header icon+gap (22) vs. card margin+border+legacy lane+gap (23) minus pullback lands the title on the header label.
-const GROUPED_CARD_TITLE_HEADER_LABEL_OFFSET = 9
+// Why: header icon (20) + gap (8) puts Level 1 titles at 38px; margin+border (5) + padding (37 - 4 = 33) aligns Level 2 text at 38px.
+const GROUPED_CARD_TITLE_HEADER_LABEL_OFFSET = 27
 export const PROJECT_GROUP_HEADER_BASE_PADDING = 10
 // Why: shared with project headers so titles don't shift when grouping mode changes.
 export const WORKTREE_SECTION_HEADER_PADDING_LEFT = PROJECT_GROUP_HEADER_BASE_PADDING

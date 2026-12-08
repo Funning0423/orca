@@ -214,7 +214,7 @@ export function NativeChatComposerField({
         docked && 'native-chat-composer-dock-shell'
       )}
     >
-      <div className={docked ? 'native-chat-composer-gutter pt-1.5 pb-3 sm:pb-3.5' : undefined}>
+      <div className={docked ? 'native-chat-composer-gutter pt-1.5 pb-3' : undefined}>
         <div
           className={cn('relative w-full', docked && 'mx-auto max-w-(--chat-content-max-width)')}
         >

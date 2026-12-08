@@ -118,7 +118,13 @@ export function RightSidebarTopActivityBar({
                 ref={topActivityStripRef}
                 className={RIGHT_SIDEBAR_TOP_ACTIVITY_STRIP_CLASS_NAME}
               >
-                <div className={cn('flex min-w-0 shrink', RIGHT_SIDEBAR_HEADER_NO_DRAG_CLASS_NAME)}>
+                <div
+                  data-right-sidebar-pill-track=""
+                  className={cn(
+                    'flex min-w-0 shrink items-center',
+                    RIGHT_SIDEBAR_HEADER_NO_DRAG_CLASS_NAME
+                  )}
+                >
                   {/* Use More for overflow because this narrow titlebar also holds close/window controls. */}
                   <div className={cn('flex min-w-0 shrink items-center', pillGap)}>{tabs}</div>
                   {overflowMenu}
@@ -127,7 +133,7 @@ export function RightSidebarTopActivityBar({
             </ContextMenuTrigger>
             <div
               className={cn(
-                'flex shrink-0 items-center pr-1',
+                'flex shrink-0 items-center pl-1.5',
                 RIGHT_SIDEBAR_HEADER_NO_DRAG_CLASS_NAME
               )}
             >

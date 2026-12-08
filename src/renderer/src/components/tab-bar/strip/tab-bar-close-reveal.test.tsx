@@ -243,7 +243,10 @@ describe('OpenMenuBar glass tab pill & close button reveal contract', () => {
     expect(css).toContain('background-color: transparent;')
 
     // Global Apple HIG tokens: unified >=60fps motion, soft focus rings, exact top-bar midline, and selection luminance ceiling.
-    expect(css).toContain('--orca-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);')
+    expect(css).toContain('--orca-shell-gap: 8px;')
+    expect(css).toContain('--orca-shell-ease: cubic-bezier(0.3, 0.14, 0.24, 1);')
+    expect(css).toContain('--orca-shell-duration: 580ms;')
+    expect(css).toContain('--orca-motion-ease: var(--orca-shell-ease);')
     expect(css).toContain('--orca-selection-bg:')
     expect(css).toContain('--orca-focus-ring:')
     expect(css).toContain('[data-orca-collapse]')
@@ -253,5 +256,64 @@ describe('OpenMenuBar glass tab pill & close button reveal contract', () => {
     expect(css).not.toContain('outline: 2px solid currentColor;')
     expect(css).not.toContain('--tab-capsule-bg: rgb(255 255 255 / 0.96);')
     expect(css).not.toContain('--sidebar-selection-bg: rgb(255 255 255 / 0.97);')
+
+    // #1 Sticky headers must stay opaque-backed frosted glass (never transparent bleed-through).
+    expect(css).not.toMatch(
+      /\[data-worktree-sticky-header-active\]\s*\{\s*background-color:\s*transparent/
+    )
+    expect(css).toContain('--sidebar-sticky-header-bg: rgb(235 238 245 / 0.96);')
+    expect(css).toContain('--sidebar-sticky-header-bg: rgb(22 25 32 / 0.96);')
+
+    // #6 Right sidebar width & shell motion match left sidebar --sidebar-shell-motion exactly.
+    expect(css).toContain('transition: width var(--sidebar-shell-motion);')
+    expect(css).toContain('transform var(--sidebar-shell-motion)')
+
+    // #7 & #9 Atomic Surface + Ink pairing prevents white-on-white pills or footer icons under light mode + dark wallpaper.
+    expect(css).toContain('--tab-capsule-bg: rgb(52 56 68 / 0.9);')
+    expect(css).toContain('--sidebar-selection-bg: rgb(52 56 68 / 0.9);')
+    expect(css).toContain('--sidebar-selection-foreground: rgb(255 255 255);')
+    expect(css).toContain("[data-liquid-glass-footer-ink='dark']")
+    expect(css).toContain("[data-liquid-glass-footer-ink='light']")
+    expect(css).toMatch(
+      /\[data-liquid-glass-footer-ink='dark'\][\s\S]*?\[data-sidebar-footer-toolbar\]\s+button\s*\{[\s\S]*?color:\s*rgb\(14 17 24\);/
+    )
+
+    // #8 Right sidebar uses transparent top header + OpenMenuBar glass pill track + flush reading body card.
+    expect(css).toContain('[data-right-sidebar-pill-track]')
+    expect(css).toContain('[data-right-sidebar-body-card]')
+
+    // #10 Left sidebar footer bottom margin aligns 0px flush with chat composer & right comment box (8px + 12px = 20px).
+    expect(css).toContain('calc(var(--orca-shell-gap) + 12px)')
+
+    // #11 Both user & assistant chat bubbles zero out first-child top and last-child bottom margins so text sits vertically centered.
+    const mdCss = readFileSync(
+      path.resolve(__dirname, '../../native-chat/markdown/native-chat-markdown.css'),
+      'utf8'
+    )
+    expect(mdCss).toContain('.native-chat-markdown > p:last-child {\n  margin-bottom: 0;\n}')
+    expect(mdCss).toContain('.native-chat-markdown > :last-child,')
+  })
+
+  it('enforces exact 2-level 38px left-sidebar alignment and max-1-icon Bots child cards', async () => {
+    const indent = await import('../../sidebar/worktree-list/rows/indentation')
+    const level1IconStart = indent.PROJECT_GROUP_HEADER_BASE_PADDING
+    const level1TextStart = level1IconStart + 20 + 8
+    const groupedIndent = indent.getWorktreeCardContentIndent({
+      isGrouped: true,
+      groupDepth: 0,
+      lineageDepth: 0
+    })
+    const cardPadding = groupedIndent - indent.FLUSH_CARD_CONTENT_PULLBACK
+    const level2TextStart = indent.WORKTREE_CARD_SURFACE_LEFT_INSET + cardPadding
+    expect(level1IconStart).toBe(10)
+    expect(level1TextStart).toBe(38)
+    expect(Math.abs(level2TextStart - level1TextStart)).toBeLessThanOrEqual(1)
+
+    const cardTemplate = readFileSync(
+      path.resolve(__dirname, '../../sidebar/workspace-card/template/default-workspace-card.json'),
+      'utf8'
+    )
+    expect(cardTemplate).toContain('{ "el": "LineAgents", "when": "false" }')
+    expect(cardTemplate).toContain('{ "el": "LineAgentMore", "when": "false" }')
   })
 })

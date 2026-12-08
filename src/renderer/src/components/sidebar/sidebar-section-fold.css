@@ -22,8 +22,8 @@
 }
 
 [data-sidebar-content-viewport]::view-transition-group(*) {
-  animation-duration: var(--orca-motion-expand, 280ms);
-  animation-timing-function: var(--orca-motion-ease, cubic-bezier(0.22, 1, 0.36, 1));
+  animation-duration: var(--orca-motion-expand, 360ms);
+  animation-timing-function: var(--orca-motion-ease, cubic-bezier(0.3, 0.14, 0.24, 1));
 }
 
 [data-sidebar-content-viewport]::view-transition-old(root) {
@@ -41,13 +41,13 @@
 
 /* The list has only one snapshot when Workspaces folds. Move it with its header as it clips. */
 [data-sidebar-content-viewport]::view-transition-old(sidebar-fold-workspaces-list):only-child {
-  animation: sidebar-workspaces-fold var(--orca-motion-collapse, 220ms)
-    var(--orca-motion-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  animation: sidebar-workspaces-fold var(--orca-motion-collapse, 280ms)
+    var(--orca-motion-ease, cubic-bezier(0.3, 0.14, 0.24, 1)) both;
 }
 
 [data-sidebar-content-viewport]::view-transition-new(sidebar-fold-workspaces-list):only-child {
-  animation: sidebar-workspaces-unfold var(--orca-motion-expand, 280ms)
-    var(--orca-motion-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  animation: sidebar-workspaces-unfold var(--orca-motion-expand, 360ms)
+    var(--orca-motion-ease, cubic-bezier(0.3, 0.14, 0.24, 1)) both;
 }
 
 @keyframes sidebar-workspaces-fold {

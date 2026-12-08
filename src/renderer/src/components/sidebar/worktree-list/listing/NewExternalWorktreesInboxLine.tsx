@@ -73,11 +73,12 @@ export default function NewExternalWorktreesInboxLine({
   return (
     <section
       aria-busy={pending}
-      className={cn('mx-1 my-0.5 ml-3 text-worktree-sidebar-foreground', className)}
+      className={cn('mx-1 my-0.5 pl-[34px] text-worktree-sidebar-foreground', className)}
     >
       <div className="group relative">
         <button
           type="button"
+          data-worktree-inbox-pill=""
           disabled={pending || !onReview}
           aria-label={reviewAriaLabel}
           onClick={onReview}

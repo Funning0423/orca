@@ -338,7 +338,8 @@ function BotSidebarChat({
           tabIndex={0}
           aria-expanded={foldable ? open : undefined}
           className={cn(
-            'group/bot-chat flex h-7 min-w-0 cursor-pointer items-center gap-2 rounded-lg pr-0.5 pl-2.5 text-[13px] text-muted-foreground/80 outline-none hover:bg-worktree-sidebar-foreground/[0.05] focus-visible:ring-[3px] focus-visible:ring-ring/50',
+            'group/bot-chat mx-1 flex h-7 min-w-0 cursor-pointer items-center gap-2 rounded-lg pr-0.5 text-[13px] text-muted-foreground/80 outline-none hover:bg-worktree-sidebar-foreground/[0.05] focus-visible:ring-[3px] focus-visible:ring-ring/50',
+            chat.live ? 'pl-[14px]' : 'pl-[34px]',
             active && 'bg-worktree-sidebar-foreground/[0.07]'
           )}
           onClick={pressRow}
@@ -349,7 +350,7 @@ function BotSidebarChat({
             }
           }}
         >
-          <BotChatStatusSlot chat={chat} />
+          <BotChatStatusSlot chat={chat} liveOnly />
           <span
             className={cn(
               'min-w-0 flex-1 truncate text-foreground',

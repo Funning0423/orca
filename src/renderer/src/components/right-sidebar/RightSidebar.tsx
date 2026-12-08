@@ -199,7 +199,10 @@ function RightSidebarInner({ stacked = false }: { stacked?: boolean }): React.JS
 
   const panelMounted = useLatchedOpen(rightSidebarOpen)
   const panelContent = panelMounted ? (
-    <div className="flex flex-col flex-1 min-h-0 overflow-hidden scrollbar-sleek-parent">
+    <div
+      data-right-sidebar-body-card=""
+      className="flex flex-col flex-1 min-h-0 overflow-hidden scrollbar-sleek-parent"
+    >
       {creatingWorktree ? (
         <div className="flex flex-1 items-center justify-center px-4 text-center text-[11px] text-muted-foreground">
           {t(
@@ -253,7 +256,7 @@ function RightSidebarInner({ stacked = false }: { stacked?: boolean }): React.JS
       <TooltipTrigger asChild>
         <button
           type="button"
-          className="sidebar-toggle mr-1"
+          className="sidebar-toggle"
           data-dock-magnify-item=""
           tabIndex={rightSidebarOpen ? undefined : -1}
           onClick={toggleRightSidebar}
@@ -316,9 +319,7 @@ function RightSidebarInner({ stacked = false }: { stacked?: boolean }): React.JS
           data-right-sidebar-panel=""
           className="flex flex-col flex-1 min-w-0 bg-sidebar overflow-hidden"
           style={
-            isResizing || stacked
-              ? undefined
-              : { minWidth: Math.max(0, renderedRightSidebarWidth - 12) }
+            isResizing || stacked ? undefined : { minWidth: Math.max(0, renderedRightSidebarWidth) }
           }
           aria-hidden={!rightSidebarOpen || undefined}
           {...seamBand}

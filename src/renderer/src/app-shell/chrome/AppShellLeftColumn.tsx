@@ -159,7 +159,19 @@ export function AppShellLeftColumn({
     }
     measure()
     const observer = new ResizeObserver(measure)
+    observer.observe(column)
+    observer.observe(stage)
     observer.observe(landing)
+    const shell = column.querySelector('[data-sidebar-content-shell]')
+    if (shell) {
+      observer.observe(shell)
+    }
+    const searchTrigger = column.querySelector(
+      '[data-sidebar-search-trigger]:not([data-rolling-sidebar-search])'
+    )
+    if (searchTrigger) {
+      observer.observe(searchTrigger)
+    }
     return () => observer.disconnect()
   }, [collapsed, layout.sidebarWidth, railControls, searchAllowed])
 
@@ -175,7 +187,7 @@ export function AppShellLeftColumn({
         return
       }
       const colRect = column.getBoundingClientRect()
-      const outlineWidth = layout.sidebarWidth
+      const outlineWidth = colRect.width || layout.sidebarWidth
       if (colRect.height <= 0 || outlineWidth <= 0) {
         return
       }

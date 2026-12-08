@@ -155,7 +155,7 @@ export function AttachedWorktreeCards({
                     lineNote={lineNotes?.get(row.worktree.id)}
                     nativeDragEnabled={false}
                     flushSurface
-                    contentIndent={frame.contentIndent}
+                    contentIndent={Math.max(frame.contentIndent, 33)}
                     lineageChildCount={row.lineageChildCount}
                     lineageChildWorktreeIds={row.lineageChildWorktreeIds}
                     lineageCollapsed={row.lineageCollapsed}

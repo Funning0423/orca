@@ -28,6 +28,8 @@ import { NativeChatContextUsageRing } from '../../usage/NativeChatContextUsageRi
 import type { NativeChatContextUsageSummary } from '../../../../../../shared/native-chat/native-chat-context-usage-summary'
 import type { NativeChatOptionPickerRequest } from '../../session/options/controls/native-chat-option-picker-request'
 import type { NativeChatSteerChordPreview } from '../../../../../../shared/native-chat/input/composer/use-native-chat-steer-chord-preview'
+import { NativeChatAntigravityAuthChip } from '../../antigravity-auth/NativeChatAntigravityAuthChip'
+import { useNativeChatAntigravityAuth } from '../../antigravity-auth/native-chat-antigravity-auth'
 
 export type NativeChatComposerActionsProps = {
   editSession?: { cancel: () => void }
@@ -112,6 +114,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   const t = useTranslate()
   useUiLanguageRevision()
   const roomReplies = useContext(NativeChatRoomContext)?.replies
+  const antigravityAuth = useNativeChatAntigravityAuth()
   const mode = useNativeChatPlanMode({
     surface: sessionOptionsSurface,
     snapshot: sessionOptionsSnapshot,
@@ -237,6 +240,15 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
       )
     },
     ...(workspaceControl ? [{ id: 'workspace', priority: 3, content: workspaceControl }] : []),
+    ...(antigravityAuth?.detection?.method
+      ? [
+          {
+            id: 'antigravity-auth',
+            priority: 1,
+            content: <NativeChatAntigravityAuthChip textClassName="text-2xs whitespace-nowrap" />
+          }
+        ]
+      : []),
     ...(mode
       ? [
           {
