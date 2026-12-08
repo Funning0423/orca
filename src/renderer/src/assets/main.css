@@ -5873,8 +5873,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   overflow: clip;
   background: var(--tab-track-bg);
   box-shadow:
-    inset 0 1px 0 var(--tab-track-specular),
-    0 0 0 0.5px var(--tab-track-border),
+    inset 0 0 0 0.5px var(--tab-track-border),
     var(--tab-track-shadow);
 }
 
@@ -6067,7 +6066,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   pointer-events: none;
   position: absolute;
   z-index: 0;
-  inset: var(--orca-pill-inset) 0;
+  inset: 0;
   overflow: hidden;
   border-radius: inherit;
 }
@@ -6089,7 +6088,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 
 [data-tab-selection-capsule] {
   position: absolute;
-  inset: 0 auto 0 0;
+  inset: var(--orca-pill-inset) auto var(--orca-pill-inset) 0;
   box-sizing: border-box;
   border-radius: 9999px;
   contain: layout style;
@@ -6097,15 +6096,9 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     --tab-capsule-bg,
     color-mix(in srgb, var(--tab-active) 87%, var(--tab-active-foreground, var(--foreground)) 13%)
   );
-  border: 0.75px solid var(--tab-capsule-border, rgb(0 0 0 / 0.1));
   box-shadow:
-    inset 0 1px 0 var(--tab-capsule-specular, rgb(255 255 255 / 0.96)),
-    0 1px 2.5px var(--tab-capsule-shadow, rgb(0 0 0 / 0.11)),
-    0 0.5px 1px var(--tab-capsule-shadow-ambient, rgb(0 0 0 / 0.06));
-}
-
-[data-tab-capsule-part] {
-  display: none;
+    inset 0 0 0 0.75px var(--tab-capsule-border, rgb(0 0 0 / 0.1)),
+    0 1px 2px var(--tab-capsule-shadow-ambient, rgb(0 0 0 / 0.06));
 }
 
 [data-tab-capsule-ready] [data-tab-strip-slot] > :is(.bg-tab-active, .bg-tab-inactive) {
@@ -6718,9 +6711,9 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     [data-floating-right-sidebar-toggle] > button
   ):focus-visible:not(:disabled)::after {
   box-shadow:
-    var(--orca-focus-ring),
+    var(--orca-focus-ring-inset),
     inset 0 1px 0 rgb(255 255 255 / 0.9),
-    0 0 0 0.5px rgb(0 0 0 / 0.14);
+    inset 0 0 0 0.5px rgb(0 0 0 / 0.14);
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
@@ -6801,8 +6794,28 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   background: rgb(50 54 66 / 0.88);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.24),
-    0 0 0 0.5px rgb(255 255 255 / 0.24),
-    0 4px 12px -3px rgb(0 0 0 / 0.5);
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.24),
+    0 3px 10px -3px rgb(0 0 0 / 0.42);
+}
+
+:root.dark[data-liquid-glass-background='glass']:not([data-liquid-glass-tabs-ink='dark']):not(
+    [data-reduce-effects]
+  ):not([data-theme-background])
+  :is(
+    [data-right-sidebar-shell] .sidebar-toggle,
+    [data-floating-right-sidebar-toggle] > button
+  ):focus-visible:not(:disabled)::after,
+:root[data-liquid-glass-background='glass'][data-liquid-glass-tabs-ink='light']:not(
+    [data-reduce-effects]
+  ):not([data-theme-background])
+  :is(
+    [data-right-sidebar-shell] .sidebar-toggle,
+    [data-floating-right-sidebar-toggle] > button
+  ):focus-visible:not(:disabled)::after {
+  box-shadow:
+    var(--orca-focus-ring-inset),
+    inset 0 1px 0 rgb(255 255 255 / 0.24),
+    0 3px 10px -3px rgb(0 0 0 / 0.42);
 }
 
 :root.dark[data-liquid-glass-background='glass']:not([data-liquid-glass-tabs-ink='dark']):not(
@@ -7340,7 +7353,25 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     [data-app-left-column][data-sidebar-animating]
     + [data-workspace-chrome]
-    :is([data-chat-tab-body], [data-tab-group-body-id]),
+    :is([data-chat-tab-body], [data-tab-group-body-id], [data-tab-pill-track], .tab-dock-plus-btn),
+  :root[data-liquid-glass-background='glass'][data-right-sidebar-animating]:not(
+      [data-reduce-effects],
+      [data-theme-background]
+    )
+    [data-right-sidebar-shell]
+    .sidebar-toggle::after,
+  :root[data-liquid-glass-background='glass'][data-right-sidebar-animating]:not(
+      [data-reduce-effects],
+      [data-theme-background]
+    )
+    [data-floating-right-sidebar-toggle]
+    > button::after,
+  :root[data-liquid-glass-background='glass'][data-right-sidebar-animating]:not(
+      [data-reduce-effects],
+      [data-theme-background]
+    )
+    [data-right-sidebar-shell]
+    [data-bot-panel-sticky-header][data-scrolled-under]::before,
   :root[data-liquid-glass-background='glass'][data-right-sidebar-animating]:not(
       [data-reduce-effects],
       [data-theme-background]
@@ -7348,6 +7379,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     :is(
       [data-right-sidebar-body-card],
       [data-right-sidebar-pill-track],
+      [data-right-sidebar-shell] [data-bot-item-header][data-scrolled-under],
       [data-chat-tab-body],
       [data-tab-group-body-id]
     ) {
@@ -7639,9 +7671,52 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   transform: none !important;
 }
 
-[data-floating-right-sidebar-toggle]
-  > button:hover:not(:disabled, [aria-expanded='true'], [data-state='open']) {
+[data-floating-right-sidebar-toggle] > button svg,
+[data-right-sidebar-shell] .sidebar-toggle svg,
+[data-moving-sidebar-toggle] svg,
+[data-sidebar-collapse] svg {
+  transform-origin: center;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:is(
+    [data-floating-right-sidebar-toggle] > button,
+    [data-right-sidebar-shell] .sidebar-toggle,
+    [data-moving-sidebar-toggle],
+    [data-sidebar-collapse]
+  ):is(:hover, :focus-visible):not(:disabled, [aria-expanded='true'], [data-state='open'])
+  svg {
   transform: scale(1.1);
+}
+
+:is(
+    [data-floating-right-sidebar-toggle] > button,
+    [data-right-sidebar-shell] .sidebar-toggle,
+    [data-moving-sidebar-toggle],
+    [data-sidebar-collapse]
+  ):active:not(:disabled)
+  svg {
+  transform: scale(0.92);
+}
+
+/* Keep collapsed rail outer 26x26 circular slots strictly fixed; apply Dock proximity magnification to inner SVG only. */
+[data-app-rail-group='primary'] > button {
+  transform: none !important;
+}
+
+[data-app-rail-group='primary'] > button > svg {
+  transform: scale(var(--dock-scale, 1));
+  transform-origin: center;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-app-rail-group='primary'] > button:active:not(:disabled) > svg {
+  transform: scale(0.92);
+}
+
+[data-app-rail-group='primary'] > button:focus-visible {
+  outline: none;
+  box-shadow: var(--orca-focus-ring-inset);
 }
 
 [data-dock-magnify-item]:active:not(:disabled),
@@ -7664,7 +7739,6 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     0 0 0 0.5px rgb(0 0 0 / 0.11),
     0 1px 2px rgb(0 0 0 / 0.05);
   transition:
-    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 160ms ease,
     box-shadow 160ms ease,
     color 160ms ease;
@@ -7675,23 +7749,24 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     [aria-expanded='true'],
     [data-state='open']
   ) {
-  transform: scale(1.1);
   background: rgb(244 246 250);
   color: rgb(12 14 19);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255),
-    0 0 0 0.5px rgb(0 0 0 / 0.15),
+    inset 0 0 0 0.5px rgb(0 0 0 / 0.15),
     0 2px 6px -1px rgb(0 0 0 / 0.1);
+}
+
+.tab-dock-plus-btn:focus-visible:not(:disabled) {
+  box-shadow:
+    var(--orca-focus-ring-inset),
+    inset 0 1px 0 rgb(255 255 255),
+    inset 0 0 0 0.5px rgb(0 0 0 / 0.15);
 }
 
 .tab-dock-plus-btn:is(:active, [aria-expanded='true'], [data-state='open']):not(:disabled) {
   background: rgb(232 236 244);
   color: rgb(10 12 18);
-  transform: none;
-}
-
-.tab-dock-plus-btn:active:not(:disabled) {
-  transform: scale(0.94);
 }
 
 :root.dark .tab-dock-plus-btn,
@@ -7738,8 +7813,12 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.tab-dock-plus-btn:hover:not(:disabled) svg {
-  transform: rotate(90deg) scale(1.08);
+.tab-dock-plus-btn:is(:hover, :focus-visible):not(:disabled) svg {
+  transform: rotate(90deg) scale(1.12);
+}
+
+.tab-dock-plus-btn:active:not(:disabled) svg {
+  transform: rotate(90deg) scale(0.92);
 }
 
 /* Overflow scroll chevrons inside the tab pill track keep transparent resting fills and atomic hover contrast. */
@@ -8150,9 +8229,9 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     [data-workspace-chrome]
     .tab-dock-plus-btn:focus-visible:not(:disabled) {
     box-shadow:
-      var(--orca-focus-ring),
+      var(--orca-focus-ring-inset),
       inset 0 1px 0 rgb(255 255 255 / 0.9),
-      0 0 0 0.5px rgb(0 0 0 / 0.14);
+      inset 0 0 0 0.5px rgb(0 0 0 / 0.14);
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
@@ -8247,8 +8326,27 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     color: rgb(255 255 255);
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.24),
-      0 0 0 0.5px rgb(255 255 255 / 0.24),
-      0 4px 12px -3px rgb(0 0 0 / 0.5);
+      inset 0 0 0 0.5px rgb(255 255 255 / 0.24),
+      0 3px 10px -3px rgb(0 0 0 / 0.42);
+  }
+
+  :root.dark[data-liquid-glass-background='glass']:not(
+      [data-liquid-glass-tabs-ink='dark'],
+      [data-reduce-effects],
+      [data-theme-background]
+    )
+    [data-workspace-chrome]
+    .tab-dock-plus-btn:focus-visible:not(:disabled),
+  :root[data-liquid-glass-background='glass'][data-liquid-glass-tabs-ink='light']:not(
+      [data-reduce-effects],
+      [data-theme-background]
+    )
+    [data-workspace-chrome]
+    .tab-dock-plus-btn:focus-visible:not(:disabled) {
+    box-shadow:
+      var(--orca-focus-ring-inset),
+      inset 0 1px 0 rgb(255 255 255 / 0.24),
+      0 3px 10px -3px rgb(0 0 0 / 0.42);
   }
 
   :root.dark[data-liquid-glass-background='glass']:not(
@@ -8643,8 +8741,14 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     background: var(--sidebar-plate-control-hover-bg);
     box-shadow:
       inset 0 1px 0 var(--sidebar-plate-specular),
-      0 0 0 1px color-mix(in oklab, var(--glass-ink) 18%, transparent),
+      inset 0 0 0 1px color-mix(in oklab, var(--glass-ink) 18%, transparent),
       var(--sidebar-plate-control-shadow);
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-app-left-column]
+    :is([data-sidebar-collapse], [data-moving-sidebar-toggle]):focus-visible {
+    box-shadow: var(--orca-focus-ring-inset), var(--sidebar-plate-control-shadow);
   }
 
   /* When landed inside the collapsed vertical rail capsule, the moving toggle shares the capsule's

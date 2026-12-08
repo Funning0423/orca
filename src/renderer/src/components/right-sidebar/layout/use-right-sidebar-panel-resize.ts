@@ -1,9 +1,6 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useSidebarResize } from '@/hooks/useSidebarResize'
-import {
-  beginSidebarAnimationFlight,
-  endSidebarAnimationFlight
-} from '@/app-shell/chrome/sidebar-animation-flight'
+import { beginSidebarAnimationFlight } from '@/app-shell/chrome/sidebar-animation-flight'
 import { useWindowWidth } from './use-window-width'
 import {
   clampRightSidebarPanelWidth,
@@ -53,33 +50,53 @@ export function useRightSidebarPanelResize({
     setWidth
   })
   const previousOpenRef = useRef(isOpen)
+  const timerRef = useRef<number | null>(null)
+  const flightReleaseRef = useRef<(() => void) | null>(null)
+
   useLayoutEffect(() => {
     const container = containerRef.current
     if (!container || previousOpenRef.current === isOpen) {
       return
     }
     previousOpenRef.current = isOpen
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current)
+      timerRef.current = null
+    }
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       markRightSidebarContainerAnimating(container, false)
+      flightReleaseRef.current?.()
+      flightReleaseRef.current = null
       return
     }
     markRightSidebarContainerAnimating(container, true)
-    beginSidebarAnimationFlight('right')
-    let active = true
-    const finish = (): void => {
-      if (!active) {
-        return
-      }
-      active = false
+    // Retain the existing flight across rapid reversals so chat columns never prematurely unlock mid-motion.
+    if (!flightReleaseRef.current) {
+      flightReleaseRef.current = beginSidebarAnimationFlight('right')
+    }
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null
       markRightSidebarContainerAnimating(container, false)
-      endSidebarAnimationFlight('right')
-    }
-    const timer = window.setTimeout(finish, 280)
-    return () => {
-      window.clearTimeout(timer)
-      finish()
-    }
+      flightReleaseRef.current?.()
+      flightReleaseRef.current = null
+    }, 280)
   }, [containerRef, isOpen])
+
+  useEffect(
+    () => () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current)
+        timerRef.current = null
+      }
+      if (containerRef.current) {
+        markRightSidebarContainerAnimating(containerRef.current, false)
+      }
+      flightReleaseRef.current?.()
+      flightReleaseRef.current = null
+    },
+    [containerRef]
+  )
+
   return {
     renderedRightSidebarWidth,
     containerRef,

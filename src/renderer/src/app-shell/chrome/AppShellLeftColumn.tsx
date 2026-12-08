@@ -17,7 +17,6 @@ import {
   type LeftSidebarTwoStageController
 } from './sidebar-two-stage-motion'
 import { getUIZoomFactor } from './ui-zoom'
-import { useSidebarContentReveal } from './use-sidebar-content-reveal'
 import type { AppChromeLayout } from './use-app-chrome-layout'
 
 type LeftColumnLayout = Pick<
@@ -72,7 +71,6 @@ export function AppShellLeftColumn({
   const collapsed = !layout.sidebarOpen
   const topbarSidebarActions = overlayRailMode && layout.workspaceChromeActive && layout.sidebarOpen
   const collapseLabel = t('auto.App.e4b9e7dff7', 'Toggle sidebar')
-  useSidebarContentReveal(columnRef, layout.sidebarOpen && !layout.listHiddenByRailPage)
 
   useLayoutEffect(() => {
     const toggle = toggleRef.current

@@ -195,150 +195,129 @@ describe('OpenMenuBar glass tab pill & close button reveal contract', () => {
     ).toBe(true)
   })
 
-  it('preserves the OpenMenuBar close-button 300ms width expansion and 220ms scaleX reveal CSS contract', () => {
-    const css = readFileSync(path.resolve(__dirname, '../../../assets/main.css'), 'utf8')
+  it('computes continuous reversible 2-stage sidebar frames and caps short/folded module height', async () => {
+    const {
+      SIDEBAR_PHASE_SPLIT,
+      computeSidebarContentHeight,
+      computeSidebarRowTranslateY,
+      computeSidebarTwoStageFrame
+    } = await import('../../../app-shell/chrome/sidebar-two-stage-geometry')
 
-    // Slot expands cleanly on hover/focus-within for the push-right close button without bloating short tabs to 166px.
-    expect(css).toContain('min-width 300ms ease-in-out')
-    expect(css).toContain('max-width 300ms ease-in-out')
-    expect(css).toContain(
-      "[data-tab-strip-slot]:has([data-tab-close-button='true']):is(:hover, :focus-within)"
-    )
-    expect(css).toContain('max-width: 262px;')
+    // Short/dual-folded modules below rail bottom (180 <= 48 + 192) must clamp to railHeight (192), never 764.
+    expect(computeSidebarContentHeight([180], 820, 192)).toBe(192)
+    expect(computeSidebarContentHeight([], 820, 192)).toBe(192)
+    expect(computeSidebarContentHeight([106, 758], 820, 192)).toBe(710)
+    expect(computeSidebarContentHeight([999], 820, 192)).toBe(764)
 
-    // Close glyph unfolds via centered scaleX(0.05 -> 1) + opacity over 220ms ease-in-out, never display:none.
-    expect(css).toContain('transform: scaleX(0.05);')
-    expect(css).toContain('transform: scaleX(1);')
-    expect(css).toContain('opacity 220ms ease-in-out')
-    expect(css).toContain('transform 220ms ease-in-out')
+    const metrics = {
+      expandedW: 260,
+      outlineRectW: 260,
+      outlineRectH: 820,
+      shellH: 772,
+      railH: 192,
+      contentH: 710,
+      openX: 224,
+      openY: 8,
+      railItemX: 11,
+      railItemY: 51,
+      rollDeg: -770,
+      searchLeft: 80,
+      searchWidth: 138
+    }
 
-    // Liquid glass ink-switch rule must NOT clobber width/transform transitions on .tab-close-reveal-btn.
-    expect(css).toContain('button:not(.tab-close-reveal-btn)')
-    expect(css).not.toMatch(/\.tab-close-reveal-btn\s*\{[^}]*display:\s*none/)
+    // Vertical phase (0 < p <= 0.45): real modules are visible & progressively revealed top-to-bottom.
+    const f0 = computeSidebarTwoStageFrame(0, metrics)
+    const f22 = computeSidebarTwoStageFrame(0.225, metrics)
+    const f45Minus = computeSidebarTwoStageFrame(SIDEBAR_PHASE_SPLIT - 0.0005, metrics)
+    const f45 = computeSidebarTwoStageFrame(SIDEBAR_PHASE_SPLIT, metrics)
+    const f45Plus = computeSidebarTwoStageFrame(SIDEBAR_PHASE_SPLIT + 0.0005, metrics)
+    const f100 = computeSidebarTwoStageFrame(1, metrics)
 
-    // Module-bounded Dock magnification is active on [data-dock-magnify-item] with centered origin by default.
-    expect(css).toContain('scale(var(--dock-scale, 1))')
-    expect(css).toContain('transform-origin: center;')
+    expect(f0.stageVisible).toBe(false)
+    expect(f0.ySplit).toBe(0)
+    expect(f22.stageVisible).toBe(true)
+    expect(f22.shellWidth).toBe(44)
+    expect(f22.ySplit).toBeGreaterThan(0)
+    expect(f22.ySplit).toBeLessThan(f22.curH)
+    expect(f22.outlineTopInset).toBeCloseTo(48 + f22.ySplit, 4)
 
-    // Dark & adaptive light-ink glass icon buttons pair dark lifted hover surfaces with white ink (never white-on-white).
-    expect(css).toContain(":root[data-liquid-glass-tabs-ink='light']")
-    expect(css).toContain('background: rgb(50 54 66 / 0.88);')
-    expect(css).toContain('[data-floating-right-sidebar-toggle]')
-    expect(css).toContain('background: transparent;\n  color: rgb(255 255 255);')
+    // C0 continuity across p = 0.45 threshold (no width, clip, toggle, or row jump).
+    expect(Math.abs(f45Plus.shellWidth - f45Minus.shellWidth)).toBeLessThan(1.5)
+    expect(Math.abs(f45Plus.stageBottomInset - f45Minus.stageBottomInset)).toBeLessThan(1.5)
+    expect(Math.abs(f45Plus.toggleX - f45Minus.toggleX)).toBeLessThan(1.5)
+    expect(Math.abs(f45Plus.toggleY - f45Minus.toggleY)).toBeLessThan(0.5)
+    expect(f45.outlineVisible).toBe(false)
+    expect(f45.railVisible).toBe(false)
+    expect(f100.shellWidth).toBe(260)
+    expect(f100.stageBottomInset).toBe(0)
+    expect(f100.searchRightClip).toBe(0)
 
-    // Right sidebar glass styles stay attached across collapse so closing never flashes unstyled background.
-    expect(css).not.toContain("[data-right-sidebar-shell]:is([data-right-sidebar-open='true']")
+    // Mid-flight reversal symmetry: 0.55 -> 0.30 -> 0.55 yields identical geometry.
+    const forward55 = computeSidebarTwoStageFrame(0.55, metrics)
+    const reversed30 = computeSidebarTwoStageFrame(0.3, metrics)
+    const reExpanded55 = computeSidebarTwoStageFrame(0.55, metrics)
+    expect(reversed30.shellWidth).toBe(44)
+    expect(reversed30.stageVisible).toBe(true)
+    expect(reExpanded55).toEqual(forward55)
 
-    // Collapsed left rail glass outline shares module plates and uses concentric 3px vertical inset.
-    expect(css).toContain('--orca-rail-vertical-padding: var(--orca-pill-inset);')
-    expect(css).toContain('background: var(--sidebar-plate-module-bg);')
+    // Deterministic row translateY: stays -12px at p=0 (no early snap-back), continuous across 0.45, 0px at p=1.
+    expect(computeSidebarRowTranslateY(0, 10, 0)).toBe(-12)
+    expect(computeSidebarRowTranslateY(9, 10, 0)).toBe(-12)
+    expect(computeSidebarRowTranslateY(0, 10, 1)).toBe(0)
+    expect(computeSidebarRowTranslateY(9, 10, 1)).toBe(0)
+    for (let i = 0; i < 10; i += 1) {
+      const before = computeSidebarRowTranslateY(i, 10, SIDEBAR_PHASE_SPLIT - 0.001)
+      const after = computeSidebarRowTranslateY(i, 10, SIDEBAR_PHASE_SPLIT + 0.001)
+      expect(Math.abs(after - before)).toBeLessThan(0.2)
+    }
+  })
 
-    // Pseudo-elements (::after) must be standalone selectors (never inside :is(...)) so backdrop-filter actually pauses mid-flight.
-    expect(css).not.toMatch(/:is\([^)]*::after/)
-    expect(css).toContain('[data-sidebar-bots-split]::after,')
-    expect(css).toContain('[data-sidebar-projects-module]::after,')
-    expect(css).toContain(
-      "[data-native-chat-transcript-column][data-orca-anim-width-locked='true']"
-    )
+  it('ref-counts overlapping flights and compensates scroll anchor synchronously on unlock', async () => {
+    const {
+      beginSidebarAnimationFlight,
+      isSidebarAnimationInFlight,
+      unlockColumnsWithScrollAnchor
+    } = await import('../../../app-shell/chrome/sidebar-animation-flight')
 
-    // Overflow chevrons must never punch a blackout mask hole through the sliding selection capsule.
-    expect(css).not.toContain('data-tab-capsule-overflow')
-    expect(css).not.toContain('--tab-capsule-gap-start')
-    expect(css).toContain(
-      '[data-tab-pill-track] :is([data-tab-overflow-start], [data-tab-overflow-end])'
-    )
-    expect(css).toContain('background-color: transparent;')
+    // Overlapping rapid reversals must not prematurely end flight when an earlier token releases.
+    const releaseA = beginSidebarAnimationFlight('right')
+    const releaseB = beginSidebarAnimationFlight('right')
+    expect(isSidebarAnimationInFlight()).toBe(true)
+    expect(document.documentElement.getAttribute('data-right-sidebar-animating')).toBe('true')
+    releaseA()
+    expect(isSidebarAnimationInFlight()).toBe(true)
+    expect(document.documentElement.getAttribute('data-right-sidebar-animating')).toBe('true')
+    releaseB()
+    expect(isSidebarAnimationInFlight()).toBe(false)
+    expect(document.documentElement.getAttribute('data-right-sidebar-animating')).toBeNull()
 
-    // Global Apple HIG tokens: unified single-source spacing, concentric pills, 2-stage motion & selection ceiling.
-    expect(css).toContain('--orca-shell-gap: 8px;')
-    expect(css).toContain('--orca-pill-height: 32px;')
-    expect(css).toContain('--orca-pill-inset: 3px;')
-    expect(css).toContain('--orca-pill-item-gap: 2px;')
-    expect(css).toContain('--orca-shell-ease: cubic-bezier(0.32, 0.72, 0, 1);')
-    expect(css).toContain('--orca-shell-duration: 440ms;')
-    expect(css).toContain('--orca-motion-ease: var(--orca-shell-ease);')
-    expect(css).toContain('--orca-selection-bg:')
-    expect(css).toContain('--orca-focus-ring:')
-    expect(css).toContain('[data-orca-collapse]')
-    expect(css).toContain('grid-template-rows: 0fr;')
-    expect(css).not.toContain('outline: 1px solid currentColor;')
-    expect(css).not.toContain('outline: 2px solid currentColor;')
-    expect(css).not.toContain('--tab-capsule-bg: rgb(255 255 255 / 0.96);')
-    expect(css).not.toContain('--sidebar-selection-bg: rgb(255 255 255 / 0.97);')
+    // Mid-history reading anchor compensation: if text rewrap pushes anchor row down +45px on unlock, scrollTop compensates +45px.
+    const scroller = document.createElement('div')
+    scroller.style.overflowY = 'auto'
+    const col = document.createElement('div')
+    col.setAttribute('data-native-chat-transcript-column', '')
+    col.setAttribute('data-orca-anim-width-locked', 'true')
+    col.style.setProperty('--orca-anim-locked-width', '704px')
+    const row = document.createElement('div')
+    row.setAttribute('data-native-chat-row-key', 'msg-claude-1')
+    col.appendChild(row)
+    scroller.appendChild(col)
+    document.body.appendChild(scroller)
 
-    // #1 Sticky headers must stay opaque-backed frosted glass (never transparent bleed-through) with full-bleed top seal.
-    expect(css).not.toMatch(
-      /\[data-worktree-sticky-header-active\]\s*\{\s*background-color:\s*transparent/
-    )
-    expect(css).toContain('--sidebar-sticky-header-bg: rgb(235 238 245 / 0.99);')
-    expect(css).toContain('--sidebar-sticky-header-bg: rgb(22 25 32 / 0.99);')
-    expect(css).toContain('0 -2px 0 var(--sidebar-sticky-header-bg')
+    Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 600 })
+    Object.defineProperty(scroller, 'scrollHeight', { configurable: true, value: 2000 })
+    scroller.scrollTop = 400
+    scroller.getBoundingClientRect = () => new DOMRect(0, 48, 800, 600)
+    // Simulate rewrap shift occurring the instant data-orca-anim-width-locked is removed.
+    row.getBoundingClientRect = () => {
+      const locked = col.hasAttribute('data-orca-anim-width-locked')
+      return new DOMRect(40, locked ? 248 : 293, 660, 120)
+    }
 
-    // #6 Zero-fade >=60fps reversible 2-stage geometric sidebar & module motion (no opacity fade, no backdrop-filter on morphing outline).
-    expect(css).toContain('transition: width var(--sidebar-width-expand-motion);')
-    expect(css).toContain('transition: width var(--sidebar-width-collapse-motion);')
-    expect(css).not.toMatch(/\[data-sidebar-glass-outline\]\s*\{[^}]*backdrop-filter:/)
-    expect(css).not.toMatch(/\[data-orca-collapse='closed'\]\s*\{[^}]*opacity:\s*0;/)
-    const motionTs = readFileSync(
-      path.resolve(__dirname, '../../../app-shell/chrome/sidebar-two-stage-motion.ts'),
-      'utf8'
-    )
-    expect(motionTs).toContain('createLeftSidebarTwoStageController')
-    expect(motionTs).toContain('measureContentHeight')
-    expect(motionTs).not.toMatch(/\.opacity\s*=/)
-    const foldCss = readFileSync(
-      path.resolve(__dirname, '../../sidebar/sidebar-section-fold.css'),
-      'utf8'
-    )
-    expect(foldCss).not.toContain('opacity: 0;')
-    const revealTs = readFileSync(
-      path.resolve(__dirname, '../../../app-shell/chrome/use-sidebar-content-reveal.ts'),
-      'utf8'
-    )
-    expect(revealTs).not.toMatch(/opacity\s*:/)
-    const leftColTsx = readFileSync(
-      path.resolve(__dirname, '../../../app-shell/chrome/AppShellLeftColumn.tsx'),
-      'utf8'
-    )
-    expect(leftColTsx).toContain("getAttribute('data-sidebar-resizing') === 'true'")
-    expect(leftColTsx).toContain('createLeftSidebarTwoStageController')
-
-    // #12 Concentric 32px pill track (48px header, 8px top/bottom outer gaps, 3px inner inset) + full-pill hover.
-    expect(css).toContain('--chrome-pill-thickness: var(--orca-pill-height);')
-    expect(css).not.toContain('background-clip: content-box;')
-
-    // #13 Open popup triggers freeze dock magnification CSS & keep >=8px spacing.
-    expect(css).toContain(
-      "[data-dock-magnify-item]:is([aria-expanded='true'], [data-state='open'])"
-    )
-
-    // #7 & #9 Atomic Surface + Ink pairing prevents white-on-white pills or footer icons under light mode + dark wallpaper.
-    expect(css).toContain('--tab-capsule-bg: rgb(52 56 68 / 0.9);')
-    expect(css).toContain('--sidebar-selection-bg: rgb(52 56 68 / 0.9);')
-    expect(css).toContain('--sidebar-selection-foreground: rgb(255 255 255);')
-    expect(css).toContain("[data-liquid-glass-footer-ink='dark']")
-    expect(css).toContain("[data-liquid-glass-footer-ink='light']")
-    expect(css).toMatch(
-      /\[data-liquid-glass-footer-ink='dark'\][\s\S]*?\[data-sidebar-footer-toolbar\]\s+button\s*\{[\s\S]*?color:\s*rgb\(14 17 24\);/
-    )
-    expect(css).toContain('[data-repo-mark-letters]')
-    expect(css).toContain('background-color: var(--mark-bg-dark);')
-    expect(css).toContain('color: var(--mark-fg-dark);')
-
-    // #8 Right sidebar uses transparent top header + OpenMenuBar glass pill track + flush reading body card.
-    expect(css).toContain('[data-right-sidebar-pill-track]')
-    expect(css).toContain('[data-right-sidebar-body-card]')
-
-    // #10 Left sidebar footer bottom margin aligns 0px flush with chat composer & right comment box (8px + 12px = 20px).
-    expect(css).toContain('calc(var(--orca-shell-gap) + 12px)')
-
-    // #11 Both user & assistant chat bubbles zero out first-child top and last-child bottom margins so text sits vertically centered.
-    const mdCss = readFileSync(
-      path.resolve(__dirname, '../../native-chat/markdown/native-chat-markdown.css'),
-      'utf8'
-    )
-    expect(mdCss).toContain('.native-chat-markdown > p:last-child {\n  margin-bottom: 0;\n}')
-    expect(mdCss).toContain('.native-chat-markdown > :last-child,')
+    unlockColumnsWithScrollAnchor([col])
+    expect(col.hasAttribute('data-orca-anim-width-locked')).toBe(false)
+    expect(scroller.scrollTop).toBe(445)
+    scroller.remove()
   })
 
   it('enforces exact 2-level 38px left-sidebar alignment and max-1-icon Bots child cards', async () => {

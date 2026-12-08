@@ -235,7 +235,7 @@ export function renderTabBarSurface(
     <div
       ref={surfaceRef}
       data-tab-dock={tabStripChrome === 'default' ? '' : undefined}
-      className="relative flex items-stretch h-full overflow-hidden flex-1 min-w-0"
+      className="relative flex items-stretch h-full overflow-visible flex-1 min-w-0"
     >
       {tabStripChrome === 'default' ? (
         <div

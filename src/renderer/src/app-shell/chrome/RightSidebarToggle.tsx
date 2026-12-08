@@ -28,7 +28,6 @@ export function RightSidebarToggle(): React.JSX.Element {
       <TooltipTrigger asChild>
         <button
           className="sidebar-toggle relative mr-2"
-          data-dock-magnify-item=""
           onClick={toggleRightSidebar}
           {...keepPaneFocusPressProps}
           aria-label={needsYouLabel ?? t('auto.App.9e0b441a91', 'Toggle right sidebar')}

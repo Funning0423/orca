@@ -1,41 +1,20 @@
 import { APP_RAIL_WIDTH } from '@/components/app-rail/app-rail-layout'
-import { beginSidebarAnimationFlight, endSidebarAnimationFlight } from './sidebar-animation-flight'
+import { beginSidebarAnimationFlight } from './sidebar-animation-flight'
+import {
+  CONTROL_GAP,
+  PILL_INSET,
+  RAIL_LEFT_GAP,
+  RAIL_PILL_WIDTH,
+  RAIL_TOP,
+  computeSidebarContentHeight,
+  computeSidebarRowTranslateY,
+  computeSidebarTwoStageFrame,
+  type SidebarMotionMetrics,
+  type TwoStageFrame
+} from './sidebar-two-stage-geometry'
+import { collectSidebarRevealRows } from './use-sidebar-content-reveal'
 
-const PHASE_SPLIT = 0.45
 const FULL_DURATION_MS = 440
-const RAIL_LEFT_GAP = 8
-const RAIL_TOP = 48
-const RAIL_PILL_WIDTH = 32
-const PILL_INSET = 3
-const ITEM_SIZE = 26
-
-function cubicBezierSample(x1: number, y1: number, x2: number, y2: number, x: number): number {
-  if (x <= 0) {
-    return 0
-  }
-  if (x >= 1) {
-    return 1
-  }
-  let lo = 0
-  let hi = 1
-  for (let i = 0; i < 12; i += 1) {
-    const mid = (lo + hi) / 2
-    const rest = 1 - mid
-    const bx = 3 * rest * rest * mid * x1 + 3 * rest * mid * mid * x2 + mid * mid * mid
-    if (bx < x) {
-      lo = mid
-    } else {
-      hi = mid
-    }
-  }
-  const t = (lo + hi) / 2
-  const rest = 1 - t
-  return 3 * rest * rest * t * y1 + 3 * rest * t * t * y2 + t * t * t
-}
-
-function easeShell(t: number): number {
-  return cubicBezierSample(0.32, 0.72, 0, 1, t)
-}
 
 type MotionNodes = {
   column: HTMLElement
@@ -43,24 +22,11 @@ type MotionNodes = {
   stage: HTMLElement | null
   outline: HTMLElement | null
   railSlot: HTMLElement | null
+  railGroup: HTMLElement | null
   movingToggle: HTMLElement | null
   toggleRoll: HTMLElement | null
   rollingSearch: HTMLElement | null
-}
-
-type MotionMetrics = {
-  expandedW: number
-  outlineRectW: number
-  outlineRectH: number
-  railH: number
-  contentH: number
-  openX: number
-  openY: number
-  railItemX: number
-  railItemY: number
-  rollDeg: number
-  searchLeft: number
-  searchWidth: number
+  rows: HTMLElement[]
 }
 
 function collectNodes(column: HTMLElement): MotionNodes | null {
@@ -69,46 +35,38 @@ function collectNodes(column: HTMLElement): MotionNodes | null {
     return null
   }
   const movingToggle = column.querySelector<HTMLElement>('[data-moving-sidebar-toggle]')
+  const railSlot = column.querySelector<HTMLElement>("[data-app-rail-slot='overlay']")
   return {
     column,
     shell,
     stage: column.querySelector<HTMLElement>('[data-sidebar-motion-stage]'),
     outline: column.querySelector<HTMLElement>('[data-sidebar-glass-outline]'),
-    railSlot: column.querySelector<HTMLElement>("[data-app-rail-slot='overlay']"),
+    railSlot,
+    railGroup: railSlot?.querySelector<HTMLElement>("[data-app-rail-group='primary']") ?? null,
     movingToggle,
     toggleRoll: movingToggle?.querySelector<HTMLElement>('[data-sidebar-toggle-roll]') ?? null,
-    rollingSearch: column.querySelector<HTMLElement>('[data-rolling-sidebar-search]')
+    rollingSearch: column.querySelector<HTMLElement>('[data-rolling-sidebar-search]'),
+    rows: collectSidebarRevealRows(column)
   }
 }
 
-function measureContentHeight(column: HTMLElement, fallbackH: number, railH: number): number {
-  const colRect = column.getBoundingClientRect()
-  const modules = [
-    column.querySelector<HTMLElement>('[data-sidebar-bots-split]'),
-    column.querySelector<HTMLElement>('[data-sidebar-projects-module]')
-  ].filter((el): el is HTMLElement => el !== null && el.offsetHeight > 0)
-  let maxBottom = 0
-  for (const mod of modules) {
-    const rect = mod.getBoundingClientRect()
-    maxBottom = Math.max(maxBottom, rect.bottom - colRect.top)
-  }
-  if (maxBottom <= RAIL_TOP + railH) {
-    return Math.max(railH, fallbackH)
-  }
-  return Math.min(colRect.height - RAIL_LEFT_GAP - RAIL_TOP, Math.max(railH, maxBottom - RAIL_TOP))
-}
-
-function readMetrics(nodes: MotionNodes, expandedW: number): MotionMetrics {
+function readMetrics(nodes: MotionNodes, expandedW: number): SidebarMotionMetrics {
   const style = getComputedStyle(nodes.column)
+  const colRect = nodes.column.getBoundingClientRect()
   const outlineRect = nodes.outline?.getBoundingClientRect()
   const outlineRectW = outlineRect?.width || expandedW
-  const outlineRectH = outlineRect?.height || nodes.column.getBoundingClientRect().height
+  const outlineRectH = outlineRect?.height || colRect.height
+  const shellRect = nodes.shell.getBoundingClientRect()
+  const shellH = shellRect.height || Math.max(0, colRect.height - RAIL_TOP)
   const railH = Number.parseFloat(style.getPropertyValue('--sidebar-rail-height')) || 192
-  const contentH = measureContentHeight(
-    nodes.column,
-    Math.max(railH, outlineRectH - RAIL_TOP - RAIL_LEFT_GAP),
-    railH
-  )
+  const moduleBottoms: number[] = []
+  for (const sel of ['[data-sidebar-bots-split]', '[data-sidebar-projects-module]']) {
+    const el = nodes.column.querySelector<HTMLElement>(sel)
+    if (el && el.offsetHeight > 0) {
+      moduleBottoms.push(el.getBoundingClientRect().bottom - colRect.top)
+    }
+  }
+  const contentH = computeSidebarContentHeight(moduleBottoms, colRect.height, railH)
   const openX =
     Number.parseFloat(style.getPropertyValue('--sidebar-toggle-open-x')) ||
     expandedW - RAIL_LEFT_GAP / 2 - RAIL_PILL_WIDTH
@@ -119,11 +77,12 @@ function readMetrics(nodes: MotionNodes, expandedW: number): MotionMetrics {
   const searchLeft = Number.parseFloat(style.getPropertyValue('--sidebar-search-left')) || 80
   const searchWidth =
     Number.parseFloat(style.getPropertyValue('--sidebar-search-width')) ||
-    Math.max(0, openX - 6 - searchLeft)
+    Math.max(0, openX - CONTROL_GAP - searchLeft)
   return {
     expandedW,
     outlineRectW,
     outlineRectH,
+    shellH,
     railH,
     contentH,
     openX,
@@ -150,6 +109,9 @@ function clearInlineStyles(nodes: MotionNodes): void {
   if (nodes.railSlot) {
     nodes.railSlot.style.removeProperty('visibility')
   }
+  if (nodes.railGroup) {
+    nodes.railGroup.style.removeProperty('clip-path')
+  }
   if (nodes.movingToggle) {
     nodes.movingToggle.style.removeProperty('transform')
     nodes.movingToggle.style.removeProperty('inline-size')
@@ -164,77 +126,70 @@ function clearInlineStyles(nodes: MotionNodes): void {
     nodes.rollingSearch.style.removeProperty('clip-path')
     nodes.rollingSearch.style.removeProperty('transition')
   }
+  for (const row of nodes.rows) {
+    row.style.removeProperty('translate')
+  }
 }
 
-function applyProgress(nodes: MotionNodes, metrics: MotionMetrics, p: number): void {
-  const clamped = Math.max(0, Math.min(1, p))
-  const inVertical = clamped <= PHASE_SPLIT
-  const v = inVertical ? easeShell(clamped / PHASE_SPLIT) : 1
-  const h = inVertical ? 0 : easeShell((clamped - PHASE_SPLIT) / (1 - PHASE_SPLIT))
-
-  const curWidth = APP_RAIL_WIDTH + (metrics.expandedW - APP_RAIL_WIDTH) * h
+function applyFrame(nodes: MotionNodes, frame: TwoStageFrame): void {
   nodes.shell.style.transition = 'none'
-  nodes.shell.style.width = `${curWidth.toFixed(2)}px`
-  nodes.shell.style.clipPath = h > 0 && h < 1 ? 'inset(0 4px 0 8px round 16px)' : ''
+  nodes.shell.style.width = `${frame.shellWidth.toFixed(2)}px`
+  nodes.shell.style.clipPath =
+    frame.p > 0 && frame.p < 1
+      ? `inset(0px 4px ${frame.stageBottomInset.toFixed(1)}px 8px round 16px 16px ${frame.stageBottomRadius.toFixed(1)}px ${frame.stageBottomRadius.toFixed(1)}px)`
+      : ''
+
+  if (nodes.stage) {
+    nodes.stage.style.visibility = frame.stageVisible ? 'visible' : 'hidden'
+    nodes.stage.style.transform = 'translate3d(0, 0, 0)'
+  }
 
   if (nodes.outline) {
-    if (inVertical) {
-      const curH = metrics.railH + (metrics.contentH - metrics.railH) * v
-      const rightInset = Math.max(0, metrics.outlineRectW - RAIL_LEFT_GAP - RAIL_PILL_WIDTH)
-      const bottomInset = Math.max(0, metrics.outlineRectH - RAIL_TOP - curH)
+    if (frame.outlineVisible) {
       nodes.outline.style.visibility = 'visible'
-      nodes.outline.style.clipPath = `inset(${RAIL_TOP}px ${rightInset.toFixed(1)}px ${bottomInset.toFixed(1)}px ${RAIL_LEFT_GAP}px round 16px)`
+      nodes.outline.style.clipPath = `inset(${frame.outlineTopInset.toFixed(1)}px ${frame.outlineRightInset.toFixed(1)}px ${frame.outlineBottomInset.toFixed(1)}px ${RAIL_LEFT_GAP}px round ${frame.outlineTopRadius.toFixed(1)}px ${frame.outlineTopRadius.toFixed(1)}px 16px 16px)`
     } else {
-      // Hand off cleanly to independent Bots/Projects frosted module plates (zero blank-area backdrop slab).
       nodes.outline.style.visibility = 'hidden'
     }
   }
 
   if (nodes.railSlot) {
-    nodes.railSlot.style.visibility = inVertical ? 'visible' : 'hidden'
+    nodes.railSlot.style.visibility = frame.railVisible ? 'visible' : 'hidden'
+  }
+  if (nodes.railGroup) {
+    nodes.railGroup.style.clipPath =
+      frame.railClipTop > 0.5 ? `inset(${frame.railClipTop.toFixed(1)}px 0px 0px 0px)` : ''
   }
 
-  if (nodes.stage) {
-    if (inVertical) {
-      nodes.stage.style.visibility = 'hidden'
-      nodes.stage.style.transform = `translate3d(${-(metrics.expandedW - APP_RAIL_WIDTH)}px, 0, 0)`
-    } else {
-      const slideX = -(1 - h) * (metrics.expandedW - APP_RAIL_WIDTH)
-      nodes.stage.style.visibility = 'visible'
-      nodes.stage.style.transform = `translate3d(${slideX.toFixed(2)}px, 0, 0)`
-    }
-  }
-
-  const tx = metrics.railItemX + (metrics.openX - metrics.railItemX) * h
   if (nodes.movingToggle) {
-    const ty = metrics.railItemY + (metrics.openY - metrics.railItemY) * h
-    const size = ITEM_SIZE + (RAIL_PILL_WIDTH - ITEM_SIZE) * h
     nodes.movingToggle.style.transition = 'none'
-    nodes.movingToggle.style.inlineSize = `${size.toFixed(2)}px`
-    nodes.movingToggle.style.blockSize = `${size.toFixed(2)}px`
-    nodes.movingToggle.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0)`
-    nodes.movingToggle.toggleAttribute('data-sidebar-toggle-landed', h < 0.15)
+    nodes.movingToggle.style.inlineSize = `${frame.toggleSize.toFixed(2)}px`
+    nodes.movingToggle.style.blockSize = `${frame.toggleSize.toFixed(2)}px`
+    nodes.movingToggle.style.transform = `translate3d(${frame.toggleX.toFixed(2)}px, ${frame.toggleY.toFixed(2)}px, 0)`
+    nodes.movingToggle.toggleAttribute('data-sidebar-toggle-landed', frame.h < 0.15)
   }
 
   if (nodes.toggleRoll) {
-    const deg = metrics.rollDeg * (1 - h)
     nodes.toggleRoll.style.transition = 'none'
-    nodes.toggleRoll.style.transform = `rotate(${deg.toFixed(2)}deg)`
+    nodes.toggleRoll.style.transform = `rotate(${frame.toggleRollDeg.toFixed(2)}deg)`
   }
 
   if (nodes.rollingSearch) {
-    const visibleRight = Math.max(0, tx - 6 - metrics.searchLeft)
-    const rightClipPx = Math.max(0, metrics.searchWidth - visibleRight)
     nodes.rollingSearch.style.transition = 'none'
-    nodes.rollingSearch.style.clipPath = `inset(0 ${rightClipPx.toFixed(1)}px 0 0 round 9999px)`
+    nodes.rollingSearch.style.clipPath = `inset(0 ${frame.searchRightClip.toFixed(1)}px 0 0 round 9999px)`
   }
 
-  nodes.column.setAttribute('data-sidebar-motion-progress', clamped.toFixed(3))
+  const totalRows = nodes.rows.length
+  for (let i = 0; i < totalRows; i += 1) {
+    const dy = computeSidebarRowTranslateY(i, totalRows, frame.p)
+    nodes.rows[i].style.translate = `0 ${dy.toFixed(2)}px`
+  }
 }
 
 export type LeftSidebarTwoStageController = {
   transitionTo: (open: boolean, expandedW: number) => void
   cancel: () => void
+  getProgress: () => number
 }
 
 export function createLeftSidebarTwoStageController(
@@ -243,7 +198,7 @@ export function createLeftSidebarTwoStageController(
 ): LeftSidebarTwoStageController {
   let progress = initialOpen ? 1 : 0
   let rafId: number | null = null
-  let inFlight = false
+  let releaseFlight: (() => void) | null = null
   let activeNodes: MotionNodes | null = null
 
   const stopFlight = (finalOpen?: boolean, expandedW?: number): void => {
@@ -260,12 +215,11 @@ export function createLeftSidebarTwoStageController(
         activeNodes.movingToggle.toggleAttribute('data-sidebar-toggle-landed', !finalOpen)
       }
     }
-    column.removeAttribute('data-sidebar-motion')
     column.removeAttribute('data-sidebar-animating')
-    column.removeAttribute('data-sidebar-motion-progress')
-    if (inFlight) {
-      inFlight = false
-      endSidebarAnimationFlight('left')
+    if (releaseFlight) {
+      const release = releaseFlight
+      releaseFlight = null
+      release()
     }
   }
 
@@ -283,6 +237,9 @@ export function createLeftSidebarTwoStageController(
         window.cancelAnimationFrame(rafId)
         rafId = null
       }
+      if (activeNodes && activeNodes !== nodes) {
+        clearInlineStyles(activeNodes)
+      }
       activeNodes = nodes
       const startProgress = progress
       const distance = Math.abs(target - startProgress)
@@ -292,21 +249,18 @@ export function createLeftSidebarTwoStageController(
         return
       }
       const metrics = readMetrics(nodes, expandedW)
-      if (!inFlight) {
-        inFlight = true
-        beginSidebarAnimationFlight('left')
+      if (!releaseFlight) {
+        releaseFlight = beginSidebarAnimationFlight('left')
       }
-      column.setAttribute('data-sidebar-motion', open ? 'expanding' : 'collapsing')
       column.setAttribute('data-sidebar-animating', 'true')
-      // Apply the exact current frame synchronously before first paint so mid-flight reversals never snap.
-      applyProgress(nodes, metrics, startProgress)
+      applyFrame(nodes, computeSidebarTwoStageFrame(startProgress, metrics))
 
       const duration = Math.max(120, distance * FULL_DURATION_MS)
       const startTime = performance.now()
       const step = (now: number): void => {
         const raw = Math.min(1, (now - startTime) / duration)
         progress = startProgress + (target - startProgress) * raw
-        applyProgress(nodes, metrics, progress)
+        applyFrame(nodes, computeSidebarTwoStageFrame(progress, metrics))
         if (raw < 1) {
           rafId = window.requestAnimationFrame(step)
         } else {
@@ -318,6 +272,9 @@ export function createLeftSidebarTwoStageController(
     },
     cancel() {
       stopFlight()
+    },
+    getProgress() {
+      return progress
     }
   }
 }

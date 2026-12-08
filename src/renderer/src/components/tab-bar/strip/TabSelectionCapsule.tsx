@@ -11,26 +11,17 @@ const CAPSULE_SIDE_INSET = 0
 
 export function TabSelectionCapsule({ activeId }: { activeId: string | null }): React.JSX.Element {
   const ref = useRef<HTMLSpanElement>(null)
-  const startRef = useRef<HTMLSpanElement>(null)
-  const centerRef = useRef<HTMLSpanElement>(null)
-  const endRef = useRef<HTMLSpanElement>(null)
   const last = useRef<{ id: string; left: number; width: number } | null>(null)
   const capsuleMotion = useRef<Animation[]>([])
 
   useLayoutEffect(() => {
     const capsule = ref.current
-    const startCap = startRef.current
-    const center = centerRef.current
-    const end = endRef.current
     const mask = capsule?.parentElement
     const strip = mask?.parentElement
     const groupId = strip?.closest<HTMLElement>('[data-tab-group-strip-id]')?.dataset
       .tabGroupStripId
     if (
       !capsule ||
-      !startCap ||
-      !center ||
-      !end ||
       !mask ||
       !strip ||
       !groupId ||
@@ -106,20 +97,9 @@ export function TabSelectionCapsule({ activeId }: { activeId: string | null }): 
         if (!strip.hasAttribute('data-tab-capsule-ready')) {
           strip.dataset.tabCapsuleReady = ''
         }
-        const radius = capsule.offsetHeight / 2
         const offset = (x: number): string => `translateX(${x}px)`
-        const middle = (size: number, cap: number): string =>
-          `${offset(cap)} scaleX(${Math.max(0, size - 2 * cap)})`
-        const capScale = (cap: number): string => `scaleX(${cap / radius})`
-        const endCap = (size: number, cap: number): string =>
-          `${offset(size - cap)} ${capScale(cap)}`
-        const capWidth = Math.min(radius, width / 2)
         capsule.style.width = `${width}px`
-        capsule.style.setProperty('--tab-capsule-radius', `${radius}px`)
         capsule.style.transform = offset(left)
-        startCap.style.transform = capScale(capWidth)
-        center.style.transform = middle(width, capWidth)
-        end.style.transform = endCap(width, capWidth)
         if (from !== null && fromWidth !== undefined) {
           const timing = {
             ...TAB_SELECTION_MOTION,
@@ -252,11 +232,7 @@ export function TabSelectionCapsule({ activeId }: { activeId: string | null }): 
 
   return (
     <span aria-hidden data-tab-capsule-mask="">
-      <span ref={ref} data-tab-selection-capsule="">
-        <span ref={startRef} data-tab-capsule-part="start" />
-        <span ref={centerRef} data-tab-capsule-part="center" />
-        <span ref={endRef} data-tab-capsule-part="end" />
-      </span>
+      <span ref={ref} data-tab-selection-capsule="" />
     </span>
   )
 }

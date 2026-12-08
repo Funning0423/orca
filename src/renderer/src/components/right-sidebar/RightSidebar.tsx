@@ -257,7 +257,6 @@ function RightSidebarInner({ stacked = false }: { stacked?: boolean }): React.JS
         <button
           type="button"
           className="sidebar-toggle"
-          data-dock-magnify-item=""
           tabIndex={rightSidebarOpen ? undefined : -1}
           onClick={toggleRightSidebar}
           {...keepPaneFocusPressProps}
