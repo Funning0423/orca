@@ -77,9 +77,14 @@ export function BotChatRowEnd({
         className
       )}
     >
-      <span data-bot-chat-summary="" className={cn(END_TEXT, 'min-w-6', menu && MENU_TAKES_PLACE)}>
-        {text}
-      </span>
+      {text ? (
+        <span
+          data-bot-chat-summary=""
+          className={cn(END_TEXT, 'min-w-6', menu && MENU_TAKES_PLACE)}
+        >
+          {text}
+        </span>
+      ) : null}
       <span
         className="absolute top-1/2 right-0 -translate-y-1/2 data-[fold]:right-5"
         data-fold={fold ? '' : undefined}

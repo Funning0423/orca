@@ -32,9 +32,12 @@ function Slider({
     >
       <SliderPrimitive.Track
         data-slot="slider-track"
-        className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-primary/20"
+        className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-foreground/15"
       >
-        <SliderPrimitive.Range data-slot="slider-range" className="absolute h-full bg-primary" />
+        <SliderPrimitive.Range
+          data-slot="slider-range"
+          className="absolute h-full bg-(--orca-sky)"
+        />
       </SliderPrimitive.Track>
       {Array.from({ length: thumbCount }, (_, index) => (
         <SliderPrimitive.Thumb
@@ -43,8 +46,8 @@ function Slider({
           aria-label={thumbLabels?.[index]}
           aria-valuetext={thumbValueLabels?.[index]}
           className={cn(
-            'block size-4 rounded-full border border-primary/40 bg-background shadow-sm',
-            'transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'block size-4 rounded-full border border-black/15 bg-white shadow-[0_1px_3px_rgb(0_0_0/0.24)]',
+            'transition-[transform,box-shadow] duration-150 hover:scale-105 focus-visible:outline-none focus-visible:shadow-(--orca-focus-ring)',
             'disabled:pointer-events-none disabled:opacity-50'
           )}
         />

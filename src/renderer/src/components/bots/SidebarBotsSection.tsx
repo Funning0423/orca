@@ -29,7 +29,6 @@ import { BotGroupRow } from './BotGroupRow'
 import { useBotGroupDelete } from './use-bot-group-delete'
 import { findBotGroupRoom, type BotGroup } from '../../../../shared/bots/bot-group'
 import { BotSidebarNewMenu } from './BotSidebarNewMenu'
-import { BotSidebarOptionsMenu } from './BotSidebarOptionsMenu'
 import { getFolderWorkspaceHostIdentity } from '../../../../shared/folder-workspaces/folder-workspace-worktree'
 import { useBotHomeWorkers, useBotSidebarArrangement } from './use-bot-sidebar-arrangement'
 import { botErrorMessage } from './bot-presentation'
@@ -44,10 +43,8 @@ import {
   botPreviewSignal,
   summarizeBotPreview
 } from '../../../../shared/bots/bot-collapsed-preview'
-import { BotSidebarSearchButton, BotSidebarSearchHost } from './BotSidebarSearch'
-import { useBotCollapseAll } from './use-bot-collapse-all'
+import { BotSidebarSearchHost } from './BotSidebarSearch'
 import { useBotSidebarSearch } from './use-bot-sidebar-search'
-import { BotsCollapseAllButton } from './BotsCollapseAllButton'
 import { useBotsSidebarReveal } from './bots-sidebar-reveal'
 import { BotsRevealProvider } from './bots-sidebar-reveal-context'
 import { SidebarBotsEmptyState } from './SidebarBotsEmptyState'
@@ -142,7 +139,6 @@ export function SidebarBotsSection({
   const searchOpen = search.open
   // Only the saved order can be dragged, as for workspaces.
   const draggable = useAppStore((s) => s.botSidebarView.sortBy === 'manual') && !searchOpen
-  const hasEntries = savedEntries.length > 0
   const cardHidden = useAppStore((s) => s.settings?.botsOnboardingCardHidden === true)
   // Folds even while empty, so the onboarding card can be put away. A fold landing mid-search
   // (another writer) still leaves the results showing until the search ends.
@@ -151,7 +147,6 @@ export function SidebarBotsSection({
   if (collapsed && newMenuOpen) {
     setNewMenuOpen(false)
   }
-  const collapseAll = useBotCollapseAll(entries, savedEntries)
   const facts = useMemo(() => {
     const factById = new Map(savedFacts.map((fact) => [botSidebarEntryKey(fact.bot), fact]))
     return entries.flatMap((entry) => factById.get(entry.id) ?? [])
@@ -257,13 +252,6 @@ export function SidebarBotsSection({
           tooltip: collapseLabel,
           onToggle: toggleBots
         }}
-        titleAccessory={
-          !collapsed && collapseAll && !searchOpen ? (
-            <div className="flex shrink-0 items-center transition-opacity duration-150 can-hover:opacity-0 group-hover/sidebar-header:opacity-100 group-focus-within/sidebar-header:opacity-100">
-              <BotsCollapseAllButton collapseAll={collapseAll} />
-            </div>
-          ) : null
-        }
         summary={
           collapsed ? (
             <BotCollapsedPreview
@@ -275,33 +263,14 @@ export function SidebarBotsSection({
         }
         actions={
           collapsed ? null : (
-            <>
-              {hasEntries ? (
-                <div
-                  className={cn(
-                    'flex shrink-0 items-center gap-0.5 transition-opacity duration-150',
-                    searchOpen
-                      ? 'opacity-100'
-                      : 'opacity-0 group-hover/sidebar-header:opacity-100 group-focus-within/sidebar-header:opacity-100 has-[[aria-expanded="true"]]:opacity-100'
-                  )}
-                >
-                  <BotSidebarSearchButton
-                    open={searchOpen}
-                    buttonRef={search.buttonRef}
-                    onToggle={search.toggleOpen}
-                  />
-                  <BotSidebarOptionsMenu entries={savedEntries} />
-                </div>
-              ) : null}
-              <BotSidebarNewMenu
-                open={newMenuOpen}
-                onOpenChange={setNewMenuOpen}
-                canCreateGroup={bots.length >= 2}
-                onNewBot={openNewBot}
-                onImport={() => setImportOpen(true)}
-                onNewGroup={() => setEditingGroup('new')}
-              />
-            </>
+            <BotSidebarNewMenu
+              open={newMenuOpen}
+              onOpenChange={setNewMenuOpen}
+              canCreateGroup={bots.length >= 2}
+              onNewBot={openNewBot}
+              onImport={() => setImportOpen(true)}
+              onNewGroup={() => setEditingGroup('new')}
+            />
           )
         }
       />

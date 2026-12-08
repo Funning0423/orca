@@ -36,6 +36,17 @@ import {
 } from './tab-bar-apple-glass-showcase.test-fixture'
 
 const noop = (): void => {}
+const SHOWCASE_SESSION = {
+  agent: 'claude' as const,
+  sessionId: 'session-tab-home',
+  status: 'ready' as const,
+  readPhase: 'ready' as const,
+  messages: CHAT_MESSAGES,
+  hasMore: false,
+  loadingEarlier: false,
+  olderHistoryGeneration: 0,
+  loadEarlier: async () => 'applied' as const
+}
 
 function MessySplitBackdrop({
   children,
@@ -135,23 +146,30 @@ function SidebarColumnScene() {
 
 function TabStripPreview({
   tabs,
-  initialActiveId
+  initialActiveId,
+  showFloatingToggle = true
 }: {
   tabs: (Tab & { contentType: 'agent-session' })[]
   initialActiveId: string
+  showFloatingToggle?: boolean
 }) {
   const [activeId, setActiveId] = useState(initialActiveId)
   return (
     <div data-workspace-chrome="" className="relative flex w-full flex-col">
-      <div data-floating-right-sidebar-toggle="" className="absolute z-10 grid place-items-center">
-        <button
-          type="button"
-          aria-label="Toggle right sidebar"
-          className="sidebar-toggle flex items-center justify-center"
+      {showFloatingToggle ? (
+        <div
+          data-floating-right-sidebar-toggle=""
+          className="absolute z-10 grid place-items-center"
         >
-          <PanelRight className="size-4" />
-        </button>
-      </div>
+          <button
+            type="button"
+            aria-label="Toggle right sidebar"
+            className="sidebar-toggle flex items-center justify-center"
+          >
+            <PanelRight className="size-4" />
+          </button>
+        </div>
+      ) : null}
       <div className="group/tab-group flex min-w-0 flex-1 flex-col">
         <div
           className="flex h-(--workspace-tab-row-height) shrink-0 items-stretch bg-tab-bar"
@@ -189,23 +207,13 @@ function TabStripPreview({
 }
 
 function FullWindowScene({ tabs }: { tabs: (Tab & { contentType: 'agent-session' })[] }) {
-  const session = {
-    agent: 'claude' as const,
-    sessionId: 'session-tab-home',
-    status: 'ready' as const,
-    readPhase: 'ready' as const,
-    messages: CHAT_MESSAGES,
-    hasMore: false,
-    loadingEarlier: false,
-    olderHistoryGeneration: 0,
-    loadEarlier: async () => 'applied' as const
-  }
   return (
     <ConfirmationDialogProvider>
       <DndContext>
-        <div className="flex h-[820px] w-full flex-row overflow-hidden rounded-2xl text-foreground shadow-[0_24px_60px_-18px_rgb(0_0_0/0.28)] [--app-header-height:36px]">
+        <div className="flex h-[820px] w-full flex-row overflow-hidden rounded-2xl text-foreground shadow-[0_24px_60px_-18px_rgb(0_0_0/0.28)]">
           <SidebarColumnScene />
           <div
+            data-workspace-shell-content=""
             data-workspace-chrome=""
             className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
           >
@@ -222,21 +230,28 @@ function FullWindowScene({ tabs }: { tabs: (Tab & { contentType: 'agent-session'
               </button>
             </div>
             <div data-app-page-column="" className="flex min-h-0 min-w-0 flex-1 flex-col">
-              <div className="group/tab-group relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-                <TabStripPreview tabs={tabs} initialActiveId={tabs[0]!.id} />
-                <div
-                  data-tab-group-body-id={GROUP_ID}
-                  data-chat-tab-body=""
-                  data-native-chat-root="true"
-                  className="native-chat-appearance relative flex min-h-0 flex-1 flex-col overflow-hidden bg-chat-canvas"
-                  style={nativeChatAppearanceStyle({})}
-                >
-                  <NativeChatMessageList
-                    session={session}
-                    isWorking={false}
-                    expandSignal={false}
-                    structuredAttachments
+              <div data-workspace-sidebar-seam="" className="flex min-h-0 min-w-0 flex-1 flex-col">
+                <div className="workspace-tab-drag-strip h-[4px] shrink-0 bg-tab-bar" />
+                <div className="group/tab-group relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+                  <TabStripPreview
+                    tabs={tabs}
+                    initialActiveId={tabs[0]!.id}
+                    showFloatingToggle={false}
                   />
+                  <div
+                    data-tab-group-body-id={GROUP_ID}
+                    data-chat-tab-body=""
+                    data-native-chat-root="true"
+                    className="native-chat-appearance relative flex min-h-0 flex-1 flex-col overflow-hidden bg-chat-canvas"
+                    style={nativeChatAppearanceStyle({})}
+                  >
+                    <NativeChatMessageList
+                      session={SHOWCASE_SESSION}
+                      isWorking={false}
+                      expandSignal={false}
+                      structuredAttachments
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -349,7 +364,7 @@ export const sidebarCloseupMessyBackdrop = defineFixture({
     <ConfirmationDialogProvider>
       <DndContext>
         <MessySplitBackdrop variant="split-text">
-          <div className="flex h-[760px] w-[288px] overflow-hidden rounded-2xl [--app-header-height:36px]">
+          <div className="flex h-[760px] w-[288px] overflow-hidden rounded-2xl">
             <SidebarColumnScene />
           </div>
         </MessySplitBackdrop>
@@ -362,38 +377,25 @@ export const chatBubblesCloseup = defineFixture({
   width: 820,
   store: SHARED_STORE,
   setup: () => setupAppleGlassFixture('glass'),
-  render: () => {
-    const session = {
-      agent: 'claude' as const,
-      sessionId: 'session-tab-home',
-      status: 'ready' as const,
-      readPhase: 'ready' as const,
-      messages: CHAT_MESSAGES,
-      hasMore: false,
-      loadingEarlier: false,
-      olderHistoryGeneration: 0,
-      loadEarlier: async () => 'applied' as const
-    }
-    return (
-      <ConfirmationDialogProvider>
-        <MessySplitBackdrop variant="split-text">
-          <div data-workspace-chrome="" className="overflow-hidden rounded-2xl">
-            <div
-              data-chat-tab-body=""
-              data-native-chat-root="true"
-              className="native-chat-appearance flex h-[760px] flex-col bg-chat-canvas"
-              style={nativeChatAppearanceStyle({})}
-            >
-              <NativeChatMessageList
-                session={session}
-                isWorking={false}
-                expandSignal={false}
-                structuredAttachments
-              />
-            </div>
+  render: () => (
+    <ConfirmationDialogProvider>
+      <MessySplitBackdrop variant="split-text">
+        <div data-workspace-chrome="" className="overflow-hidden rounded-2xl">
+          <div
+            data-chat-tab-body=""
+            data-native-chat-root="true"
+            className="native-chat-appearance flex h-[760px] flex-col bg-chat-canvas"
+            style={nativeChatAppearanceStyle({})}
+          >
+            <NativeChatMessageList
+              session={SHOWCASE_SESSION}
+              isWorking={false}
+              expandSignal={false}
+              structuredAttachments
+            />
           </div>
-        </MessySplitBackdrop>
-      </ConfirmationDialogProvider>
-    )
-  }
+        </div>
+      </MessySplitBackdrop>
+    </ConfirmationDialogProvider>
+  )
 })

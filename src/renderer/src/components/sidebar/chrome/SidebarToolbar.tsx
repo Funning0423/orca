@@ -13,7 +13,7 @@ const SidebarToolbar = React.memo(function SidebarToolbar(): React.JSX.Element {
     itemSelector: 'button',
     amplitude: 0.42,
     influenceRadius: 88,
-    clusterGapPx: 24,
+    clusterGapPx: 64,
     fitViewport: 'cluster',
     edgeInsetPx: 4,
     liftPx: 3,
@@ -25,12 +25,10 @@ const SidebarToolbar = React.memo(function SidebarToolbar(): React.JSX.Element {
       ref={dockRef}
       data-sidebar-footer-toolbar=""
       data-dock-magnify-buttons=""
-      className="flex items-center justify-between gap-1 px-2.5 py-2"
+      className="flex items-center justify-between px-4 py-2"
     >
-      <div className="flex items-center gap-0.5">
-        {appRailVisible ? <SidebarAppNavigationMenu /> : null}
-        <StatusBar floatingTerminalOpen={floatingTerminalOpen} mode="compact" />
-      </div>
+      {appRailVisible ? <SidebarAppNavigationMenu /> : null}
+      <StatusBar floatingTerminalOpen={floatingTerminalOpen} mode="compact" />
       <SidebarSettingsHelpMenu />
     </div>
   )

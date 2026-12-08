@@ -62,7 +62,8 @@ function NewWorkspaceButton({
   const shortcutLabel = formatOptionalPrimaryShortcutLabel('workspace.create', keybindings)
   const label = t('auto.components.sidebar.SidebarHeader.92154beb7e', 'New workspace')
 
-  const handleCreateWorkspace = useCallback(() => {
+  const handleCreateWorkspace = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation()
     openWorkspaceCreationComposerWithTourHandoff()
   }, [])
 
@@ -94,13 +95,16 @@ export function SidebarHeaderActions({
   onWorkspaceBoardMenuOpenChange,
   agentsViewActive = false,
   inboxShowing = false,
-  activityOptionsTarget
+  activityOptionsTarget,
+  minimal = false
 }: {
   onWorkspaceBoardMenuOpenChange: (open: boolean) => void
   agentsViewActive?: boolean
   /** Rail on with Activity open: the header is Activity's alone, so the project controls leave. */
   inboxShowing?: boolean
   activityOptionsTarget?: React.Ref<HTMLDivElement>
+  /** Simplified Apple header: show only the primary "+" create button alongside the section title. */
+  minimal?: boolean
 }): React.JSX.Element {
   const openMenusRef = useRef({ options: false, addProject: false })
   const updateMenuOpen = useCallback(
@@ -112,6 +116,16 @@ export function SidebarHeaderActions({
     },
     [onWorkspaceBoardMenuOpenChange]
   )
+
+  if (minimal && !inboxShowing) {
+    return (
+      <div className="flex shrink-0 items-center" data-sidebar-header-actions="">
+        <div className="inline-flex shrink-0 opacity-75 transition-opacity duration-150 group-hover/sidebar-header:opacity-100 group-focus-within/sidebar-header:opacity-100">
+          <NewWorkspaceButton preserveWorkspaceBoardOpen />
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="flex shrink-0 items-center gap-0.5" data-sidebar-header-actions="">

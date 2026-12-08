@@ -1,5 +1,5 @@
 import React from 'react'
-import { Bell, GitBranch, Moon } from 'lucide-react'
+import { Bell, GitBranch } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -65,14 +65,9 @@ const QUIET_REVIEW_REPLACEABLE_STATUSES = new Set<WorktreeStatus>(['active', 'do
 function getDefaultBranchIdentityLabel(t: Translate = translate): string {
   return t('auto.components.sidebar.WorktreeCardStatusSlot.branchIdentity', 'Branch')
 }
-function getSleepingStatusLabel(t: Translate = translate): string {
-  return t('auto.components.sidebar.WorktreeCardStatusSlot.sleeping', 'Sleeping')
-}
 // Offset optically left-heavy branch glyphs to align with centered activity dots.
 const compactReviewAndBranchStatusIconClassName = 'size-[13px] translate-x-px'
 export const branchStatusIconClassName = `${compactReviewAndBranchStatusIconClassName} text-muted-foreground opacity-70 forced-colors:opacity-100`
-// The whole sleeping row is dimmed; extra glyph tint would double-dim it.
-const sleepingStatusIconClassName = 'size-[13px] text-muted-foreground'
 // Overlay unread on the glyph's corner without widening the lane; the ring separates it from busy glyphs.
 // Blue, not amber: the lane already spends yellow and orange on working, pending checks and needs-you.
 export const unreadAlertDotClassName =
@@ -140,14 +135,10 @@ export function WorktreeCardStatusSlot({
   const vmState = vmRuntime ? getEphemeralVmHostState(vmRuntime.status, vmWaking) : null
   const vmFailure = vmRuntime?.failure ?? null
   const statusLabel = getWorktreeStatusLabel(status) || status
-  // Sleeping remains distinct from quiet done/branch/review states; attention keeps its own glyph.
-  const canShowSleepingStatus =
-    newCardStyle && showStatus && isSleeping && QUIET_REVIEW_REPLACEABLE_STATUSES.has(status)
   const canShowReviewStatus =
     newCardStyle &&
     showStatus &&
     (prDisplay !== null || Boolean(collectionChecks)) &&
-    !canShowSleepingStatus &&
     QUIET_REVIEW_REPLACEABLE_STATUSES.has(status)
   const canShowBranchStatus =
     newCardStyle &&
@@ -155,11 +146,9 @@ export function WorktreeCardStatusSlot({
     hasBranchIdentity &&
     prDisplay === null &&
     !collectionChecks &&
-    !canShowSleepingStatus &&
     QUIET_REVIEW_REPLACEABLE_STATUSES.has(status)
-  const passiveStatusLabel = canShowSleepingStatus
-    ? getSleepingStatusLabel(t)
-    : canShowReviewStatus && collectionChecks
+  const passiveStatusLabel =
+    canShowReviewStatus && collectionChecks
       ? workspaceReviewChecksLabel(collectionChecks, t)
       : canShowReviewStatus && prDisplay
         ? getReviewStatusLabel(prDisplay, t)
@@ -192,50 +181,45 @@ export function WorktreeCardStatusSlot({
     isReviewStale && STALE_REVIEW_SHIMMER
   )
   const branchStatusIcon = <GitBranch className={branchStatusIconClassName} aria-hidden="true" />
-  const sleepingStatusIcon = <Moon className={sleepingStatusIconClassName} aria-hidden="true" />
-  const passiveStatus = canShowSleepingStatus ? (
-    <span className={cn('inline-flex size-5 items-center justify-center p-0.5', className)}>
-      {sleepingStatusIcon}
-      <span className="sr-only">{passiveStatusAnnouncement}</span>
-    </span>
-  ) : canShowReviewStatus && (collectionChecks || prDisplay) ? (
-    <span
-      {...reviewStaleProps}
-      className={cn('inline-flex size-5 items-center justify-center p-0.5', className)}
-    >
-      {collectionChecks ? (
-        <WorkspaceReviewChecksIndicator
-          summary={collectionChecks}
-          className={reviewStatusIconClassName}
-        />
-      ) : prDisplay ? (
-        <ReviewIcon review={prDisplay} className={reviewStatusIconClassName} variant="generic" />
-      ) : null}
-      <span className="sr-only">{passiveStatusAnnouncement}</span>
-    </span>
-  ) : canShowBranchStatus ? (
-    <span className={cn('inline-flex size-5 items-center justify-center p-0.5', className)}>
-      {branchStatusIcon}
-      <span className="sr-only">{passiveStatusAnnouncement}</span>
-    </span>
-  ) : newCardStyle && showStatus ? (
-    <>
-      <span className={cn('inline-flex size-5 items-center justify-center', className)}>
-        <StatusIndicator status={status} aria-hidden="true" tooltipSide="right" />
+  const passiveStatus =
+    canShowReviewStatus && (collectionChecks || prDisplay) ? (
+      <span
+        {...reviewStaleProps}
+        className={cn('inline-flex size-5 items-center justify-center p-0.5', className)}
+      >
+        {collectionChecks ? (
+          <WorkspaceReviewChecksIndicator
+            summary={collectionChecks}
+            className={reviewStatusIconClassName}
+          />
+        ) : prDisplay ? (
+          <ReviewIcon review={prDisplay} className={reviewStatusIconClassName} variant="generic" />
+        ) : null}
+        <span className="sr-only">{passiveStatusAnnouncement}</span>
       </span>
-      <span className="sr-only">{passiveStatusAnnouncement}</span>
-    </>
-  ) : (
-    <>
-      <StatusIndicator
-        status={status}
-        aria-hidden="true"
-        className={className}
-        tooltipSide="right"
-      />
-      <span className="sr-only">{passiveStatusAnnouncement}</span>
-    </>
-  )
+    ) : canShowBranchStatus ? (
+      <span className={cn('inline-flex size-5 items-center justify-center p-0.5', className)}>
+        {branchStatusIcon}
+        <span className="sr-only">{passiveStatusAnnouncement}</span>
+      </span>
+    ) : newCardStyle && showStatus ? (
+      <>
+        <span className={cn('inline-flex size-5 items-center justify-center', className)}>
+          <StatusIndicator status={status} aria-hidden="true" tooltipSide="right" />
+        </span>
+        <span className="sr-only">{passiveStatusAnnouncement}</span>
+      </>
+    ) : (
+      <>
+        <StatusIndicator
+          status={status}
+          aria-hidden="true"
+          className={className}
+          tooltipSide="right"
+        />
+        <span className="sr-only">{passiveStatusAnnouncement}</span>
+      </>
+    )
 
   const unreadActionEnabled = showUnreadAction && !newCardStyle
 

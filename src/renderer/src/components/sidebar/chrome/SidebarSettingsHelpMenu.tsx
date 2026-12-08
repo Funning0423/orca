@@ -43,7 +43,7 @@ export function SidebarSettingsHelpMenu(): React.JSX.Element {
   const openSettingsPage = useAppStore((s) => s.openSettingsPage)
   const milestones = useSetupMilestones()
   return (
-    <div className="flex items-center gap-1">
+    <>
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
@@ -75,6 +75,6 @@ export function SidebarSettingsHelpMenu(): React.JSX.Element {
           </Button>
         }
       />
-    </div>
+    </>
   )
 }

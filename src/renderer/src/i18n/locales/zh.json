@@ -7722,7 +7722,6 @@
         },
         "WorktreeCardStatusSlot": {
           "branchIdentity": "分支",
-          "sleeping": "休眠中",
           "markAsRead": "标为已读",
           "markAsUnread": "标为未读"
         },
@@ -23758,8 +23757,6 @@
   "dashboard": {
     "sidebar": {
       "dashboardLabel": "智能体仪表盘",
-      "openActivity": "查看活动",
-      "closeActivity": "关闭活动视图",
       "projects": "项目",
       "workspaces": "工作区"
     }

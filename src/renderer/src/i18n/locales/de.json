@@ -8557,7 +8557,6 @@
         },
         "WorktreeCardStatusSlot": {
           "branchIdentity": "Branch",
-          "sleeping": "Im Ruhezustand",
           "markAsRead": "Als gelesen markieren",
           "markAsUnread": "Als ungelesen markieren"
         },
@@ -24733,8 +24732,6 @@
   "dashboard": {
     "sidebar": {
       "dashboardLabel": "Agenten-Dashboard",
-      "openActivity": "Aktivität anzeigen",
-      "closeActivity": "Aktivitätsansicht deaktivieren",
       "projects": "Projekte",
       "workspaces": "Arbeitsbereiche"
     }

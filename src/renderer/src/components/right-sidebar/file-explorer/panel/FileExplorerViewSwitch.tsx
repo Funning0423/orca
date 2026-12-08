@@ -39,7 +39,7 @@ export function FileExplorerViewSwitch({
   ]
 
   return (
-    <div className="rounded-md bg-muted p-0.5">
+    <div className="rounded-[9px] bg-foreground/[0.06] p-[2px] dark:bg-white/[0.08]">
       <ToggleGroup
         variant="segmented"
         size="xs"

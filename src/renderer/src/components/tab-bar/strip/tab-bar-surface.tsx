@@ -139,7 +139,7 @@ export function renderTabBarSurface(
               data-tab-overflow-start=""
               variant="ghost"
               size="icon-xs"
-              className="mx-0.5 my-auto h-6 w-5 @max-[260px]/tab-strip:hidden"
+              className="relative z-10 mx-0.5 my-auto h-6 w-5 @max-[260px]/tab-strip:hidden"
               style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
               aria-label={t('auto.components.tab.bar.TabBar.7a9b4af2af', 'Scroll tabs left')}
               aria-disabled={!tabStripOverflowState.canScrollStart}
@@ -176,6 +176,7 @@ export function renderTabBarSurface(
               ref={tabStripRef}
               // Tab drags clip drop targets to this box (tab-drag-collision.ts).
               data-tab-strip-scroller=""
+              data-tab-strip-overflow={tabStripOverflowState.hasOverflow ? '' : undefined}
               // Why: only `border-r` here — a strip-level `border-l` would render a heavier L-corner than the first tab's own `border-l`.
               className="terminal-tab-strip flex h-full min-w-0 max-w-full flex-1 items-stretch overflow-x-auto overflow-y-hidden border-r border-border/70"
             >
@@ -207,9 +208,10 @@ export function renderTabBarSurface(
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
+              data-tab-overflow-end=""
               variant="ghost"
               size="icon-xs"
-              className="mx-0.5 my-auto h-6 w-5 @max-[260px]/tab-strip:hidden"
+              className="relative z-10 mx-0.5 my-auto h-6 w-5 @max-[260px]/tab-strip:hidden"
               style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
               aria-label={t('auto.components.tab.bar.TabBar.232e075b07', 'Scroll tabs right')}
               aria-disabled={!tabStripOverflowState.canScrollEnd}

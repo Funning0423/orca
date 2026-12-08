@@ -775,8 +775,6 @@
   "dashboard": {
     "sidebar": {
       "dashboardLabel": "Painel de Agentes",
-      "openActivity": "Ver atividade",
-      "closeActivity": "Desativar visualização de atividade",
       "projects": "Projetos",
       "workspaces": "Espaços de trabalho"
     }
@@ -14598,7 +14596,6 @@
         },
         "WorktreeCardStatusSlot": {
           "branchIdentity": "Branch",
-          "sleeping": "Em suspensão",
           "markAsRead": "Marcar como lido",
           "markAsUnread": "Marcar como não lido"
         },

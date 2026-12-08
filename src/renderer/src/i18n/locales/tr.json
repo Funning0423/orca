@@ -8552,7 +8552,6 @@
         },
         "WorktreeCardStatusSlot": {
           "branchIdentity": "Branch",
-          "sleeping": "Uyuyor",
           "markAsRead": "Okundu olarak işaretle",
           "markAsUnread": "Okunmadı olarak işaretle"
         },
@@ -24733,8 +24732,6 @@
   "dashboard": {
     "sidebar": {
       "dashboardLabel": "Ajan Panosu",
-      "openActivity": "Etkinliği görüntüle",
-      "closeActivity": "Etkinlik görünümünü kapat",
       "projects": "Projeler",
       "workspaces": "Çalışma alanları"
     }

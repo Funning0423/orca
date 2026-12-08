@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 
 import { useShallow } from 'zustand/react/shallow'
 import { AttachedWorktreeCards } from '@/components/sidebar/AttachedWorktreeCards'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
-import { formatShortTimeAgo } from '../../../../shared/time-format/short-time-ago'
 import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store'
 import type { Bot } from '../../../../shared/bot-types'
@@ -276,12 +275,10 @@ function olderRowView(chatView: BotSidebarChatView<Worktree>): BotSidebarChatVie
 }
 
 function trailingText(t: Translate, trailing: BotSidebarChatTrailing | null): string | null {
-  if (!trailing) {
+  if (!trailing || trailing.kind !== 'summary') {
     return null
   }
-  return trailing.kind === 'summary'
-    ? chatFoldSummary(t, trailing.counts)
-    : formatShortTimeAgo(trailing.at)
+  return chatFoldSummary(t, trailing.counts)
 }
 
 function BotSidebarChat({
@@ -373,16 +370,22 @@ function BotSidebarChat({
           />
         </div>
       </BotChatContextMenu>
-      {open ? (
-        <div className="flex flex-col gap-0.5">
-          <BotChatWorkerLines
-            bot={bot}
-            view={view}
-            notes={notes}
-            lineageChildrenByParentIdentity={lineageChildrenByParentIdentity}
-            onStep={onStep}
-            onOpen={onOpen}
-          />
+      {foldable || open ? (
+        <div
+          data-orca-collapse={open ? 'open' : 'closed'}
+          inert={!open || undefined}
+          className={cn(!open && 'pointer-events-none')}
+        >
+          <div data-orca-collapse-inner="" className="flex flex-col gap-0.5">
+            <BotChatWorkerLines
+              bot={bot}
+              view={view}
+              notes={notes}
+              lineageChildrenByParentIdentity={lineageChildrenByParentIdentity}
+              onStep={onStep}
+              onOpen={onOpen}
+            />
+          </div>
         </div>
       ) : null}
     </div>

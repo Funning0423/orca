@@ -62,7 +62,9 @@ export function RightSidebarTopActivityBar({
     fitViewport: 'cluster',
     anchor: 'center'
   })
-  const pillGap = topActivityLayout.visibleItems.some((item) => item.labeledTab) && 'gap-0.5'
+  const pillGap = topActivityLayout.visibleItems.some((item) => item.labeledTab)
+    ? 'gap-1'
+    : 'gap-0.5'
   const tabs = (
     <SortableContext
       items={topActivityLayout.visibleItems.map((item) => item.id)}

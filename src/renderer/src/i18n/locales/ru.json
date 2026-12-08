@@ -8899,7 +8899,6 @@
         },
         "WorktreeCardStatusSlot": {
           "branchIdentity": "Ветка",
-          "sleeping": "В спящем режиме",
           "markAsRead": "Отметить как прочитанное",
           "markAsUnread": "Отметить как непрочитанное"
         },
@@ -25571,8 +25570,6 @@
   "dashboard": {
     "sidebar": {
       "dashboardLabel": "Панель агентов",
-      "openActivity": "Посмотреть активность",
-      "closeActivity": "Выключить просмотр активности",
       "projects": "Проекты",
       "workspaces": "Рабочие пространства"
     }

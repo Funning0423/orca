@@ -233,5 +233,25 @@ describe('OpenMenuBar glass tab pill & close button reveal contract', () => {
     // Collapsed left rail glass outline matches expanded module plates and morphs into absorbed module bounds.
     expect(css).toContain('--sidebar-absorb-top')
     expect(css).toContain('background: var(--sidebar-plate-module-bg);')
+
+    // Overflow chevrons must never punch a blackout mask hole through the sliding selection capsule.
+    expect(css).not.toContain('data-tab-capsule-overflow')
+    expect(css).not.toContain('--tab-capsule-gap-start')
+    expect(css).toContain(
+      '[data-tab-pill-track] :is([data-tab-overflow-start], [data-tab-overflow-end])'
+    )
+    expect(css).toContain('background-color: transparent;')
+
+    // Global Apple HIG tokens: unified >=60fps motion, soft focus rings, exact top-bar midline, and selection luminance ceiling.
+    expect(css).toContain('--orca-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);')
+    expect(css).toContain('--orca-selection-bg:')
+    expect(css).toContain('--orca-focus-ring:')
+    expect(css).toContain('[data-orca-collapse]')
+    expect(css).toContain('grid-template-rows: 0fr;')
+    expect(css).toContain('calc((var(--app-header-height) - var(--chrome-pill-thickness)) / 2)')
+    expect(css).not.toContain('outline: 1px solid currentColor;')
+    expect(css).not.toContain('outline: 2px solid currentColor;')
+    expect(css).not.toContain('--tab-capsule-bg: rgb(255 255 255 / 0.96);')
+    expect(css).not.toContain('--sidebar-selection-bg: rgb(255 255 255 / 0.97);')
   })
 })

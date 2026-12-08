@@ -5,6 +5,7 @@ import { ConfirmationDialogProvider } from '../dismiss/confirmation/confirmation
 import TabBar from './TabBar'
 import {
   GROUP_ID,
+  MANY_TABS,
   SHARED_STORE,
   TWO_TABS,
   setupAppleGlassFixture
@@ -190,5 +191,90 @@ export const rightSidebarToggleHoverBounds = defineFixture({
       btn.style.setProperty('--dock-lift', '-3px')
     }
     panelBtn?.focus({ preventScroll: true })
+  }
+})
+
+export const tabBarCapsuleCrossingOverflowArrow = defineFixture({
+  width: 460,
+  store: {
+    ...SHARED_STORE,
+    unifiedTabsByWorktree: { [FIXTURE_BOT_HOME_ID]: MANY_TABS },
+    groupsByWorktree: {
+      [FIXTURE_BOT_HOME_ID]: [
+        {
+          id: GROUP_ID,
+          worktreeId: FIXTURE_BOT_HOME_ID,
+          activeTabId: MANY_TABS[0]!.id,
+          tabOrder: MANY_TABS.map((t) => t.id)
+        }
+      ]
+    }
+  },
+  setup: () => setupAppleGlassFixture('glass'),
+  render: () => (
+    <ConfirmationDialogProvider>
+      <DndContext>
+        <div
+          className="relative overflow-hidden p-4"
+          style={{
+            background:
+              'linear-gradient(105deg, #0b101b 0%, #14223b 42%, #1d57c9 72%, #0e7490 100%)'
+          }}
+        >
+          <div data-workspace-chrome="" className="relative">
+            <div data-app-page-column="" className="min-w-0">
+              <div className="group/tab-group relative flex min-w-0 flex-1 flex-col">
+                <div
+                  className="flex h-(--workspace-tab-row-height) shrink-0 items-stretch bg-tab-bar"
+                  data-tab-group-strip-id={GROUP_ID}
+                  data-whole-tab-dock=""
+                >
+                  <div className="@container/tab-strip flex min-w-0 flex-1 items-stretch">
+                    <TabBar
+                      tabs={[]}
+                      agentSessionTabs={MANY_TABS}
+                      tabBarOrder={MANY_TABS.map((t) => t.id)}
+                      activeTabId={MANY_TABS[0]!.id}
+                      groupActiveTabId={MANY_TABS[0]!.id}
+                      activeTabType="agent-session"
+                      worktreeId={FIXTURE_BOT_HOME_ID}
+                      groupId={GROUP_ID}
+                      expandedPaneByTabId={{}}
+                      showAgentLaunchItems={false}
+                      onActivate={noop}
+                      onClose={noop}
+                      onCloseOthers={noop}
+                      onCloseToRight={noop}
+                      onCloseToLeft={noop}
+                      onNewTerminalTab={noop}
+                      onNewBrowserTab={noop}
+                      onSetCustomTitle={noop}
+                      onSetTabColor={noop}
+                      onTogglePaneExpand={noop}
+                      onActivateAgentSession={noop}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </DndContext>
+    </ConfirmationDialogProvider>
+  ),
+  interact: async (frame) => {
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    const track = frame.querySelector<HTMLElement>('[data-tab-pill-track]')
+    const overflowStart = frame.querySelector<HTMLElement>('[data-tab-overflow-start]')
+    const capsule = frame.querySelector<HTMLElement>('[data-tab-selection-capsule]')
+    if (!track || !overflowStart || !capsule) {
+      return
+    }
+    const trackRect = track.getBoundingClientRect()
+    const arrowRect = overflowStart.getBoundingClientRect()
+    const midWidth = 148
+    const midLeft = arrowRect.left - trackRect.left + arrowRect.width / 2 - midWidth / 2
+    capsule.style.width = `${midWidth}px`
+    capsule.style.transform = `translateX(${midLeft.toFixed(1)}px)`
   }
 })

@@ -3,7 +3,7 @@ import { useDraggable, useDroppable } from '@dnd-kit/core'
 import { useCombinedRefs } from '@dnd-kit/utilities'
 import { cn } from '@/lib/class-names'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { animateSidebarSectionFold, SidebarSectionFoldChevron } from './sidebar-section-fold'
+import { animateSidebarSectionFold } from './sidebar-section-fold'
 
 export type SidebarSectionFold = {
   collapsed: boolean
@@ -52,71 +52,75 @@ export function SidebarSectionHeader({
     disabled: !reorderable
   })
   const headerRef = useCombinedRefs(setNodeRef, setDropRef)
-  const showChevron = fold !== undefined && !fold.disabled
   return (
     <div
       ref={headerRef}
       data-sidebar-reveal-header=""
       data-sidebar-section-header={fold ? sectionId : undefined}
       className={cn(
-        'group/sidebar-header mt-2 flex h-8 min-w-0 shrink-0 items-center justify-between gap-1.5 px-2',
+        'group/sidebar-header relative mx-1 mt-1.5 flex h-8 min-w-0 shrink-0 items-center justify-between gap-1.5 rounded-lg px-2 transition-colors duration-150',
         isDragging && 'pointer-events-none opacity-0',
-        isOver &&
-          !isDragging &&
-          'rounded-md outline-1 outline-offset-1 outline-worktree-sidebar-ring'
+        isOver && !isDragging && 'outline-1 outline-offset-1 outline-worktree-sidebar-ring'
       )}
     >
+      {fold ? (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              ref={setActivatorNodeRef}
+              {...listeners}
+              type="button"
+              className="peer absolute inset-0 rounded-lg transition-colors duration-150 enabled:cursor-pointer enabled:hover:bg-[color-mix(in_srgb,var(--glass-ink,var(--foreground))_6%,transparent)] focus-visible:outline-none focus-visible:shadow-(--orca-focus-ring-inset)"
+              aria-label={fold.label}
+              aria-expanded={!fold.collapsed}
+              disabled={fold.disabled}
+              data-sidebar-section-fold={sectionId}
+              onClick={(event) => {
+                animateSidebarSectionFold(event.currentTarget, fold.onToggle)
+                // A clicked header must not keep focus once the pointer leaves.
+                if (event.detail > 0) {
+                  event.currentTarget.blur()
+                }
+              }}
+            />
+          </TooltipTrigger>
+          <TooltipContent side="bottom" align="start" sideOffset={6}>
+            {fold.tooltip ?? fold.label}
+          </TooltipContent>
+        </Tooltip>
+      ) : null}
       <div
         className={cn(
-          'flex min-w-0 items-center gap-1',
-          // The fold button spans the free header width; group/section-header lets summaries react to it.
-          fold && 'group/section-header relative h-full flex-1'
+          'pointer-events-none relative z-10 flex min-w-0 flex-1 items-center gap-1.5',
+          fold && 'group/section-header h-full'
         )}
         data-sidebar-section={fold ? sectionId : undefined}
         data-contextual-tour-target={tourTarget}
       >
-        {fold ? (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                ref={setActivatorNodeRef}
-                {...listeners}
-                type="button"
-                className="peer absolute inset-0 rounded-md enabled:cursor-pointer focus-visible:ring-2 focus-visible:ring-sidebar-ring"
-                aria-label={fold.label}
-                aria-expanded={!fold.collapsed}
-                disabled={fold.disabled}
-                data-sidebar-section-fold={sectionId}
-                onClick={(event) => {
-                  animateSidebarSectionFold(event.currentTarget, fold.onToggle)
-                  // A clicked header must not keep focus once the pointer leaves.
-                  if (event.detail > 0) {
-                    event.currentTarget.blur()
-                  }
-                }}
-              />
-            </TooltipTrigger>
-            <TooltipContent side="bottom" align="start" sideOffset={6}>
-              {fold.tooltip ?? fold.label}
-            </TooltipContent>
-          </Tooltip>
-        ) : null}
         <span
           // Truncate localized titles because fixed-width actions cannot shrink inside the short header row.
-          className={cn(
-            'min-w-0 truncate select-none pr-0.5 text-[12px] font-semibold text-muted-foreground/85',
-            showChevron ? 'pl-0' : 'pl-2',
-            fold && 'pointer-events-none'
-          )}
+          className="min-w-0 truncate select-none pl-1 pr-0.5 text-[12px] font-semibold text-muted-foreground/85"
           data-sidebar-section-title={sectionId}
         >
           {title}
         </span>
-        {showChevron ? <SidebarSectionFoldChevron collapsed={fold.collapsed} /> : null}
-        {titleAccessory}
-        {summary}
+        {titleAccessory ? (
+          <div className="pointer-events-auto relative z-10 flex shrink-0 items-center">
+            {titleAccessory}
+          </div>
+        ) : null}
+        {summary ? (
+          <div className="pointer-events-auto relative z-10 min-w-0 flex-1">{summary}</div>
+        ) : null}
       </div>
-      {actions == null ? null : <div className="flex shrink-0 items-center gap-0.5">{actions}</div>}
+      {actions == null ? null : (
+        <div
+          className="relative z-10 flex shrink-0 items-center gap-0.5"
+          onClick={(event) => event.stopPropagation()}
+        >
+          {actions}
+        </div>
+      )}
     </div>
   )
 }

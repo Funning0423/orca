@@ -235,10 +235,13 @@ export function renderWorktreeSectionHeaderRow(
           data-workspace-status={headerWorkspaceStatus ?? undefined}
           data-workspace-pin-drop-target={isPinnedHeader ? '' : undefined}
           className={cn(
-            'group relative flex h-8 w-full items-center gap-1.5 pr-2 text-left transition-all',
+            'group relative flex h-8 w-full items-center gap-1.5 rounded-lg pr-2 text-left transition-colors duration-150',
             canToggle &&
               !(isDraggableRepoHeader || isDraggableProjectGroupHeader) &&
               'cursor-pointer',
+            canToggle &&
+              !merged &&
+              'hover:bg-[color-mix(in_srgb,var(--glass-ink,var(--foreground))_5%,transparent)]',
             ctx.highlightedRevealRowKey === row.key &&
               'rounded-md bg-worktree-sidebar-accent ring-1 ring-worktree-sidebar-ring/50',
             isDragging && 'bg-accent/80 ring-1 ring-ring/40 shadow-md rounded-md scale-[1.01]',

@@ -75,12 +75,18 @@ export function SidebarProjectsListSlot({
       ref={projectDockRef}
       data-sidebar-projects-list=""
       data-sidebar-row-motion="projects"
-      className={cn('flex min-h-0 shrink flex-col', collapsed && 'hidden')}
+      data-orca-collapse={collapsed ? 'closed' : 'open'}
+      inert={collapsed || undefined}
+      className={cn('min-h-0 shrink', collapsed && 'pointer-events-none')}
       style={
-        botsShown ? { minHeight: `min(100%, ${SIDEBAR_PROJECTS_MIN_LIST_HEIGHT}px)` } : undefined
+        botsShown && !collapsed
+          ? { minHeight: `min(100%, ${SIDEBAR_PROJECTS_MIN_LIST_HEIGHT}px)` }
+          : undefined
       }
     >
-      {children}
+      <div data-orca-collapse-inner="" className="flex min-h-0 flex-1 flex-col">
+        {children}
+      </div>
     </div>
   )
 }

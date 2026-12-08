@@ -7704,7 +7704,6 @@
         },
         "WorktreeCardStatusSlot": {
           "branchIdentity": "ブランチ",
-          "sleeping": "眠っている",
           "markAsRead": "既読にする",
           "markAsUnread": "未読にする"
         },
@@ -23676,8 +23675,6 @@
   "dashboard": {
     "sidebar": {
       "dashboardLabel": "Agent ダッシュボード",
-      "openActivity": "アクティビティを表示",
-      "closeActivity": "アクティビティビューを閉じる",
       "projects": "プロジェクト",
       "workspaces": "ワークスペース"
     }

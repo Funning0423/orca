@@ -54,35 +54,9 @@ export function TabSelectionCapsule({ activeId }: { activeId: string | null }): 
       }
       capsuleMotion.current = []
     }
-    let overflowGap = ''
-    let overflowButton = strip.querySelector('[data-tab-overflow-start]')
-    const syncOverflowMask = (bounds: DOMRect): void => {
-      const overflow = overflowButton?.getBoundingClientRect()
-      const start = overflow ? overflow.left - bounds.left : 0
-      const end = overflow ? overflow.right - bounds.left : 0
-      const nextGap = start < end ? `${start}:${end}` : ''
-      if (
-        nextGap === overflowGap &&
-        mask.hasAttribute('data-tab-capsule-overflow') === Boolean(nextGap)
-      ) {
-        return
-      }
-      overflowGap = nextGap
-      mask.toggleAttribute('data-tab-capsule-overflow', Boolean(overflowGap))
-      if (overflowGap) {
-        mask.style.setProperty('--tab-capsule-gap-start', `${start}px`)
-        mask.style.setProperty('--tab-capsule-gap-end', `${end}px`)
-      }
-    }
     const update = (): void => {
       const old = last.current
       if (!reduced.matches && old && activeId && waitsForChatTabPage(groupId, old.id, activeId)) {
-        if (overflowButton) {
-          syncOverflowMask(strip.getBoundingClientRect())
-        } else if (mask.hasAttribute('data-tab-capsule-overflow')) {
-          overflowGap = ''
-          mask.removeAttribute('data-tab-capsule-overflow')
-        }
         return
       }
       const bounds = strip.getBoundingClientRect()
@@ -105,7 +79,6 @@ export function TabSelectionCapsule({ activeId }: { activeId: string | null }): 
         cancelMotion()
         delete strip.dataset.tabCapsuleReady
         last.current = null
-        syncOverflowMask(bounds)
         return
       }
       const switched = old !== null && old.id !== activeId
@@ -164,7 +137,6 @@ export function TabSelectionCapsule({ activeId }: { activeId: string | null }): 
         }
       }
       last.current = { id: activeId, left, width }
-      syncOverflowMask(bounds)
     }
     const settle = (): void => {
       canSlide = false
@@ -232,13 +204,7 @@ export function TabSelectionCapsule({ activeId }: { activeId: string | null }): 
       hoverObserver.observe(slot, { attributeFilter: ['style'] })
     }
     const observeSlot = new MutationObserver(() => {
-      const nextOverflowButton = strip.querySelector('[data-tab-overflow-start]')
-      const overflowChanged = overflowButton !== nextOverflowButton
-      overflowButton = nextOverflowButton
       if (observedSlot?.isConnected) {
-        if (overflowChanged) {
-          syncOverflowMask(strip.getBoundingClientRect())
-        }
         return
       }
       slot = findSlot()
