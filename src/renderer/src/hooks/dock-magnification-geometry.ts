@@ -25,6 +25,9 @@ export type DockMagnificationOptions = {
   anchor?: DockMagnificationAnchor
   itemSelector?: string
   edgeInsetPx?: number
+  /** Clamps magnification along the cross axis so items never overflow their module's height/width. */
+  crossEdgeInsetPx?: number
+  crossOrigin?: 'center' | 'end'
   freezeOnPress?: boolean
   pauseStationaryHoverOnScroll?: boolean
   enabled?: boolean
@@ -44,6 +47,7 @@ export type MeasuredEntry = {
   baseSize: number
   restingCenter: number
   edges?: { start: number; end: number }
+  crossRoom?: number
   scrollerWidth?: number
 }
 
@@ -53,7 +57,8 @@ export function measureDockItems(
   axis: DockMagnificationAxis,
   states: WeakMap<HTMLElement, ItemMotionState>,
   edgeInsetPx: number | undefined,
-  measureTabStrip = false
+  measureTabStrip = false,
+  crossBounds?: { insetPx: number; origin: 'center' | 'end'; liftPx: number }
 ): MeasuredEntry[] {
   const entries: MeasuredEntry[] = []
   const clips = new Map<Element, DOMRect>()
@@ -74,8 +79,9 @@ export function measureDockItems(
       item.closest('button:disabled, [aria-disabled="true"]') !== null ||
       item.matches(':has(> button:disabled, > [aria-disabled="true"])')
     let edges: MeasuredEntry['edges']
+    let crossRoom: number | undefined
     let scrollerWidth: number | undefined
-    if (edgeInsetPx !== undefined) {
+    if (edgeInsetPx !== undefined || crossBounds !== undefined) {
       const scroller = measureTabStrip
         ? item.closest<HTMLElement>('[data-tab-strip-scroller]')
         : null
@@ -99,12 +105,27 @@ export function measureDockItems(
         }
         clips.set(viewport, clip)
       }
-      edges = {
-        start: (axis === 'x' ? clip.left : clip.top) + edgeInsetPx,
-        end: (axis === 'x' ? clip.right : clip.bottom) - edgeInsetPx
+      if (edgeInsetPx !== undefined) {
+        edges = {
+          start: (axis === 'x' ? clip.left : clip.top) + edgeInsetPx,
+          end: (axis === 'x' ? clip.right : clip.bottom) - edgeInsetPx
+        }
+      }
+      if (crossBounds !== undefined) {
+        const crossSize = axis === 'x' ? item.offsetHeight : item.offsetWidth
+        if (crossSize > 0) {
+          const crossStart = (axis === 'x' ? clip.top : clip.left) + crossBounds.insetPx
+          const crossEnd = (axis === 'x' ? clip.bottom : clip.right) - crossBounds.insetPx
+          const crossCenter = axis === 'x' ? rect.top + rect.height / 2 : rect.left + rect.width / 2
+          const available =
+            crossBounds.origin === 'end'
+              ? Math.max(0, crossCenter + crossSize / 2 - crossStart - crossBounds.liftPx)
+              : 2 * Math.max(0, Math.min(crossCenter - crossStart, crossEnd - crossCenter))
+          crossRoom = Math.max(1, available / crossSize)
+        }
       }
     }
-    entries.push({ item, disabled, baseSize, restingCenter, edges, scrollerWidth })
+    entries.push({ item, disabled, baseSize, restingCenter, edges, crossRoom, scrollerWidth })
   }
   return entries
 }
@@ -180,10 +201,11 @@ export function resolveEntryScaleBounds(
     fitsViewport && entry.edges
       ? (entry.edges.end - entry.edges.start) / entry.baseSize
       : centeredRoom
-  const room =
+  const mainRoom =
     entry.scrollerWidth === undefined
       ? viewportRoom
       : Math.min(viewportRoom, Math.max(1, entry.scrollerWidth / entry.baseSize))
+  const room = entry.crossRoom === undefined ? mainRoom : Math.min(mainRoom, entry.crossRoom)
   return { room, fitsViewport }
 }
 

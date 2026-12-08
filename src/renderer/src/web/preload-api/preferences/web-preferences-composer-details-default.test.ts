@@ -9,17 +9,21 @@ describe('web composer details default', () => {
     window.localStorage.clear()
   })
 
-  it('starts on for new and existing browsers and keeps a saved opt-out', () => {
-    expect(getStoredSettings().nativeChatComposerDetails).toBe(true)
+  it('starts hidden for new and legacy browsers and keeps an explicit opt-in after migration', () => {
+    expect(getStoredSettings().nativeChatComposerDetails).toBe(false)
     window.localStorage.clear()
 
     window.localStorage.setItem(UI_STORAGE_KEY, JSON.stringify({ sidebarWidth: 280 }))
-    expect(getStoredSettings().nativeChatComposerDetails).toBe(true)
+    expect(getStoredSettings().nativeChatComposerDetails).toBe(false)
 
     window.localStorage.setItem(
       SETTINGS_STORAGE_KEY,
-      JSON.stringify({ theme: 'dark', nativeChatComposerDetails: false })
+      JSON.stringify({
+        theme: 'dark',
+        nativeChatComposerDetails: true,
+        nativeChatComposerDetailsHiddenDefaultV2: true
+      })
     )
-    expect(getStoredSettings().nativeChatComposerDetails).toBe(false)
+    expect(getStoredSettings().nativeChatComposerDetails).toBe(true)
   })
 })

@@ -45,6 +45,7 @@ import {
 import { useRightSidebarActivityItems } from './activity-bar/use-right-sidebar-activity-items'
 import { useRightSidebarTabRouting } from './activity-bar/use-right-sidebar-tab-routing'
 import { useRightSidebarPanelResize } from './layout/use-right-sidebar-panel-resize'
+import { useVerticalOverscroll } from '@/hooks/vertical-overscroll-bounce'
 import { useBotPanelMemory } from '../bots/use-bot-panel-memory'
 import { usePluginViewCaptureStore } from '@/store/plugins/capture/plugin-view-capture'
 import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/worktree-creation-surface'
@@ -170,6 +171,7 @@ function RightSidebarInner({ stacked = false }: { stacked?: boolean }): React.JS
       stacked,
       setWidth: setRightSidebarWidth
     })
+  useVerticalOverscroll(containerRef, rightSidebarOpen)
   const topActivityStripRef = useMeasuredWidth(setTopActivityStripWidth)
   const resizeHandleRef = useRef<HTMLDivElement | null>(null)
   // The grab continues 4 px past the handle into the panel; the workspace's scrollbars sit right at the seam.
@@ -245,13 +247,15 @@ function RightSidebarInner({ stacked = false }: { stacked?: boolean }): React.JS
     />
   ))
 
-  const closeButton = rightSidebarOpen ? (
+  // Keep the toggle button mounted during collapse so the header never jumps mid-animation.
+  const closeButton = panelMounted ? (
     <Tooltip>
       <TooltipTrigger asChild>
         <button
           type="button"
           className="sidebar-toggle mr-1"
           data-dock-magnify-item=""
+          tabIndex={rightSidebarOpen ? undefined : -1}
           onClick={toggleRightSidebar}
           {...keepPaneFocusPressProps}
           aria-label={t('auto.components.right.sidebar.index.e8e2e4ce74', 'Toggle right sidebar')}

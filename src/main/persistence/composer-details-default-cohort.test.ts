@@ -29,19 +29,25 @@ describe('composer details default', () => {
     rmSync(testState.dir, { recursive: true, force: true })
   })
 
-  it('starts on for new and existing profiles and keeps a saved opt-out', async () => {
+  it('starts hidden for new and legacy profiles and keeps an explicit opt-in after migration', async () => {
     const fresh = createStore()
-    expect(fresh.getSettings().nativeChatComposerDetails).toBe(true)
+    expect(fresh.getSettings().nativeChatComposerDetails).toBe(false)
+    expect(fresh.getSettings().nativeChatComposerDetailsHiddenDefaultV2).toBe(true)
     await fresh.flushAsync()
     await closeTestStores()
-    expect(createStore().getSettings().nativeChatComposerDetails).toBe(true)
-    await closeTestStores()
-
-    writeDataFile(legacyProfile({ theme: 'dark' }))
-    expect(createStore().getSettings().nativeChatComposerDetails).toBe(true)
-    await closeTestStores()
-
-    writeDataFile(legacyProfile({ nativeChatComposerDetails: false }))
     expect(createStore().getSettings().nativeChatComposerDetails).toBe(false)
+    await closeTestStores()
+
+    writeDataFile(legacyProfile({ theme: 'dark', nativeChatComposerDetails: true }))
+    expect(createStore().getSettings().nativeChatComposerDetails).toBe(false)
+    await closeTestStores()
+
+    writeDataFile(
+      legacyProfile({
+        nativeChatComposerDetails: true,
+        nativeChatComposerDetailsHiddenDefaultV2: true
+      })
+    )
+    expect(createStore().getSettings().nativeChatComposerDetails).toBe(true)
   })
 })

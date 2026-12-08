@@ -12,7 +12,8 @@ const PROFILE_COHORT_SEEDS = {
   searchKeybindingSeed: 'done',
   nonMacSearchKeybindingSeed: 'done',
   nativeChatMarkNewMessages: false,
-  nativeChatComposerDetails: true,
+  nativeChatComposerDetails: false,
+  nativeChatComposerDetailsHiddenDefaultV2: true,
   floatingWorkspaceInSettings: false,
   claudeCodeThemeSync: false,
   claudeCodeThemeSyncOffer: 'pending',
@@ -87,4 +88,21 @@ export function seedTelemetryOnlyProfileJson(rawJson: string): string {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+export function applyComposerDetailsHiddenDefault(settings: GlobalSettings): {
+  next: GlobalSettings
+  changed: boolean
+} {
+  if (settings.nativeChatComposerDetailsHiddenDefaultV2 === true) {
+    return { next: settings, changed: false }
+  }
+  return {
+    next: {
+      ...settings,
+      nativeChatComposerDetails: false,
+      nativeChatComposerDetailsHiddenDefaultV2: true
+    },
+    changed: true
+  }
 }

@@ -39,8 +39,10 @@ export type NativeChatGlobalSettings = {
   nativeChatMarkNewMessages?: boolean
   /** The agent's suggested next prompt in an empty composer. Absent means on. */
   nativeChatPromptSuggestions?: boolean
-  /** The computer, folder, branch and sign-in row under the composer; off for new profiles, on for older ones. */
+  /** The computer, folder, branch and sign-in row under the composer; hidden by default. */
   nativeChatComposerDetails?: boolean
+  /** Marks the one-time migration flipping inherited auto-seeded composer details to hidden by default. */
+  nativeChatComposerDetailsHiddenDefaultV2?: boolean
 }
 
 /** Not written into default settings, so flipping this reaches everyone who never chose. */

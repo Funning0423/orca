@@ -217,15 +217,21 @@ describe('OpenMenuBar glass tab pill & close button reveal contract', () => {
     expect(css).toContain('button:not(.tab-close-reveal-btn)')
     expect(css).not.toMatch(/\.tab-close-reveal-btn\s*\{[^}]*display:\s*none/)
 
-    // Outer glass icon buttons stay strictly within their module bounds (no outer --dock-scale blowup).
-    expect(css).not.toContain('scale(var(--dock-scale, 1))')
-    expect(css).toContain('[data-dock-magnify-item] svg')
-    expect(css).toContain('transform: none;')
+    // Module-bounded Dock magnification is active on [data-dock-magnify-item] with centered origin by default.
+    expect(css).toContain('scale(var(--dock-scale, 1))')
+    expect(css).toContain('transform-origin: center;')
 
     // Dark & adaptive light-ink glass icon buttons pair dark lifted hover surfaces with white ink (never white-on-white).
     expect(css).toContain(":root[data-liquid-glass-tabs-ink='light']")
     expect(css).toContain('background: rgb(50 54 66 / 0.88);')
     expect(css).toContain('[data-floating-right-sidebar-toggle]')
     expect(css).toContain('background: transparent;\n  color: rgb(255 255 255);')
+
+    // Right sidebar glass styles stay attached across collapse so closing never flashes unstyled background.
+    expect(css).not.toContain("[data-right-sidebar-shell]:is([data-right-sidebar-open='true']")
+
+    // Collapsed left rail glass outline matches expanded module plates and morphs into absorbed module bounds.
+    expect(css).toContain('--sidebar-absorb-top')
+    expect(css).toContain('background: var(--sidebar-plate-module-bg);')
   })
 })

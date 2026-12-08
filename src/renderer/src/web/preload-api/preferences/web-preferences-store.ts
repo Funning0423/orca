@@ -26,7 +26,7 @@ import {
 } from '../../runtime/client/web-runtime-session'
 import { zcodePlanSiteOwner, settingsForZcodePlanSiteOwner } from './web-zcode-plan-site'
 import * as cardPreferences from '../workspaces/web-worktree-card-style-sync'
-import { seedBrowserCohortDefaults } from './web-defaults-cohort'
+import { didBrowserCohortDefaultsChange, seedBrowserCohortDefaults } from './web-defaults-cohort'
 import { SETTINGS_STORAGE_KEY, UI_STORAGE_KEY, readJson, writeJson } from '../web-storage'
 
 export type WebSettingsApi = NonNullable<PreloadApi['settings']>
@@ -70,11 +70,7 @@ export function getStoredSettings(): GlobalSettings {
       stored.uiLanguage !== migratedStored.uiLanguage ||
       stored.pluginAppThemeLight !== migratedStored.pluginAppThemeLight ||
       stored.pluginAppThemeDark !== migratedStored.pluginAppThemeDark ||
-      stored.experimentalAppRail !== migratedStored.experimentalAppRail ||
-      stored.showMobileButton !== migratedStored.showMobileButton ||
-      stored.experimentalWorktreeCardV2 !== migratedStored.experimentalWorktreeCardV2 ||
-      stored.worktreeCardStyleInSettings !== migratedStored.worktreeCardStyleInSettings ||
-      stored.nativeChatComposerDetails !== migratedStored.nativeChatComposerDetails ||
+      didBrowserCohortDefaultsChange(stored, migratedStored) ||
       needsChatUiChoiceCarry(stored) ||
       stored.uiLanguagePortugueseMigrationApplied !== true)
   ) {

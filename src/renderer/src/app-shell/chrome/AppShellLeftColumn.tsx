@@ -171,12 +171,58 @@ export function AppShellLeftColumn({
     }
     const measure = () => {
       column.style.setProperty('--sidebar-rail-height', `${pill.offsetHeight}px`)
+      if (collapsed) {
+        return
+      }
+      const colRect = column.getBoundingClientRect()
+      const outlineWidth = layout.sidebarWidth
+      if (colRect.height <= 0 || outlineWidth <= 0) {
+        return
+      }
+      const stage = column.querySelector<HTMLElement>('[data-sidebar-motion-stage]')
+      const transform = stage ? getComputedStyle(stage).transform : 'none'
+      const stageX = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m41
+      const modules = [
+        column.querySelector<HTMLElement>('[data-sidebar-bots-split]'),
+        column.querySelector<HTMLElement>('[data-sidebar-projects-module]')
+      ].filter((el): el is HTMLElement => el !== null && el.offsetHeight > 0 && el.offsetWidth > 0)
+      if (modules.length === 0) {
+        return
+      }
+      let minTop = Infinity
+      let maxBottom = -Infinity
+      let minLeft = Infinity
+      let maxRight = -Infinity
+      for (const mod of modules) {
+        const rect = mod.getBoundingClientRect()
+        minTop = Math.min(minTop, rect.top - colRect.top)
+        maxBottom = Math.max(maxBottom, rect.bottom - colRect.top)
+        minLeft = Math.min(minLeft, rect.left - colRect.left - stageX)
+        maxRight = Math.max(maxRight, rect.right - colRect.left - stageX)
+      }
+      const absorbTop = Math.max(0, minTop)
+      const absorbLeft = Math.max(0, minLeft)
+      const absorbRight = Math.max(0, outlineWidth - maxRight)
+      const absorbBottom = Math.max(0, colRect.height - maxBottom)
+      column.style.setProperty('--sidebar-absorb-top', `${absorbTop.toFixed(1)}px`)
+      column.style.setProperty('--sidebar-absorb-right', `${absorbRight.toFixed(1)}px`)
+      column.style.setProperty('--sidebar-absorb-bottom', `${absorbBottom.toFixed(1)}px`)
+      column.style.setProperty('--sidebar-absorb-left', `${absorbLeft.toFixed(1)}px`)
     }
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(pill)
+    observer.observe(column)
+    const bots = column.querySelector<HTMLElement>('[data-sidebar-bots-split]')
+    const projects = column.querySelector<HTMLElement>('[data-sidebar-projects-module]')
+    if (bots) {
+      observer.observe(bots)
+    }
+    if (projects) {
+      observer.observe(projects)
+    }
     return () => observer.disconnect()
-  }, [overlayRailMode])
+  }, [collapsed, layout.sidebarWidth, overlayRailMode])
   const showVerticalRail = railOn && (!layout.appRailFoldedIntoSidebar || overlayRailMode)
   const { shouldMount, isFloating } = layout.leftTitlebarChromeLayout
   const listInColumn = layout.showSidebar && (railOn || shouldMount)
@@ -273,11 +319,7 @@ export function AppShellLeftColumn({
           </>
         ) : null}
         {overlayRailMode ? (
-          <div
-            aria-hidden
-            data-sidebar-glass-outline=""
-            style={{ width: layout.sidebarWidth - 4 }}
-          />
+          <div aria-hidden data-sidebar-glass-outline="" style={{ width: layout.sidebarWidth }} />
         ) : null}
         {showVerticalRail ? (
           // One stable position across views so a page switch never remounts the rail and drops keyboard focus.

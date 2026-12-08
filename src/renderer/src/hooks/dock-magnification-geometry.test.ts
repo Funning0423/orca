@@ -3,6 +3,7 @@ import {
   fitDockClusterPrefix,
   isPointerWithinDockEnvelope,
   resolveClusterAnchor,
+  resolveEntryScaleBounds,
   splitSpatialClusters,
   type MeasuredEntry
 } from './dock-magnification-geometry'
@@ -117,5 +118,16 @@ describe('dock magnification geometry', () => {
     expect(isPointerWithinDockEnvelope(51, 728, toolbarRect, { ...opts, axisOnly: true })).toBe(
       false
     )
+  })
+
+  it('clamps scale to cross-axis room so top-header buttons magnify strictly within header bounds', () => {
+    // 28px button centered inside a 36px header with 1px vertical inset allows at most 34/28 (~1.214x).
+    const entry = {
+      ...makeEntry(100, 28, { start: 4, end: 296 }),
+      crossRoom: 34 / 28
+    }
+    const { room } = resolveEntryScaleBounds(entry, 'cluster')
+    expect(room).toBeCloseTo(34 / 28, 4)
+    expect(28 * room).toBeLessThanOrEqual(34.01)
   })
 })

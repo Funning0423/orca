@@ -52,10 +52,14 @@ export function RightSidebarTopActivityBar({
   const contextPlugin = useActivityBarContextPlugin()
   const [contextMenuOpen, setContextMenuOpen] = useState(false)
   const topDockRef = useDockMagnification<HTMLDivElement>({
-    amplitude: 0.16,
-    influenceRadius: 96,
+    amplitude: 0.34,
+    influenceRadius: 108,
     liftPx: 0,
-    pushFactor: 0,
+    pushFactor: 0.9,
+    edgeInsetPx: 4,
+    crossEdgeInsetPx: 1,
+    crossOrigin: 'center',
+    fitViewport: 'cluster',
     anchor: 'center'
   })
   const pillGap = topActivityLayout.visibleItems.some((item) => item.labeledTab) && 'gap-0.5'

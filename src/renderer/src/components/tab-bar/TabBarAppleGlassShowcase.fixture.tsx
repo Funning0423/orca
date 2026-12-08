@@ -33,7 +33,7 @@ import {
   SHARED_STORE,
   TWO_TABS,
   setupAppleGlassFixture
-} from './tab-bar-apple-glass-showcase-data'
+} from './tab-bar-apple-glass-showcase.test-fixture'
 
 const noop = (): void => {}
 

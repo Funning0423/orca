@@ -14,6 +14,7 @@ import { savedChatUiWithTerminalDefaultView } from '../../applying-settings/term
 
 import type { StoreRuntimeState } from '../store-runtime-state'
 import {
+  applyComposerDetailsHiddenDefault,
   isTelemetryOnlyProfile,
   NEW_PROFILE_COHORT_SEEDS,
   NEW_PROFILE_WORKTREE_CARD_NOTICES
@@ -61,8 +62,7 @@ export class LoadedCohortMigrationOperations {
     for (const key of [
       'floatingWorkspaceInSettings',
       'worktreeCardStyleInSettings',
-      'nativeChatMarkNewMessages',
-      'nativeChatComposerDetails'
+      'nativeChatMarkNewMessages'
     ] as const) {
       if (typeof state.settings?.[key] !== 'boolean') {
         this.runtime.loadNeedsSave = true
@@ -71,6 +71,11 @@ export class LoadedCohortMigrationOperations {
           settings: { ...state.settings, [key]: existingProfile || NEW_PROFILE_COHORT_SEEDS[key] }
         }
       }
+    }
+    const composerDetails = applyComposerDetailsHiddenDefault(state.settings)
+    if (composerDetails.changed) {
+      this.runtime.loadNeedsSave = true
+      state = { ...state, settings: composerDetails.next }
     }
     if (state.settings?.claudeCodeThemeSyncOffer === undefined) {
       this.runtime.loadNeedsSave = true

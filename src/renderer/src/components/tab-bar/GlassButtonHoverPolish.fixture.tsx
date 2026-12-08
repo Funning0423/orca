@@ -8,7 +8,7 @@ import {
   SHARED_STORE,
   TWO_TABS,
   setupAppleGlassFixture
-} from './tab-bar-apple-glass-showcase-data'
+} from './tab-bar-apple-glass-showcase.test-fixture'
 import { FIXTURE_BOT_HOME_ID } from '../native-chat/native-chat-active-window-data'
 
 const noop = (): void => {}

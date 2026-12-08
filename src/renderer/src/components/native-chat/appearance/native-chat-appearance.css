@@ -155,15 +155,9 @@
     [data-composer-motion-item]:not([inert]) {
     position: relative;
     z-index: var(--dock-z, 0);
-  }
-
-  .native-chat-composer-floating
-    [data-native-chat-composer-toolbar][data-terminal='false']
-    [data-composer-motion-item]:not([inert])
-    svg {
-    transform-origin: center;
-    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
-    scale: clamp(1, calc(1 + (var(--dock-scale, 1) - 1) * 0.5), 1.08);
+    transform-origin: center bottom;
+    translate: var(--dock-x, 0px) var(--dock-lift, 0px);
+    scale: var(--dock-scale, 1);
   }
 }
 

@@ -32,11 +32,12 @@ export function NativeChatComposerToolbar({
   const root = useRef<HTMLDivElement>(null)
   useDockMagnification(
     {
-      amplitude: 0.16,
+      amplitude: 0.32,
       influenceRadius: 90,
-      liftPx: 0,
-      pushFactor: 0,
-      edgeInsetPx: 0,
+      liftPx: 2,
+      pushFactor: 0.95,
+      edgeInsetPx: 4,
+      fitViewport: 'cluster',
       freezeOnPress: true,
       wholeItemInfluence: true,
       enabled: !layout.terminal,

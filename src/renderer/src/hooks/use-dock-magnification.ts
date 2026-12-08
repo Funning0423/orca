@@ -48,6 +48,8 @@ export function useDockMagnification<T extends HTMLElement>(
     anchor = 'auto',
     itemSelector = '[data-dock-magnify-item]',
     edgeInsetPx,
+    crossEdgeInsetPx,
+    crossOrigin = 'center',
     freezeOnPress = false,
     pauseStationaryHoverOnScroll = false,
     enabled = true,
@@ -77,27 +79,22 @@ export function useDockMagnification<T extends HTMLElement>(
       const pointerPos = pointerPosRef.current
       const states = statesRef.current
       const packViewport = fitViewport === 'cluster'
-      if (!measuredRef.current) {
-        measuredRef.current = measureDockItems(
+      const crossBounds =
+        crossEdgeInsetPx !== undefined
+          ? { insetPx: crossEdgeInsetPx, origin: crossOrigin, liftPx }
+          : undefined
+      const remeasure = (): MeasuredEntry[] =>
+        measureDockItems(
           container,
           itemSelector,
           axis,
           states,
           edgeInsetPx,
-          packViewport
+          packViewport,
+          crossBounds
         )
-      }
-
-      const entries = measuredRef.current
-      if (entries.some((entry) => !entry.item.isConnected)) {
-        measuredRef.current = measureDockItems(
-          container,
-          itemSelector,
-          axis,
-          states,
-          edgeInsetPx,
-          packViewport
-        )
+      if (!measuredRef.current || measuredRef.current.some((entry) => !entry.item.isConnected)) {
+        measuredRef.current = remeasure()
       }
       const activeEntries = measuredRef.current
       const clusters = splitSpatialClusters(activeEntries, clusterGap, packViewport)
@@ -193,6 +190,8 @@ export function useDockMagnification<T extends HTMLElement>(
       axis,
       axisOnly,
       clusterGap,
+      crossEdgeInsetPx,
+      crossOrigin,
       edgeInsetPx,
       fitViewport,
       influenceRadius,

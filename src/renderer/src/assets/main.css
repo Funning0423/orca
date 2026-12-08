@@ -5251,7 +5251,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   :is(
     [data-app-left-column],
     [data-app-page-column] [data-tab-group-strip-id],
-    [data-right-sidebar-shell][data-right-sidebar-open='true']
+    [data-right-sidebar-shell]
   )
   svg.lucide {
   stroke-width: 2.05;
@@ -5816,11 +5816,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 }
 
 [data-whole-tab-dock] [data-tab-strip-slot] [data-tab-dock-icon] {
-  transform: scale(clamp(1, calc(1 + (var(--dock-scale, 1) - 1) * 0.5), 1.07));
-}
-
-[data-tab-strip-slot]:hover [data-tab-dock-icon] {
-  transform: scale(1.06);
+  transform: scale(clamp(1, var(--dock-scale, 1), 1.32));
 }
 
 [data-workspace-chrome]
@@ -6202,9 +6198,9 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   right: calc(var(--window-controls-width, 0px) + 12px) !important;
 }
 
-/* Right sidebar utility drawer: mirrors the left sidebar's luminous liquid glass card and specular rim. */
+/* Right sidebar utility drawer: keep frosted glass surface mounted across open & collapse so closing never flashes. */
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
-  [data-right-sidebar-shell]:is([data-right-sidebar-open='true'], [data-stack-right-sidebar] *) {
+  [data-right-sidebar-shell] {
   position: relative;
   isolation: isolate;
   --sidebar: transparent;
@@ -6272,8 +6268,8 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   [data-right-sidebar-shell]
   .sidebar-toggle {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   overflow: hidden;
 }
 
@@ -6403,19 +6399,19 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
-  [data-right-sidebar-shell]:is([data-right-sidebar-open='true'], [data-stack-right-sidebar] *)
+  [data-right-sidebar-shell]
   [data-file-explorer-row] {
   font-weight: 450;
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
-  [data-right-sidebar-shell]:is([data-right-sidebar-open='true'], [data-stack-right-sidebar] *)
+  [data-right-sidebar-shell]
   button[aria-disabled='true'] {
   opacity: 0.64;
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
-  [data-right-sidebar-shell]:is([data-right-sidebar-open='true'], [data-stack-right-sidebar] *)
+  [data-right-sidebar-shell]
   [data-bot-panel-sticky-header][data-scrolled-under]::before {
   background-color: rgb(255 255 255 / 0.56);
   backdrop-filter: blur(16px);
@@ -6424,7 +6420,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 :root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
     [data-theme-background]
   )
-  [data-right-sidebar-shell]:is([data-right-sidebar-open='true'], [data-stack-right-sidebar] *)
+  [data-right-sidebar-shell]
   [data-bot-panel-sticky-header][data-scrolled-under]::before {
   background-color: rgb(18 20 26 / 0.66);
   backdrop-filter: blur(16px);
@@ -6434,7 +6430,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
       [data-theme-background]
     )
-    [data-right-sidebar-shell]:is([data-right-sidebar-open='true'], [data-stack-right-sidebar] *)
+    [data-right-sidebar-shell]
     :is([data-bot-item-back-row], [data-bot-item-header]) {
     background: transparent;
     backdrop-filter: none;
@@ -6447,7 +6443,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
       [data-theme-background]
     )
-    [data-right-sidebar-shell]:is([data-right-sidebar-open='true'], [data-stack-right-sidebar] *)
+    [data-right-sidebar-shell]
     [data-bot-item-pane][data-item-header-scrolled]
     [data-bot-item-back-row] {
     background: linear-gradient(180deg, rgb(255 255 255 / 0.36) 0%, rgb(255 255 255 / 0.78) 100%);
@@ -6456,7 +6452,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   :root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
       [data-theme-background]
     )
-    [data-right-sidebar-shell]:is([data-right-sidebar-open='true'], [data-stack-right-sidebar] *)
+    [data-right-sidebar-shell]
     [data-bot-item-pane][data-item-header-scrolled]
     [data-bot-item-back-row] {
     background: linear-gradient(180deg, rgb(20 22 28 / 0.44) 0%, rgb(20 22 28 / 0.82) 100%);
@@ -6465,7 +6461,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
       [data-theme-background]
     )
-    [data-right-sidebar-shell]:is([data-right-sidebar-open='true'], [data-stack-right-sidebar] *)
+    [data-right-sidebar-shell]
     [data-bot-item-header][data-scrolled-under] {
     background: linear-gradient(
       180deg,
@@ -6483,7 +6479,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
       [data-theme-background]
     )
-    [data-right-sidebar-shell]:is([data-right-sidebar-open='true'], [data-stack-right-sidebar] *)
+    [data-right-sidebar-shell]
     [data-bot-item-header][data-scrolled-under]::after {
     content: '';
     position: absolute;
@@ -6496,7 +6492,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   :root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
       [data-theme-background]
     )
-    [data-right-sidebar-shell]:is([data-right-sidebar-open='true'], [data-stack-right-sidebar] *)
+    [data-right-sidebar-shell]
     [data-bot-item-header][data-scrolled-under] {
     background: linear-gradient(
       180deg,
@@ -6514,7 +6510,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   :root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
       [data-theme-background]
     )
-    [data-right-sidebar-shell]:is([data-right-sidebar-open='true'], [data-stack-right-sidebar] *)
+    [data-right-sidebar-shell]
     [data-bot-item-header][data-scrolled-under]::after {
     content: '';
     position: absolute;
@@ -6529,14 +6525,14 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
       [data-theme-background]
     )
-    [data-right-sidebar-shell]:is([data-right-sidebar-open='true'], [data-stack-right-sidebar] *) {
+    [data-right-sidebar-shell] {
     --sidebar: var(--worktree-sidebar);
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
       [data-theme-background]
     )
-    [data-right-sidebar-shell]:is([data-right-sidebar-open='true'], [data-stack-right-sidebar] *)
+    [data-right-sidebar-shell]
     [data-bot-item-header] {
     background: var(--bot-item-surface, var(--sidebar));
     backdrop-filter: none;
@@ -6546,17 +6542,14 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
       [data-theme-background]
     )
-    [data-right-sidebar-shell]:is([data-right-sidebar-open='true'], [data-stack-right-sidebar] *)
+    [data-right-sidebar-shell]
     [data-bot-item-header]::after {
     content: none;
   }
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
-  [data-right-sidebar-shell]:is(
-    [data-right-sidebar-open='true'],
-    [data-stack-right-sidebar] *
-  )::after {
+  [data-right-sidebar-shell]::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -6582,7 +6575,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 :root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
     [data-theme-background]
   )
-  [data-right-sidebar-shell]:is([data-right-sidebar-open='true'], [data-stack-right-sidebar] *) {
+  [data-right-sidebar-shell] {
   --foreground: rgb(248 250 252);
   --sidebar-foreground: rgb(248 250 252);
   --muted-foreground: rgb(236 240 248 / 0.86);
@@ -6604,10 +6597,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 :root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
     [data-theme-background]
   )
-  [data-right-sidebar-shell]:is(
-    [data-right-sidebar-open='true'],
-    [data-stack-right-sidebar] *
-  )::after {
+  [data-right-sidebar-shell]::after {
   background: linear-gradient(
     148deg,
     rgb(255 255 255 / 0.24) 0%,
@@ -6620,7 +6610,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
-  [data-right-sidebar-shell]:is([data-right-sidebar-open='true'], [data-stack-right-sidebar] *)
+  [data-right-sidebar-shell]
   .right-sidebar-header-inset {
   padding-inline: 6px;
 }
@@ -6901,13 +6891,13 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     position: absolute;
     inset: 0 auto 0 0;
     z-index: 0;
-    background: linear-gradient(
-      148deg in oklab,
-      color-mix(in oklab, var(--glass-ink) 22%, transparent),
-      color-mix(in oklab, var(--glass-ink) 8%, transparent) 52%,
-      color-mix(in oklab, var(--glass-ink) 17%, transparent)
-    );
-    /* The native window already blurs the backdrop. A fixed layer clips the paint as the shape moves. */
+    /* Match expanded Bots/Projects frosted module plates identically and morph into them on expand. */
+    background: var(--sidebar-plate-module-bg);
+    backdrop-filter: blur(24px) saturate(180%);
+    box-shadow:
+      inset 0 1px 0 var(--sidebar-plate-specular),
+      0 0 0 0.5px var(--sidebar-plate-border),
+      var(--sidebar-plate-module-shadow);
     clip-path: inset(
       var(--rail-top) calc(100% - var(--rail-start) - var(--chrome-pill-thickness))
         var(--rail-bottom) var(--rail-start) round calc(var(--chrome-pill-thickness) / 2)
@@ -6933,8 +6923,9 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     [data-sidebar-open]
     > [data-sidebar-glass-outline] {
     clip-path: inset(
-      calc(var(--app-header-height) + var(--workspace-pane-inset-top)) 0
-        var(--workspace-pane-inset-bottom) 3px round calc(var(--radius) + 8px)
+      var(--sidebar-absorb-top, calc(var(--app-header-height) + 52px))
+        var(--sidebar-absorb-right, 8px) var(--sidebar-absorb-bottom, 54px)
+        var(--sidebar-absorb-left, 8px) round 16px
     );
     visibility: hidden;
     opacity: 0;
@@ -6964,17 +6955,18 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 
   @media (prefers-reduced-motion: no-preference) {
     [data-sidebar-glass-outline] {
-      will-change: clip-path;
+      will-change: clip-path, opacity;
       transition:
-        clip-path var(--sidebar-shell-motion),
-        opacity 140ms ease;
+        clip-path 420ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 120ms ease;
     }
 
     [data-sidebar-open] > [data-sidebar-glass-outline] {
+      /* Magnetically morphs into the module bounds first, then dissolves seamlessly into the module plates. */
       transition:
-        clip-path var(--sidebar-shell-motion),
-        opacity 140ms ease 440ms,
-        visibility 0s linear 580ms;
+        clip-path 420ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 190ms ease 260ms,
+        visibility 0s linear 460ms;
     }
 
     :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
@@ -7062,63 +7054,13 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   display: none;
 }
 
-@media (prefers-reduced-transparency: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-    [data-right-sidebar-container]:not([data-stack-right-sidebar] *)
-    > [data-right-sidebar-glass-outline] {
-    display: block;
-    position: absolute;
-    inset: 6px 6px 6px 2px;
-    z-index: 0;
-    pointer-events: none;
-    background: linear-gradient(
-      148deg in oklab,
-      color-mix(in oklab, var(--glass-ink) 22%, transparent),
-      color-mix(in oklab, var(--glass-ink) 8%, transparent) 52%,
-      color-mix(in oklab, var(--glass-ink) 17%, transparent)
-    );
-    clip-path: inset(0 0 0 0 round 18px);
-    opacity: 0;
-    visibility: hidden;
-  }
-
-  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-    [data-right-sidebar-container][data-right-sidebar-open='false']:not(
+    [data-right-sidebar-container]:not(
+      [data-sidebar-resizing='true'],
       [data-stack-right-sidebar] *
-    )
-    > [data-right-sidebar-glass-outline] {
-    clip-path: inset(
-      0 0 calc(100% - var(--chrome-pill-thickness)) calc(100% - var(--chrome-pill-thickness)) round
-        calc(var(--chrome-pill-thickness) / 2)
-    );
-    opacity: 1;
-    visibility: visible;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-      [data-right-sidebar-container]:not(
-        [data-sidebar-resizing='true'],
-        [data-stack-right-sidebar] *
-      ) {
-      transition: width var(--sidebar-shell-motion);
-    }
-
-    [data-right-sidebar-glass-outline] {
-      will-change: clip-path;
-      transition:
-        clip-path var(--sidebar-shell-motion),
-        opacity 160ms ease 420ms,
-        visibility 0s linear 580ms;
-    }
-
-    [data-right-sidebar-container][data-right-sidebar-open='false']
-      > [data-right-sidebar-glass-outline] {
-      transition:
-        clip-path var(--sidebar-shell-motion),
-        opacity 140ms ease,
-        visibility 0s linear 0s;
-    }
+    ) {
+    transition: width 300ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
@@ -7128,20 +7070,20 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   visibility: visible;
   transform: translate3d(0, 0, 0);
   transition:
-    opacity 240ms cubic-bezier(0.22, 1, 0.36, 1) 80ms,
-    transform var(--sidebar-shell-motion),
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1) 40ms,
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
     visibility 0s linear 0s;
 }
 
 [data-right-sidebar-shell][data-right-sidebar-open='false'] {
   opacity: 0;
   visibility: hidden;
-  transform: translate3d(16px, 0, 0);
+  transform: translate3d(14px, 0, 0);
   pointer-events: none;
   transition:
-    opacity 150ms cubic-bezier(0.4, 0, 1, 1),
-    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 240ms;
+    opacity 180ms cubic-bezier(0.4, 0, 1, 1),
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 280ms;
 }
 
 [data-stack-right-sidebar] {
@@ -7172,39 +7114,28 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   overflow-y: auto;
 }
 
-/* 2. Bounded Apple-native hover micro-scale: outer controls never overflow their module bounds;
-   only inner SVG glyphs gently scale (<= 1.09x) inside the padded circular/pill frame. */
+/* 2. Module-bounded macOS Dock hover magnification with real-time prefix-sum neighbor displacement.
+   Cross-axis and main-axis bounds are clamped in JS so magnified controls stay strictly inside each module. */
 [data-dock-magnify-item],
 [data-dock-magnify-buttons] button {
   position: relative;
   z-index: var(--dock-z, 0);
-  transform: none;
+  transform: translate3d(var(--dock-x, 0px), calc(var(--dock-y, 0px) + var(--dock-lift, 0px)), 0)
+    scale(var(--dock-scale, 1));
   transform-origin: center;
+  will-change: transform;
   transition:
-    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 150ms ease,
     color 150ms ease,
     box-shadow 150ms ease,
     border-color 150ms ease;
 }
 
-[data-dock-magnify-item] svg,
-[data-dock-magnify-buttons] button svg {
-  transform-origin: center;
-  transform: scale(clamp(1, calc(1 + (var(--dock-scale, 1) - 1) * 0.5), 1.09));
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-[data-dock-magnify-item]:hover:not(:disabled) svg,
-[data-dock-magnify-buttons] button:hover:not(:disabled) svg {
-  transform: scale(1.08);
-}
-
 [data-sidebar-footer-toolbar] button {
   width: 34px;
   height: 34px;
   flex-shrink: 0;
-  overflow: hidden;
+  transform-origin: center bottom;
   isolation: isolate;
 }
 
@@ -7263,9 +7194,14 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   transform-origin: center;
 }
 
+[data-floating-right-sidebar-toggle] > button:hover:not(:disabled) {
+  transform: scale(1.1);
+}
+
 [data-dock-magnify-item]:active:not(:disabled),
 [data-dock-magnify-buttons] button:active:not(:disabled) {
-  transform: scale(0.95);
+  transform: translate3d(var(--dock-x, 0px), calc(var(--dock-y, 0px) + var(--dock-lift, 0px)), 0)
+    scale(calc(var(--dock-scale, 1) * 0.92));
 }
 
 .sidebar-toggle {
@@ -7289,6 +7225,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 }
 
 .tab-dock-plus-btn:is(:hover, :focus-visible):not(:disabled) {
+  transform: scale(1.1);
   background: rgb(244 246 250);
   color: rgb(12 14 19);
   box-shadow:
@@ -7303,7 +7240,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 }
 
 .tab-dock-plus-btn:active:not(:disabled) {
-  transform: scale(0.95);
+  transform: scale(0.94);
 }
 
 :root.dark .tab-dock-plus-btn,
@@ -8061,12 +7998,12 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     inset: 0;
     border-radius: inherit;
     pointer-events: none;
-    background: var(--sidebar-plate-control-bg);
-    backdrop-filter: blur(22px) saturate(175%);
+    background: var(--sidebar-plate-module-bg);
+    backdrop-filter: blur(24px) saturate(180%);
     box-shadow:
       inset 0 1px 0 var(--sidebar-plate-specular),
       0 0 0 0.5px var(--sidebar-plate-border),
-      var(--sidebar-plate-control-shadow);
+      var(--sidebar-plate-module-shadow);
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
@@ -8261,14 +8198,12 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   }
 
   :root[data-liquid-glass-background='glass'] [data-app-page-column]::after,
-  :root[data-liquid-glass-background='glass']
-    [data-right-sidebar-shell][data-right-sidebar-open='true']::after {
+  :root[data-liquid-glass-background='glass'] [data-right-sidebar-shell]::after {
     display: none;
   }
 
   :root[data-liquid-glass-background='glass'] [data-app-page-column],
-  :root[data-liquid-glass-background='glass']
-    [data-right-sidebar-shell][data-right-sidebar-open='true'],
+  :root[data-liquid-glass-background='glass'] [data-right-sidebar-shell],
   :root[data-liquid-glass-background='glass'] [data-right-sidebar-activity-bar] {
     margin: 0;
     border-radius: 0;
@@ -8519,7 +8454,9 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 }
 
 [data-sidebar-content-shell]
-  :is([data-sidebar-content-viewport], [data-bot-sidebar-list], [data-worktree-sidebar]) {
+  :is([data-sidebar-content-viewport], [data-bot-sidebar-list], [data-worktree-sidebar]),
+:is([data-right-sidebar-panel], [data-app-page-column])
+  :is([data-slot='scroll-area-viewport'], .scrollbar-sleek) {
   overscroll-behavior-y: none;
 }
 

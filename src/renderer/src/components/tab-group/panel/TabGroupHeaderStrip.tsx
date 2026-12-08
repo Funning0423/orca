@@ -48,14 +48,16 @@ export function TabGroupHeaderStrip({
   const isTabDragActive = useTabDragActive()
   const topStripDockRef = useDockMagnification<HTMLDivElement>({
     enabled: !isTabDragActive,
-    amplitude: 0.12,
-    influenceRadius: 96,
+    amplitude: 0.36,
+    influenceRadius: 100,
     response: 0.24,
     anchor: 'start',
     clusterGapPx: 40,
     liftPx: 0,
-    pushFactor: 0,
-    edgeInsetPx: 0,
+    pushFactor: 0.75,
+    edgeInsetPx: 2,
+    crossEdgeInsetPx: 2,
+    crossOrigin: 'center',
     fitViewport: 'cluster',
     freezeOnPress: true,
     itemSelector: '[data-tab-strip-slot]:not(:has([data-tab-rename-input]))'

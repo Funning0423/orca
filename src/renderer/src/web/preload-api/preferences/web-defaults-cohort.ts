@@ -45,8 +45,9 @@ export function seedBrowserCohortDefaults(
   settings: Partial<GlobalSettings>,
   rawStoredSettings: string | null
 ): void {
-  if (typeof settings.nativeChatComposerDetails !== 'boolean') {
-    settings.nativeChatComposerDetails = true
+  if (settings.nativeChatComposerDetailsHiddenDefaultV2 !== true) {
+    settings.nativeChatComposerDetails = false
+    settings.nativeChatComposerDetailsHiddenDefaultV2 = true
   }
   const existing = isExistingWebBrowser(rawStoredSettings)
   // A browser created before v2 may still belong to the frozen 'new' cohort.
@@ -67,4 +68,19 @@ export function seedBrowserCohortDefaults(
   if (typeof settings.showMobileButton !== 'boolean') {
     settings.showMobileButton = true
   }
+}
+
+export function didBrowserCohortDefaultsChange(
+  before: Partial<GlobalSettings>,
+  after: Partial<GlobalSettings>
+): boolean {
+  return (
+    before.experimentalAppRail !== after.experimentalAppRail ||
+    before.showMobileButton !== after.showMobileButton ||
+    before.experimentalWorktreeCardV2 !== after.experimentalWorktreeCardV2 ||
+    before.worktreeCardStyleInSettings !== after.worktreeCardStyleInSettings ||
+    before.nativeChatComposerDetails !== after.nativeChatComposerDetails ||
+    before.nativeChatComposerDetailsHiddenDefaultV2 !==
+      after.nativeChatComposerDetailsHiddenDefaultV2
+  )
 }
