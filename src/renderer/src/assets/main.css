@@ -267,7 +267,7 @@
   --orca-rail-column-width: calc(
     var(--orca-shell-gap) + var(--orca-pill-height) + var(--orca-shell-half-gap)
   );
-  --orca-rail-vertical-padding: 8px;
+  --orca-rail-vertical-padding: var(--orca-pill-inset);
   --orca-drag-strip-height: 4px;
   --chrome-pill-thickness: var(--orca-pill-height);
   /* Top bar vertical math: 8px top gap + 32px pill + 8px bottom gap = 48px (midline Y = 24px). */
@@ -1936,6 +1936,16 @@ html.native-shell .app-layout {
   background: var(--worktree-sidebar);
   -webkit-app-region: drag;
   user-select: none;
+}
+
+[data-titlebar-sidebar-actions] {
+  -webkit-app-region: no-drag;
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-app-left-column][data-sidebar-open]:not([data-sidebar-animating])
+  > .titlebar-left:not(.titlebar-left-floating) {
+  overflow: visible;
 }
 
 /* Why: when the sidebar is collapsed this header floats over the tab strip with tonal depth instead of hairlines. */
@@ -5419,6 +5429,15 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   padding: 2px 2px 6px 2px;
 }
 
+/* When Search + Collapse live on the 48px topbar row, the first sidebar module card starts flush at y=48px. */
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-app-left-column]
+  [data-sidebar-content-viewport]
+  > [data-contextual-tour-target='sidebar-navigation']:empty
+  + :is([data-sidebar-bots-split], [data-sidebar-projects-module]) {
+  margin-top: 0;
+}
+
 :root.dark[data-liquid-glass-background='glass']:not([data-reduce-effects]):not(
     [data-theme-background]
   )
@@ -5821,6 +5840,10 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   position: relative;
   isolation: isolate;
   padding-inline: var(--workspace-pane-inset-start) var(--workspace-pane-inset-end);
+}
+
+[data-workspace-chrome] .group\/tab-group:not([data-split-group]) > [data-tab-group-strip-id] {
+  border-bottom-width: 0;
 }
 
 [data-workspace-chrome] [data-tab-dock] {
@@ -7119,9 +7142,15 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 [data-app-left-column] > [data-rolling-sidebar-search] {
   position: absolute;
   z-index: 21;
-  top: var(--sidebar-toggle-top, var(--app-header-height));
-  left: var(--sidebar-search-left, var(--orca-shell-gap));
-  width: var(--sidebar-search-width, 0px);
+  top: var(--sidebar-toggle-top, var(--orca-shell-gap));
+  left: var(--sidebar-search-left, calc(80px / var(--ui-zoom-factor, 1)));
+  width: var(
+    --sidebar-search-width,
+    calc(
+      var(--sidebar-expanded-width, 260px) - 80px / var(--ui-zoom-factor, 1) -
+        var(--orca-pill-height) - var(--orca-pill-control-gap) - var(--orca-shell-half-gap)
+    )
+  );
   clip-path: inset(0 100% 0 0 round 9999px);
   -webkit-app-region: no-drag;
 }
@@ -7180,6 +7209,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   left: 0;
   inline-size: var(--orca-pill-item-height);
   block-size: var(--orca-pill-item-height);
+  border-radius: 9999px;
   transform: translate3d(
     calc(var(--orca-shell-gap) + var(--orca-pill-inset)),
     var(
@@ -7195,40 +7225,21 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   inline-size: var(--orca-pill-height);
   block-size: var(--orca-pill-height);
   transform: translate3d(
-    var(--sidebar-toggle-open-x, 0px),
-    var(--sidebar-toggle-top, var(--app-header-height)),
+    var(
+      --sidebar-toggle-open-x,
+      calc(
+        var(--sidebar-expanded-width, 260px) - var(--orca-shell-half-gap) - var(--orca-pill-height)
+      )
+    ),
+    var(--sidebar-toggle-top, var(--orca-shell-gap)),
     0
   );
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-app-left-column]:not(:has([data-sidebar-resizing='true'])) > [data-moving-sidebar-toggle] {
-    transition:
-      transform var(--sidebar-width-collapse-motion),
-      inline-size var(--sidebar-width-collapse-motion),
-      block-size var(--sidebar-width-collapse-motion),
-      --local-control-paint var(--workspace-glass-duration) var(--workspace-glass-easing);
-  }
-
-  [data-app-left-column][data-sidebar-open]:not(:has([data-sidebar-resizing='true']))
+  [data-app-left-column]:not([data-sidebar-animating], :has([data-sidebar-resizing='true']))
     > [data-moving-sidebar-toggle] {
-    transition:
-      transform var(--sidebar-width-expand-motion),
-      inline-size var(--sidebar-width-expand-motion),
-      block-size var(--sidebar-width-expand-motion),
-      --local-control-paint var(--workspace-glass-duration) var(--workspace-glass-easing);
-  }
-
-  [data-app-left-column]:not(:has([data-sidebar-resizing='true']))
-    > [data-moving-sidebar-toggle]
-    [data-sidebar-toggle-roll] {
-    transition: transform var(--sidebar-width-collapse-motion);
-  }
-
-  [data-app-left-column][data-sidebar-open]:not(:has([data-sidebar-resizing='true']))
-    > [data-moving-sidebar-toggle]
-    [data-sidebar-toggle-roll] {
-    transition: transform var(--sidebar-width-expand-motion);
+    transition: --local-control-paint var(--workspace-glass-duration) var(--workspace-glass-easing);
   }
 
   [data-sidebar-toggle-roll] > span {
@@ -7244,121 +7255,13 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   display: none;
 }
 
-/* Two-stage bidirectional left-sidebar glass outline:
-   Collapse: 0% -> 54.5% shrinks width right-to-left (full height locked), 54.5% -> 100% shrinks height bottom-to-top.
-   Expand:   0% -> 45.5% extends height top-to-bottom (rail width locked), 45.5% -> 100% expands width left-to-right. */
-@keyframes orca-sidebar-outline-collapse {
-  0% {
-    clip-path: inset(
-      var(--rail-top) var(--rail-right-expanded) var(--rail-bottom-expanded) var(--rail-start) round
-        var(--rail-radius)
-    );
-    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
-  }
-  54.5% {
-    clip-path: inset(
-      var(--rail-top) var(--rail-right-collapsed) var(--rail-bottom-expanded) var(--rail-start)
-        round var(--rail-radius)
-    );
-    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
-  }
-  100% {
-    clip-path: inset(
-      var(--rail-top) var(--rail-right-collapsed) var(--rail-bottom-collapsed) var(--rail-start)
-        round var(--rail-radius)
-    );
-  }
-}
-
-@keyframes orca-sidebar-outline-expand {
-  0% {
-    clip-path: inset(
-      var(--rail-top) var(--rail-right-collapsed) var(--rail-bottom-collapsed) var(--rail-start)
-        round var(--rail-radius)
-    );
-    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
-  }
-  45.5% {
-    clip-path: inset(
-      var(--rail-top) var(--rail-right-collapsed) var(--rail-bottom-expanded) var(--rail-start)
-        round var(--rail-radius)
-    );
-    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
-  }
-  100% {
-    clip-path: inset(
-      var(--rail-top) var(--rail-right-expanded) var(--rail-bottom-expanded) var(--rail-start) round
-        var(--rail-radius)
-    );
-  }
-}
-
-/* Pure GPU geometric push/pull of locked-width expanded content (opacity stays 1 throughout, zero fade). */
-@keyframes orca-sidebar-stage-collapse {
-  0% {
-    transform: translate3d(0, 0, 0);
-    visibility: visible;
-    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
-  }
-  54.5% {
-    transform: translate3d(-100%, 0, 0);
-    visibility: visible;
-  }
-  54.6%,
-  100% {
-    transform: translate3d(-100%, 0, 0);
-    visibility: hidden;
-  }
-}
-
-@keyframes orca-sidebar-stage-expand {
-  0%,
-  45.4% {
-    transform: translate3d(-100%, 0, 0);
-    visibility: hidden;
-  }
-  45.5% {
-    transform: translate3d(-100%, 0, 0);
-    visibility: visible;
-    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
-  }
-  100% {
-    transform: translate3d(0, 0, 0);
-    visibility: visible;
-  }
-}
-
-@keyframes orca-sidebar-rail-collapse {
-  0%,
-  54.4% {
-    visibility: hidden;
-  }
-  54.5%,
-  100% {
-    visibility: visible;
-  }
-}
-
-@keyframes orca-sidebar-rail-expand {
-  0%,
-  45.4% {
-    visibility: visible;
-  }
-  45.5%,
-  100% {
-    visibility: hidden;
-  }
-}
-
 @media (prefers-reduced-transparency: no-preference) {
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     [data-sidebar-glass-outline] {
     --rail-start: var(--orca-shell-gap);
     --rail-top: var(--app-header-height);
     --rail-right-collapsed: calc(100% - var(--rail-start) - var(--orca-pill-height));
-    --rail-bottom-collapsed: calc(100% - var(--rail-top) - var(--sidebar-rail-height, 202px));
-    --rail-right-expanded: var(--orca-shell-half-gap);
-    --rail-bottom-expanded: var(--orca-shell-gap);
+    --rail-bottom-collapsed: calc(100% - var(--rail-top) - var(--sidebar-rail-height, 182px));
     --rail-radius: calc(var(--orca-pill-height) / 2);
     display: block;
     position: absolute;
@@ -7381,14 +7284,16 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-    [data-sidebar-open]:not([data-sidebar-motion])
+    [data-sidebar-open]:not([data-sidebar-animating])
     > [data-sidebar-glass-outline] {
-    clip-path: inset(
-      var(--rail-top) var(--rail-right-expanded) var(--rail-bottom-expanded) var(--rail-start) round
-        var(--rail-radius)
-    );
     visibility: hidden;
     opacity: 1;
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-sidebar-animating]
+    > [data-sidebar-glass-outline] {
+    will-change: clip-path;
   }
 
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
@@ -7413,17 +7318,24 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     content: none;
   }
 
-  /* Pause nested child backdrop-filter resampling during active 440ms flight so GPU stays locked at >=60fps. */
+  /* Pause nested child backdrop-filter resampling during active flight so GPU stays locked at >=60fps.
+     Pseudo-elements are standalone selectors because CSS Selectors Level 4 forbids ::after inside :is(). */
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-app-left-column][data-sidebar-animating]
+    [data-sidebar-bots-split]::after,
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-app-left-column][data-sidebar-animating]
+    [data-sidebar-projects-module]::after,
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-app-left-column][data-sidebar-animating]
+    [data-app-rail-group='primary']::after,
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     [data-app-left-column][data-sidebar-animating]
     :is(
-      [data-sidebar-bots-split]::after,
-      [data-sidebar-projects-module]::after,
       [data-sidebar-search-trigger],
       [data-sidebar-collapse],
       [data-app-rail-item='workspaces'],
-      [data-sidebar-footer-toolbar] button,
-      [data-app-rail-group='primary']::after
+      [data-sidebar-footer-toolbar] button
     ),
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     [data-app-left-column][data-sidebar-animating]
@@ -7441,34 +7353,14 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     ) {
     backdrop-filter: none !important;
   }
+}
 
-  @media (prefers-reduced-motion: no-preference) {
-    [data-sidebar-motion='collapsing'] > [data-sidebar-glass-outline] {
-      will-change: clip-path;
-      visibility: visible;
-      opacity: 1;
-      animation: orca-sidebar-outline-collapse var(--orca-shell-duration) linear both;
-    }
-
-    [data-sidebar-motion='expanding'] > [data-sidebar-glass-outline] {
-      will-change: clip-path;
-      visibility: visible;
-      opacity: 1;
-      animation: orca-sidebar-outline-expand var(--orca-shell-duration) linear both;
-    }
-
-    :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-      [data-app-left-column]:has(> [data-sidebar-glass-outline])
-      [data-sidebar-content-shell][data-sidebar-open='false']:not([data-sidebar-resizing='true']) {
-      transition: width var(--sidebar-width-collapse-motion);
-    }
-
-    :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-      [data-app-left-column]:has(> [data-sidebar-glass-outline])
-      [data-sidebar-content-shell][data-sidebar-open='true']:not([data-sidebar-resizing='true']) {
-      transition: width var(--sidebar-width-expand-motion);
-    }
-  }
+/* Freeze chat transcript column width during sidebar flights so rich-text markdown never reflows mid-frame. */
+[data-native-chat-transcript-column][data-orca-anim-width-locked='true'] {
+  width: var(--orca-anim-locked-width) !important;
+  min-width: var(--orca-anim-locked-width) !important;
+  max-width: var(--orca-anim-locked-width) !important;
+  contain: layout style;
 }
 
 @media (prefers-reduced-motion: no-preference) and (prefers-reduced-transparency: no-preference) {
@@ -7530,21 +7422,13 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   will-change: transform;
 }
 
-[data-sidebar-content-shell][data-sidebar-open='false'] [data-sidebar-motion-stage] {
+[data-app-left-column]:not([data-sidebar-animating])
+  [data-sidebar-content-shell][data-sidebar-open='false']
+  [data-sidebar-motion-stage] {
   opacity: 1;
   visibility: hidden;
   transform: translate3d(-100%, 0, 0);
   pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-sidebar-motion='collapsing'] [data-sidebar-motion-stage] {
-    animation: orca-sidebar-stage-collapse var(--orca-shell-duration) linear both;
-  }
-
-  [data-sidebar-motion='expanding'] [data-sidebar-motion-stage] {
-    animation: orca-sidebar-stage-expand var(--orca-shell-duration) linear both;
-  }
 }
 
 [data-app-rail-slot='overlay'] {
@@ -7553,20 +7437,11 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   transform: translate3d(0, 0, 0);
 }
 
-[data-app-rail-slot='overlay'][data-app-rail-visible='false'] {
+[data-app-left-column]:not([data-sidebar-animating])
+  > [data-app-rail-slot='overlay'][data-app-rail-visible='false'] {
   opacity: 1;
   visibility: hidden;
   pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-sidebar-motion='collapsing'] > [data-app-rail-slot='overlay'] {
-    animation: orca-sidebar-rail-collapse var(--orca-shell-duration) linear both;
-  }
-
-  [data-sidebar-motion='expanding'] > [data-app-rail-slot='overlay'] {
-    animation: orca-sidebar-rail-expand var(--orca-shell-duration) linear both;
-  }
 }
 
 [data-right-sidebar-glass-outline] {
@@ -8818,6 +8693,13 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     --worktree-sidebar-foreground: var(--sidebar-selection-foreground, var(--glass-ink));
     box-shadow: var(--sidebar-selection-shadow);
   }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-app-left-column]
+    [data-app-rail-group='primary']
+    > button[aria-current='page'] {
+    border-radius: 9999px;
+  }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -9182,15 +9064,18 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   }
 
   :root[data-liquid-glass-background='glass']
-    [data-macos-rail-controls]:not(:has([data-sidebar-resizing='true']))
+    [data-macos-rail-controls]:not([data-sidebar-animating], :has([data-sidebar-resizing='true']))
     > [data-rolling-sidebar-search] {
-    transition: clip-path var(--sidebar-width-collapse-motion) !important;
+    transition: clip-path var(--sidebar-width-collapse-motion);
   }
 
   :root[data-liquid-glass-background='glass']
-    [data-macos-rail-controls][data-sidebar-open]:not(:has([data-sidebar-resizing='true']))
+    [data-macos-rail-controls][data-sidebar-open]:not(
+      [data-sidebar-animating],
+      :has([data-sidebar-resizing='true'])
+    )
     > [data-rolling-sidebar-search] {
-    transition: clip-path var(--sidebar-width-expand-motion) !important;
+    transition: clip-path var(--sidebar-width-expand-motion);
   }
 }
 

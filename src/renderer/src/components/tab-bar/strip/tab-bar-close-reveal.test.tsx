@@ -229,10 +229,17 @@ describe('OpenMenuBar glass tab pill & close button reveal contract', () => {
     // Right sidebar glass styles stay attached across collapse so closing never flashes unstyled background.
     expect(css).not.toContain("[data-right-sidebar-shell]:is([data-right-sidebar-open='true']")
 
-    // Collapsed left rail glass outline shares module plates and runs bidirectional 2-stage keyframes.
-    expect(css).toContain('@keyframes orca-sidebar-outline-collapse')
-    expect(css).toContain('@keyframes orca-sidebar-outline-expand')
+    // Collapsed left rail glass outline shares module plates and uses concentric 3px vertical inset.
+    expect(css).toContain('--orca-rail-vertical-padding: var(--orca-pill-inset);')
     expect(css).toContain('background: var(--sidebar-plate-module-bg);')
+
+    // Pseudo-elements (::after) must be standalone selectors (never inside :is(...)) so backdrop-filter actually pauses mid-flight.
+    expect(css).not.toMatch(/:is\([^)]*::after/)
+    expect(css).toContain('[data-sidebar-bots-split]::after,')
+    expect(css).toContain('[data-sidebar-projects-module]::after,')
+    expect(css).toContain(
+      "[data-native-chat-transcript-column][data-orca-anim-width-locked='true']"
+    )
 
     // Overflow chevrons must never punch a blackout mask hole through the sliding selection capsule.
     expect(css).not.toContain('data-tab-capsule-overflow')
@@ -267,13 +274,18 @@ describe('OpenMenuBar glass tab pill & close button reveal contract', () => {
     expect(css).toContain('--sidebar-sticky-header-bg: rgb(22 25 32 / 0.99);')
     expect(css).toContain('0 -2px 0 var(--sidebar-sticky-header-bg')
 
-    // #6 Zero-fade >=60fps 2-stage geometric sidebar & module motion (no opacity fade, no backdrop-filter on morphing outline).
+    // #6 Zero-fade >=60fps reversible 2-stage geometric sidebar & module motion (no opacity fade, no backdrop-filter on morphing outline).
     expect(css).toContain('transition: width var(--sidebar-width-expand-motion);')
     expect(css).toContain('transition: width var(--sidebar-width-collapse-motion);')
-    expect(css).toContain('@keyframes orca-sidebar-stage-collapse')
-    expect(css).toContain('@keyframes orca-sidebar-stage-expand')
     expect(css).not.toMatch(/\[data-sidebar-glass-outline\]\s*\{[^}]*backdrop-filter:/)
     expect(css).not.toMatch(/\[data-orca-collapse='closed'\]\s*\{[^}]*opacity:\s*0;/)
+    const motionTs = readFileSync(
+      path.resolve(__dirname, '../../../app-shell/chrome/sidebar-two-stage-motion.ts'),
+      'utf8'
+    )
+    expect(motionTs).toContain('createLeftSidebarTwoStageController')
+    expect(motionTs).toContain('measureContentHeight')
+    expect(motionTs).not.toMatch(/\.opacity\s*=/)
     const foldCss = readFileSync(
       path.resolve(__dirname, '../../sidebar/sidebar-section-fold.css'),
       'utf8'
@@ -289,6 +301,7 @@ describe('OpenMenuBar glass tab pill & close button reveal contract', () => {
       'utf8'
     )
     expect(leftColTsx).toContain("getAttribute('data-sidebar-resizing') === 'true'")
+    expect(leftColTsx).toContain('createLeftSidebarTwoStageController')
 
     // #12 Concentric 32px pill track (48px header, 8px top/bottom outer gaps, 3px inner inset) + full-pill hover.
     expect(css).toContain('--chrome-pill-thickness: var(--orca-pill-height);')

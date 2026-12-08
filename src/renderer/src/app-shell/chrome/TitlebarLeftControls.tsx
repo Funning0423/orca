@@ -150,12 +150,15 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
     activeView
   } = layout
 
+  const overlayRailHeader =
+    appRailVisible && showSidebar && !layout.listHiddenByRailPage && layout.workspaceChromeActive
+
   return (
     // Measure the whole row for tab-strip spacing. w-max prevents the collapsed w-0 wrapper shrinking Windows text to one glyph.
     <div
       ref={titlebarLeftControlsRef}
       className={`flex h-full shrink-0 items-center${
-        leftTitlebarChromeLayout.isFloating ? ' w-max' : ' w-full'
+        leftTitlebarChromeLayout.isFloating || overlayRailHeader ? ' w-max' : ' w-full'
       }`}
     >
       <div
@@ -191,7 +194,7 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
           ) : (
             <div className="pl-2" />
           )}
-          {showSidebar && !hasCustomTitleBar && showTitlebarAppName && (
+          {showSidebar && !hasCustomTitleBar && showTitlebarAppName && !overlayRailHeader && (
             <ContextMenu onOpenChange={setAppNameMenuOpen}>
               <ContextMenuTrigger asChild>
                 <div className="titlebar-app-name" aria-label={t('auto.App.5096cbbc86', 'Orca')}>

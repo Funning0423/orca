@@ -1,5 +1,9 @@
 import { useLayoutEffect, useRef } from 'react'
 import { useSidebarResize } from '@/hooks/useSidebarResize'
+import {
+  beginSidebarAnimationFlight,
+  endSidebarAnimationFlight
+} from '@/app-shell/chrome/sidebar-animation-flight'
 import { useWindowWidth } from './use-window-width'
 import {
   clampRightSidebarPanelWidth,
@@ -11,13 +15,11 @@ function clearInlinePanelWidth(container: HTMLDivElement): void {
   container.style.width = ''
 }
 
-function setRightSidebarAnimating(container: HTMLDivElement, active: boolean): void {
+function markRightSidebarContainerAnimating(container: HTMLDivElement, active: boolean): void {
   if (active) {
     container.setAttribute('data-right-sidebar-animating', 'true')
-    document.documentElement.setAttribute('data-right-sidebar-animating', 'true')
   } else {
     container.removeAttribute('data-right-sidebar-animating')
-    document.documentElement.removeAttribute('data-right-sidebar-animating')
   }
 }
 
@@ -58,16 +60,24 @@ export function useRightSidebarPanelResize({
     }
     previousOpenRef.current = isOpen
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setRightSidebarAnimating(container, false)
+      markRightSidebarContainerAnimating(container, false)
       return
     }
-    setRightSidebarAnimating(container, true)
-    const timer = window.setTimeout(() => {
-      setRightSidebarAnimating(container, false)
-    }, 280)
+    markRightSidebarContainerAnimating(container, true)
+    beginSidebarAnimationFlight('right')
+    let active = true
+    const finish = (): void => {
+      if (!active) {
+        return
+      }
+      active = false
+      markRightSidebarContainerAnimating(container, false)
+      endSidebarAnimationFlight('right')
+    }
+    const timer = window.setTimeout(finish, 280)
     return () => {
       window.clearTimeout(timer)
-      setRightSidebarAnimating(container, false)
+      finish()
     }
   }, [containerRef, isOpen])
   return {

@@ -6,6 +6,10 @@ import {
 } from '../../../../../../shared/agent-session/view/structured-agent-session-streamed-text-rows'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
+import {
+  isSidebarAnimationInFlight,
+  onSidebarAnimationSettled
+} from '@/app-shell/chrome/sidebar-animation-flight'
 import { findActiveNativeChatRailItem } from './native-chat-active-rail-item'
 import { ALIGN_ARRIVED_PX } from '../virtualization/use-native-chat-viewport-align'
 import {
@@ -167,9 +171,22 @@ export function useNativeChatMessageRail({
       setWideEnough(element.clientWidth >= NATIVE_CHAT_RAIL_MIN_WIDTH_PX)
     }
     measure()
-    const observer = new ResizeObserver(() => flushSync(measure))
+    const observer = new ResizeObserver(() => {
+      if (isSidebarAnimationInFlight()) {
+        return
+      }
+      flushSync(measure)
+    })
     observer.observe(element)
-    return () => observer.disconnect()
+    const unsubscribeSettled = onSidebarAnimationSettled(() => {
+      if (element.isConnected) {
+        measure()
+      }
+    })
+    return () => {
+      observer.disconnect()
+      unsubscribeSettled()
+    }
   }, [scrollRef])
 
   const [previewId, setPreviewId] = useState<string | null>(null)

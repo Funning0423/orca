@@ -31,13 +31,15 @@ export function SidebarSearchButton({
           ? t('bots.palette.sidebarSearchLabel', 'Search bots, workspaces, and browser tabs')
           : t('auto.components.sidebar.SidebarNav.0c3395fd32', 'Search worktrees and browser tabs')
       }
-      className="group flex min-w-0 flex-1 items-center gap-2 rounded-lg bg-worktree-sidebar-foreground/[0.05] px-2.5 py-2 text-left text-[13px] font-normal tracking-tight text-worktree-sidebar-foreground/65 transition-colors hover:bg-worktree-sidebar-foreground/[0.08] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+      className="group flex min-w-0 flex-1 items-center gap-1.5 rounded-full bg-worktree-sidebar-foreground/[0.05] px-2.5 py-0 text-left text-[12.5px] font-normal tracking-tight text-worktree-sidebar-foreground/65 transition-colors hover:bg-worktree-sidebar-foreground/[0.08] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
     >
       <Search
-        className={`size-[18px] shrink-0 ${SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME}`}
-        strokeWidth={1.8}
+        className={`size-[15px] shrink-0 ${SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME}`}
+        strokeWidth={1.85}
       />
-      <span className="flex-1">{t('auto.components.sidebar.SidebarNav.80611a8b10', 'Search')}</span>
+      <span className="min-w-0 flex-1 truncate">
+        {t('auto.components.sidebar.SidebarNav.80611a8b10', 'Search')}
+      </span>
       <span className="pointer-events-none hidden shrink-0 items-center gap-1 group-hover:flex group-focus-within:flex">
         {worktreePaletteShortcutCombos.map((combo) => (
           <ShortcutKeyCombo

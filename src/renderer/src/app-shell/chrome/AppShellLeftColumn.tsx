@@ -10,6 +10,12 @@ import { WORKSPACE_LIST_REGION_ID } from '@/components/app-rail/app-rail-layout'
 import { Fragment, useLayoutEffect, useRef } from 'react'
 import type React from 'react'
 import { hasMacTrafficLights } from './app-window-chrome'
+import { SidebarTopbarActions } from './SidebarTopbarActions'
+import { syncLeftColumnControlMetrics } from './sidebar-control-metrics'
+import {
+  createLeftSidebarTwoStageController,
+  type LeftSidebarTwoStageController
+} from './sidebar-two-stage-motion'
 import { getUIZoomFactor } from './ui-zoom'
 import { useSidebarContentReveal } from './use-sidebar-content-reveal'
 import type { AppChromeLayout } from './use-app-chrome-layout'
@@ -59,75 +65,20 @@ export function AppShellLeftColumn({
   const searchAllowed = useAppStore(
     (s) => !(selectActivityInboxEnabled(s) && s.sidebarBody === 'agents')
   )
-  const initializedToggle = useRef(false)
   const previousSidebarOpen = useRef(layout.sidebarOpen)
-  const motionTimerRef = useRef<number | null>(null)
+  const motionControllerRef = useRef<LeftSidebarTwoStageController | null>(null)
   const nativeRail = hasMacTrafficLights && overlayRailMode && layout.workspaceChromeActive
   const railControls = nativeRail && !layout.isFullScreen
   const collapsed = !layout.sidebarOpen
+  const topbarSidebarActions = overlayRailMode && layout.workspaceChromeActive && layout.sidebarOpen
+  const collapseLabel = t('auto.App.e4b9e7dff7', 'Toggle sidebar')
   useSidebarContentReveal(columnRef, layout.sidebarOpen && !layout.listHiddenByRailPage)
 
   useLayoutEffect(() => {
-    const column = columnRef.current
-    if (!column) {
-      return
-    }
-    if (previousSidebarOpen.current === layout.sidebarOpen) {
-      return
-    }
-    previousSidebarOpen.current = layout.sidebarOpen
-    if (motionTimerRef.current !== null) {
-      window.clearTimeout(motionTimerRef.current)
-      motionTimerRef.current = null
-    }
-    if (
-      !overlayRailMode ||
-      layout.listHiddenByRailPage ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      delete column.dataset.sidebarMotion
-      delete column.dataset.sidebarAnimating
-      return
-    }
-    const direction = layout.sidebarOpen ? 'expanding' : 'collapsing'
-    column.dataset.sidebarMotion = direction
-    column.dataset.sidebarAnimating = 'true'
-    const finish = (): void => {
-      if (motionTimerRef.current !== null) {
-        window.clearTimeout(motionTimerRef.current)
-        motionTimerRef.current = null
-      }
-      if (column.dataset.sidebarMotion === direction) {
-        delete column.dataset.sidebarMotion
-        delete column.dataset.sidebarAnimating
-      }
-    }
-    const outline = column.querySelector<HTMLElement>('[data-sidebar-glass-outline]')
-    const onAnimationEnd = (event: AnimationEvent): void => {
-      if (event.target === outline) {
-        finish()
-      }
-    }
-    outline?.addEventListener('animationend', onAnimationEnd)
-    motionTimerRef.current = window.setTimeout(finish, 480)
-    return () => {
-      outline?.removeEventListener('animationend', onAnimationEnd)
-      if (motionTimerRef.current !== null) {
-        window.clearTimeout(motionTimerRef.current)
-        motionTimerRef.current = null
-      }
-    }
-  }, [layout.listHiddenByRailPage, layout.sidebarOpen, overlayRailMode])
-  useLayoutEffect(() => {
     const toggle = toggleRef.current
-    if (!toggle) {
-      initializedToggle.current = false
-      return
-    }
-    if (!collapsed || !initializedToggle.current) {
+    if (toggle && !columnRef.current?.hasAttribute('data-sidebar-animating')) {
       toggle.toggleAttribute('data-sidebar-toggle-landed', collapsed)
     }
-    initializedToggle.current = true
   }, [collapsed, railControls])
 
   useLayoutEffect(() => {
@@ -180,49 +131,27 @@ export function AppShellLeftColumn({
 
   useLayoutEffect(() => {
     const column = columnRef.current
-    const landing = column?.querySelector(
-      '[data-sidebar-collapse]:not([data-moving-sidebar-toggle])'
-    )
-    const stage = landing?.closest('[data-sidebar-motion-stage]')
-    if (!railControls || !column || !landing || !stage) {
+    if (!railControls || !column) {
       return
     }
-
     const measure = (): void => {
-      const { left, top } = column.getBoundingClientRect()
-      const transform = getComputedStyle(stage).transform
-      const x = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m41
-      const anchor = landing.getBoundingClientRect()
-      const openX = anchor.left - left - x
-      column.style.setProperty('--sidebar-toggle-open-x', `${openX}px`)
-      const slot = column.querySelector('[data-native-close-slot]')?.getBoundingClientRect()
-      if (slot && anchor.width > 0) {
-        const angle = ((openX - (slot.left - left)) * 360) / (Math.PI * anchor.width)
-        column.style.setProperty('--sidebar-toggle-roll', `${-angle}deg`)
-      }
-      const search = column
-        .querySelector('[data-sidebar-search-trigger]:not([data-rolling-sidebar-search])')
-        ?.getBoundingClientRect()
-      if (search?.width) {
-        column.style.setProperty('--sidebar-search-left', `${search.left - left - x}px`)
-        column.style.setProperty('--sidebar-search-width', `${search.width}px`)
-      }
-      if (!collapsed) {
-        column.style.setProperty('--sidebar-toggle-top', `${anchor.top - top}px`)
-      }
+      syncLeftColumnControlMetrics(column, collapsed, layout.sidebarWidth)
     }
     measure()
+    const landing = column.querySelector(
+      '[data-sidebar-collapse]:not([data-moving-sidebar-toggle])'
+    )
     const shell = column.querySelector<HTMLElement>('[data-sidebar-content-shell]')
-    // Re-measure via ResizeObserver only during live drag resize or landing-button scale changes;
-    // observing width-animating nodes during open/close would thrash layout on every frame.
     const onResize: ResizeObserverCallback = (entries) => {
       const isDragResizing = shell?.getAttribute('data-sidebar-resizing') === 'true'
-      if (isDragResizing || entries.some((entry) => entry.target === landing)) {
+      if (isDragResizing || (landing && entries.some((entry) => entry.target === landing))) {
         measure()
       }
     }
     const observer = new ResizeObserver(onResize)
-    observer.observe(landing)
+    if (landing) {
+      observer.observe(landing)
+    }
     if (shell) {
       observer.observe(shell)
     }
@@ -258,6 +187,35 @@ export function AppShellLeftColumn({
     observer.observe(pill)
     return () => observer.disconnect()
   }, [overlayRailMode])
+
+  useLayoutEffect(() => {
+    const column = columnRef.current
+    if (!column || !overlayRailMode) {
+      motionControllerRef.current?.cancel()
+      motionControllerRef.current = null
+      return
+    }
+    const controller = createLeftSidebarTwoStageController(column, previousSidebarOpen.current)
+    motionControllerRef.current = controller
+    return () => {
+      controller.cancel()
+      if (motionControllerRef.current === controller) {
+        motionControllerRef.current = null
+      }
+    }
+  }, [overlayRailMode])
+
+  useLayoutEffect(() => {
+    if (previousSidebarOpen.current === layout.sidebarOpen) {
+      return
+    }
+    previousSidebarOpen.current = layout.sidebarOpen
+    if (!overlayRailMode || layout.listHiddenByRailPage) {
+      motionControllerRef.current?.cancel()
+      return
+    }
+    motionControllerRef.current?.transitionTo(layout.sidebarOpen, layout.sidebarWidth)
+  }, [layout.listHiddenByRailPage, layout.sidebarOpen, layout.sidebarWidth, overlayRailMode])
   const showVerticalRail = railOn && (!layout.appRailFoldedIntoSidebar || overlayRailMode)
   const { shouldMount, isFloating } = layout.leftTitlebarChromeLayout
   const listInColumn = layout.showSidebar && (railOn || shouldMount)
@@ -293,6 +251,9 @@ export function AppShellLeftColumn({
         }
       >
         {titlebarLeftControls}
+        {topbarSidebarActions ? (
+          <SidebarTopbarActions searchAllowed={searchAllowed} collapseLabel={collapseLabel} />
+        ) : null}
       </div>
     ) : null
   const column =
@@ -320,18 +281,13 @@ export function AppShellLeftColumn({
             {searchAllowed ? <SidebarSearchButton rolling inert={collapsed} /> : null}
             <Button
               ref={toggleRef}
-              onTransitionEnd={(event) => {
-                if (event.target === event.currentTarget && event.propertyName === 'transform') {
-                  event.currentTarget.toggleAttribute('data-sidebar-toggle-landed', collapsed)
-                }
-              }}
               type="button"
               variant="ghost"
               size="icon-sm"
               data-moving-sidebar-toggle=""
               data-sidebar-collapse={collapsed ? undefined : ''}
               data-app-rail-item={collapsed ? 'workspaces' : undefined}
-              aria-label={t('auto.App.e4b9e7dff7', 'Toggle sidebar')}
+              aria-label={collapseLabel}
               aria-expanded={!collapsed}
               aria-controls={WORKSPACE_LIST_REGION_ID}
               onClick={() => {

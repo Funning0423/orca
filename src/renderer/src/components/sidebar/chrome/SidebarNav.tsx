@@ -80,6 +80,7 @@ const SidebarNav = React.memo(function SidebarNav({ showSearch = true }: { showS
   const automationsActive = activeView === 'automations'
   // With the experimental rail on, Tasks, Automations, Artifacts, Skills and Orca Mobile live on the rail instead.
   const appRailVisible = useAppStore(selectAppRailVisible)
+  const controlsInTopbar = appRailVisible && activeView === 'terminal'
   const collapseLabel = t('auto.App.e4b9e7dff7', 'Toggle sidebar')
   const collapseButton = (
     <Tooltip>
@@ -127,6 +128,30 @@ const SidebarNav = React.memo(function SidebarNav({ showSearch = true }: { showS
   const hideSkillsButton = React.useCallback(() => {
     void updateSettings({ showSkillsButton: false })
   }, [updateSettings])
+
+  if (controlsInTopbar) {
+    if (!showAgentDashboardButton) {
+      return (
+        <div
+          className="flex flex-col gap-0.5 pl-[var(--orca-shell-gap)] pr-[var(--orca-shell-half-gap)] empty:hidden"
+          data-contextual-tour-target="sidebar-navigation"
+        >
+          <SetupGuideSidebarEntry />
+        </div>
+      )
+    }
+    return (
+      <div
+        className="flex flex-col gap-0.5 pl-[var(--orca-shell-gap)] pr-[var(--orca-shell-half-gap)] pb-1"
+        data-contextual-tour-target="sidebar-navigation"
+      >
+        <SetupGuideSidebarEntry />
+        <React.Suspense fallback={null}>
+          <AgentDashboardSidebarEntry />
+        </React.Suspense>
+      </div>
+    )
+  }
 
   if (!showSearch) {
     return (

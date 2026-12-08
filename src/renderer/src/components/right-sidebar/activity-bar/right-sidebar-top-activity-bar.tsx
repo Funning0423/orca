@@ -114,7 +114,7 @@ export function RightSidebarTopActivityBar({
             >
               <div
                 ref={topActivityStripRef}
-                className={RIGHT_SIDEBAR_TOP_ACTIVITY_STRIP_CLASS_NAME}
+                className={cn(RIGHT_SIDEBAR_TOP_ACTIVITY_STRIP_CLASS_NAME, 'justify-end')}
               >
                 <div
                   data-right-sidebar-pill-track=""
