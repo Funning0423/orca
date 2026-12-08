@@ -114,7 +114,7 @@ function HoverCardContent({
   variant,
   motion,
   align = 'center',
-  sideOffset = 4,
+  sideOffset = 9,
   ...props
 }: React.ComponentProps<typeof HoverCardPrimitive.Content> &
   VariantProps<typeof hoverCardContentVariants>) {

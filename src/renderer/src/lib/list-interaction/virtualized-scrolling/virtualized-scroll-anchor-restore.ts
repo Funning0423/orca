@@ -72,7 +72,7 @@ export function runVirtualizedScrollAnchorRestore<
       Array.from(el.querySelectorAll<TItemElement>(itemElementSelector)).find(
         (candidate) => getItemElementKey(candidate) === resolvedKey && candidate.isConnected
       ) ?? null
-    if (!element) {
+    if (!element || element.hasAttribute('data-worktree-sticky-header-active')) {
       return false
     }
     const scrollRect = el.getBoundingClientRect()

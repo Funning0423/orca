@@ -1,3 +1,5 @@
+import type { Bot } from '../../../../shared/bot-types'
+import type { BotChatTree } from '../bots/use-bot-chat-tree'
 import { Folder, Home, MessageSquare, Plug, Send } from 'lucide-react'
 import { AppShellLeftColumn } from '@/app-shell/chrome/AppShellLeftColumn'
 import { TitlebarLeftControls } from '@/app-shell/chrome/TitlebarLeftControls'
@@ -256,4 +258,72 @@ export function RightSidebarShowcase() {
       </div>
     </div>
   )
+}
+
+export const VERIFY_BOT: Bot = {
+  id: 'bot-gemini',
+  name: 'Gemini',
+  hostId: 'local',
+  folder: 'bot-gemini',
+  folderWorkspaceId: 'bot-home-gemini',
+  agent: 'antigravity',
+  avatar: null,
+  paused: false,
+  notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
+  members: [],
+  slack: null,
+  linear: null,
+  github: null,
+  chatSessionId: 'chat-home',
+  createdAt: 1796700000000,
+  updatedAt: 1796728000000
+}
+
+const EMPTY_CHAT_COUNTS = {
+  closed: false,
+  tab: true,
+  running: [],
+  runningTotal: 0,
+  finished: [],
+  finishedTotal: 0,
+  failedTotal: 0
+}
+
+export const VERIFY_CHAT_TREE: BotChatTree = {
+  state: 'ready',
+  chats: [
+    {
+      ...EMPTY_CHAT_COUNTS,
+      chatId: 'chat-home',
+      title: 'Gemini',
+      origin: 'home',
+      live: 'idle',
+      unread: false,
+      lastActiveAt: 1796728000000
+    },
+    {
+      ...EMPTY_CHAT_COUNTS,
+      chatId: 'chat-side-idle',
+      title: 'GPT: 请评审 Orca 主窗口玻璃与对齐细节',
+      origin: 'side',
+      live: 'idle',
+      unread: false,
+      lastActiveAt: 1796727500000
+    },
+    {
+      ...EMPTY_CHAT_COUNTS,
+      chatId: 'chat-side-replying',
+      title: '排查吸顶分组与侧栏动画掉帧',
+      origin: 'side',
+      live: 'replying',
+      unread: false,
+      lastActiveAt: 1796727800000
+    }
+  ],
+  workspaceChats: { [FIXTURE_WORKER_WORKTREE.id]: 'chat-home' },
+  loadMore: noop,
+  refreshFailed: false,
+  landed: true,
+  changeUnread: false,
+  retry: noop
 }

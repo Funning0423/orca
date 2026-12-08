@@ -18,7 +18,7 @@ export function findVirtualizedDomScrollAnchor<TItemElement extends Element>({
   scrollElement: Element
 }): NonNullable<VirtualizedScrollAnchor> | null {
   const scrollRect = scrollElement.getBoundingClientRect()
-  type DomAnchorItem = { key: string; rect: DOMRect }
+  type DomAnchorItem = { key: string; rect: DOMRect; isSticky: boolean }
   const visibleItems = Array.from(scrollElement.querySelectorAll<TItemElement>(itemElementSelector))
     .map((element) => {
       const key = getItemElementKey(element)
@@ -29,20 +29,29 @@ export function findVirtualizedDomScrollAnchor<TItemElement extends Element>({
       if (rect.height <= 0 || rect.bottom <= scrollRect.top || rect.top >= scrollRect.bottom) {
         return null
       }
-      return { key, rect }
+      // Pinned sticky headers report a fixed top regardless of scrollTop and would stall DOM-delta restoration.
+      const isSticky = element.hasAttribute('data-worktree-sticky-header-active')
+      return { key, rect, isSticky }
     })
     .filter((item): item is DomAnchorItem => item != null)
     .sort((a, b) => a.rect.top - b.rect.top)
 
-  const [firstVisible] = visibleItems
+  const nonStickyVisible = visibleItems.filter((item) => !item.isSticky)
+  const stickyKeys = visibleItems.filter((item) => item.isSticky).map((item) => item.key)
+  const [firstVisible] = nonStickyVisible.length > 0 ? nonStickyVisible : visibleItems
   if (!firstVisible) {
     return null
   }
 
   return {
-    fallbackKeys: visibleItems.slice(1).map((item) => item.key),
+    fallbackKeys: [
+      ...nonStickyVisible.slice(1).map((item) => item.key),
+      ...(nonStickyVisible.length > 0 ? stickyKeys : [])
+    ],
     key: firstVisible.key,
-    offset: Math.min(firstVisible.rect.height, Math.max(0, scrollRect.top - firstVisible.rect.top)),
+    offset: firstVisible.isSticky
+      ? 0
+      : Math.min(firstVisible.rect.height, Math.max(0, scrollRect.top - firstVisible.rect.top)),
     scrollTop: scrollElement.scrollTop
   }
 }

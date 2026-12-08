@@ -39,7 +39,7 @@ export function BotSidebarOlderToggle({
     onToggle()
   }
   return (
-    <div className="flex min-w-0 items-center pr-2 pl-1 text-2xs text-muted-foreground">
+    <div className="flex min-w-0 items-center pr-2 pl-[38px] text-2xs text-muted-foreground">
       <button
         ref={toggleRef}
         type="button"

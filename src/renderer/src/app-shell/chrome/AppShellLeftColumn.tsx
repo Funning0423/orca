@@ -158,19 +158,19 @@ export function AppShellLeftColumn({
       }
     }
     measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(column)
-    observer.observe(stage)
+    const shell = column.querySelector<HTMLElement>('[data-sidebar-content-shell]')
+    // Re-measure via ResizeObserver only during live drag resize or landing-button scale changes;
+    // observing width-animating nodes during open/close would thrash layout on every frame.
+    const onResize: ResizeObserverCallback = (entries) => {
+      const isDragResizing = shell?.getAttribute('data-sidebar-resizing') === 'true'
+      if (isDragResizing || entries.some((entry) => entry.target === landing)) {
+        measure()
+      }
+    }
+    const observer = new ResizeObserver(onResize)
     observer.observe(landing)
-    const shell = column.querySelector('[data-sidebar-content-shell]')
     if (shell) {
       observer.observe(shell)
-    }
-    const searchTrigger = column.querySelector(
-      '[data-sidebar-search-trigger]:not([data-rolling-sidebar-search])'
-    )
-    if (searchTrigger) {
-      observer.observe(searchTrigger)
     }
     return () => observer.disconnect()
   }, [collapsed, layout.sidebarWidth, railControls, searchAllowed])
@@ -222,9 +222,28 @@ export function AppShellLeftColumn({
       column.style.setProperty('--sidebar-absorb-left', `${absorbLeft.toFixed(1)}px`)
     }
     measure()
-    const observer = new ResizeObserver(measure)
+    const shell = column.querySelector<HTMLElement>('[data-sidebar-content-shell]')
+    let shellTransitioning = false
+    const onShellStart = (event: TransitionEvent): void => {
+      if (event.target === shell && event.propertyName === 'width') {
+        shellTransitioning = true
+      }
+    }
+    const onShellEnd = (event: TransitionEvent): void => {
+      if (event.target === shell && event.propertyName === 'width') {
+        shellTransitioning = false
+        measure()
+      }
+    }
+    shell?.addEventListener('transitionrun', onShellStart)
+    shell?.addEventListener('transitionend', onShellEnd)
+    shell?.addEventListener('transitioncancel', onShellEnd)
+    const observer = new ResizeObserver(() => {
+      if (!shellTransitioning || shell?.getAttribute('data-sidebar-resizing') === 'true') {
+        measure()
+      }
+    })
     observer.observe(pill)
-    observer.observe(column)
     const bots = column.querySelector<HTMLElement>('[data-sidebar-bots-split]')
     const projects = column.querySelector<HTMLElement>('[data-sidebar-projects-module]')
     if (bots) {
@@ -233,7 +252,12 @@ export function AppShellLeftColumn({
     if (projects) {
       observer.observe(projects)
     }
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      shell?.removeEventListener('transitionrun', onShellStart)
+      shell?.removeEventListener('transitionend', onShellEnd)
+      shell?.removeEventListener('transitioncancel', onShellEnd)
+    }
   }, [collapsed, layout.sidebarWidth, overlayRailMode])
   const showVerticalRail = railOn && (!layout.appRailFoldedIntoSidebar || overlayRailMode)
   const { shouldMount, isFloating } = layout.leftTitlebarChromeLayout

@@ -257,16 +257,44 @@ describe('OpenMenuBar glass tab pill & close button reveal contract', () => {
     expect(css).not.toContain('--tab-capsule-bg: rgb(255 255 255 / 0.96);')
     expect(css).not.toContain('--sidebar-selection-bg: rgb(255 255 255 / 0.97);')
 
-    // #1 Sticky headers must stay opaque-backed frosted glass (never transparent bleed-through).
+    // #1 Sticky headers must stay opaque-backed frosted glass (never transparent bleed-through) with full-bleed top seal.
     expect(css).not.toMatch(
       /\[data-worktree-sticky-header-active\]\s*\{\s*background-color:\s*transparent/
     )
-    expect(css).toContain('--sidebar-sticky-header-bg: rgb(235 238 245 / 0.96);')
-    expect(css).toContain('--sidebar-sticky-header-bg: rgb(22 25 32 / 0.96);')
+    expect(css).toContain('--sidebar-sticky-header-bg: rgb(235 238 245 / 0.99);')
+    expect(css).toContain('--sidebar-sticky-header-bg: rgb(22 25 32 / 0.99);')
+    expect(css).toContain('0 -2px 0 var(--sidebar-sticky-header-bg')
 
-    // #6 Right sidebar width & shell motion match left sidebar --sidebar-shell-motion exactly.
+    // #6 Zero-fade >=60fps geometric sidebar & module motion (no opacity fade, no backdrop-filter on morphing outline).
     expect(css).toContain('transition: width var(--sidebar-shell-motion);')
     expect(css).toContain('transform var(--sidebar-shell-motion)')
+    expect(css).toContain('clip-path var(--sidebar-shell-motion),')
+    expect(css).not.toMatch(/\[data-sidebar-glass-outline\]\s*\{[^}]*backdrop-filter:/)
+    expect(css).not.toMatch(/\[data-orca-collapse='closed'\]\s*\{[^}]*opacity:\s*0;/)
+    const foldCss = readFileSync(
+      path.resolve(__dirname, '../../sidebar/sidebar-section-fold.css'),
+      'utf8'
+    )
+    expect(foldCss).not.toContain('opacity: 0;')
+    const revealTs = readFileSync(
+      path.resolve(__dirname, '../../../app-shell/chrome/use-sidebar-content-reveal.ts'),
+      'utf8'
+    )
+    expect(revealTs).not.toMatch(/opacity\s*:/)
+    const leftColTsx = readFileSync(
+      path.resolve(__dirname, '../../../app-shell/chrome/AppShellLeftColumn.tsx'),
+      'utf8'
+    )
+    expect(leftColTsx).toContain("getAttribute('data-sidebar-resizing') === 'true'")
+
+    // #12 Slim 30px top bar pill track (38px header) + full-pill 9999px tab hover (never background-clip: content-box).
+    expect(css).toContain('--chrome-pill-thickness: 30px;')
+    expect(css).not.toContain('background-clip: content-box;')
+
+    // #13 Open popup triggers freeze dock magnification CSS & keep >=8px spacing.
+    expect(css).toContain(
+      "[data-dock-magnify-item]:is([aria-expanded='true'], [data-state='open'])"
+    )
 
     // #7 & #9 Atomic Surface + Ink pairing prevents white-on-white pills or footer icons under light mode + dark wallpaper.
     expect(css).toContain('--tab-capsule-bg: rgb(52 56 68 / 0.9);')
@@ -318,5 +346,12 @@ describe('OpenMenuBar glass tab pill & close button reveal contract', () => {
     )
     expect(cardTemplate).toContain('{ "el": "LineAgents", "when": "false" }')
     expect(cardTemplate).toContain('{ "el": "LineAgentMore", "when": "false" }')
+
+    // Idle bot side chats (live === 'idle') must align text at exact 38px (4px + 34px), not 18px.
+    const botChatsTsx = readFileSync(
+      path.resolve(__dirname, '../../bots/BotSidebarChats.tsx'),
+      'utf8'
+    )
+    expect(botChatsTsx).toContain("chat.live === 'replying' || chat.live === 'needs-you'")
   })
 })

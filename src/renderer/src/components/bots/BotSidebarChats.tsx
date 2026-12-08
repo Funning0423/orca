@@ -305,6 +305,7 @@ function BotSidebarChat({
   const t = useTranslate()
   const { chat, foldable, open } = view
   const { active, toggle, highlight } = useBotChatPress(bot, chat.chatId)
+  const hasLiveIndicator = chat.live === 'replying' || chat.live === 'needs-you'
   const title = chat.title
   const label = useBotChatLabel(chat, title)
   const trailing = trailingText(t, view.trailing)
@@ -339,7 +340,7 @@ function BotSidebarChat({
           aria-expanded={foldable ? open : undefined}
           className={cn(
             'group/bot-chat mx-1 flex h-7 min-w-0 cursor-pointer items-center gap-2 rounded-lg pr-0.5 text-[13px] text-muted-foreground/80 outline-none hover:bg-worktree-sidebar-foreground/[0.05] focus-visible:ring-[3px] focus-visible:ring-ring/50',
-            chat.live ? 'pl-[14px]' : 'pl-[34px]',
+            hasLiveIndicator ? 'pl-[14px]' : 'pl-[34px]',
             active && 'bg-worktree-sidebar-foreground/[0.07]'
           )}
           onClick={pressRow}

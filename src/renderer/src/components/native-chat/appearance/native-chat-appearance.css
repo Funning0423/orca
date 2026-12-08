@@ -159,6 +159,14 @@
     translate: var(--dock-x, 0px) var(--dock-lift, 0px);
     scale: var(--dock-scale, 1);
   }
+
+  /* Keep composer triggers completely stationary whenever any picker/popover is open. */
+  .native-chat-composer-floating
+    [data-native-chat-composer-toolbar]:has([aria-expanded='true'], [data-state='open'])
+    [data-composer-motion-item] {
+    translate: none !important;
+    scale: 1 !important;
+  }
 }
 
 /* Uniform 28px flat adaptive neutral pills across ALL composer toolbar controls (+, shield, branch,

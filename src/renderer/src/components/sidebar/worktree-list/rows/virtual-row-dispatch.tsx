@@ -95,7 +95,7 @@ function renderHostHeaderVirtualRow(
       className={cn(
         'left-0 right-0 z-30 bg-worktree-sidebar',
         hasHeaderTopSpacing && !isActiveStickyHost && 'pt-1',
-        isActiveStickyHost ? 'sticky -top-px' : 'absolute top-0'
+        isActiveStickyHost ? 'sticky top-0' : 'absolute top-0'
       )}
       style={isActiveStickyHost ? undefined : { transform: getVirtualRowTransform(vItem.start) }}
     >

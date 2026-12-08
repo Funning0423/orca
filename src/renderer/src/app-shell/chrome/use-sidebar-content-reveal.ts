@@ -20,7 +20,6 @@ const LAST_ROW_DELAY = 235
 
 type Reveal = {
   movement: Animation
-  ink: Animation
   from: number
   to: number
 }
@@ -40,7 +39,6 @@ export function useSidebarContentReveal(
     const animations = reveals.current
     const cancel = (node: HTMLElement, reveal: Reveal): void => {
       reveal.movement.cancel()
-      reveal.ink.cancel()
       animations.delete(node)
     }
     const cancelAll = (): void => {
@@ -123,13 +121,12 @@ export function useSidebarContentReveal(
     })
     visible.sort((a, b) => a.top - b.top)
 
-    animations.forEach(({ movement, ink }) => {
+    animations.forEach(({ movement }) => {
       movement.cancel()
-      ink.cancel()
     })
     animations.clear()
 
-    const step = Math.min(17, LAST_ROW_DELAY / Math.max(1, visible.length - 1))
+    const step = Math.min(14, LAST_ROW_DELAY / Math.max(1, visible.length - 1))
     visible.forEach(({ node, dropsIn }, index) => {
       const from = previous.get(node) ?? (open ? 0 : 1)
       const to = Number(open)
@@ -143,21 +140,18 @@ export function useSidebarContentReveal(
       const timing: KeyframeAnimationOptions = {
         delay: open && !previous.has(node) ? index * step : 0,
         duration: open ? Math.max(75, REVEAL_DURATION * (1 - from)) : closeDuration,
-        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        easing: 'cubic-bezier(0.3, 0.14, 0.24, 1)',
         fill: 'backwards'
       }
       const progress = [from, to]
+      // Pure geometric GPU translation keeps sidebar content 100% visible without opacity fade-out/in.
       const movement = node.animate(
         progress.map((value) => ({
           translate: `${(value - 1) * travelX}px ${(value - 1) * travelY}px`
         })),
         { ...timing, composite: 'add' }
       )
-      const ink = node.animate(
-        progress.map((opacity) => ({ opacity })),
-        timing
-      )
-      animations.set(node, { movement, ink, from, to })
+      animations.set(node, { movement, from, to })
       movement.onfinish = () => {
         if (animations.get(node)?.movement === movement) {
           animations.delete(node)

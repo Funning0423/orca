@@ -77,7 +77,9 @@ export function measureDockItems(
         : rect.top + rect.height / 2 - appliedShift
     const disabled =
       item.closest('button:disabled, [aria-disabled="true"]') !== null ||
-      item.matches(':has(> button:disabled, > [aria-disabled="true"])')
+      Array.from(item.children).some((child) =>
+        child.matches('button:disabled, [aria-disabled="true"]')
+      )
     let edges: MeasuredEntry['edges']
     let crossRoom: number | undefined
     let scrollerWidth: number | undefined

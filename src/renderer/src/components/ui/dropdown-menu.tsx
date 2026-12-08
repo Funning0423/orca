@@ -71,7 +71,7 @@ function DropdownMenuTrigger({
 
 function DropdownMenuContent({
   className,
-  sideOffset = 4,
+  sideOffset = 9,
   portalContainer,
   style,
   density = 'default',

@@ -134,7 +134,7 @@ function attachPopoverContent(
 function PopoverContent({
   className,
   align = 'center',
-  sideOffset = 4,
+  sideOffset = 9,
   wheelScroll = false,
   portalContainer,
   style,

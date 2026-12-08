@@ -1,30 +1,26 @@
 import { useCallback, useEffect, useRef } from 'react'
 import {
-  computeDockTargetScale,
   DEFAULT_AMPLITUDE,
   DEFAULT_INFLUENCE_RADIUS,
-  fitDockClusterPrefix,
   measureDockItems,
-  resolveClusterAnchor,
-  resolveEntryScaleBounds,
-  splitSpatialClusters,
   type DockMagnificationOptions,
   type ItemMotionState,
   type MeasuredEntry
 } from './dock-magnification-geometry'
+import { stepDockClusters } from './dock-magnification-frame'
 import { trackDockScroll } from './dock-magnification-scroll'
 import { attachDockPointerTracker } from './dock-magnification-pointer'
+import { clearMountedDockStyles } from './dock-magnification-styles'
 import {
-  clearDockStyles,
-  applyDockStyles,
-  clearMountedDockStyles
-} from './dock-magnification-styles'
+  hasOpenPopupTrigger,
+  isPopupTriggerTarget,
+  observeOpenPopupTriggers
+} from './dock-magnification-popup-guard'
 
 /** Open Menu Bar DockMagnification profile (DockMagnification.swift / HomeDockScript.swift). */
 const DEFAULT_RESPONSE = 0.24
 const DEFAULT_LIFT_PX = 4
 const DEFAULT_PUSH_FACTOR = 1.05
-const SETTLE_EPSILON = 0.0012
 const FRAME_MS_60HZ = 1000 / 60
 
 export { computeDockTargetScale } from './dock-magnification-geometry'
@@ -70,6 +66,12 @@ export function useDockMagnification<T extends HTMLElement>(
   const step = useCallback(
     function runFrame(timestamp: number, container: T): void {
       frameRef.current = null
+      if (hasOpenPopupTrigger(container)) {
+        pointerPosRef.current = null
+        lastTimestampRef.current = null
+        clearMountedDockStyles(container, itemSelector, statesRef.current, axisOnly)
+        return
+      }
       const prevTs = lastTimestampRef.current
       lastTimestampRef.current = timestamp
       const dtMs = prevTs === null ? FRAME_MS_60HZ : Math.min(48, Math.max(4, timestamp - prevTs))
@@ -96,86 +98,21 @@ export function useDockMagnification<T extends HTMLElement>(
       if (!measuredRef.current || measuredRef.current.some((entry) => !entry.item.isConnected)) {
         measuredRef.current = remeasure()
       }
-      const activeEntries = measuredRef.current
-      const clusters = splitSpatialClusters(activeEntries, clusterGap, packViewport)
-      let needsMoreFrames = false
-      const paintOptions = { axis, axisOnly, amplitude, liftPx }
-
-      clusters.forEach((cluster, clusterIndex) => {
-        const growths: number[] = []
-        const nextScales: number[] = []
-        const inwardFits: boolean[] = []
-        let totalGrowth = 0
-
-        for (const entry of cluster) {
-          const distance =
-            pointerPos === null
-              ? Infinity
-              : Math.max(
-                  0,
-                  Math.abs(pointerPos - entry.restingCenter) -
-                    (wholeItemInfluence ? entry.baseSize / 2 : 0)
-                )
-          const preferredScale =
-            pointerPos !== null && !entry.disabled
-              ? computeDockTargetScale(distance, amplitude, influenceRadius)
-              : 1
-          const { room, fitsViewport } = resolveEntryScaleBounds(entry, fitViewport)
-          const target = Math.min(preferredScale, room)
-          const current = states.get(entry.item)?.scale ?? 1
-          let next = Math.min(room, current + (target - current) * stepFactor)
-          if (Math.abs(target - next) <= SETTLE_EPSILON) {
-            next = target
-          } else {
-            needsMoreFrames = true
-          }
-          nextScales.push(next)
-          inwardFits.push(Boolean(fitsViewport))
-          const growth = entry.baseSize * Math.max(0, next - 1) * pushFactor
-          growths.push(growth)
-          totalGrowth += growth
-        }
-
-        const clusterAnchor = resolveClusterAnchor(anchor, clusterIndex, clusters.length)
-        let prefix =
-          clusterAnchor === 'start' ? 0 : clusterAnchor === 'end' ? -totalGrowth : -totalGrowth / 2
-
-        if (packViewport) {
-          prefix = fitDockClusterPrefix(cluster, growths, prefix, totalGrowth)
-        }
-
-        for (let i = 0; i < cluster.length; i++) {
-          const entry = cluster[i]
-          const next = nextScales[i]
-          const growth = growths[i]
-          const idealShift = prefix + growth / 2
-          prefix += growth
-          const halfSize = (entry.baseSize * next) / 2
-          let shift = idealShift
-          if (entry.edges && !packViewport) {
-            const start = entry.edges.start - entry.restingCenter + halfSize
-            const end = entry.edges.end - entry.restingCenter - halfSize
-            shift = inwardFits[i]
-              ? Math.max(start, Math.min(idealShift, end))
-              : Math.max(Math.min(0, start), Math.min(idealShift, Math.max(0, end)))
-          }
-
-          const previous = states.get(entry.item)
-          if (next === 1 && Math.abs(shift) <= 0.05) {
-            if (previous) {
-              states.delete(entry.item)
-              clearDockStyles(entry.item, axisOnly)
-            }
-            continue
-          }
-          if (previous?.scale === next && previous.shift === shift) {
-            continue
-          }
-
-          const motion = { scale: next, shift }
-          states.set(entry.item, motion)
-          applyDockStyles(entry.item, motion, paintOptions)
-        }
+      const needsMoreFrames = stepDockClusters({
+        activeEntries: measuredRef.current,
+        pointerPos,
+        states,
+        stepFactor,
+        amplitude,
+        influenceRadius,
+        clusterGap,
+        liftPx,
+        pushFactor,
+        axis,
+        anchor,
+        axisOnly,
+        wholeItemInfluence,
+        fitViewport
       })
 
       if (needsMoreFrames) {
@@ -251,6 +188,10 @@ export function useDockMagnification<T extends HTMLElement>(
       reduced,
       hasActivePointer: () => pointerPosRef.current !== null || scrolling.isParked(),
       onActivePos: (pos, enteredFresh) => {
+        if (hasOpenPopupTrigger(container)) {
+          onReset()
+          return
+        }
         if (enteredFresh || scrolling.isParked()) {
           measuredRef.current = null
         }
@@ -271,14 +212,20 @@ export function useDockMagnification<T extends HTMLElement>(
       clearMotion()
     }
 
-    const onPointerDown = (): void => {
+    const onPointerDown = (event: PointerEvent): void => {
+      if (isPopupTriggerTarget(event.target) || hasOpenPopupTrigger(container)) {
+        onReset()
+        return
+      }
+      if (edgeInsetPx === undefined && !freezeOnPress) {
+        return
+      }
       scrolling.clear()
       pointerTracker.stopWindowTracking()
       if (!freezeOnPress) {
         onReset()
         return
       }
-      // Keep the pressed button in place through pointerup, including while a frame is settling.
       pointerPosRef.current = null
       lastTimestampRef.current = null
       if (frameRef.current !== null) {
@@ -287,6 +234,7 @@ export function useDockMagnification<T extends HTMLElement>(
       }
     }
 
+    const stopObservingPopups = observeOpenPopupTriggers(container, onReset)
     const onVisibilityChange = (): void => {
       if (document.hidden) {
         onReset()
@@ -294,14 +242,13 @@ export function useDockMagnification<T extends HTMLElement>(
     }
 
     container.addEventListener('pointercancel', onReset, { passive: true })
-    if (edgeInsetPx !== undefined || freezeOnPress) {
-      container.addEventListener('pointerdown', onPointerDown, { passive: true })
-    }
+    container.addEventListener('pointerdown', onPointerDown, { passive: true })
     reduced.addEventListener('change', onReset)
     window.addEventListener('blur', onReset)
     document.addEventListener('visibilitychange', onVisibilityChange)
 
     return () => {
+      stopObservingPopups()
       pointerTracker.dispose()
       container.removeEventListener('pointercancel', onReset)
       container.removeEventListener('pointerdown', onPointerDown)
