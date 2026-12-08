@@ -62,9 +62,7 @@ export function RightSidebarTopActivityBar({
     fitViewport: 'cluster',
     anchor: 'center'
   })
-  const pillGap = topActivityLayout.visibleItems.some((item) => item.labeledTab)
-    ? 'gap-1'
-    : 'gap-0.5'
+  const pillGap = 'gap-[var(--orca-pill-item-gap)]'
   const tabs = (
     <SortableContext
       items={topActivityLayout.visibleItems.map((item) => item.id)}
@@ -133,7 +131,7 @@ export function RightSidebarTopActivityBar({
             </ContextMenuTrigger>
             <div
               className={cn(
-                'flex shrink-0 items-center pl-1.5',
+                'flex shrink-0 items-center pl-[var(--orca-pill-control-gap)]',
                 RIGHT_SIDEBAR_HEADER_NO_DRAG_CLASS_NAME
               )}
             >

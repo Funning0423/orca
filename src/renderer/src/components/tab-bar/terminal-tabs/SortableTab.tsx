@@ -277,7 +277,7 @@ export default function SortableTab({
         />
       ) : (
         <span
-          className={`${TAB_LABEL_WIDTH_CLASSES} mr-1 ${isBotHome ? BOT_HOME_TAB_LABEL_CLASSES : ''}`}
+          className={`${TAB_LABEL_WIDTH_CLASSES} ${isBotHome ? BOT_HOME_TAB_LABEL_CLASSES : ''}`}
         >
           {titleNode}
         </span>

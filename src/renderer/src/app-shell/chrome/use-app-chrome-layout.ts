@@ -174,9 +174,11 @@ export function useAppChromeLayout() {
     activeTabCanExpand,
     appRailFoldedIntoSidebar,
     appRailVisible,
-    // The collapsed list shell already reserves the rail's width.
+    // The collapsed rail column already owns its symmetric 8 + 32 + 4 = 44px slot; only reserve overflow past it.
     collapsedSidebarHeaderWidth: leftTitlebarChromeLayout.isFloating
-      ? Math.max(0, collapsedSidebarHeaderWidth + 12 - (appRailVisible ? APP_RAIL_WIDTH : 0))
+      ? appRailVisible
+        ? Math.max(0, collapsedSidebarHeaderWidth - APP_RAIL_WIDTH)
+        : Math.max(0, collapsedSidebarHeaderWidth + 12)
       : 0,
     creationLayoutActive,
     hasActiveWorktree,

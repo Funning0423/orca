@@ -310,7 +310,7 @@ export function AppRail({
     <nav
       aria-label={navigationLabel}
       data-app-rail-nav=""
-      className="flex min-h-0 w-10 flex-1 shrink-0 flex-col bg-worktree-sidebar"
+      className="flex min-h-0 w-11 flex-1 shrink-0 flex-col bg-worktree-sidebar"
       style={style}
     >
       {/* Why pb-1: the account button lines up with the list footer icons and its focus ring stays unclipped. */}
@@ -328,7 +328,7 @@ export function AppRail({
           data-app-rail-group="primary"
           data-dock-magnify-buttons=""
           data-dock-magnify-axis="y"
-          className="flex flex-col items-center gap-2.5"
+          className="flex flex-col items-center gap-1.5"
         >
           <RailItem tooltip={workspacesLabel}>
             <AppRailButton

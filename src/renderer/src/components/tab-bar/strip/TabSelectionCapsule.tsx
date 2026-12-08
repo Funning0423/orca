@@ -7,7 +7,7 @@ import {
 
 const SCROLLER = '[data-tab-strip-scroller]'
 const MAX_DOCK_CAPSULE_SCALE = 1.3
-const CAPSULE_SIDE_INSET = 1
+const CAPSULE_SIDE_INSET = 0
 
 export function TabSelectionCapsule({ activeId }: { activeId: string | null }): React.JSX.Element {
   const ref = useRef<HTMLSpanElement>(null)

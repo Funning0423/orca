@@ -104,7 +104,7 @@ const SidebarNav = React.memo(function SidebarNav({ showSearch = true }: { showS
             useAppStore.getState().setSidebarOpen(false)
           }}
         >
-          <SidebarToggleIcon side="left" size={18} />
+          <SidebarToggleIcon side="left" size={16} />
         </Button>
       </TooltipTrigger>
       <TooltipContent>{collapseLabel}</TooltipContent>
@@ -129,15 +129,19 @@ const SidebarNav = React.memo(function SidebarNav({ showSearch = true }: { showS
   }, [updateSettings])
 
   if (!showSearch) {
-    return <div className="flex justify-end pl-2 pr-1 pt-2 pb-1">{collapseButton}</div>
+    return (
+      <div className="flex justify-end pl-[var(--orca-shell-gap)] pr-[var(--orca-shell-half-gap)] pt-0 pb-0">
+        {collapseButton}
+      </div>
+    )
   }
 
   return (
     <div
-      className="flex flex-col gap-0.5 pl-2 pr-1 pt-2 pb-1"
+      className="flex flex-col gap-0.5 pl-[var(--orca-shell-gap)] pr-[var(--orca-shell-half-gap)] pt-0 pb-0"
       data-contextual-tour-target="sidebar-navigation"
     >
-      <div className="flex items-center justify-end gap-1">
+      <div className="flex items-center justify-end gap-[var(--orca-pill-control-gap)]">
         <SidebarSearchButton />
         {collapseButton}
       </div>

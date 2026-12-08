@@ -198,14 +198,13 @@ describe('OpenMenuBar glass tab pill & close button reveal contract', () => {
   it('preserves the OpenMenuBar close-button 300ms width expansion and 220ms scaleX reveal CSS contract', () => {
     const css = readFileSync(path.resolve(__dirname, '../../../assets/main.css'), 'utf8')
 
-    // Slot expands +22px (144->166, 300->322) smoothly over 300ms ease-in-out on hover/focus-within.
+    // Slot expands cleanly on hover/focus-within for the push-right close button without bloating short tabs to 166px.
     expect(css).toContain('min-width 300ms ease-in-out')
     expect(css).toContain('max-width 300ms ease-in-out')
     expect(css).toContain(
       "[data-tab-strip-slot]:has([data-tab-close-button='true']):is(:hover, :focus-within)"
     )
-    expect(css).toContain('min-width: 166px;')
-    expect(css).toContain('max-width: 322px;')
+    expect(css).toContain('max-width: 262px;')
 
     // Close glyph unfolds via centered scaleX(0.05 -> 1) + opacity over 220ms ease-in-out, never display:none.
     expect(css).toContain('transform: scaleX(0.05);')
@@ -230,8 +229,9 @@ describe('OpenMenuBar glass tab pill & close button reveal contract', () => {
     // Right sidebar glass styles stay attached across collapse so closing never flashes unstyled background.
     expect(css).not.toContain("[data-right-sidebar-shell]:is([data-right-sidebar-open='true']")
 
-    // Collapsed left rail glass outline matches expanded module plates and morphs into absorbed module bounds.
-    expect(css).toContain('--sidebar-absorb-top')
+    // Collapsed left rail glass outline shares module plates and runs bidirectional 2-stage keyframes.
+    expect(css).toContain('@keyframes orca-sidebar-outline-collapse')
+    expect(css).toContain('@keyframes orca-sidebar-outline-expand')
     expect(css).toContain('background: var(--sidebar-plate-module-bg);')
 
     // Overflow chevrons must never punch a blackout mask hole through the sliding selection capsule.
@@ -242,16 +242,18 @@ describe('OpenMenuBar glass tab pill & close button reveal contract', () => {
     )
     expect(css).toContain('background-color: transparent;')
 
-    // Global Apple HIG tokens: unified >=60fps motion, soft focus rings, exact top-bar midline, and selection luminance ceiling.
+    // Global Apple HIG tokens: unified single-source spacing, concentric pills, 2-stage motion & selection ceiling.
     expect(css).toContain('--orca-shell-gap: 8px;')
-    expect(css).toContain('--orca-shell-ease: cubic-bezier(0.3, 0.14, 0.24, 1);')
-    expect(css).toContain('--orca-shell-duration: 580ms;')
+    expect(css).toContain('--orca-pill-height: 32px;')
+    expect(css).toContain('--orca-pill-inset: 3px;')
+    expect(css).toContain('--orca-pill-item-gap: 2px;')
+    expect(css).toContain('--orca-shell-ease: cubic-bezier(0.32, 0.72, 0, 1);')
+    expect(css).toContain('--orca-shell-duration: 440ms;')
     expect(css).toContain('--orca-motion-ease: var(--orca-shell-ease);')
     expect(css).toContain('--orca-selection-bg:')
     expect(css).toContain('--orca-focus-ring:')
     expect(css).toContain('[data-orca-collapse]')
     expect(css).toContain('grid-template-rows: 0fr;')
-    expect(css).toContain('calc((var(--app-header-height) - var(--chrome-pill-thickness)) / 2)')
     expect(css).not.toContain('outline: 1px solid currentColor;')
     expect(css).not.toContain('outline: 2px solid currentColor;')
     expect(css).not.toContain('--tab-capsule-bg: rgb(255 255 255 / 0.96);')
@@ -265,10 +267,11 @@ describe('OpenMenuBar glass tab pill & close button reveal contract', () => {
     expect(css).toContain('--sidebar-sticky-header-bg: rgb(22 25 32 / 0.99);')
     expect(css).toContain('0 -2px 0 var(--sidebar-sticky-header-bg')
 
-    // #6 Zero-fade >=60fps geometric sidebar & module motion (no opacity fade, no backdrop-filter on morphing outline).
-    expect(css).toContain('transition: width var(--sidebar-shell-motion);')
-    expect(css).toContain('transform var(--sidebar-shell-motion)')
-    expect(css).toContain('clip-path var(--sidebar-shell-motion),')
+    // #6 Zero-fade >=60fps 2-stage geometric sidebar & module motion (no opacity fade, no backdrop-filter on morphing outline).
+    expect(css).toContain('transition: width var(--sidebar-width-expand-motion);')
+    expect(css).toContain('transition: width var(--sidebar-width-collapse-motion);')
+    expect(css).toContain('@keyframes orca-sidebar-stage-collapse')
+    expect(css).toContain('@keyframes orca-sidebar-stage-expand')
     expect(css).not.toMatch(/\[data-sidebar-glass-outline\]\s*\{[^}]*backdrop-filter:/)
     expect(css).not.toMatch(/\[data-orca-collapse='closed'\]\s*\{[^}]*opacity:\s*0;/)
     const foldCss = readFileSync(
@@ -287,8 +290,8 @@ describe('OpenMenuBar glass tab pill & close button reveal contract', () => {
     )
     expect(leftColTsx).toContain("getAttribute('data-sidebar-resizing') === 'true'")
 
-    // #12 Slim 30px top bar pill track (38px header) + full-pill 9999px tab hover (never background-clip: content-box).
-    expect(css).toContain('--chrome-pill-thickness: 30px;')
+    // #12 Concentric 32px pill track (48px header, 8px top/bottom outer gaps, 3px inner inset) + full-pill hover.
+    expect(css).toContain('--chrome-pill-thickness: var(--orca-pill-height);')
     expect(css).not.toContain('background-clip: content-box;')
 
     // #13 Open popup triggers freeze dock magnification CSS & keep >=8px spacing.

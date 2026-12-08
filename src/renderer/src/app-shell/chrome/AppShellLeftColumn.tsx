@@ -60,10 +60,64 @@ export function AppShellLeftColumn({
     (s) => !(selectActivityInboxEnabled(s) && s.sidebarBody === 'agents')
   )
   const initializedToggle = useRef(false)
+  const previousSidebarOpen = useRef(layout.sidebarOpen)
+  const motionTimerRef = useRef<number | null>(null)
   const nativeRail = hasMacTrafficLights && overlayRailMode && layout.workspaceChromeActive
   const railControls = nativeRail && !layout.isFullScreen
   const collapsed = !layout.sidebarOpen
   useSidebarContentReveal(columnRef, layout.sidebarOpen && !layout.listHiddenByRailPage)
+
+  useLayoutEffect(() => {
+    const column = columnRef.current
+    if (!column) {
+      return
+    }
+    if (previousSidebarOpen.current === layout.sidebarOpen) {
+      return
+    }
+    previousSidebarOpen.current = layout.sidebarOpen
+    if (motionTimerRef.current !== null) {
+      window.clearTimeout(motionTimerRef.current)
+      motionTimerRef.current = null
+    }
+    if (
+      !overlayRailMode ||
+      layout.listHiddenByRailPage ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      delete column.dataset.sidebarMotion
+      delete column.dataset.sidebarAnimating
+      return
+    }
+    const direction = layout.sidebarOpen ? 'expanding' : 'collapsing'
+    column.dataset.sidebarMotion = direction
+    column.dataset.sidebarAnimating = 'true'
+    const finish = (): void => {
+      if (motionTimerRef.current !== null) {
+        window.clearTimeout(motionTimerRef.current)
+        motionTimerRef.current = null
+      }
+      if (column.dataset.sidebarMotion === direction) {
+        delete column.dataset.sidebarMotion
+        delete column.dataset.sidebarAnimating
+      }
+    }
+    const outline = column.querySelector<HTMLElement>('[data-sidebar-glass-outline]')
+    const onAnimationEnd = (event: AnimationEvent): void => {
+      if (event.target === outline) {
+        finish()
+      }
+    }
+    outline?.addEventListener('animationend', onAnimationEnd)
+    motionTimerRef.current = window.setTimeout(finish, 480)
+    return () => {
+      outline?.removeEventListener('animationend', onAnimationEnd)
+      if (motionTimerRef.current !== null) {
+        window.clearTimeout(motionTimerRef.current)
+        motionTimerRef.current = null
+      }
+    }
+  }, [layout.listHiddenByRailPage, layout.sidebarOpen, overlayRailMode])
   useLayoutEffect(() => {
     const toggle = toggleRef.current
     if (!toggle) {
@@ -176,89 +230,34 @@ export function AppShellLeftColumn({
   }, [collapsed, layout.sidebarWidth, railControls, searchAllowed])
 
   useLayoutEffect(() => {
+    columnRef.current?.style.setProperty('--sidebar-expanded-width', `${layout.sidebarWidth}px`)
+  }, [layout.sidebarWidth])
+
+  useLayoutEffect(() => {
     const column = columnRef.current
     const pill = column?.querySelector<HTMLElement>("[data-app-rail-group='primary']")
     if (!overlayRailMode || !column || !pill) {
       return
     }
-    const measure = () => {
+    const measure = (): void => {
       column.style.setProperty('--sidebar-rail-height', `${pill.offsetHeight}px`)
-      if (collapsed) {
-        return
+      const firstButton = pill.querySelector<HTMLElement>("[data-app-rail-item='workspaces']")
+      if (firstButton) {
+        const colRect = column.getBoundingClientRect()
+        const btnRect = firstButton.getBoundingClientRect()
+        if (btnRect.height > 0) {
+          column.style.setProperty(
+            '--sidebar-rail-first-top',
+            `${(btnRect.top - colRect.top).toFixed(1)}px`
+          )
+        }
       }
-      const colRect = column.getBoundingClientRect()
-      const outlineWidth = colRect.width || layout.sidebarWidth
-      if (colRect.height <= 0 || outlineWidth <= 0) {
-        return
-      }
-      const stage = column.querySelector<HTMLElement>('[data-sidebar-motion-stage]')
-      const transform = stage ? getComputedStyle(stage).transform : 'none'
-      const stageX = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m41
-      const modules = [
-        column.querySelector<HTMLElement>('[data-sidebar-bots-split]'),
-        column.querySelector<HTMLElement>('[data-sidebar-projects-module]')
-      ].filter((el): el is HTMLElement => el !== null && el.offsetHeight > 0 && el.offsetWidth > 0)
-      if (modules.length === 0) {
-        return
-      }
-      let minTop = Infinity
-      let maxBottom = -Infinity
-      let minLeft = Infinity
-      let maxRight = -Infinity
-      for (const mod of modules) {
-        const rect = mod.getBoundingClientRect()
-        minTop = Math.min(minTop, rect.top - colRect.top)
-        maxBottom = Math.max(maxBottom, rect.bottom - colRect.top)
-        minLeft = Math.min(minLeft, rect.left - colRect.left - stageX)
-        maxRight = Math.max(maxRight, rect.right - colRect.left - stageX)
-      }
-      const absorbTop = Math.max(0, minTop)
-      const absorbLeft = Math.max(0, minLeft)
-      const absorbRight = Math.max(0, outlineWidth - maxRight)
-      const absorbBottom = Math.max(0, colRect.height - maxBottom)
-      column.style.setProperty('--sidebar-absorb-top', `${absorbTop.toFixed(1)}px`)
-      column.style.setProperty('--sidebar-absorb-right', `${absorbRight.toFixed(1)}px`)
-      column.style.setProperty('--sidebar-absorb-bottom', `${absorbBottom.toFixed(1)}px`)
-      column.style.setProperty('--sidebar-absorb-left', `${absorbLeft.toFixed(1)}px`)
     }
     measure()
-    const shell = column.querySelector<HTMLElement>('[data-sidebar-content-shell]')
-    let shellTransitioning = false
-    const onShellStart = (event: TransitionEvent): void => {
-      if (event.target === shell && event.propertyName === 'width') {
-        shellTransitioning = true
-      }
-    }
-    const onShellEnd = (event: TransitionEvent): void => {
-      if (event.target === shell && event.propertyName === 'width') {
-        shellTransitioning = false
-        measure()
-      }
-    }
-    shell?.addEventListener('transitionrun', onShellStart)
-    shell?.addEventListener('transitionend', onShellEnd)
-    shell?.addEventListener('transitioncancel', onShellEnd)
-    const observer = new ResizeObserver(() => {
-      if (!shellTransitioning || shell?.getAttribute('data-sidebar-resizing') === 'true') {
-        measure()
-      }
-    })
+    const observer = new ResizeObserver(measure)
     observer.observe(pill)
-    const bots = column.querySelector<HTMLElement>('[data-sidebar-bots-split]')
-    const projects = column.querySelector<HTMLElement>('[data-sidebar-projects-module]')
-    if (bots) {
-      observer.observe(bots)
-    }
-    if (projects) {
-      observer.observe(projects)
-    }
-    return () => {
-      observer.disconnect()
-      shell?.removeEventListener('transitionrun', onShellStart)
-      shell?.removeEventListener('transitionend', onShellEnd)
-      shell?.removeEventListener('transitioncancel', onShellEnd)
-    }
-  }, [collapsed, layout.sidebarWidth, overlayRailMode])
+    return () => observer.disconnect()
+  }, [overlayRailMode])
   const showVerticalRail = railOn && (!layout.appRailFoldedIntoSidebar || overlayRailMode)
   const { shouldMount, isFloating } = layout.leftTitlebarChromeLayout
   const listInColumn = layout.showSidebar && (railOn || shouldMount)
@@ -345,10 +344,10 @@ export function AppShellLeftColumn({
             >
               <span data-sidebar-toggle-roll="" aria-hidden>
                 <span data-sidebar-toggle-panel-mark="">
-                  <SidebarToggleIcon side="left" size={18} />
+                  <SidebarToggleIcon side="left" size={16} />
                 </span>
                 <span data-sidebar-toggle-rail-mark="">
-                  <Layers size={18} strokeWidth={1.8} />
+                  <Layers size={16} strokeWidth={1.8} />
                 </span>
               </span>
             </Button>
@@ -367,7 +366,7 @@ export function AppShellLeftColumn({
             aria-hidden={(overlayRailMode && layout.sidebarOpen) || undefined}
             className={
               overlayRailMode
-                ? 'absolute top-0 left-0 bottom-0 z-[5] flex min-h-0 w-10 shrink-0 flex-col'
+                ? 'absolute top-0 left-0 bottom-0 z-[5] flex min-h-0 shrink-0 flex-col'
                 : 'flex min-h-0 shrink-0 flex-col'
             }
           >

@@ -92,8 +92,8 @@ const ActivityRailDot = React.memo(function ActivityRailDot({
       {hasActivity ? (
         <span
           aria-hidden
-          // The workspace cards' unread dot, ringed in the rail's color so it reads as cut out of the bell.
-          className="pointer-events-none absolute top-[5px] right-[5px] size-[7px] rounded-full bg-unread ring-2 ring-worktree-sidebar"
+          // Keep the unread dot strictly inside the 26px rail button bounds so it never overhangs the 32px capsule.
+          className="pointer-events-none absolute top-[3px] right-[3px] size-[6px] rounded-full bg-unread ring-2 ring-worktree-sidebar"
         />
       ) : null}
     </>

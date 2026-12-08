@@ -330,7 +330,7 @@ function Sidebar({
             <div
               data-sidebar-motion-stage=""
               className="flex min-h-0 flex-1 flex-col"
-              style={isResizing ? undefined : { minWidth: sidebarWidth }}
+              style={isResizing ? undefined : { width: sidebarWidth, minWidth: sidebarWidth }}
             >
               <DndContext
                 sensors={sidebarSectionDragSensors}

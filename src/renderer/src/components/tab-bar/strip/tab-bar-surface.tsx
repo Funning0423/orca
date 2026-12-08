@@ -258,7 +258,7 @@ export function renderTabBarSurface(
         <DropdownMenuTrigger asChild>
           {/* Why: "+" hides whole rather than clip, so Tab never lands on it (rendered-tab-strip.ts). */}
           <button
-            className={`tab-dock-plus-btn ml-1.5 my-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${newTabButtonHideClassName(
+            className={`tab-dock-plus-btn ml-[var(--orca-pill-control-gap)] my-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${newTabButtonHideClassName(
               strip
             )}`}
             style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
