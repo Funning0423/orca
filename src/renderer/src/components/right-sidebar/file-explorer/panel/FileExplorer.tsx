@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo } from 'react'
+import { useSettledSidebarOpen } from '@/app-shell/chrome/use-settled-sidebar-inert'
 import { useAppStore } from '@/store/index'
 import { runtimeEnvironmentIdOrLocalUnlessTwin } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { getWorkspaceFileRevealOwner } from '@/lib/files/os-open/reveal-in-file-manager'
@@ -90,13 +91,18 @@ function FileExplorerFiles(): React.JSX.Element {
   const displayRootPath = getExplorerDisplayRootPath(worktreePath, rootChoice)
   const displayDepth = getExplorerDisplayDepth(worktreePath, displayRootPath)
   const isFilesViewActive = explorerView === 'files'
-  const visibleFilesWorktreePath = getVisibleFileExplorerWorktreePath({
-    explorerView,
-    rightSidebarOpen,
-    worktreePath
-  })
   // Retain already-projected rows across right-sidebar close/open transitions while still gating disk/git queries on visibility.
   const retainFileTreeProjection = useLatchedOpen(rightSidebarOpen && isFilesViewActive)
+  const settledRightSidebarOpen = useSettledSidebarOpen(
+    rightSidebarOpen,
+    retainFileTreeProjection,
+    'right'
+  )
+  const visibleFilesWorktreePath = getVisibleFileExplorerWorktreePath({
+    explorerView,
+    rightSidebarOpen: settledRightSidebarOpen,
+    worktreePath
+  })
   const projectedFilesWorktreePath =
     isFilesViewActive && retainFileTreeProjection ? worktreePath : null
   const repoName = activeRepo?.displayName ?? (worktreePath ? basename(worktreePath) : '')

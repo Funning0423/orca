@@ -119,7 +119,7 @@ function clearProps(el: HTMLElement | null, props: readonly string[]): void {
 
 export function clearSidebarTwoStageInlineStyles(nodes: SidebarTwoStageDomNodes): void {
   clearProps(nodes.shell, ['clip-path', 'transition'])
-  clearProps(nodes.stage, ['transform', 'visibility'])
+  clearProps(nodes.stage, ['transform', 'visibility', 'opacity'])
   clearProps(nodes.outline, ['clip-path', 'visibility'])
   clearProps(nodes.railSlot, ['visibility'])
   clearProps(nodes.railGroup, ['clip-path'])
@@ -142,7 +142,9 @@ export function applySidebarTwoStageFrame(
   nodes.shell.style.clipPath = frame.stageClipPath
 
   if (nodes.stage) {
-    nodes.stage.style.visibility = frame.stageVisible ? 'visible' : 'hidden'
+    // Keep visibility steady across frames 0->1 and hide p=0 via non-inherited opacity to avoid a second full-subtree style recalc.
+    nodes.stage.style.visibility = 'visible'
+    nodes.stage.style.opacity = frame.stageVisible ? '1' : '0'
     nodes.stage.style.transform = 'translate3d(0, 0, 0)'
   }
 

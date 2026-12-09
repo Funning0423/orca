@@ -32,11 +32,12 @@ function makeGlyphRange(doc: Document, node: Text, offset: number) {
   const start = Math.max(0, Math.min(text.length - 1, offset))
   let idx = /\s/.test(text[start]) ? -1 : start
   for (let d = 1; idx < 0 && (start + d < text.length || start - d >= 0); d += 1) {
-    if (start + d < text.length && !/\s/.test(text[start + d])) {
-      idx = start + d
-    } else if (start - d >= 0 && !/\s/.test(text[start - d])) {
-      idx = start - d
-    }
+    idx =
+      start + d < text.length && !/\s/.test(text[start + d])
+        ? start + d
+        : start - d >= 0 && !/\s/.test(text[start - d])
+          ? start - d
+          : -1
   }
   if (idx < 0) {
     return null
@@ -75,14 +76,15 @@ function findInlineTextRangeAnchor(
         const tc = hit?.startContainer
         if (hit && tc instanceof Text && row.contains(tc)) {
           const g = makeGlyphRange(doc, tc, hit.startOffset)
-          if (g && g.rect.bottom > sTop + 2 && g.rect.top < sBottom) {
-            const hitY =
-              dy === 0
-                ? g.rect.top <= targetY + 2 && g.rect.bottom > targetY
-                : g.rect.top >= targetY - 2 && g.rect.top <= py + 2 && g.rect.bottom > py
-            if (hitY) {
-              return { kind: 'range' as const, range: g.range, offset: g.rect.top - sTop }
-            }
+          const hitY =
+            g &&
+            g.rect.bottom > sTop + 2 &&
+            g.rect.top < sBottom &&
+            (dy === 0
+              ? g.rect.top <= targetY + 2 && g.rect.bottom > targetY
+              : g.rect.top >= targetY - 2 && g.rect.top <= py + 2 && g.rect.bottom > py)
+          if (g && hitY) {
+            return { kind: 'range' as const, range: g.range, offset: g.rect.top - sTop }
           }
         }
       }
@@ -165,28 +167,27 @@ export function unlockColumnsWithScrollAnchor(columns: Iterable<HTMLElement>): v
     const beforeLeft = col.isConnected ? col.getBoundingClientRect().left : 0
     const scroller = col.isConnected ? findChatScroller(col) : null
     const maxS = scroller ? Math.max(0, scroller.scrollHeight - scroller.clientHeight) : 0
-    const atBottom =
-      scroller !== null && maxS > 0 && maxS - scroller.scrollTop <= BOTTOM_TOLERANCE_PX
+    const atBottom = Boolean(
+      scroller && maxS > 0 && maxS - scroller.scrollTop <= BOTTOM_TOLERANCE_PX
+    )
     const anchor = scroller && !atBottom ? findVisibleAnchor(scroller, col) : null
     return { col, scroller, atBottom, anchor, beforeLeft }
   })
   for (const { col } of snaps) {
     col.style.removeProperty('--orca-anim-locked-width')
     col.removeAttribute('data-orca-anim-width-locked')
-    if (col.hasAttribute('data-orca-anim-glide-x')) {
-      col.removeAttribute('data-orca-anim-glide-x')
-      col.style.removeProperty('transform')
-    }
+    col.removeAttribute('data-orca-anim-glide-x')
+    col.style.removeProperty('transform')
   }
-  const reduced =
-    typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
   for (const { col, scroller, atBottom, anchor, beforeLeft } of snaps) {
     if (!col.isConnected) {
       continue
     }
     if (scroller?.isConnected) {
+      const max = Math.max(0, scroller.scrollHeight - scroller.clientHeight)
       if (atBottom) {
-        scroller.scrollTop = Math.max(0, scroller.scrollHeight - scroller.clientHeight)
+        scroller.scrollTop = max
       } else if (anchor) {
         const sTop = scroller.getBoundingClientRect().top
         const src =
@@ -194,7 +195,6 @@ export function unlockColumnsWithScrollAnchor(columns: Iterable<HTMLElement>): v
         const r = src?.getBoundingClientRect() ?? null
         const nextOff = r && (anchor.kind === 'row' || r.height > 0) ? r.top - sTop : null
         if (nextOff !== null && Math.abs(nextOff - anchor.offset) >= 0.5) {
-          const max = Math.max(0, scroller.scrollHeight - scroller.clientHeight)
           scroller.scrollTop = Math.max(
             0,
             Math.min(max, scroller.scrollTop + nextOff - anchor.offset)
@@ -202,17 +202,15 @@ export function unlockColumnsWithScrollAnchor(columns: Iterable<HTMLElement>): v
         }
       }
     }
-    const dx =
-      !reduced && typeof col.animate === 'function'
-        ? col.getBoundingClientRect().left - beforeLeft
-        : 0
-    if (Math.abs(dx) >= 1 && Math.abs(dx) <= 160) {
-      const fx = (-dx).toFixed(2)
-      const kf = [
-        { transform: `translate3d(${fx}px, 0, 0)` },
-        { transform: 'translate3d(0, 0, 0)' }
-      ]
-      col.animate(kf, { duration: 130, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' })
+    if (!reduced && typeof col.animate === 'function') {
+      const dx = col.getBoundingClientRect().left - beforeLeft
+      if (Math.abs(dx) >= 1 && Math.abs(dx) <= 160) {
+        const kf = [
+          { transform: `translate3d(${(-dx).toFixed(2)}px, 0, 0)` },
+          { transform: 'translate3d(0, 0, 0)' }
+        ]
+        col.animate(kf, { duration: 130, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' })
+      }
     }
   }
 }
@@ -221,10 +219,12 @@ function lockVisibleChatColumns(premeasured?: readonly [HTMLElement, number][]):
   if (lockedColumns.size > 0) {
     return
   }
-  const els = document.querySelectorAll<HTMLElement>('[data-native-chat-transcript-column]')
   const cols =
     premeasured ??
-    Array.from(els, (c): [HTMLElement, number] => [c, c.getBoundingClientRect().width])
+    Array.from(
+      document.querySelectorAll<HTMLElement>('[data-native-chat-transcript-column]'),
+      (c): [HTMLElement, number] => [c, c.getBoundingClientRect().width]
+    )
   for (const [col, w] of cols) {
     if (col.isConnected && w > 0) {
       col.style.setProperty('--orca-anim-locked-width', `${w.toFixed(1)}px`)
@@ -244,12 +244,10 @@ function maybeUnlockChatColumns(): void {
 
 export const isSidebarAnimationInFlight = (): boolean =>
   activeTokens.left.size > 0 || activeTokens.right.size > 0
-
+export const hasLockedChatColumns = (): boolean => lockedColumns.size > 0
 export function onSidebarAnimationSettled(listener: () => void): () => void {
   settleListeners.add(listener)
-  return () => {
-    settleListeners.delete(listener)
-  }
+  return () => settleListeners.delete(listener)
 }
 
 export type SidebarFlightHandle = {
@@ -281,18 +279,18 @@ export function beginSidebarAnimationFlight(
     }
   }
   return {
-    releaseChatWidthLock() {
+    releaseChatWidthLock: () => {
       if (chatLockHolders.delete(token)) {
         maybeUnlockChatColumns()
       }
     },
-    ensureChatWidthLock(nextWidths?: readonly [HTMLElement, number][]) {
+    ensureChatWidthLock: (w?: readonly [HTMLElement, number][]) => {
       if (!released && !chatLockHolders.has(token)) {
         chatLockHolders.add(token)
-        lockVisibleChatColumns(nextWidths)
+        lockVisibleChatColumns(w)
       }
     },
-    release() {
+    release: () => {
       if (released || !activeTokens[side].delete(token)) {
         return
       }

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   DndContext,
   MouseSensor,
@@ -12,6 +12,7 @@ import { useAppStore } from '@/store/index'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useSidebarResize } from '@/hooks/useSidebarResize'
 import { useSidebarOverscroll } from './use-sidebar-overscroll'
+import { useSettledSidebarInert } from '@/app-shell/chrome/use-settled-sidebar-inert'
 import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
 import SidebarHeader from './chrome/SidebarHeader'
 import SidebarNav from './chrome/SidebarNav'
@@ -122,19 +123,18 @@ function Sidebar({
   const setAgentReadFilter = useAppStore((s) => s.setAgentsReadFilter)
   const agentGroupBy = useAppStore((s) => s.agentsGroupBy)
   const setAgentGroupBy = useAppStore((s) => s.setAgentsGroupBy)
-  const [agentQuery, setAgentQuery] = React.useState('')
-  const [agentOptionsTarget, setAgentOptionsTarget] = React.useState<HTMLDivElement | null>(null)
-  const [projectsCollapseTarget, setProjectsCollapseTarget] = React.useState<HTMLDivElement | null>(
+  const [agentQuery, setAgentQuery] = useState('')
+  const [agentOptionsTarget, setAgentOptionsTarget] = useState<HTMLDivElement | null>(null)
+  const [projectsCollapseTarget, setProjectsCollapseTarget] = useState<HTMLDivElement | null>(null)
+  const [agentBadgeTarget, setAgentBadgeTarget] = useState<HTMLSpanElement | null>(null)
+  const [agentBadgeTooltipTarget, setAgentBadgeTooltipTarget] = useState<HTMLSpanElement | null>(
     null
   )
-  const [agentBadgeTarget, setAgentBadgeTarget] = React.useState<HTMLSpanElement | null>(null)
-  const [agentBadgeTooltipTarget, setAgentBadgeTooltipTarget] =
-    React.useState<HTMLSpanElement | null>(null)
-  const agentsScrollTopRef = React.useRef(0)
+  const agentsScrollTopRef = useRef(0)
   // Retain collapse state and scroll geometry across Agents-list unmounts.
-  const [agentsCollapsedGroupKeys, setAgentsCollapsedGroupKeys] = React.useState<
-    ReadonlySet<string>
-  >(() => new Set())
+  const [agentsCollapsedGroupKeys, setAgentsCollapsedGroupKeys] = useState<ReadonlySet<string>>(
+    () => new Set()
+  )
   const agentsCollapseState = useMemo(
     () => ({
       collapsedGroupKeys: agentsCollapsedGroupKeys,
@@ -170,7 +170,7 @@ function Sidebar({
   } = useWorkspaceBoardPanel()
 
   const repoCount = repos.length
-  const previousRepoCountRef = React.useRef(repoCount)
+  const previousRepoCountRef = useRef(repoCount)
   useEffect(() => {
     const repoCountChanged = previousRepoCountRef.current !== repoCount
     previousRepoCountRef.current = repoCount
@@ -204,6 +204,7 @@ function Sidebar({
   })
 
   useSidebarOverscroll(containerRef, sidebarOpen)
+  useSettledSidebarInert(containerRef, 'left', !sidebarOpen || hiddenByRailPage)
 
   const drawerCoversSeam =
     workspaceBoardRenderedOpen || (showAgentDashboard && agentDashboardDrawerOpen)
@@ -220,7 +221,7 @@ function Sidebar({
   const projectsCollapsed = useAppStore(
     (s) => botsShown && s.collapsedGroups.has(PROJECTS_SECTION_GROUP_KEY)
   )
-  const sidebarRef = React.useCallback(
+  const sidebarRef = useCallback(
     (node: HTMLDivElement | null) => {
       containerRef.current = node
       dropOwnerRef(sidebarOpen ? node : null)
@@ -321,8 +322,6 @@ function Sidebar({
           id={WORKSPACE_LIST_REGION_ID}
           className="relative min-h-0 flex-shrink-0 bg-worktree-sidebar flex flex-col overflow-hidden"
           style={leftSidebarStyle}
-          // Hidden rows stay mounted but out of the tab order, pointer and accessibility tree.
-          inert={!sidebarOpen || hiddenByRailPage || undefined}
           aria-hidden={!sidebarOpen || hiddenByRailPage || undefined}
           {...dropHandlers}
         >
@@ -377,25 +376,24 @@ function Sidebar({
           ) : null}
         </div>
 
-        {sidebarOpen && (
-          <>
-            <div
-              data-sidebar-resize-handle=""
-              className={cn(
-                WORKTREE_SIDEBAR_RESIZE_HANDLE_CLASS_NAME,
-                drawerCoversSeam && WORKTREE_SIDEBAR_RESIZE_HANDLE_UNDER_DRAWER_CLASS_NAME,
-                isResizing && 'bg-ring/10'
-              )}
-              onMouseDown={onResizeStart}
-            />
-            <div
-              className={cn(
-                WORKTREE_SIDEBAR_RESIZE_HANDLE_LINE_CLASS_NAME,
-                isResizing && 'bg-ring'
-              )}
-            />
-          </>
-        )}
+        <div
+          hidden={!sidebarOpen}
+          className="pointer-events-none absolute inset-y-0 right-0 z-20 w-0"
+        >
+          <div
+            data-sidebar-resize-handle=""
+            className={cn(
+              WORKTREE_SIDEBAR_RESIZE_HANDLE_CLASS_NAME,
+              'pointer-events-auto',
+              drawerCoversSeam && WORKTREE_SIDEBAR_RESIZE_HANDLE_UNDER_DRAWER_CLASS_NAME,
+              isResizing && 'bg-ring/10'
+            )}
+            onMouseDown={onResizeStart}
+          />
+          <div
+            className={cn(WORKTREE_SIDEBAR_RESIZE_HANDLE_LINE_CLASS_NAME, isResizing && 'bg-ring')}
+          />
+        </div>
       </div>
 
       <SidebarModalHost activeModal={activeModal} />

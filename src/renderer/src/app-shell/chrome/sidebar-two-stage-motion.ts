@@ -1,5 +1,9 @@
 import { APP_RAIL_WIDTH } from '@/components/app-rail/app-rail-layout'
-import { beginSidebarAnimationFlight, type SidebarFlightHandle } from './sidebar-animation-flight'
+import {
+  beginSidebarAnimationFlight,
+  hasLockedChatColumns,
+  type SidebarFlightHandle
+} from './sidebar-animation-flight'
 import {
   consumePremeasuredChatColumnWidths,
   measureVisibleChatColumnWidths
@@ -176,7 +180,7 @@ export function createLeftSidebarTwoStageController(
             : columnGlide
       const premeasuredFromStore = consumePremeasuredChatColumnWidths()
       const premeasuredChatWidths =
-        !flight || open || startProgress > SIDEBAR_PHASE_SPLIT
+        !hasLockedChatColumns() && (!flight || open || startProgress > SIDEBAR_PHASE_SPLIT)
           ? (premeasuredFromStore ?? measureVisibleChatColumnWidths())
           : undefined
 

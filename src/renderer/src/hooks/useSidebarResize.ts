@@ -102,6 +102,9 @@ export function useSidebarResize<T extends HTMLElement>({
   const resetDocumentStyles = useCallback(() => {
     document.body.style.cursor = ''
     document.body.style.userSelect = ''
+    containerRef.current
+      ?.closest('[data-app-left-column]')
+      ?.removeAttribute('data-sidebar-resizing')
     removeDragOverlay()
   }, [removeDragOverlay])
 
@@ -250,6 +253,7 @@ export function useSidebarResize<T extends HTMLElement>({
       const cursor = axis === 'y' ? 'row-resize' : 'col-resize'
       isResizingRef.current = true
       setIsResizing(true)
+      container?.closest('[data-app-left-column]')?.setAttribute('data-sidebar-resizing', 'true')
       startXRef.current = axis === 'y' ? event.clientY : event.clientX
       startWidthRef.current = startWidth
       draftWidthRef.current = startWidth

@@ -1,4 +1,8 @@
 import { useEffect } from 'react'
+import {
+  isSidebarAnimationInFlight,
+  onSidebarAnimationSettled
+} from '@/app-shell/chrome/sidebar-animation-flight'
 import { SYNC_FIT_PANES_EVENT } from '@/constants/terminal'
 import type { PaneManager } from '@/lib/pane-manager/pane-manager'
 import { fitPanes } from './mounted-pane-fit'
@@ -41,20 +45,39 @@ export function useTerminalContainerFitSync({
     // Coalesce incremental resize fits: column reflow scans scrollback and can block Windows renderers for seconds.
     const RESIZE_DEBOUNCE_MS = 150
     let timerId: ReturnType<typeof setTimeout> | null = null
+    let deferredDuringFlight = false
+    const runFit = (): void => {
+      if (isSidebarAnimationInFlight()) {
+        deferredDuringFlight = true
+        return
+      }
+      const manager = managerRef.current
+      if (manager) {
+        fitPanes(manager)
+      }
+    }
     const resizeObserver = new ResizeObserver(() => {
+      if (isSidebarAnimationInFlight()) {
+        deferredDuringFlight = true
+        return
+      }
       if (timerId !== null) {
         clearTimeout(timerId)
       }
       timerId = setTimeout(() => {
         timerId = null
-        const manager = managerRef.current
-        if (manager) {
-          fitPanes(manager)
-        }
+        runFit()
       }, RESIZE_DEBOUNCE_MS)
     })
     resizeObserver.observe(container)
+    const unsubscribeSettled = onSidebarAnimationSettled(() => {
+      if (deferredDuringFlight) {
+        deferredDuringFlight = false
+        runFit()
+      }
+    })
     return () => {
+      unsubscribeSettled()
       resizeObserver.disconnect()
       if (timerId !== null) {
         clearTimeout(timerId)

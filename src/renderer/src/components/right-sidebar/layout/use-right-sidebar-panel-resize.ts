@@ -17,10 +17,13 @@ function clearInlinePanelWidth(container: HTMLDivElement): void {
 }
 
 function markRightSidebarContainerAnimating(container: HTMLDivElement, active: boolean): void {
+  const shellContent = document.querySelector('[data-workspace-shell-content]')
   if (active) {
-    container.setAttribute('data-right-sidebar-animating', 'true')
+    container.setAttribute('data-right-sidebar-flight', 'true')
+    shellContent?.setAttribute('data-right-sidebar-flight', 'true')
   } else {
-    container.removeAttribute('data-right-sidebar-animating')
+    container.removeAttribute('data-right-sidebar-flight')
+    shellContent?.removeAttribute('data-right-sidebar-flight')
   }
 }
 

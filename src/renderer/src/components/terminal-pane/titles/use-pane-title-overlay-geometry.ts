@@ -1,5 +1,9 @@
 import { useCallback, useLayoutEffect } from 'react'
 import {
+  isSidebarAnimationInFlight,
+  onSidebarAnimationSettled
+} from '@/app-shell/chrome/sidebar-animation-flight'
+import {
   arePaneTitleOverlayRectsEqual,
   clearPaneTitleOverlayRects
 } from './pane-title-overlay-rects'
@@ -73,22 +77,42 @@ export function usePaneTitleOverlayGeometry({
       return
     }
     let frame: number | null = null
+    let deferredDuringFlight = false
     const scheduleSync = (): void => {
+      if (isSidebarAnimationInFlight()) {
+        deferredDuringFlight = true
+        return
+      }
       if (frame !== null) {
         cancelAnimationFrame(frame)
       }
       frame = requestAnimationFrame(() => {
         frame = null
+        if (isSidebarAnimationInFlight()) {
+          deferredDuringFlight = true
+          return
+        }
         syncPaneTitleOverlayRects()
       })
     }
-    syncPaneTitleOverlayRects()
+    if (isSidebarAnimationInFlight()) {
+      deferredDuringFlight = true
+    } else {
+      syncPaneTitleOverlayRects()
+    }
     const resizeObserver = new ResizeObserver(scheduleSync)
     resizeObserver.observe(container)
     for (const pane of manager.getPanes()) {
       resizeObserver.observe(pane.container)
     }
+    const unsubscribeSettled = onSidebarAnimationSettled(() => {
+      if (deferredDuringFlight) {
+        deferredDuringFlight = false
+        scheduleSync()
+      }
+    })
     return () => {
+      unsubscribeSettled()
       resizeObserver.disconnect()
       if (frame !== null) {
         cancelAnimationFrame(frame)

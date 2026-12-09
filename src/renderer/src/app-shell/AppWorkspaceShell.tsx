@@ -283,15 +283,17 @@ export function AppWorkspaceShell(props: {
                 <div className="titlebar">{titlebarMainStrip}</div>
               ) : null}
               <div className="relative flex flex-1 min-w-0 min-h-0 overflow-hidden">
-                {/* Match the open sidebar header’s alignment to prevent toggle jitter. */}
-                {showsFloatingRightSidebarToggle(layout) && (
-                  <div
-                    data-floating-right-sidebar-toggle=""
-                    className="absolute z-10 grid place-items-center"
-                  >
-                    <RightSidebarToggle />
-                  </div>
-                )}
+                {/* Isolate mount/unmount from pageColumnRef's parent so toggling the floating button never invalidates chat descendants. */}
+                <div className="pointer-events-none absolute inset-0 z-10">
+                  {showsFloatingRightSidebarToggle(layout) && (
+                    <div
+                      data-floating-right-sidebar-toggle=""
+                      className="pointer-events-auto absolute grid place-items-center"
+                    >
+                      <RightSidebarToggle />
+                    </div>
+                  )}
+                </div>
                 <div
                   ref={pageColumnRef}
                   data-app-page-column=""

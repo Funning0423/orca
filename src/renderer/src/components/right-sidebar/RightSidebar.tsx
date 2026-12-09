@@ -45,6 +45,7 @@ import {
 import { useRightSidebarActivityItems } from './activity-bar/use-right-sidebar-activity-items'
 import { useRightSidebarTabRouting } from './activity-bar/use-right-sidebar-tab-routing'
 import { useRightSidebarPanelResize } from './layout/use-right-sidebar-panel-resize'
+import { useSettledSidebarInert } from '@/app-shell/chrome/use-settled-sidebar-inert'
 import { useVerticalOverscroll } from '@/hooks/vertical-overscroll-bounce'
 import { useBotPanelMemory } from '../bots/use-bot-panel-memory'
 import { usePluginViewCaptureStore } from '@/store/plugins/capture/plugin-view-capture'
@@ -172,6 +173,7 @@ function RightSidebarInner({ stacked = false }: { stacked?: boolean }): React.JS
       setWidth: setRightSidebarWidth
     })
   useVerticalOverscroll(containerRef, rightSidebarOpen)
+  useSettledSidebarInert(containerRef, 'right', !rightSidebarOpen)
   const topActivityStripRef = useMeasuredWidth(setTopActivityStripWidth)
   const resizeHandleRef = useRef<HTMLDivElement | null>(null)
   // The grab continues 4 px past the handle into the panel; the workspace's scrollbars sit right at the seam.
@@ -309,7 +311,6 @@ function RightSidebarInner({ stacked = false }: { stacked?: boolean }): React.JS
         data-right-sidebar-open={rightSidebarOpen ? 'true' : 'false'}
         data-right-sidebar-stacked={stacked ? 'true' : undefined}
         data-sidebar-resizing={isResizing ? 'true' : undefined}
-        inert={!rightSidebarOpen || undefined}
         className="relative flex-shrink-0 flex flex-row overflow-hidden"
       >
         <div aria-hidden data-right-sidebar-glass-outline="" />

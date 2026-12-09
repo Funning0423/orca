@@ -319,7 +319,7 @@ function InteractiveMotionWindow({ darkBackdrop = false }: { darkBackdrop?: bool
           <div
             data-right-sidebar-container=""
             data-right-sidebar-open={rightOpen ? 'true' : 'false'}
-            data-right-sidebar-animating={rightAnimating ? 'true' : undefined}
+            data-right-sidebar-flight={rightAnimating ? 'true' : undefined}
             className="relative flex shrink-0 flex-row overflow-hidden"
             style={{ width: rightOpen ? 292 : 0 }}
           >

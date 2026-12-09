@@ -32,6 +32,11 @@ type TabGroupHeaderStripProps = {
 }
 
 /** Visible tab-group strip; unmounted while the workspace is hidden so background title batches do zero strip work. */
+const RIGHT_TITLEBAR_SPACER_STYLE: React.CSSProperties & { WebkitAppRegion: 'no-drag' } = {
+  width: 'calc(40px + var(--window-controls-width, 0px))',
+  WebkitAppRegion: 'no-drag'
+}
+
 export function TabGroupHeaderStrip({
   groupId,
   worktreeId,
@@ -222,13 +227,12 @@ export function TabGroupHeaderStrip({
               hoveredTabInsertion={hoveredTabInsertion}
             />
           </div>
-          {/* Why: preserve a window-drag handle in narrow strips without clipping controls. */}
-          {reserveRightTitlebarSpace ? (
-            <div
-              className="workspace-tab-drag-handle w-10 min-w-0 @max-[203px]/tab-strip:hidden group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[243px]/tab-strip:hidden"
-              data-terminal-focus-release-surface="true"
-            />
-          ) : null}
+          {/* Keep the drag handle mounted and hide when unused so toggling right sidebar never triggers subtree removal invalidation. */}
+          <div
+            className="workspace-tab-drag-handle w-10 min-w-0 @max-[203px]/tab-strip:hidden group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[243px]/tab-strip:hidden"
+            data-terminal-focus-release-surface="true"
+            style={reserveRightTitlebarSpace ? undefined : { display: 'none' }}
+          />
           <TabGroupStripActions
             worktreeId={worktreeId}
             groupId={groupId}
@@ -237,18 +241,11 @@ export function TabGroupHeaderStrip({
             onCloseGroup={commands.closeGroup}
           />
         </div>
-        {/* Why: this no-drag spacer keeps right-sidebar controls clickable. */}
-        {reserveRightTitlebarSpace ? (
-          <div
-            className="shrink-0"
-            style={
-              {
-                width: 'calc(40px + var(--window-controls-width, 0px))',
-                WebkitAppRegion: 'no-drag'
-              } as React.CSSProperties
-            }
-          />
-        ) : null}
+        {/* Why: this no-drag spacer keeps right-sidebar controls clickable without unmounting from the header strip. */}
+        <div
+          className="shrink-0"
+          style={reserveRightTitlebarSpace ? RIGHT_TITLEBAR_SPACER_STYLE : { display: 'none' }}
+        />
       </div>
     </div>
   )
