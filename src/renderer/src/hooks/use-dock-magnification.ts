@@ -11,12 +11,6 @@ import { stepDockClusters } from './dock-magnification-frame'
 import { trackDockScroll } from './dock-magnification-scroll'
 import { attachDockPointerTracker } from './dock-magnification-pointer'
 import { clearMountedDockStyles } from './dock-magnification-styles'
-import {
-  hasOpenPopupTrigger,
-  isPopupTriggerTarget,
-  observeOpenPopupTriggers
-} from './dock-magnification-popup-guard'
-
 /** Open Menu Bar DockMagnification profile (DockMagnification.swift / HomeDockScript.swift). */
 const DEFAULT_RESPONSE = 0.24
 const DEFAULT_LIFT_PX = 4
@@ -34,6 +28,7 @@ export function useDockMagnification<T extends HTMLElement>(
   ref?: React.RefObject<T | null>
 ): React.RefObject<T | null> {
   const {
+    paintEnvelope,
     amplitude = DEFAULT_AMPLITUDE,
     influenceRadius = DEFAULT_INFLUENCE_RADIUS,
     clusterGapPx,
@@ -66,12 +61,6 @@ export function useDockMagnification<T extends HTMLElement>(
   const step = useCallback(
     function runFrame(timestamp: number, container: T): void {
       frameRef.current = null
-      if (hasOpenPopupTrigger(container)) {
-        pointerPosRef.current = null
-        lastTimestampRef.current = null
-        clearMountedDockStyles(container, itemSelector, statesRef.current, axisOnly)
-        return
-      }
       const prevTs = lastTimestampRef.current
       lastTimestampRef.current = timestamp
       const dtMs = prevTs === null ? FRAME_MS_60HZ : Math.min(48, Math.max(4, timestamp - prevTs))
@@ -115,6 +104,8 @@ export function useDockMagnification<T extends HTMLElement>(
         fitViewport
       })
 
+      paintEnvelope?.(container, measuredRef.current, states)
+
       if (needsMoreFrames) {
         frameRef.current = window.requestAnimationFrame((time) => runFrame(time, container))
       } else {
@@ -136,7 +127,8 @@ export function useDockMagnification<T extends HTMLElement>(
       liftPx,
       pushFactor,
       response,
-      wholeItemInfluence
+      wholeItemInfluence,
+      paintEnvelope
     ]
   )
 
@@ -167,6 +159,7 @@ export function useDockMagnification<T extends HTMLElement>(
         frameRef.current = null
       }
       clearMountedDockStyles(container, itemSelector, statesRef.current, axisOnly)
+      paintEnvelope?.(container, [], statesRef.current)
     }
 
     const scrolling = trackDockScroll(container, {
@@ -188,10 +181,6 @@ export function useDockMagnification<T extends HTMLElement>(
       reduced,
       hasActivePointer: () => pointerPosRef.current !== null || scrolling.isParked(),
       onActivePos: (pos, enteredFresh) => {
-        if (hasOpenPopupTrigger(container)) {
-          onReset()
-          return
-        }
         if (enteredFresh || scrolling.isParked()) {
           measuredRef.current = null
         }
@@ -212,11 +201,7 @@ export function useDockMagnification<T extends HTMLElement>(
       clearMotion()
     }
 
-    const onPointerDown = (event: PointerEvent): void => {
-      if (isPopupTriggerTarget(event.target) || hasOpenPopupTrigger(container)) {
-        onReset()
-        return
-      }
+    const onPointerDown = (): void => {
       if (edgeInsetPx === undefined && !freezeOnPress) {
         return
       }
@@ -234,7 +219,6 @@ export function useDockMagnification<T extends HTMLElement>(
       }
     }
 
-    const stopObservingPopups = observeOpenPopupTriggers(container, onReset)
     const onVisibilityChange = (): void => {
       if (document.hidden) {
         onReset()
@@ -248,7 +232,6 @@ export function useDockMagnification<T extends HTMLElement>(
     document.addEventListener('visibilitychange', onVisibilityChange)
 
     return () => {
-      stopObservingPopups()
       pointerTracker.dispose()
       container.removeEventListener('pointercancel', onReset)
       container.removeEventListener('pointerdown', onPointerDown)
@@ -269,7 +252,8 @@ export function useDockMagnification<T extends HTMLElement>(
     itemSelector,
     liftPx,
     pauseStationaryHoverOnScroll,
-    step
+    step,
+    paintEnvelope
   ])
 
   return containerRef

@@ -1,6 +1,5 @@
 import { SidebarSearchButton } from '@/components/sidebar/chrome/SidebarSearchButton'
 import { selectActivityInboxEnabled } from '@/lib/activity-center-enabled'
-import { Layers } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
 import { useTranslate } from '@/i18n/use-translate'
@@ -15,12 +14,12 @@ import {
   hasRecentSidebarToggleSnapshot,
   registerLeftSidebarPreToggleHook
 } from './sidebar-toggle-snapshot'
-import { syncLeftColumnControlMetrics } from './sidebar-control-metrics'
 import {
-  createLeftSidebarTwoStageController,
-  type LeftSidebarTwoStageController
-} from './sidebar-two-stage-motion'
+  createLeftSidebarMorphController,
+  type LeftSidebarMorphController
+} from './sidebar-morph-motion'
 import { getUIZoomFactor } from './ui-zoom'
+import { registerTitlebarSidebarToggle } from './titlebar-sidebar-toggle-ref'
 import type { AppChromeLayout } from './use-app-chrome-layout'
 
 type LeftColumnLayout = Pick<
@@ -64,7 +63,6 @@ export function AppShellLeftColumn({
   const railOn = layout.appRailVisible
   const overlayRailMode = railOn && !layout.listHiddenByRailPage && layout.showSidebar
   const columnRef = useRef<HTMLDivElement>(null)
-  const toggleRef = useRef<HTMLButtonElement>(null)
   const searchAllowed = useAppStore(
     (s) => !(selectActivityInboxEnabled(s) && s.sidebarBody === 'agents')
   )
@@ -86,7 +84,7 @@ export function AppShellLeftColumn({
   const cachedSlotBoxRef = useRef<{ x: number; y: number; width: number; height: number } | null>(
     null
   )
-  const motionControllerRef = useRef<LeftSidebarTwoStageController | null>(null)
+  const motionControllerRef = useRef<LeftSidebarMorphController | null>(null)
   const nativeRail = hasMacTrafficLights && overlayRailMode && layout.workspaceChromeActive
   const railControls = nativeRail && !layout.isFullScreen
   const collapsed = !layout.sidebarOpen
@@ -166,67 +164,6 @@ export function AppShellLeftColumn({
 
   useLayoutEffect(() => {
     const column = columnRef.current
-    if (!railControls || !column) {
-      return
-    }
-    const measure = (): void => {
-      syncLeftColumnControlMetrics(column, collapsed, layout.sidebarWidth)
-    }
-    if (!hasRecentSidebarToggleSnapshot('left')) {
-      measure()
-    }
-    const landing = column.querySelector(
-      '[data-sidebar-collapse]:not([data-moving-sidebar-toggle])'
-    )
-    const shell = column.querySelector<HTMLElement>('[data-sidebar-content-shell]')
-    const onResize: ResizeObserverCallback = (entries) => {
-      const isDragResizing = shell?.getAttribute('data-sidebar-resizing') === 'true'
-      if (isDragResizing || (landing && entries.some((entry) => entry.target === landing))) {
-        measure()
-      }
-    }
-    const observer = new ResizeObserver(onResize)
-    if (landing) {
-      observer.observe(landing)
-    }
-    if (shell) {
-      observer.observe(shell)
-    }
-    return () => observer.disconnect()
-  }, [collapsed, layout.sidebarWidth, railControls, searchAllowed])
-
-  useLayoutEffect(() => {
-    columnRef.current?.style.setProperty('--sidebar-expanded-width', `${layout.sidebarWidth}px`)
-  }, [layout.sidebarWidth])
-
-  useLayoutEffect(() => {
-    const column = columnRef.current
-    const pill = column?.querySelector<HTMLElement>("[data-app-rail-group='primary']")
-    if (!overlayRailMode || !column || !pill) {
-      return
-    }
-    const measure = (): void => {
-      column.style.setProperty('--sidebar-rail-height', `${pill.offsetHeight}px`)
-      const firstButton = pill.querySelector<HTMLElement>("[data-app-rail-item='workspaces']")
-      if (firstButton) {
-        const colRect = column.getBoundingClientRect()
-        const btnRect = firstButton.getBoundingClientRect()
-        if (btnRect.height > 0) {
-          column.style.setProperty(
-            '--sidebar-rail-first-top',
-            `${(btnRect.top - colRect.top).toFixed(1)}px`
-          )
-        }
-      }
-    }
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(pill)
-    return () => observer.disconnect()
-  }, [overlayRailMode])
-
-  useLayoutEffect(() => {
-    const column = columnRef.current
     const shell = column?.querySelector<HTMLElement>('[data-sidebar-content-shell]') ?? null
     if (!column || !overlayRailMode) {
       motionControllerRef.current?.cancel()
@@ -239,7 +176,7 @@ export function AppShellLeftColumn({
     if (shell) {
       shell.dataset.sidebarWidthOwner = 'external'
     }
-    const controller = createLeftSidebarTwoStageController(column, previousSidebarOpen.current)
+    const controller = createLeftSidebarMorphController(column, previousSidebarOpen.current)
     motionControllerRef.current = controller
     return () => {
       controller.cancel()
@@ -264,12 +201,6 @@ export function AppShellLeftColumn({
     motionControllerRef.current?.transitionTo(layout.sidebarOpen, layout.sidebarWidth)
   }, [layout.listHiddenByRailPage, layout.sidebarOpen, layout.sidebarWidth, overlayRailMode])
 
-  useLayoutEffect(() => {
-    const toggle = toggleRef.current
-    if (toggle && !columnRef.current?.hasAttribute('data-sidebar-animating')) {
-      toggle.toggleAttribute('data-sidebar-toggle-landed', collapsed)
-    }
-  }, [collapsed, railControls])
   const showVerticalRail = railOn && (!layout.appRailFoldedIntoSidebar || overlayRailMode)
   const { shouldMount, isFloating } = layout.leftTitlebarChromeLayout
   const listInColumn = layout.showSidebar && (railOn || shouldMount)
@@ -305,7 +236,7 @@ export function AppShellLeftColumn({
         }
       >
         {titlebarLeftControls}
-        {topbarSidebarActions ? (
+        {topbarSidebarActions && !nativeRail ? (
           <SidebarTopbarActions searchAllowed={searchAllowed} collapseLabel={collapseLabel} />
         ) : null}
       </div>
@@ -318,6 +249,7 @@ export function AppShellLeftColumn({
         ref={columnRef}
         // Rail pages' ⌘F treats focus left here (rail, list, left titlebar) as page focus.
         data-app-left-column=""
+        data-macos-sidebar-row={nativeRail ? '' : undefined}
         data-macos-rail-controls={railControls ? '' : undefined}
         data-sidebar-open={layout.sidebarOpen ? '' : undefined}
         className={
@@ -328,19 +260,16 @@ export function AppShellLeftColumn({
         style={layout.sidebarOpen ? layout.leftSidebarStyle : undefined}
       >
         {header}
-        {railControls ? (
-          <>
-            <span data-native-close-slot="" aria-hidden />
-            <span data-native-close-divider="" aria-hidden />
-            {searchAllowed ? <SidebarSearchButton rolling inert={collapsed} /> : null}
+        {railControls ? <span data-native-close-slot="" aria-hidden /> : null}
+        {nativeRail ? (
+          <div data-sidebar-controls-row="">
+            {searchAllowed ? <SidebarSearchButton inert={collapsed} /> : null}
             <Button
-              ref={toggleRef}
               type="button"
               variant="ghost"
               size="icon-sm"
-              data-moving-sidebar-toggle=""
-              data-sidebar-collapse={collapsed ? undefined : ''}
-              data-app-rail-item={collapsed ? 'workspaces' : undefined}
+              ref={registerTitlebarSidebarToggle}
+              data-sidebar-collapse=""
               aria-label={collapseLabel}
               aria-expanded={!collapsed}
               aria-controls={WORKSPACE_LIST_REGION_ID}
@@ -352,16 +281,9 @@ export function AppShellLeftColumn({
                 }
               }}
             >
-              <span data-sidebar-toggle-roll="" aria-hidden>
-                <span data-sidebar-toggle-panel-mark="">
-                  <SidebarToggleIcon side="left" size={16} />
-                </span>
-                <span data-sidebar-toggle-rail-mark="">
-                  <Layers size={16} strokeWidth={1.8} />
-                </span>
-              </span>
+              <SidebarToggleIcon side="left" size={16} />
             </Button>
-          </>
+          </div>
         ) : null}
         {overlayRailMode ? (
           <div aria-hidden data-sidebar-glass-outline="" style={{ width: layout.sidebarWidth }} />

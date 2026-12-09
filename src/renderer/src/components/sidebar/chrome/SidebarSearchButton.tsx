@@ -7,13 +7,7 @@ import { useShortcutKeyComboDetails } from '@/lib/keyboard/useShortcutLabel'
 import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
 import { SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME } from './sidebar-nav-controls'
 
-export function SidebarSearchButton({
-  rolling = false,
-  inert = false
-}: {
-  rolling?: boolean
-  inert?: boolean
-}): React.JSX.Element {
+export function SidebarSearchButton({ inert = false }: { inert?: boolean }): React.JSX.Element {
   const t = useTranslate()
   useTranslation()
   const botsEnabled = useBotsEnabled()
@@ -23,7 +17,6 @@ export function SidebarSearchButton({
     <button
       type="button"
       data-sidebar-search-trigger=""
-      data-rolling-sidebar-search={rolling ? '' : undefined}
       inert={inert || undefined}
       onClick={() => openModal('worktree-palette')}
       aria-label={

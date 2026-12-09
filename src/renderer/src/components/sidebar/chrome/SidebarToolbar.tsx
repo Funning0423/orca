@@ -10,7 +10,7 @@ const SidebarToolbar = React.memo(function SidebarToolbar(): React.JSX.Element {
   const appRailVisible = useAppStore(selectAppRailVisible)
   const floatingTerminalOpen = useAppStore((s) => s.floatingWorkspacePanelOpen)
   const dockRef = useDockMagnification<HTMLDivElement>({
-    itemSelector: 'button',
+    itemSelector: '[data-dock-button-face]',
     amplitude: 0.42,
     influenceRadius: 88,
     clusterGapPx: 64,

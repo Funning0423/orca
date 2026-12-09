@@ -97,7 +97,7 @@ export function useRightSidebarPanelResize({
         clearFlightAttributes()
         flightRef.current?.release()
         flightRef.current = null
-      }, 280)
+      }, 460)
     },
     [applyFlightAttributes, clearFlightAttributes]
   )

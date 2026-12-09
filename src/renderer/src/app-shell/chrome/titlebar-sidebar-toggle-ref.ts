@@ -1,10 +1,14 @@
 let toggle: HTMLButtonElement | null = null
 
 /** Ref callback for the titlebar's sidebar toggle, so focus fallbacks use this exact button, not a CSS query. */
-export function registerTitlebarSidebarToggle(node: HTMLButtonElement | null): void {
-  if (node) {
-    toggle = node
+export function registerTitlebarSidebarToggle(
+  node: HTMLButtonElement | null
+): (() => void) | undefined {
+  if (!node) {
+    return undefined
   }
+  toggle = node
+  return () => unregisterTitlebarSidebarToggle(node)
 }
 
 /** Clear only if this node is still the registered one (another titlebar may have mounted since). */

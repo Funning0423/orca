@@ -1,6 +1,10 @@
 // Page parts the floating terminal button must never cover, such as the item page's comment box. The button
 // gets out of their way by showing just below or above them, so pages never reserve space for it.
 import { useEffect, useSyncExternalStore, type RefObject } from 'react'
+import {
+  isSidebarAnimationInFlight,
+  onSidebarAnimationSettled
+} from '@/app-shell/chrome/sidebar-animation-flight'
 import type { FloatingTerminalTriggerKeepClearRect } from './floating-terminal-trigger-position'
 
 const NONE: readonly FloatingTerminalTriggerKeepClearRect[] = []
@@ -24,6 +28,7 @@ const columnWatchers = new Map<HTMLElement, ColumnWatcher>()
 const listeners = new Set<() => void>()
 let rects = NONE
 let pendingFrame: number | null = null
+let cancelSettledMeasure: (() => void) | undefined
 
 function sameCoord(a: number, b: number): boolean {
   return Math.abs(a - b) < 0.5
@@ -37,6 +42,14 @@ function cancelScheduledMeasure(): void {
 }
 
 function scheduleMeasure(): void {
+  if (isSidebarAnimationInFlight()) {
+    cancelSettledMeasure ??= onSidebarAnimationSettled(() => {
+      cancelSettledMeasure?.()
+      cancelSettledMeasure = undefined
+      scheduleMeasure()
+    })
+    return
+  }
   if (typeof requestAnimationFrame === 'undefined') {
     measure()
     return
@@ -46,7 +59,11 @@ function scheduleMeasure(): void {
   }
   pendingFrame = requestAnimationFrame(() => {
     pendingFrame = null
-    measure()
+    if (isSidebarAnimationInFlight()) {
+      scheduleMeasure()
+    } else {
+      measure()
+    }
   })
 }
 
@@ -183,6 +200,8 @@ function keepClearOf(element: HTMLElement, observeStyle: boolean): () => void {
     elements.delete(element)
     if (elements.size === 0) {
       cancelScheduledMeasure()
+      cancelSettledMeasure?.()
+      cancelSettledMeasure = undefined
       window.removeEventListener('resize', scheduleMeasure)
     }
     measure()

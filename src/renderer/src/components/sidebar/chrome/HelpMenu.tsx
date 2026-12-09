@@ -36,11 +36,16 @@ export function HelpMenuView({
         <TooltipTrigger asChild>
           <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
         </TooltipTrigger>
-        <TooltipContent side={side} sideOffset={side === 'top' ? 4 : 6}>
+        <TooltipContent side={side} sideOffset={side === 'top' ? 18 : 15}>
           {t('auto.components.sidebar.SidebarSettingsHelpMenu.2991a0106c', 'Help')}
         </TooltipContent>
       </Tooltip>
-      <DropdownMenuContent side={side} align={align} sideOffset={8} className="w-52">
+      <DropdownMenuContent
+        side={side}
+        align={align}
+        sideOffset={side === 'top' ? 18 : 15}
+        className="w-52"
+      >
         {controller.items}
       </DropdownMenuContent>
     </DropdownMenu>

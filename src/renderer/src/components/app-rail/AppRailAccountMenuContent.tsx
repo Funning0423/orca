@@ -51,7 +51,7 @@ export function AppRailAccountMenuContent({
     <DropdownMenuContent
       side="right"
       align="end"
-      sideOffset={8}
+      sideOffset={15}
       className="w-52"
       onCloseAutoFocus={(event) => {
         // Why: Settings and Keyboard Shortcuts open the settings page, which focuses its search (or the deep-linked

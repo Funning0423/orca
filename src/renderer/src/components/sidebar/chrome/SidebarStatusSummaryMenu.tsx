@@ -68,24 +68,26 @@ export function SidebarStatusSummaryMenu({
               aria-label={label}
               className="relative"
             >
-              <Gauge className="size-[18px]" strokeWidth={1.8} aria-hidden />
-              {showDot ? (
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute top-1 right-1 size-1.5 rounded-full bg-annotation-highlight ring-1 ring-worktree-sidebar"
-                />
-              ) : null}
+              <span data-dock-button-face="">
+                <Gauge className="size-[18px]" strokeWidth={1.8} aria-hidden />
+                {showDot ? (
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute top-1 right-1 size-1.5 rounded-full bg-annotation-highlight ring-1 ring-worktree-sidebar"
+                  />
+                ) : null}
+              </span>
             </Button>
           </DropdownMenuTrigger>
         </TooltipTrigger>
-        <TooltipContent side="top" sideOffset={4}>
+        <TooltipContent side="top" sideOffset={18}>
           {label}
         </TooltipContent>
       </Tooltip>
       <DropdownMenuContent
         side="top"
         align="start"
-        sideOffset={8}
+        sideOffset={18}
         variant="picker"
         className="w-[420px] max-w-[calc(100vw-1rem)]"
         onPointerDownOutside={(event) => {

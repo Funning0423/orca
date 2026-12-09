@@ -15,6 +15,11 @@ export type DockMagnificationAxis = 'x' | 'y'
 export type DockMagnificationAnchor = 'auto' | 'center' | 'start' | 'end'
 
 export type DockMagnificationOptions = {
+  paintEnvelope?: (
+    container: HTMLElement,
+    entries: MeasuredEntry[],
+    states: WeakMap<HTMLElement, ItemMotionState>
+  ) => void
   amplitude?: number
   influenceRadius?: number
   clusterGapPx?: number

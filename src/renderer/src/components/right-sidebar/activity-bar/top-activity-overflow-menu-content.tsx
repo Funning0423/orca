@@ -56,7 +56,18 @@ export function TopActivityOverflowMenuContent({
       data-activity-bar-menu=""
       align="end"
       side="bottom"
-      sideOffset={6}
+      sideOffset={16}
+      onFocusOutside={(event) => {
+        // Radix moves focus through body or More when a portaled child menu mounts.
+        const target = event.target
+        if (
+          target === document.body ||
+          target === triggerRef.current ||
+          (target instanceof Element && target.closest('[data-activity-bar-menu]'))
+        ) {
+          event.preventDefault()
+        }
+      }}
       onCloseAutoFocus={(event) => {
         const before = focusBeforeOpenRef.current
         focusBeforeOpenRef.current = null
@@ -77,7 +88,7 @@ export function TopActivityOverflowMenuContent({
         const active = item.id === activeTab
         const status = activityItemStatus(item, checksStatus)
         return (
-          <ContextMenu key={item.id}>
+          <ContextMenu key={item.id} modal={false}>
             <ContextMenuTrigger asChild>
               <DropdownMenuItem
                 // Focus on More when it opened means the keyboard opened it.

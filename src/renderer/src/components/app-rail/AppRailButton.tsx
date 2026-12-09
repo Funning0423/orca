@@ -67,7 +67,12 @@ export function AppRailButton({
         className
       )}
     >
-      {icon}
+      <span
+        data-rail-face=""
+        className="relative flex size-full items-center justify-center rounded-full"
+      >
+        {icon}
+      </span>
     </button>
   )
 }
@@ -83,7 +88,7 @@ export function RailItem({
   return (
     <Tooltip>
       <TooltipTrigger asChild>{children}</TooltipTrigger>
-      <TooltipContent side="right" sideOffset={6}>
+      <TooltipContent side="right" sideOffset={15}>
         <span className="flex items-center gap-1.5">{tooltip}</span>
       </TooltipContent>
     </Tooltip>

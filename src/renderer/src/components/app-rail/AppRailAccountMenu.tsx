@@ -151,7 +151,7 @@ export function AppRailAccountMenu({
               />
             </DropdownMenuTrigger>
           </TooltipTrigger>
-          <TooltipContent side="right" sideOffset={6}>
+          <TooltipContent side="right" sideOffset={15}>
             <span className="flex max-w-60 items-center gap-1.5">
               {account ? (
                 <span className="truncate">{account.name}</span>

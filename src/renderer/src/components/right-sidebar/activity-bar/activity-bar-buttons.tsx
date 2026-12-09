@@ -122,6 +122,7 @@ export function TopActivityOverflowMenu({
 
   return (
     <DropdownMenu
+      modal={false}
       open={menuOpen}
       onOpenChange={(open) => {
         if (open) {
@@ -136,7 +137,6 @@ export function TopActivityOverflowMenu({
           type="button"
           {...keepPaneFocusPressProps}
           data-activity-overflow-trigger=""
-          data-dock-magnify-item=""
           data-holds-active-tab={holdsActiveTab ? '' : undefined}
           className={cn(
             'relative flex h-[36px] w-8 shrink-0 items-center justify-center transition-colors hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
@@ -151,15 +151,17 @@ export function TopActivityOverflowMenu({
                 : moreTabsLabel
           }
         >
-          <MoreHorizontal size={16} />
-          {hiddenItemStatus && (
-            <div
-              className={cn(
-                'absolute top-[8px] right-[4px] size-[7px] rounded-full ring-1 ring-sidebar',
-                ACTIVITY_BAR_STATUS_DOT_COLOR[hiddenItemStatus]
-              )}
-            />
-          )}
+          <span data-dock-magnify-item="" data-dock-button-face="">
+            <MoreHorizontal size={16} />
+            {hiddenItemStatus && (
+              <span
+                className={cn(
+                  'absolute top-[8px] right-[4px] size-[7px] rounded-full ring-1 ring-sidebar',
+                  ACTIVITY_BAR_STATUS_DOT_COLOR[hiddenItemStatus]
+                )}
+              />
+            )}
+          </span>
         </button>
       </DropdownMenuTrigger>
       {hasOpenedMenu ? (
@@ -245,11 +247,11 @@ export function ActivityBarButton({
                 : 'text-muted-foreground hover:bg-foreground/5 hover:text-foreground'
             )
           : cn(
-              'shrink-0 [&>svg]:transition-opacity',
+              'shrink-0 [&_svg]:transition-opacity',
               isTop ? 'h-[36px] w-9' : 'w-10 h-10',
               active
                 ? 'text-foreground'
-                : 'text-muted-foreground [&>svg]:opacity-60 hover:[&>svg]:opacity-100 forced-colors:[&>svg]:opacity-100'
+                : 'text-muted-foreground [&_svg]:opacity-60 hover:[&_svg]:opacity-100 forced-colors:[&_svg]:opacity-100'
             )
       )}
       // Enter and Space fire click with detail 0.
@@ -260,54 +262,59 @@ export function ActivityBarButton({
       aria-label={activityItemAriaLabel(item, effectiveStatus, t)}
       aria-current={active ? 'page' : undefined}
       data-activity-item-id={item.id}
-      data-dock-magnify-item={isTop && !showLabel ? '' : undefined}
     >
-      {showLabel ? (
-        <>
-          <Icon size={14} className="shrink-0" />
-          <span className="min-w-0 truncate">{item.title}</span>
-          {item.count ? <ActivityCount count={item.count} /> : null}
-        </>
-      ) : (
-        <Icon size={isPill ? 14 : isTop ? 16 : 18} />
-      )}
+      <span
+        className={isTop && !showLabel ? undefined : 'contents'}
+        data-dock-magnify-item={isTop && !showLabel ? '' : undefined}
+        data-dock-button-face={isTop && !showLabel ? '' : undefined}
+      >
+        {showLabel ? (
+          <>
+            <Icon size={14} className="shrink-0" />
+            <span className="min-w-0 truncate">{item.title}</span>
+            {item.count ? <ActivityCount count={item.count} /> : null}
+          </>
+        ) : (
+          <Icon size={isPill ? 14 : isTop ? 16 : 18} />
+        )}
 
-      {effectiveStatus && effectiveStatus !== 'neutral' && (
-        <div
-          className={cn(
-            'absolute rounded-full size-[7px] ring-1 ring-sidebar',
-            isPill
-              ? 'top-0.5 right-0.5'
-              : isTop
-                ? 'top-[8px] right-[5px]'
-                : 'top-[7px] right-[7px]',
-            ACTIVITY_BAR_STATUS_DOT_COLOR[effectiveStatus]
-          )}
-        />
-      )}
+        {effectiveStatus && effectiveStatus !== 'neutral' && (
+          <span
+            className={cn(
+              'absolute rounded-full size-[7px] ring-1 ring-sidebar',
+              isPill
+                ? 'top-0.5 right-0.5'
+                : isTop
+                  ? 'top-[8px] right-[5px]'
+                  : 'top-[7px] right-[7px]',
+              ACTIVITY_BAR_STATUS_DOT_COLOR[effectiveStatus]
+            )}
+          />
+        )}
 
-      {item.count && !active && !showLabel ? (
-        <span
-          aria-hidden="true"
-          className={cn(
-            'absolute flex h-3.5 min-w-3.5 items-center justify-center rounded-full border border-border bg-background px-0.5 text-3xs leading-none text-foreground tabular-nums',
-            // Inside the pill's height and 2px gap, so the badge never depends on the strip's clip.
-            isPill ? '-right-0.5 top-0' : 'right-0.5 top-1.5'
-          )}
-        >
-          {item.count}
-        </span>
-      ) : null}
+        {item.count && !active && !showLabel ? (
+          <span
+            aria-hidden="true"
+            className={cn(
+              'absolute flex h-3.5 min-w-3.5 items-center justify-center rounded-full border border-border bg-background px-0.5 text-3xs leading-none text-foreground tabular-nums',
+              // Inside the pill's height and 2px gap, so the badge never depends on the strip's clip.
+              isPill ? '-right-0.5 top-0' : 'right-0.5 top-1.5'
+            )}
+          >
+            {item.count}
+          </span>
+        ) : null}
 
-      {active && isTop && !isPill && (
-        <div
-          data-activity-underline=""
-          className="absolute bottom-0 left-[25%] right-[25%] h-[2px] bg-activity-bar-indicator rounded-t"
-        />
-      )}
-      {active && !isTop && (
-        <div className="absolute right-0 top-[25%] bottom-[25%] w-[2px] bg-activity-bar-indicator rounded-l" />
-      )}
+        {active && isTop && !isPill && (
+          <span
+            data-activity-underline=""
+            className="absolute bottom-0 left-[25%] right-[25%] h-[2px] bg-activity-bar-indicator rounded-t"
+          />
+        )}
+        {active && !isTop && (
+          <span className="absolute right-0 top-[25%] bottom-[25%] w-[2px] bg-activity-bar-indicator rounded-l" />
+        )}
+      </span>
     </button>
   )
 
@@ -318,7 +325,7 @@ export function ActivityBarButton({
   return (
     <Tooltip open={tooltipOpen} onOpenChange={setTooltipOpen}>
       <TooltipTrigger asChild>{button}</TooltipTrigger>
-      <TooltipContent side={isTop ? 'bottom' : 'left'} sideOffset={6}>
+      <TooltipContent side={isTop ? 'bottom' : 'left'} sideOffset={isTop ? 16 : 6}>
         {activityItemTooltip(item)}
       </TooltipContent>
     </Tooltip>

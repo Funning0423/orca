@@ -1,22 +1,12 @@
 import { APP_RAIL_WIDTH } from '@/components/app-rail/app-rail-layout'
 
-type GlidingColumn = {
-  col: HTMLElement
-  shiftAtClosed: number
-  shiftAtOpen: number
-}
+import type { SidebarMorphTrack } from './sidebar-morph-dom'
 
-export type LeftColumnGlideHandle = {
-  apply: (h: number) => void
-  clear: () => void
-}
-
-/** Pre-compute horizontal X glide so locked transcript columns arrive at their final unlocked left edge by p=0.45. */
-export function createLeftColumnHorizontalGlide(
+export function measureTranscriptGlideTracks(
   expandedW: number,
   currentShellW: number
-): LeftColumnGlideHandle {
-  const entries: GlidingColumn[] = []
+): SidebarMorphTrack[] {
+  const tracks: SidebarMorphTrack[] = []
   for (const col of document.querySelectorAll<HTMLElement>(
     '[data-native-chat-transcript-column]'
   )) {
@@ -44,33 +34,12 @@ export function createLeftColumnHorizontalGlide(
       Math.max(0, (availAtOpen - lockedW) / 2)
 
     if (Math.abs(shiftAtClosed) >= 0.5 || Math.abs(shiftAtOpen) >= 0.5) {
-      entries.push({ col, shiftAtClosed, shiftAtOpen })
+      tracks.push({
+        element: col,
+        closed: { transform: `translate3d(${shiftAtClosed}px, 0, 0)` },
+        open: { transform: `translate3d(${shiftAtOpen}px, 0, 0)` }
+      })
     }
   }
-
-  return {
-    apply(h: number) {
-      const clampedH = Math.max(0, Math.min(1, h))
-      for (const { col, shiftAtClosed, shiftAtOpen } of entries) {
-        if (!col.isConnected || !col.hasAttribute('data-orca-anim-width-locked')) {
-          continue
-        }
-        const tx = shiftAtClosed * (1 - clampedH) + shiftAtOpen * clampedH
-        if (Math.abs(tx) >= 0.05) {
-          col.setAttribute('data-orca-anim-glide-x', 'true')
-          col.style.transform = `translate3d(${tx.toFixed(2)}px, 0, 0)`
-        } else {
-          col.removeAttribute('data-orca-anim-glide-x')
-          col.style.removeProperty('transform')
-        }
-      }
-    },
-    clear() {
-      for (const { col } of entries) {
-        col.removeAttribute('data-orca-anim-glide-x')
-        col.style.removeProperty('transform')
-      }
-      entries.length = 0
-    }
-  }
+  return tracks
 }

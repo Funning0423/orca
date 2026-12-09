@@ -38,16 +38,15 @@ import {
   handOffSidebarToggleFocus
 } from '@/app-shell/chrome/titlebar-sidebar-toggle-ref'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
+import { paintRailEnvelope } from './rail-envelope'
 import { useDockMagnification } from '@/hooks/use-dock-magnification'
 
 /** Icon-only app navigation below the left titlebar; one tab stop, arrow keys move within it. */
 export function AppRail({
   listVisible,
-  reservedWorkspacesButton = false,
   style
 }: {
   listVisible: boolean
-  reservedWorkspacesButton?: boolean
   style?: React.CSSProperties
 }): React.JSX.Element {
   const t = useTranslate()
@@ -131,17 +130,12 @@ export function AppRail({
           ? 'account'
           : null
   const [lastFocusedItem, setLastFocusedItem] = useState<AppRailItemId | null>(null)
-  const preferredTabStop =
+  const tabStopItem =
     lastFocusedItem && renderedItems.includes(lastFocusedItem)
       ? lastFocusedItem
       : activeItem && renderedItems.includes(activeItem)
         ? activeItem
         : renderedItems[0]
-
-  const tabStopItem =
-    reservedWorkspacesButton && preferredTabStop === 'workspaces'
-      ? renderedItems.find((item) => item !== 'workspaces')
-      : preferredTabStop
 
   const renderedKey = renderedItems.join(',')
   const renderedItemsRef = useRef(renderedItems)
@@ -258,7 +252,7 @@ export function AppRail({
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
     const items = Array.from(
       toolbarRef.current?.querySelectorAll<HTMLElement>(`[${APP_RAIL_ITEM_ATTRIBUTE}]`) ?? []
-    ).filter((item) => !reservedWorkspacesButton || item.dataset.appRailItem !== 'workspaces')
+    )
     // Capture phase + preventDefault keeps Radix menu triggers from opening on ArrowDown; menu content portals but still propagates here, so only rail buttons rove.
     const target = event.target
     const index = target instanceof HTMLElement ? items.indexOf(target) : -1
@@ -290,20 +284,23 @@ export function AppRail({
     }
   }
 
+  const accountDockRef = useDockMagnification<HTMLDivElement>({
+    axis: 'y',
+    anchor: 'center',
+    amplitude: 0.16,
+    influenceRadius: 24,
+    liftPx: 0,
+    itemSelector: '[data-rail-face]'
+  })
   const primaryDockRef = useDockMagnification<HTMLDivElement>({
     axis: 'y',
     anchor: 'center',
     amplitude: 0.16,
     influenceRadius: 60,
     liftPx: 0,
-    pushFactor: 0,
-    edgeInsetPx: 3,
-    crossEdgeInsetPx: 0,
-    crossOrigin: 'center',
-    fitViewport: true,
-    wholeItemInfluence: true,
-    freezeOnPress: true,
-    itemSelector: 'button'
+    pushFactor: 1,
+    itemSelector: '[data-rail-face]',
+    paintEnvelope: paintRailEnvelope
   })
 
   return (
@@ -330,6 +327,9 @@ export function AppRail({
           data-dock-magnify-axis="y"
           className="flex flex-col items-center gap-1.5"
         >
+          <svg data-rail-rim="" aria-hidden="true">
+            <path />
+          </svg>
           <RailItem tooltip={workspacesLabel}>
             <AppRailButton
               itemId="workspaces"
@@ -402,7 +402,11 @@ export function AppRail({
             <AppRailCustomizeMenu rows={customizeRows} tabStop={tabStopItem === 'customize'} />
           )}
         </div>
-        <div data-app-rail-group="account" className="flex flex-col items-center gap-2.5">
+        <div
+          ref={accountDockRef}
+          data-app-rail-group="account"
+          className="flex flex-col items-center gap-2.5"
+        >
           <AppRailAccountMenu
             help={help}
             milestones={milestones}

@@ -48,7 +48,7 @@ export function AppRailMoreMenuContent({
     <DropdownMenuContent
       side="right"
       align="start"
-      sideOffset={8}
+      sideOffset={15}
       className="w-52"
       onCloseAutoFocus={(event) => {
         if (yieldCloseFocusRef.current) {

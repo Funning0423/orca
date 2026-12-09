@@ -99,7 +99,7 @@ export function RightSidebarTopActivityBar({
     />
   )
   return (
-    <ContextMenu onOpenChange={setContextMenuOpen}>
+    <ContextMenu modal={false} onOpenChange={setContextMenuOpen}>
       <div
         ref={topDockRef}
         data-dock-magnify-strip=""

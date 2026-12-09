@@ -86,7 +86,7 @@ export function SidebarAppNavigationMenu(): React.JSX.Element {
   }
 
   return (
-    <DropdownMenu>
+    <DropdownMenu modal={false}>
       <Tooltip>
         <TooltipTrigger asChild>
           <DropdownMenuTrigger asChild>
@@ -98,21 +98,23 @@ export function SidebarAppNavigationMenu(): React.JSX.Element {
               aria-label={label}
               className="relative"
             >
-              <Grid2X2 className="size-[18px]" strokeWidth={1.8} aria-hidden />
-              {hasActivity ? (
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute top-1 right-1 size-1.5 rounded-full bg-unread ring-1 ring-worktree-sidebar"
-                />
-              ) : null}
+              <span data-dock-button-face="">
+                <Grid2X2 className="size-[18px]" strokeWidth={1.8} aria-hidden />
+                {hasActivity ? (
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute top-1 right-1 size-1.5 rounded-full bg-unread ring-1 ring-worktree-sidebar"
+                  />
+                ) : null}
+              </span>
             </Button>
           </DropdownMenuTrigger>
         </TooltipTrigger>
-        <TooltipContent side="top" sideOffset={4}>
+        <TooltipContent side="top" sideOffset={18}>
           {label}
         </TooltipContent>
       </Tooltip>
-      <DropdownMenuContent side="top" align="start" sideOffset={6} className="w-52">
+      <DropdownMenuContent side="top" align="start" sideOffset={18} className="w-52">
         <DropdownMenuItem onSelect={openActivity}>
           <Bell className="size-3.5" aria-hidden />
           <span className="flex-1">{t('appRail.activity', 'Activity')}</span>

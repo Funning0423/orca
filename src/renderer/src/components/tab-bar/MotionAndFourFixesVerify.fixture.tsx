@@ -187,13 +187,7 @@ function InteractiveMotionWindow({ darkBackdrop = false }: { darkBackdrop?: bool
           <AppShellLeftColumn
             layout={layout}
             titlebarLeftControls={<TitlebarLeftControls layout={layout} />}
-            rail={
-              <AppRail
-                listVisible={layout.sidebarOpen}
-                reservedWorkspacesButton={layout.workspaceChromeActive}
-                style={layout.leftSidebarStyle}
-              />
-            }
+            rail={<AppRail listVisible={layout.sidebarOpen} style={layout.leftSidebarStyle} />}
             list={sidebarList}
           />
           <div

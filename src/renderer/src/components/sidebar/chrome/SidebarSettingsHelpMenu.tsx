@@ -53,11 +53,15 @@ export function SidebarSettingsHelpMenu(): React.JSX.Element {
             aria-label={t('auto.components.sidebar.SidebarSettingsHelpMenu.a428c25998', 'Settings')}
             onClick={openSettingsPage}
           >
-            <SlidersHorizontal className="size-[18px]" strokeWidth={1.8} />
+            <span data-dock-button-face="">
+              <SlidersHorizontal className="size-[18px]" strokeWidth={1.8} />
+            </span>
           </Button>
         </TooltipTrigger>
-        <TooltipContent side="top" sideOffset={4} className="flex items-center gap-1.5">
-          <SettingsTooltipLabel />
+        <TooltipContent side="top" sideOffset={18}>
+          <span className="flex items-center gap-1.5">
+            <SettingsTooltipLabel />
+          </span>
         </TooltipContent>
       </Tooltip>
       <HelpMenu
@@ -71,7 +75,9 @@ export function SidebarSettingsHelpMenu(): React.JSX.Element {
             type="button"
             aria-label={t('auto.components.sidebar.SidebarSettingsHelpMenu.2991a0106c', 'Help')}
           >
-            <MessageCircleQuestionMark className="size-[18px]" strokeWidth={1.8} />
+            <span data-dock-button-face="">
+              <MessageCircleQuestionMark className="size-[18px]" strokeWidth={1.8} />
+            </span>
           </Button>
         }
       />
