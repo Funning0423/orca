@@ -3,7 +3,6 @@ import { NativeChatTranscriptViewport } from './NativeChatTranscriptViewport'
 import { useNativeChatToolRunScroll as useToolRunScroll } from './viewport/scroll/native-chat-transcript-scroll-context'
 import { NativeChatTranscriptColumn } from './NativeChatTranscriptColumn'
 import { useNativeChatNewRowsMarker } from './viewport/new-rows/native-chat-new-rows-marker'
-import { useTranscriptSidebarTranslation } from './viewport/virtualization/use-transcript-sidebar-translation'
 import { useNativeChatRowTypography } from './viewport/virtualization/use-native-chat-row-typography'
 import { useNativeChatShownRows } from './conversation/slots/use-native-chat-shown-rows'
 import { useCallback, useMemo, useRef } from 'react'
@@ -153,7 +152,6 @@ export function NativeChatMessageList({
   })
   const lifecycleWorking = subagentId === null && session.transcriptLifecycle?.state === 'working'
   const { measureContent, typography } = useNativeChatRowTypography(contentRef)
-  useTranscriptSidebarTranslation(contentRef, isVisible && !scope.inSheet)
   const transcript = useNativeChatTranscriptSlots({
     typography,
     agentName: session.agent,

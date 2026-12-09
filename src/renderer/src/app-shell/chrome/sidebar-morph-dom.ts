@@ -1,9 +1,9 @@
 import { APP_RAIL_WIDTH } from '@/components/app-rail/app-rail-layout'
-import { measureTranscriptGlideTracks } from './sidebar-column-glide'
 
 export type SidebarMorphTrack = {
-  element: HTMLElement
+  element: Element
   closed: Keyframe
+  intermediate?: Keyframe[]
   open: Keyframe
 }
 
@@ -37,16 +37,30 @@ export function measureSidebarMorph(column: HTMLElement, expandedWidth: number) 
     for (const spacer of column.nextElementSibling?.querySelectorAll<HTMLElement>(
       '[data-tab-sidebar-spacer]'
     ) ?? []) {
-      tracks.push({ element: spacer, closed: { width: `${reserve}px` }, open: { width: '0px' } })
+      tracks.push({
+        element: spacer,
+        closed: { width: `${reserve}px` },
+        intermediate: [
+          { offset: Math.min(1, reserve / (expandedWidth - APP_RAIL_WIDTH)), width: '0px' }
+        ],
+        open: { width: '0px' }
+      })
     }
   }
-  if (roller && pill?.width) {
-    const turns = Math.max(1, Math.round((expandedWidth - APP_RAIL_WIDTH) / (Math.PI * pill.width)))
-    tracks.push({
-      element: roller,
-      closed: { transform: `rotateZ(${-360 * turns}deg) rotateY(180deg)` },
-      open: { transform: 'rotateZ(0deg) rotateY(0deg)' }
-    })
+  if (roller) {
+    for (const [i, icon] of Array.from(roller.children).entries()) {
+      const closed = { visibility: i === 0 ? 'hidden' : 'visible' }
+      const open = { visibility: i === 0 ? 'visible' : 'hidden' }
+      tracks.push({
+        element: icon,
+        closed,
+        intermediate: [
+          { ...closed, offset: 0.5 },
+          { ...open, offset: 0.5 }
+        ],
+        open
+      })
+    }
   }
   if (outline) {
     const rim = (y: number, right: number, end: number, split: number) => ({
@@ -71,31 +85,16 @@ export function measureSidebarMorph(column: HTMLElement, expandedWidth: number) 
       open: { transform: 'translateX(0)', clipPath: 'inset(0)' }
     })
   }
-  if (rail) {
-    tracks.push({
-      element: rail,
-      closed: { clipPath: 'inset(-8px 0 -8px -8px)' },
-      open: { clipPath: `inset(-8px ${railEnd}px -8px -8px)` }
-    })
-  }
-  // The two footer faces trade the same horizontal pixels while the shell reveals the other buttons.
   const account = column.querySelector<HTMLElement>('[data-app-rail-group="account"]')
-  if (toolbar && account) {
-    const width = account.getBoundingClientRect().width
-    tracks.push(
-      {
-        element: toolbar,
-        closed: { clipPath: `inset(-4px -4px -4px ${width}px)` },
-        open: { clipPath: 'inset(-4px)' }
-      },
-      {
-        element: account,
-        closed: { clipPath: 'inset(-4px 0 -4px -4px)' },
-        open: { clipPath: `inset(-4px ${width + 4}px -4px -4px)` }
-      }
-    )
+  const rest = { transform: 'translateX(0)' }
+  for (const element of [account, rail]) {
+    if (element) {
+      tracks.push({ element, closed: rest, open: { transform: `translateX(-${railEnd}px)` } })
+    }
   }
-  tracks.push(...measureTranscriptGlideTracks(expandedWidth, box.width))
+  if (toolbar) {
+    tracks.push({ element: toolbar, closed: { transform: `translateX(${railEnd}px)` }, open: rest })
+  }
   const style = getComputedStyle(column)
   const duration = style.getPropertyValue('--orca-shell-duration').trim()
   return {

@@ -213,6 +213,15 @@ export function AppShellLeftColumn({
         ref={columnRef}
         // Rail pages' ⌘F treats focus left here (rail, list, left titlebar) as page focus.
         data-app-left-column=""
+        onPointerDownCapture={(event) => {
+          if (
+            event.button === 0 &&
+            event.target instanceof Element &&
+            event.target.closest('[data-sidebar-collapse], [data-app-rail-item="workspaces"]')
+          ) {
+            motionControllerRef.current?.prepareSnapshot(!layout.sidebarOpen, layout.sidebarWidth)
+          }
+        }}
         data-macos-sidebar-row={nativeRail ? '' : undefined}
         data-macos-rail-controls={railControls ? '' : undefined}
         data-sidebar-open={layout.sidebarOpen ? '' : undefined}

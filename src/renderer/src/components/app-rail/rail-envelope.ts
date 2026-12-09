@@ -2,6 +2,7 @@ import type { MeasuredEntry, ItemMotionState } from '@/hooks/dock-magnification-
 
 export const RAIL_WAVE_RADIUS = 104
 const MAX_BULGE = 4.8
+const FIRST_CENTER_Y = 24 + 16 // Paint inset plus the first 32px slot’s radius.
 // The static slot ends at the resting rim; reserve the protrusion plus 8px of clearance.
 export const RAIL_MENU_SIDE_OFFSET = Math.ceil(8 + MAX_BULGE)
 
@@ -44,14 +45,17 @@ export function paintRailEnvelope(
 
   const last = entries.at(-1) ?? first
   const localCenter = (entry: MeasuredEntry) =>
-    24 + entry.restingCenter - first.restingCenter + (states.get(entry.item)?.shift ?? 0)
+    FIRST_CENTER_Y +
+    entry.restingCenter -
+    first.restingCenter +
+    (states.get(entry.item)?.shift ?? 0)
   const top = localCenter(first)
   const bottom = localCenter(last)
   const previous = waves.get(container)
   const targetFocus =
     pointer === null
       ? (previous?.focus ?? top)
-      : Math.max(top, Math.min(bottom, 24 + pointer - first.restingCenter))
+      : Math.max(top, Math.min(bottom, FIRST_CENTER_Y + pointer - first.restingCenter))
   const focus =
     (previous?.focus ?? targetFocus) + (targetFocus - (previous?.focus ?? targetFocus)) * step
   const strength =
@@ -68,17 +72,16 @@ export function paintRailEnvelope(
     entry.item.style.setProperty('--dock-x', `${(bulge(localCenter(entry)) / 2).toFixed(3)}px`)
   }
 
-  // Tangent handles connect each elliptical cap to the wave; the outside wall stays at x=8.
+  // Tangent handles connect each cap to the wave; the outside wall stays at x=8.
   const left = 8
   const k = 0.55228475
   const cap = (y: number, sign: number): string => {
     const edge = right(y)
-    const rx = (edge - left) / 2
-    const mid = left + rx
-    const ry = 16
+    const radius = (edge - left) / 2
+    const mid = left + radius
     return sign < 0
-      ? `C ${left} ${y - k * ry} ${mid - k * rx} ${y - ry} ${mid} ${y - ry} C ${mid + k * rx} ${y - ry} ${edge - k * ry * slope(y)} ${y - k * ry} ${edge} ${y}`
-      : `C ${edge + k * ry * slope(y)} ${y + k * ry} ${mid + k * rx} ${y + ry} ${mid} ${y + ry} C ${mid - k * rx} ${y + ry} ${left} ${y + k * ry} ${left} ${y}`
+      ? `C ${left} ${y - k * radius} ${mid - k * radius} ${y - radius} ${mid} ${y - radius} C ${mid + k * radius} ${y - radius} ${edge - k * radius * slope(y)} ${y - k * radius} ${edge} ${y}`
+      : `C ${edge + k * radius * slope(y)} ${y + k * radius} ${mid + k * radius} ${y + radius} ${mid} ${y + radius} C ${mid - k * radius} ${y + radius} ${left} ${y + k * radius} ${left} ${y}`
   }
   const path = [`M ${left} ${top}`, cap(top, -1)]
   for (let y = top; y < bottom; y += 8) {

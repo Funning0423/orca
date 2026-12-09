@@ -51,7 +51,9 @@ import { useBotPanelMemory } from '../bots/use-bot-panel-memory'
 import { usePluginViewCaptureStore } from '@/store/plugins/capture/plugin-view-capture'
 import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/worktree-creation-surface'
 
-function RightSidebarInner({ stacked = false }: { stacked?: boolean }): React.JSX.Element {
+type RightSidebarProps = { stacked?: boolean; windowToggle?: boolean }
+
+function RightSidebarInner({ stacked = false, windowToggle = false }: RightSidebarProps) {
   const t = useTranslate()
   const contextPlugin = useActivityBarContextPlugin()
   const [sideContextMenuOpen, setSideContextMenuOpen] = useState(false)
@@ -253,7 +255,9 @@ function RightSidebarInner({ stacked = false }: { stacked?: boolean }): React.JS
   ))
 
   // Keep the toggle button mounted during collapse so the header never jumps mid-animation.
-  const closeButton = panelMounted ? (
+  const closeButton = windowToggle ? (
+    <span aria-hidden className="invisible sidebar-toggle" />
+  ) : panelMounted ? (
     <Tooltip>
       <TooltipTrigger asChild>
         <button
@@ -308,6 +312,7 @@ function RightSidebarInner({ stacked = false }: { stacked?: boolean }): React.JS
       <div
         ref={containerRef}
         data-right-sidebar-container=""
+        data-window-toggle={windowToggle && activityBarPosition === 'top' ? '' : undefined}
         data-right-sidebar-open={rightSidebarOpen ? 'true' : 'false'}
         data-right-sidebar-stacked={stacked ? 'true' : undefined}
         data-sidebar-resizing={isResizing ? 'true' : undefined}

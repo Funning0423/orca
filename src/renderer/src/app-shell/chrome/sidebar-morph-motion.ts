@@ -24,6 +24,14 @@ export function createLeftSidebarMorphController(
   let active: Flight | null = null
   let snapshot: { geometry: Geometry; nextOpen: boolean; time: number } | null = null
 
+  const preparedGeometry = (open: boolean, width: number): Geometry | null =>
+    snapshot?.nextOpen === open &&
+    snapshot.geometry.expandedWidth === width &&
+    snapshot.geometry.shell.isConnected &&
+    performance.now() - snapshot.time < 80
+      ? snapshot.geometry
+      : null
+
   const finish = (open?: boolean): void => {
     if (!active) {
       return
@@ -45,6 +53,9 @@ export function createLeftSidebarMorphController(
 
   return {
     prepareSnapshot(nextOpen, expandedWidth) {
+      if (preparedGeometry(nextOpen, expandedWidth)) {
+        return
+      }
       snapshot = null
       if (active || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         return
@@ -56,7 +67,7 @@ export function createLeftSidebarMorphController(
       }
     },
     transitionTo(open, expandedWidth) {
-      const prepared = snapshot
+      const prepared = preparedGeometry(open, expandedWidth)
       snapshot = null
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         finish(open)
@@ -79,13 +90,7 @@ export function createLeftSidebarMorphController(
         reversalStart = now - position / rate
       } else {
         finish()
-        const usable =
-          prepared &&
-          prepared.nextOpen === open &&
-          prepared.geometry.expandedWidth === expandedWidth &&
-          prepared.geometry.shell.isConnected &&
-          performance.now() - prepared.time < 80
-        const geometry = usable ? prepared.geometry : measureSidebarMorph(column, expandedWidth)
+        const geometry = prepared ?? measureSidebarMorph(column, expandedWidth)
         if (!geometry) {
           settledOpen = open
           return
@@ -99,9 +104,9 @@ export function createLeftSidebarMorphController(
           fill: 'both'
         }
         const animations = geometry.tracks.map(
-          ({ element, closed, open: expanded }) =>
+          ({ element, closed, intermediate = [], open: expanded }) =>
             new Animation(
-              new KeyframeEffect(element, [closed, expanded], options),
+              new KeyframeEffect(element, [closed, ...intermediate, expanded], options),
               document.timeline
             )
         )

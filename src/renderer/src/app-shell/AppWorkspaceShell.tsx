@@ -223,10 +223,19 @@ export function AppWorkspaceShell(props: {
       )}
     >
       <div
-        className="flex flex-row flex-1 min-h-0 overflow-hidden"
+        className="relative flex flex-row flex-1 min-h-0 overflow-hidden"
         data-rail-page-active={layout.listHiddenByRailPage ? '' : undefined}
         data-stack-right-sidebar={rightSidebarStacked ? '' : undefined}
       >
+        {supportsFloatingRightSidebarToggle(layout) &&
+          (!rightSidebarStacked || !layout.rightSidebarOpen) && (
+            <div
+              data-floating-right-sidebar-toggle=""
+              className="absolute z-20 grid place-items-center"
+            >
+              <RightSidebarToggle />
+            </div>
+          )}
         {/* Keep the non-workspace titlebar from spanning the right sidebar. */}
         <div className="flex flex-col flex-1 min-w-0 min-h-0">
           {/* Workspace tab groups reach the top; other pages retain the titlebar. */}
@@ -276,20 +285,6 @@ export function AppWorkspaceShell(props: {
                 <div className="titlebar">{titlebarMainStrip}</div>
               ) : null}
               <div className="relative flex flex-1 min-w-0 min-h-0 overflow-hidden">
-                {/* Keep the launcher mounted so closing the panel does not mount a new tooltip and badge. */}
-                <div
-                  hidden={layout.rightSidebarOpen}
-                  className="pointer-events-none absolute inset-0 z-10"
-                >
-                  {supportsFloatingRightSidebarToggle(layout) && (
-                    <div
-                      data-floating-right-sidebar-toggle=""
-                      className="pointer-events-auto absolute grid place-items-center"
-                    >
-                      <RightSidebarToggle />
-                    </div>
-                  )}
-                </div>
                 <div
                   ref={pageColumnRef}
                   data-app-page-column=""
@@ -354,7 +349,10 @@ export function AppWorkspaceShell(props: {
               'Retry the sidebar or switch tabs to reload this surface.'
             )}
           >
-            <RightSidebar stacked={rightSidebarStacked} />
+            <RightSidebar
+              stacked={rightSidebarStacked}
+              windowToggle={!rightSidebarStacked && supportsFloatingRightSidebarToggle(layout)}
+            />
           </RecoverableRenderErrorBoundary>
         ) : null}
       </div>

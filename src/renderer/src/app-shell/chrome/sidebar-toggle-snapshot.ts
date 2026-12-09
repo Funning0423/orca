@@ -5,6 +5,17 @@ const leftPreToggleHooks = new Set<() => void>()
 const primedToggleTs: Record<SidebarFlightSide, number> = { left: 0, right: 0 }
 let premeasuredChatSnapshot: { widths: [HTMLElement, number][]; ts: number } | null = null
 
+function leftSidebarExpansion(): number | undefined {
+  const shell = document.querySelector<HTMLElement>('[data-sidebar-expanded-width]')
+  if (!shell) {
+    return undefined
+  }
+  return Math.max(
+    0,
+    Number(shell.dataset.sidebarExpandedWidth) - shell.getBoundingClientRect().width
+  )
+}
+
 function rightSidebarExpansion(): number | undefined {
   const container = document.querySelector('[data-right-sidebar-container]')
   const panel = container?.querySelector('[data-right-sidebar-shell]')
@@ -39,14 +50,14 @@ function staysAtMaximumWidth(column: HTMLElement, width: number, expansion: numb
 function measureChatWidthsToLock(side: SidebarFlightSide): [HTMLElement, number][] {
   const widths: [HTMLElement, number][] = []
   const singleFlight = !isSidebarAnimationInFlight()
-  const expansion = singleFlight && side === 'right' ? rightSidebarExpansion() : undefined
+  const expansion = singleFlight
+    ? side === 'right'
+      ? rightSidebarExpansion()
+      : leftSidebarExpansion()
+    : undefined
   for (const col of document.querySelectorAll<HTMLElement>(
     '[data-native-chat-transcript-column]'
   )) {
-    // A ready glide already proved the narrower left endpoint fits the column at its natural maximum.
-    if (singleFlight && side === 'left' && col.dataset.transcriptSidebarTranslation === 'ready') {
-      continue
-    }
     const width = col.getBoundingClientRect().width
     if (width > 0 && !(expansion !== undefined && staysAtMaximumWidth(col, width, expansion))) {
       widths.push([col, width])
