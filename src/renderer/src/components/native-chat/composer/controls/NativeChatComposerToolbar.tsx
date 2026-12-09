@@ -148,13 +148,17 @@ export function NativeChatComposerToolbar({
     if (!bar) {
       return
     }
+    let deferredDuringFlight = false
     const resize = new ResizeObserver(() => {
-      if (!isSidebarAnimationInFlight()) {
-        measure()
+      if (isSidebarAnimationInFlight()) {
+        deferredDuringFlight = true
+        return
       }
+      measure()
     })
     const unsubscribeSettled = onSidebarAnimationSettled(() => {
-      if (bar.isConnected) {
+      if (deferredDuringFlight && bar.isConnected) {
+        deferredDuringFlight = false
         measure()
       }
     })
@@ -174,7 +178,11 @@ export function NativeChatComposerToolbar({
       if (moreRef.current) {
         resize.observe(moreRef.current)
       }
-      measure()
+      if (isSidebarAnimationInFlight()) {
+        deferredDuringFlight = true
+      } else {
+        measure()
+      }
     }
     const mutations = new MutationObserver(observe)
     mutations.observe(bar, {

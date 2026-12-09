@@ -307,6 +307,7 @@ function RightSidebarInner({ stacked = false }: { stacked?: boolean }): React.JS
         ref={containerRef}
         data-right-sidebar-container=""
         data-right-sidebar-open={rightSidebarOpen ? 'true' : 'false'}
+        data-right-sidebar-stacked={stacked ? 'true' : undefined}
         data-sidebar-resizing={isResizing ? 'true' : undefined}
         inert={!rightSidebarOpen || undefined}
         className="relative flex-shrink-0 flex flex-row overflow-hidden"

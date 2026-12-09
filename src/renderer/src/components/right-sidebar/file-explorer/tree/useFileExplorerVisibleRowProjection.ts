@@ -157,7 +157,8 @@ export function useFileExplorerVisibleRowProjection(
   showDotfiles: boolean,
   nameFilter: FileExplorerNameFilterProjectionSource | null,
   nameFilterCollapsedPaths: ReadonlySet<string> | null = null,
-  displayRootPath: string | null = worktreePath
+  displayRootPath: string | null = worktreePath,
+  allowIgnoredQuery = true
 ): {
   rowProjection: FileExplorerRowProjection
   ignoredByRelativePath: Set<string>
@@ -195,6 +196,7 @@ export function useFileExplorerVisibleRowProjection(
   // Keep filter-keystroke identities fresh; only tree wave commits need content stability.
   const relativePaths = useContentStableRelativePaths(rebuiltRelativePaths, !nameFilter)
   const canLoadIgnoredPaths =
+    allowIgnoredQuery &&
     activeRepoSupportsGit &&
     Boolean(activeWorktreeId) &&
     Boolean(worktreePath) &&

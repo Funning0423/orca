@@ -9,6 +9,7 @@ import {
 } from '../../../lib/agent-session/messaging/running-agent-targets'
 import { translate } from '@/i18n/i18n'
 import { activeAgentNotesSendFailureMessage } from '@/lib/agent-session/messaging/terminal/active-agent-note-send-result'
+import { primeSidebarToggleSnapshot } from '@/app-shell/chrome/sidebar-toggle-snapshot'
 import { createUiActivityActions } from './ui-slice-activity-actions'
 import { selectKnownWorktreeById } from '../../workspaces/selection/known-worktree-selection'
 import { combinedUncommittedDiffId } from '../editor/git/open-combined-diff'
@@ -60,8 +61,16 @@ export function createUiAgentActions(
     ...createUiActivityActions(set, get),
     sidebarOpen: true,
     sidebarWidth: 280,
-    toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
-    setSidebarOpen: (open) => set({ sidebarOpen: open }),
+    toggleSidebar: () => {
+      primeSidebarToggleSnapshot('left')
+      set((s) => ({ sidebarOpen: !s.sidebarOpen }))
+    },
+    setSidebarOpen: (open) => {
+      if (get().sidebarOpen !== open) {
+        primeSidebarToggleSnapshot('left')
+      }
+      set({ sidebarOpen: open })
+    },
     setSidebarWidth: (width) => set({ sidebarWidth: width }),
     agentSendPopoverTargetMode: null,
     openAgentSendPopoverTargetMode: (args) => {

@@ -1,3 +1,4 @@
+import { primeSidebarToggleSnapshot } from '@/app-shell/chrome/sidebar-toggle-snapshot'
 import type { EditorGet, EditorSet } from '../editor/types/editor-set-get'
 import type {
   ActiveRightSidebarTab,
@@ -63,8 +64,16 @@ export function createRightSidebarState(set: EditorSet, _get: EditorGet): RightS
     setActivityBarOrder: (activityBarOrder) => set({ activityBarOrder }),
     setActivityBarBotOrder: (activityBarBotOrder) => set({ activityBarBotOrder }),
     setActivityBarHidden: (activityBarHidden) => set({ activityBarHidden }),
-    toggleRightSidebar: () => set((s) => ({ rightSidebarOpen: !s.rightSidebarOpen })),
-    setRightSidebarOpen: (open) => set({ rightSidebarOpen: open }),
+    toggleRightSidebar: () => {
+      primeSidebarToggleSnapshot('right')
+      set((s) => ({ rightSidebarOpen: !s.rightSidebarOpen }))
+    },
+    setRightSidebarOpen: (open) => {
+      if (_get().rightSidebarOpen !== open) {
+        primeSidebarToggleSnapshot('right')
+      }
+      set({ rightSidebarOpen: open })
+    },
     setRightSidebarWidth: (width) => set({ rightSidebarWidth: width }),
     setRightSidebarTab: (tab, options) =>
       set((s) => ({

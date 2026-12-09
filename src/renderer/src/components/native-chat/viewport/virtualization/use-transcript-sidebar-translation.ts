@@ -49,10 +49,13 @@ export function useTranscriptSidebarTranslation(
       column.style.removeProperty('--transcript-open-inset')
       column.style.removeProperty('--transcript-closed-inset')
     }
+    let deferredDuringFlight = false
     const measure = (): void => {
       if (isSidebarAnimationInFlight() || column.hasAttribute('data-orca-anim-width-locked')) {
+        deferredDuringFlight = true
         return
       }
+      deferredDuringFlight = false
       const expandedWidth = Number(sidebar.dataset.sidebarExpandedWidth)
       const { maxWidth } = getComputedStyle(column)
       const max = maxWidth.endsWith('px') ? Number.parseFloat(maxWidth) : Number.NaN
@@ -119,7 +122,11 @@ export function useTranscriptSidebarTranslation(
       attributes: true,
       attributeFilter: ['data-sidebar-expanded-width', 'data-sidebar-resizing']
     })
-    const unsubscribeSettled = onSidebarAnimationSettled(measure)
+    const unsubscribeSettled = onSidebarAnimationSettled(() => {
+      if (deferredDuringFlight && column.isConnected) {
+        measure()
+      }
+    })
     return () => {
       unsubscribeSettled()
       resize.disconnect()

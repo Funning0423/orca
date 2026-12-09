@@ -29,8 +29,10 @@ export function useMeasuredWidth(onWidth: (width: number | null) => void) {
         return
       }
 
+      let deferredDuringFlight = false
       const updateWidth = (): void => {
         if (isSidebarAnimationInFlight()) {
+          deferredDuringFlight = true
           return
         }
         commitWidth(node.getBoundingClientRect().width)
@@ -40,7 +42,8 @@ export function useMeasuredWidth(onWidth: (width: number | null) => void) {
       observer.observe(node)
       observerRef.current = observer
       unsubscribeRef.current = onSidebarAnimationSettled(() => {
-        if (node.isConnected) {
+        if (deferredDuringFlight && node.isConnected) {
+          deferredDuringFlight = false
           commitWidth(node.getBoundingClientRect().width)
         }
       })

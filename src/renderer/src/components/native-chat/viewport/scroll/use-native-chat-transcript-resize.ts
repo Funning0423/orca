@@ -27,8 +27,13 @@ export function useNativeChatTranscriptResize({
     if (!element || typeof ResizeObserver === 'undefined') {
       return
     }
+    let deferredDuringFlight = false
     const handleResize = (): void => {
-      if (!isVisibleRef.current || isSidebarAnimationInFlight()) {
+      if (!isVisibleRef.current) {
+        return
+      }
+      if (isSidebarAnimationInFlight()) {
+        deferredDuringFlight = true
         return
       }
       observeResize(geometryOf(element))
@@ -50,7 +55,8 @@ export function useNativeChatTranscriptResize({
       }
     }
     const unsubscribeSettled = onSidebarAnimationSettled(() => {
-      if (element.isConnected) {
+      if (deferredDuringFlight && element.isConnected) {
+        deferredDuringFlight = false
         handleResize()
       }
     })

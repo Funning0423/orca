@@ -154,11 +154,18 @@ export function useAppChromeLayout() {
   const [collapsedSidebarHeaderWidth, setCollapsedSidebarHeaderWidth] = useState(0)
   useLayoutEffect(() => {
     const controls = titlebarLeftControlsRef.current
-    if (!controls) {
+    // Only measure when the collapsed header is actually floating; measuring while open caches the
+    // wider expanded traffic-light pad (80px vs 44px) and causes a stale 36px flash + full-tree restyle on collapse.
+    if (!controls || !leftTitlebarChromeLayout.isFloating) {
       return
     }
 
+    let deferredDuringFlight = false
     const updateWidth = (): void => {
+      if (isSidebarAnimationInFlight()) {
+        deferredDuringFlight = true
+        return
+      }
       setCollapsedSidebarHeaderWidth(controls.getBoundingClientRect().width)
     }
 
@@ -167,13 +174,21 @@ export function useAppChromeLayout() {
       updateWidth()
     })
     observer.observe(controls)
-    return () => observer.disconnect()
+    const unsubscribeSettled = onSidebarAnimationSettled(() => {
+      if (deferredDuringFlight && controls.isConnected) {
+        deferredDuringFlight = false
+        setCollapsedSidebarHeaderWidth(controls.getBoundingClientRect().width)
+      }
+    })
+    return () => {
+      unsubscribeSettled()
+      observer.disconnect()
+    }
   }, [
     isFullScreen,
     settings?.showTitlebarAppName,
     showSidebar,
     leftTitlebarChromeLayout.isFloating,
-    sidebarOpen,
     appRailVisible
   ])
 

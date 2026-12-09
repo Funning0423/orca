@@ -18,6 +18,7 @@ import { useFileExplorerScopeTransition } from '../navigation/use-file-explorer-
 import { basename } from '@/lib/path'
 import { cn } from '@/lib/class-names'
 import { isGitRepoKind } from '../../../../../../shared/repository/repo-kind'
+import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
 import { getVisibleFileExplorerWorktreePath } from '../navigation/file-explorer-reset'
 import { FileExplorerBackgroundMenu } from './FileExplorerBackgroundMenu'
 import { FileExplorerFilesTreePane } from '../tree/FileExplorerFilesTreePane'
@@ -94,6 +95,10 @@ function FileExplorerFiles(): React.JSX.Element {
     rightSidebarOpen,
     worktreePath
   })
+  // Retain already-projected rows across right-sidebar close/open transitions while still gating disk/git queries on visibility.
+  const retainFileTreeProjection = useLatchedOpen(rightSidebarOpen && isFilesViewActive)
+  const projectedFilesWorktreePath =
+    isFilesViewActive && retainFileTreeProjection ? worktreePath : null
   const repoName = activeRepo?.displayName ?? (worktreePath ? basename(worktreePath) : '')
   const activeRepoSupportsGit = activeRepo ? isGitRepoKind(activeRepo) : false
 
@@ -132,14 +137,15 @@ function FileExplorerFiles(): React.JSX.Element {
     toggleGitIgnoredFiles
   } = useFileExplorerVisibleRowProjection(
     activeWorktreeId,
-    visibleFilesWorktreePath,
+    projectedFilesWorktreePath,
     tree.dirCache,
     expanded,
     activeRepoSupportsGit && isFilesViewActive,
     showDotfiles,
     nameFilterSource,
     hasNameFilter ? nameFilterCollapsedPaths : null,
-    visibleFilesWorktreePath ? displayRootPath : null
+    projectedFilesWorktreePath ? displayRootPath : null,
+    Boolean(visibleFilesWorktreePath)
   )
   const rowExpandedPaths = useMemo(
     () =>

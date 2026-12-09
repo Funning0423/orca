@@ -167,19 +167,22 @@ export function useNativeChatMessageRail({
     if (!element || typeof ResizeObserver === 'undefined') {
       return
     }
+    let deferredDuringFlight = false
     const measure = (): void => {
       setWideEnough(element.clientWidth >= NATIVE_CHAT_RAIL_MIN_WIDTH_PX)
     }
     measure()
     const observer = new ResizeObserver(() => {
       if (isSidebarAnimationInFlight()) {
+        deferredDuringFlight = true
         return
       }
       flushSync(measure)
     })
     observer.observe(element)
     const unsubscribeSettled = onSidebarAnimationSettled(() => {
-      if (element.isConnected) {
+      if (deferredDuringFlight && element.isConnected) {
+        deferredDuringFlight = false
         measure()
       }
     })

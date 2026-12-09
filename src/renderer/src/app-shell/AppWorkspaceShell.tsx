@@ -207,6 +207,9 @@ export function AppWorkspaceShell(props: {
     () => setOpenWithFocus((open) => !open),
     [setOpenWithFocus]
   )
+  const workspaceShellContentStyle: React.CSSProperties & Record<`--${string}`, string> = {
+    '--collapsed-sidebar-header-width': `${layout.collapsedSidebarHeaderWidth}px`
+  }
 
   return (
     // Avoid active-worktree reset keys that remount whole surfaces during wake.
@@ -272,6 +275,8 @@ export function AppWorkspaceShell(props: {
               className="flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden"
               data-workspace-shell-content=""
               data-workspace-chrome={layout.workspaceChromeActive ? '' : undefined}
+              data-right-sidebar-open={layout.rightSidebarOpen ? 'true' : 'false'}
+              style={workspaceShellContentStyle}
             >
               {/* Every page sits under the top bar; window controls and board sheets rely on it. */}
               {layout.stackedSidebarOpen ? (

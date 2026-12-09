@@ -11,6 +11,10 @@ import { Fragment, useLayoutEffect, useRef } from 'react'
 import type React from 'react'
 import { hasMacTrafficLights } from './app-window-chrome'
 import { SidebarTopbarActions } from './SidebarTopbarActions'
+import {
+  hasRecentSidebarToggleSnapshot,
+  registerLeftSidebarPreToggleHook
+} from './sidebar-toggle-snapshot'
 import { syncLeftColumnControlMetrics } from './sidebar-control-metrics'
 import {
   createLeftSidebarTwoStageController,
@@ -65,6 +69,23 @@ export function AppShellLeftColumn({
     (s) => !(selectActivityInboxEnabled(s) && s.sidebarBody === 'agents')
   )
   const previousSidebarOpen = useRef(layout.sidebarOpen)
+  const latestSidebarConfigRef = useRef({
+    sidebarOpen: layout.sidebarOpen,
+    sidebarWidth: layout.sidebarWidth,
+    overlayRailMode,
+    listHiddenByRailPage: layout.listHiddenByRailPage
+  })
+  useLayoutEffect(() => {
+    latestSidebarConfigRef.current = {
+      sidebarOpen: layout.sidebarOpen,
+      sidebarWidth: layout.sidebarWidth,
+      overlayRailMode,
+      listHiddenByRailPage: layout.listHiddenByRailPage
+    }
+  }, [layout.listHiddenByRailPage, layout.sidebarOpen, layout.sidebarWidth, overlayRailMode])
+  const cachedSlotBoxRef = useRef<{ x: number; y: number; width: number; height: number } | null>(
+    null
+  )
   const motionControllerRef = useRef<LeftSidebarTwoStageController | null>(null)
   const nativeRail = hasMacTrafficLights && overlayRailMode && layout.workspaceChromeActive
   const railControls = nativeRail && !layout.isFullScreen
@@ -73,11 +94,22 @@ export function AppShellLeftColumn({
   const collapseLabel = t('auto.App.e4b9e7dff7', 'Toggle sidebar')
 
   useLayoutEffect(() => {
-    const toggle = toggleRef.current
-    if (toggle && !columnRef.current?.hasAttribute('data-sidebar-animating')) {
-      toggle.toggleAttribute('data-sidebar-toggle-landed', collapsed)
-    }
-  }, [collapsed, railControls])
+    return registerLeftSidebarPreToggleHook(() => {
+      const column = columnRef.current
+      const cfg = latestSidebarConfigRef.current
+      if (!column) {
+        return
+      }
+      const slot = column.querySelector('[data-native-close-slot]')
+      if (slot) {
+        const box = slot.getBoundingClientRect()
+        cachedSlotBoxRef.current = { x: box.x, y: box.y, width: box.width, height: box.height }
+      }
+      if (cfg.overlayRailMode && !cfg.listHiddenByRailPage) {
+        motionControllerRef.current?.prepareSnapshot(!cfg.sidebarOpen, cfg.sidebarWidth)
+      }
+    })
+  }, [])
 
   useLayoutEffect(() => {
     if (!hasMacTrafficLights) {
@@ -92,9 +124,13 @@ export function AppShellLeftColumn({
 
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     let previous = ''
-    const sync = (): void => {
+    const sync = (allowCachedBox = false): void => {
       const zoom = getUIZoomFactor()
-      const box = slot.getBoundingClientRect()
+      const box =
+        allowCachedBox && cachedSlotBoxRef.current && hasRecentSidebarToggleSnapshot('left')
+          ? cachedSlotBoxRef.current
+          : slot.getBoundingClientRect()
+      cachedSlotBoxRef.current = { x: box.x, y: box.y, width: box.width, height: box.height }
       const ink = root.dataset.liquidGlassSidebarInk
       const rail = {
         collapsed,
@@ -109,21 +145,22 @@ export function AppShellLeftColumn({
         window.api.ui.syncTrafficLights(zoom, rail)
       }
     }
-    sync()
-    const observer = new ResizeObserver(sync)
+    sync(true)
+    const syncLive = (): void => sync(false)
+    const observer = new ResizeObserver(syncLive)
     observer.observe(slot)
-    const theme = new MutationObserver(sync)
+    const theme = new MutationObserver(syncLive)
     theme.observe(root, {
       attributeFilter: ['class', 'data-liquid-glass-sidebar-ink'],
       attributes: true
     })
-    window.addEventListener('resize', sync)
-    motion.addEventListener('change', sync)
+    window.addEventListener('resize', syncLive)
+    motion.addEventListener('change', syncLive)
     return () => {
       observer.disconnect()
       theme.disconnect()
-      window.removeEventListener('resize', sync)
-      motion.removeEventListener('change', sync)
+      window.removeEventListener('resize', syncLive)
+      motion.removeEventListener('change', syncLive)
     }
   }, [collapsed, railControls])
 
@@ -135,7 +172,9 @@ export function AppShellLeftColumn({
     const measure = (): void => {
       syncLeftColumnControlMetrics(column, collapsed, layout.sidebarWidth)
     }
-    measure()
+    if (!hasRecentSidebarToggleSnapshot('left')) {
+      measure()
+    }
     const landing = column.querySelector(
       '[data-sidebar-collapse]:not([data-moving-sidebar-toggle])'
     )
@@ -188,15 +227,25 @@ export function AppShellLeftColumn({
 
   useLayoutEffect(() => {
     const column = columnRef.current
+    const shell = column?.querySelector<HTMLElement>('[data-sidebar-content-shell]') ?? null
     if (!column || !overlayRailMode) {
       motionControllerRef.current?.cancel()
       motionControllerRef.current = null
+      if (shell) {
+        delete shell.dataset.sidebarWidthOwner
+      }
       return
+    }
+    if (shell) {
+      shell.dataset.sidebarWidthOwner = 'external'
     }
     const controller = createLeftSidebarTwoStageController(column, previousSidebarOpen.current)
     motionControllerRef.current = controller
     return () => {
       controller.cancel()
+      if (shell) {
+        delete shell.dataset.sidebarWidthOwner
+      }
       if (motionControllerRef.current === controller) {
         motionControllerRef.current = null
       }
@@ -214,6 +263,13 @@ export function AppShellLeftColumn({
     }
     motionControllerRef.current?.transitionTo(layout.sidebarOpen, layout.sidebarWidth)
   }, [layout.listHiddenByRailPage, layout.sidebarOpen, layout.sidebarWidth, overlayRailMode])
+
+  useLayoutEffect(() => {
+    const toggle = toggleRef.current
+    if (toggle && !columnRef.current?.hasAttribute('data-sidebar-animating')) {
+      toggle.toggleAttribute('data-sidebar-toggle-landed', collapsed)
+    }
+  }, [collapsed, railControls])
   const showVerticalRail = railOn && (!layout.appRailFoldedIntoSidebar || overlayRailMode)
   const { shouldMount, isFloating } = layout.leftTitlebarChromeLayout
   const listInColumn = layout.showSidebar && (railOn || shouldMount)

@@ -17,6 +17,8 @@ type UseSidebarResizeOptions<T extends HTMLElement> = {
   /** Read at drag start from live layout, so the limit never trails the space actually free. */
   measureMaxSize?: (container: T) => number
   applyRenderedSize?: (container: T, size: number) => void
+  /** Runs synchronously before applying a width change caused by `isOpen` toggling (read-all before write). */
+  beforeOpenChangeWidthApply?: (container: T, nextOpen: boolean) => void
   /** Every drag's end, after the final size is applied and before `setWidth`: the size the drag
    *  ended at, or null when it ended where it started. `setWidth` alone skips a drag that ends at the
    *  current size. */
@@ -75,9 +77,11 @@ export function useSidebarResize<T extends HTMLElement>({
   measureStartSize,
   measureMaxSize,
   applyRenderedSize,
+  beforeOpenChangeWidthApply,
   onResizeEnd
 }: UseSidebarResizeOptions<T>): UseSidebarResizeResult<T> {
   const containerRef = useRef<T | null>(null)
+  const previousOpenRef = useRef(isOpen)
   const isResizingRef = useRef(false)
   const startXRef = useRef(0)
   const startWidthRef = useRef(width)
@@ -123,15 +127,33 @@ export function useSidebarResize<T extends HTMLElement>({
     [applyRenderedSize, collapsedWidth, isOpen, renderedExtraWidth]
   )
 
+  const beforeOpenChangeRef = useRef(beforeOpenChangeWidthApply)
   useLayoutEffect(() => {
+    beforeOpenChangeRef.current = beforeOpenChangeWidthApply
+  }, [beforeOpenChangeWidthApply])
+
+  useLayoutEffect(() => {
+    const openChanged = previousOpenRef.current !== isOpen
+    previousOpenRef.current = isOpen
     if (isResizingRef.current) {
       return
     }
 
     draftWidthRef.current = width
+    const container = containerRef.current
+    if (openChanged && container) {
+      beforeOpenChangeRef.current?.(container, isOpen)
+      if (
+        container.dataset.sidebarWidthOwner === 'external' &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        onDraftWidthChange?.(width)
+        return
+      }
+    }
     applyRenderedWidth(width)
     onDraftWidthChange?.(width)
-  }, [applyRenderedWidth, onDraftWidthChange, width])
+  }, [applyRenderedWidth, isOpen, onDraftWidthChange, width])
 
   const stopResize = useCallback(() => {
     if (!isResizingRef.current) {

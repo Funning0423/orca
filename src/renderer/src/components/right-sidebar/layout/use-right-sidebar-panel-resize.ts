@@ -1,9 +1,10 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { useSidebarResize } from '@/hooks/useSidebarResize'
 import {
   beginSidebarAnimationFlight,
   type SidebarFlightHandle
 } from '@/app-shell/chrome/sidebar-animation-flight'
+import { consumePremeasuredChatColumnWidths } from '@/app-shell/chrome/sidebar-toggle-snapshot'
 import { useWindowWidth } from './use-window-width'
 import {
   clampRightSidebarPanelWidth,
@@ -42,26 +43,9 @@ export function useRightSidebarPanelResize({
     windowWidth,
     activityBarSideWidth
   )
-  const { containerRef, isResizing, onResizeStart } = useSidebarResize<HTMLDivElement>({
-    isOpen,
-    width: renderedRightSidebarWidth,
-    minWidth: RIGHT_SIDEBAR_MIN_WIDTH,
-    maxWidth: computeMaxRightSidebarPanelWidth(windowWidth, activityBarSideWidth),
-    deltaSign: -1,
-    renderedExtraWidth: activityBarSideWidth,
-    applyRenderedSize: stacked ? clearInlinePanelWidth : undefined,
-    setWidth
-  })
-  const previousOpenRef = useRef(isOpen)
   const timerRef = useRef<number | null>(null)
   const flightRef = useRef<SidebarFlightHandle | null>(null)
-
-  useLayoutEffect(() => {
-    const container = containerRef.current
-    if (!container || previousOpenRef.current === isOpen) {
-      return
-    }
-    previousOpenRef.current = isOpen
+  const handleBeforeOpenChange = useCallback((container: HTMLDivElement) => {
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current)
       timerRef.current = null
@@ -72,9 +56,9 @@ export function useRightSidebarPanelResize({
       flightRef.current = null
       return
     }
-    // Read/lock chat column widths BEFORE mutating animating attributes so we avoid a forced reflow on frame 0.
+    // Lock chat column widths BEFORE useSidebarResize writes container.style.width (consume clean-DOM pre-read to avoid sync reflow).
     if (!flightRef.current) {
-      flightRef.current = beginSidebarAnimationFlight('right')
+      flightRef.current = beginSidebarAnimationFlight('right', consumePremeasuredChatColumnWidths())
     }
     markRightSidebarContainerAnimating(container, true)
     timerRef.current = window.setTimeout(() => {
@@ -83,7 +67,18 @@ export function useRightSidebarPanelResize({
       flightRef.current?.release()
       flightRef.current = null
     }, 280)
-  }, [containerRef, isOpen])
+  }, [])
+  const { containerRef, isResizing, onResizeStart } = useSidebarResize<HTMLDivElement>({
+    isOpen,
+    width: renderedRightSidebarWidth,
+    minWidth: RIGHT_SIDEBAR_MIN_WIDTH,
+    maxWidth: computeMaxRightSidebarPanelWidth(windowWidth, activityBarSideWidth),
+    deltaSign: -1,
+    renderedExtraWidth: activityBarSideWidth,
+    applyRenderedSize: stacked ? clearInlinePanelWidth : undefined,
+    beforeOpenChangeWidthApply: handleBeforeOpenChange,
+    setWidth
+  })
 
   useEffect(
     () => () => {

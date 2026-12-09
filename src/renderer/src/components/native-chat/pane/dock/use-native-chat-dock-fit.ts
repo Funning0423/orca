@@ -29,20 +29,30 @@ export function useNativeChatDockFit(dockRef: RefObject<HTMLElement | null>): vo
 function watchNativeChatDock(root: HTMLElement, dock: HTMLElement): () => void {
   let queued = false
   let disposed = false
+  let deferredDuringFlight = false
   const run = (): void => {
     queued = false
     // A pass queued before teardown must not mark a root the dock has left.
-    if (!disposed) {
-      const start = performance.now()
-      runNativeChatDockFit(root, dock)
-      // Dev builds attribute the pass in the performance timeline; production records nothing.
-      if (import.meta.env.DEV) {
-        performance.measure('native-chat-dock-fit', { start })
-      }
+    if (disposed) {
+      return
+    }
+    if (isSidebarAnimationInFlight()) {
+      deferredDuringFlight = true
+      return
+    }
+    const start = performance.now()
+    runNativeChatDockFit(root, dock)
+    // Dev builds attribute the pass in the performance timeline; production records nothing.
+    if (import.meta.env.DEV) {
+      performance.measure('native-chat-dock-fit', { start })
     }
   }
   // Coalesce invalidations from one commit; a microtask still runs before the browser paints.
   const schedule = (): void => {
+    if (isSidebarAnimationInFlight()) {
+      deferredDuringFlight = true
+      return
+    }
     if (!queued) {
       queued = true
       queueMicrotask(run)
@@ -50,12 +60,15 @@ function watchNativeChatDock(root: HTMLElement, dock: HTMLElement): () => void {
   }
   // Resize callbacks run after layout and before paint, so a level change never shows a stale frame.
   const resize = new ResizeObserver(() => {
-    if (!isSidebarAnimationInFlight()) {
-      run()
+    if (isSidebarAnimationInFlight()) {
+      deferredDuringFlight = true
+      return
     }
+    run()
   })
   const unsubscribeSettled = onSidebarAnimationSettled(() => {
-    if (!disposed) {
+    if (!disposed && deferredDuringFlight) {
+      deferredDuringFlight = false
       schedule()
     }
   })

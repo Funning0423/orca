@@ -21,7 +21,7 @@ function cubicBezierSample(x1: number, y1: number, x2: number, y2: number, x: nu
   }
   let lo = 0
   let hi = 1
-  for (let i = 0; i < 12; i += 1) {
+  for (let i = 0; i < 16; i += 1) {
     const mid = (lo + hi) / 2
     const rest = 1 - mid
     const bx = 3 * rest * rest * mid * x1 + 3 * rest * mid * mid * x2 + mid * mid * mid
@@ -38,6 +38,11 @@ function cubicBezierSample(x1: number, y1: number, x2: number, y2: number, x: nu
 
 export function easeSidebarShell(t: number): number {
   return cubicBezierSample(0.32, 0.72, 0, 1, t)
+}
+
+/** Zero-slope endpoints at both u=0 (collapse p=0.45 handoff) and u=1 (expand p=1 arrival) for smooth X deceleration. */
+export function easeSidebarHorizontal(t: number): number {
+  return cubicBezierSample(0.3, 0, 0.3, 1, t)
 }
 
 function snapToDevicePixel(value: number, dpr: number): number {
@@ -186,7 +191,7 @@ export function computeSidebarTwoStageFrame(
   const v = inVertical ? easeSidebarShell(clamped / SIDEBAR_PHASE_SPLIT) : 1
   const h = inVertical
     ? 0
-    : easeSidebarShell((clamped - SIDEBAR_PHASE_SPLIT) / (1 - SIDEBAR_PHASE_SPLIT))
+    : easeSidebarHorizontal((clamped - SIDEBAR_PHASE_SPLIT) / (1 - SIDEBAR_PHASE_SPLIT))
 
   const shellWidth = APP_RAIL_WIDTH + (metrics.expandedW - APP_RAIL_WIDTH) * h
   // Smoothly interpolate outer bottom from railH (at v=0) to actual module height contentH (at v=1).
