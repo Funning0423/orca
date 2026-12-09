@@ -1,4 +1,8 @@
 import { useCallback, useEffectEvent, useLayoutEffect, useRef } from 'react'
+import {
+  isSidebarAnimationInFlight,
+  onSidebarAnimationSettled
+} from '@/app-shell/chrome/sidebar-animation-flight'
 import { findVirtualizedDomScrollAnchor } from '@/lib/list-interaction/virtualized-scrolling/virtualized-scroll-anchor-recording'
 import { VIRTUALIZED_SCROLL_ANCHOR_RECORD_EVENT } from '@/lib/list-interaction/virtualized-scrolling/useVirtualizedScrollAnchor'
 import { NATIVE_CHAT_FOLLOW_REARM_PX } from './native-chat-autoscroll'
@@ -136,15 +140,30 @@ export function useNativeChatResizeAnchor(
         }
       }
     }
-    const resize = new ResizeObserver(() => (anchor ? schedule() : rememberWhenIdle()))
+    const resize = new ResizeObserver(() => {
+      if (isSidebarAnimationInFlight()) {
+        return
+      }
+      if (anchor) {
+        schedule()
+      } else {
+        rememberWhenIdle()
+      }
+    })
     resize.observe(scroll)
     const column = scroll.querySelector('[data-native-chat-transcript-column]')
     if (column) {
       resize.observe(column)
     }
+    const unsubscribeSettled = onSidebarAnimationSettled(() => {
+      if (scroll.isConnected) {
+        rememberWhenIdle()
+      }
+    })
     scroll.addEventListener('scroll', rememberWhenIdle, { passive: true })
     scroll.addEventListener(VIRTUALIZED_SCROLL_ANCHOR_RECORD_EVENT, record)
     return () => {
+      unsubscribeSettled()
       resize.disconnect()
       scroll.removeEventListener('scroll', rememberWhenIdle)
       scroll.removeEventListener(VIRTUALIZED_SCROLL_ANCHOR_RECORD_EVENT, record)

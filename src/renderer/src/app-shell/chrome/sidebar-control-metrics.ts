@@ -9,6 +9,9 @@ export function syncLeftColumnControlMetrics(
   collapsed: boolean,
   sidebarWidth: number
 ): void {
+  if (column.hasAttribute('data-sidebar-animating')) {
+    return
+  }
   const colRect = column.getBoundingClientRect()
   const slot = column.querySelector('[data-native-close-slot]')?.getBoundingClientRect()
   const slotX = slot ? slot.left - colRect.left : RAIL_LEFT_GAP

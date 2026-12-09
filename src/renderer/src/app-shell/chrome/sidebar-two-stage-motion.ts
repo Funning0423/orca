@@ -1,11 +1,13 @@
 import { APP_RAIL_WIDTH } from '@/components/app-rail/app-rail-layout'
-import { beginSidebarAnimationFlight } from './sidebar-animation-flight'
+import { beginSidebarAnimationFlight, type SidebarFlightHandle } from './sidebar-animation-flight'
+import { createLeftColumnHorizontalGlide, type LeftColumnGlideHandle } from './sidebar-column-glide'
 import {
   CONTROL_GAP,
   PILL_INSET,
   RAIL_LEFT_GAP,
   RAIL_PILL_WIDTH,
   RAIL_TOP,
+  SIDEBAR_PHASE_SPLIT,
   computeSidebarContentHeight,
   computeSidebarRowTranslateY,
   computeSidebarTwoStageFrame,
@@ -23,6 +25,7 @@ type MotionNodes = {
   outline: HTMLElement | null
   railSlot: HTMLElement | null
   railGroup: HTMLElement | null
+  botsHeader: HTMLElement | null
   movingToggle: HTMLElement | null
   toggleRoll: HTMLElement | null
   rollingSearch: HTMLElement | null
@@ -43,6 +46,9 @@ function collectNodes(column: HTMLElement): MotionNodes | null {
     outline: column.querySelector<HTMLElement>('[data-sidebar-glass-outline]'),
     railSlot,
     railGroup: railSlot?.querySelector<HTMLElement>("[data-app-rail-group='primary']") ?? null,
+    botsHeader: column.querySelector<HTMLElement>(
+      '[data-sidebar-motion-stage] [data-sidebar-section-header]'
+    ),
     movingToggle,
     toggleRoll: movingToggle?.querySelector<HTMLElement>('[data-sidebar-toggle-roll]') ?? null,
     rollingSearch: column.querySelector<HTMLElement>('[data-rolling-sidebar-search]'),
@@ -58,6 +64,8 @@ function readMetrics(nodes: MotionNodes, expandedW: number): SidebarMotionMetric
   const outlineRectH = outlineRect?.height || colRect.height
   const shellRect = nodes.shell.getBoundingClientRect()
   const shellH = shellRect.height || Math.max(0, colRect.height - RAIL_TOP)
+  const shellTop = shellRect.height > 0 ? shellRect.top - colRect.top : RAIL_TOP
+  const outlineTop = outlineRect && outlineRect.height > 0 ? outlineRect.top - colRect.top : 0
   const railH = Number.parseFloat(style.getPropertyValue('--sidebar-rail-height')) || 192
   const moduleBottoms: number[] = []
   for (const sel of ['[data-sidebar-bots-split]', '[data-sidebar-projects-module]']) {
@@ -91,53 +99,43 @@ function readMetrics(nodes: MotionNodes, expandedW: number): SidebarMotionMetric
     railItemY,
     rollDeg,
     searchLeft,
-    searchWidth
+    searchWidth,
+    dpr: typeof window !== 'undefined' && window.devicePixelRatio > 0 ? window.devicePixelRatio : 1,
+    colTop: colRect.top,
+    shellTop,
+    outlineTop
+  }
+}
+
+function clearProps(el: HTMLElement | null, props: readonly string[]): void {
+  if (!el) {
+    return
+  }
+  for (const prop of props) {
+    el.style.removeProperty(prop)
   }
 }
 
 function clearInlineStyles(nodes: MotionNodes): void {
-  nodes.shell.style.removeProperty('clip-path')
-  nodes.shell.style.removeProperty('transition')
-  if (nodes.stage) {
-    nodes.stage.style.removeProperty('transform')
-    nodes.stage.style.removeProperty('visibility')
-  }
-  if (nodes.outline) {
-    nodes.outline.style.removeProperty('clip-path')
-    nodes.outline.style.removeProperty('visibility')
-  }
-  if (nodes.railSlot) {
-    nodes.railSlot.style.removeProperty('visibility')
-  }
-  if (nodes.railGroup) {
-    nodes.railGroup.style.removeProperty('clip-path')
-  }
-  if (nodes.movingToggle) {
-    nodes.movingToggle.style.removeProperty('transform')
-    nodes.movingToggle.style.removeProperty('inline-size')
-    nodes.movingToggle.style.removeProperty('block-size')
-    nodes.movingToggle.style.removeProperty('transition')
-  }
-  if (nodes.toggleRoll) {
-    nodes.toggleRoll.style.removeProperty('transform')
-    nodes.toggleRoll.style.removeProperty('transition')
-  }
-  if (nodes.rollingSearch) {
-    nodes.rollingSearch.style.removeProperty('clip-path')
-    nodes.rollingSearch.style.removeProperty('transition')
-  }
+  clearProps(nodes.shell, ['clip-path', 'transition'])
+  clearProps(nodes.stage, ['transform', 'visibility'])
+  clearProps(nodes.outline, ['clip-path', 'visibility'])
+  clearProps(nodes.railSlot, ['visibility'])
+  clearProps(nodes.railGroup, ['clip-path'])
+  clearProps(nodes.botsHeader, ['clip-path'])
+  clearProps(nodes.movingToggle, ['transform', 'inline-size', 'block-size', 'transition'])
+  clearProps(nodes.toggleRoll, ['transform', 'transition'])
+  clearProps(nodes.rollingSearch, ['clip-path', 'transition'])
   for (const row of nodes.rows) {
     row.style.removeProperty('translate')
   }
 }
 
 function applyFrame(nodes: MotionNodes, frame: TwoStageFrame): void {
+  nodes.column.toggleAttribute('data-sidebar-vertical-outline', frame.outlineVisible)
   nodes.shell.style.transition = 'none'
   nodes.shell.style.width = `${frame.shellWidth.toFixed(2)}px`
-  nodes.shell.style.clipPath =
-    frame.p > 0 && frame.p < 1
-      ? `inset(0px 4px ${frame.stageBottomInset.toFixed(1)}px 8px round 16px 16px ${frame.stageBottomRadius.toFixed(1)}px ${frame.stageBottomRadius.toFixed(1)}px)`
-      : ''
+  nodes.shell.style.clipPath = frame.stageClipPath
 
   if (nodes.stage) {
     nodes.stage.style.visibility = frame.stageVisible ? 'visible' : 'hidden'
@@ -147,7 +145,7 @@ function applyFrame(nodes: MotionNodes, frame: TwoStageFrame): void {
   if (nodes.outline) {
     if (frame.outlineVisible) {
       nodes.outline.style.visibility = 'visible'
-      nodes.outline.style.clipPath = `inset(${frame.outlineTopInset.toFixed(1)}px ${frame.outlineRightInset.toFixed(1)}px ${frame.outlineBottomInset.toFixed(1)}px ${RAIL_LEFT_GAP}px round ${frame.outlineTopRadius.toFixed(1)}px ${frame.outlineTopRadius.toFixed(1)}px 16px 16px)`
+      nodes.outline.style.clipPath = frame.outlineClipPath
     } else {
       nodes.outline.style.visibility = 'hidden'
     }
@@ -158,7 +156,13 @@ function applyFrame(nodes: MotionNodes, frame: TwoStageFrame): void {
   }
   if (nodes.railGroup) {
     nodes.railGroup.style.clipPath =
-      frame.railClipTop > 0.5 ? `inset(${frame.railClipTop.toFixed(1)}px 0px 0px 0px)` : ''
+      frame.railClipTop > 0.5 || frame.railClipBottom > 0.5
+        ? `inset(${frame.railClipTop}px 0px ${frame.railClipBottom}px 0px)`
+        : ''
+  }
+  if (nodes.botsHeader) {
+    nodes.botsHeader.style.clipPath =
+      frame.botsHeaderLeftClip > 0 ? `inset(0px 0px 0px ${frame.botsHeaderLeftClip}px)` : ''
   }
 
   if (nodes.movingToggle) {
@@ -189,7 +193,6 @@ function applyFrame(nodes: MotionNodes, frame: TwoStageFrame): void {
 export type LeftSidebarTwoStageController = {
   transitionTo: (open: boolean, expandedW: number) => void
   cancel: () => void
-  getProgress: () => number
 }
 
 export function createLeftSidebarTwoStageController(
@@ -198,8 +201,10 @@ export function createLeftSidebarTwoStageController(
 ): LeftSidebarTwoStageController {
   let progress = initialOpen ? 1 : 0
   let rafId: number | null = null
-  let releaseFlight: (() => void) | null = null
+  let flight: SidebarFlightHandle | null = null
+  let columnGlide: LeftColumnGlideHandle | null = null
   let activeNodes: MotionNodes | null = null
+  let activeMetrics: SidebarMotionMetrics | null = null
 
   const stopFlight = (finalOpen?: boolean, expandedW?: number): void => {
     if (rafId !== null) {
@@ -215,18 +220,28 @@ export function createLeftSidebarTwoStageController(
         activeNodes.movingToggle.toggleAttribute('data-sidebar-toggle-landed', !finalOpen)
       }
     }
+    activeMetrics = null
     column.removeAttribute('data-sidebar-animating')
-    if (releaseFlight) {
-      const release = releaseFlight
-      releaseFlight = null
-      release()
+    column.removeAttribute('data-sidebar-vertical-outline')
+    if (flight) {
+      const handle = flight
+      flight = null
+      handle.release()
     }
+    columnGlide?.clear()
+    columnGlide = null
   }
 
   return {
     transitionTo(open: boolean, expandedW: number) {
       const target = open ? 1 : 0
-      const nodes = collectNodes(column)
+      const canReuseInFlight =
+        rafId !== null &&
+        activeNodes !== null &&
+        activeMetrics !== null &&
+        activeNodes.shell.isConnected &&
+        activeMetrics.expandedW === expandedW
+      const nodes = canReuseInFlight && activeNodes ? activeNodes : collectNodes(column)
       if (!nodes || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         progress = target
         activeNodes = nodes
@@ -248,19 +263,39 @@ export function createLeftSidebarTwoStageController(
         stopFlight(open, expandedW)
         return
       }
-      const metrics = readMetrics(nodes, expandedW)
-      if (!releaseFlight) {
-        releaseFlight = beginSidebarAnimationFlight('left')
+      const metrics =
+        canReuseInFlight && activeMetrics ? activeMetrics : readMetrics(nodes, expandedW)
+      activeMetrics = metrics
+      const currentShellW =
+        nodes.shell.getBoundingClientRect().width ||
+        (startProgress > SIDEBAR_PHASE_SPLIT ? expandedW : APP_RAIL_WIDTH)
+      if (!columnGlide && (open || startProgress > SIDEBAR_PHASE_SPLIT)) {
+        columnGlide = createLeftColumnHorizontalGlide(expandedW, currentShellW)
+      }
+      if (!flight) {
+        flight = beginSidebarAnimationFlight('left')
+      }
+      if (open || startProgress > SIDEBAR_PHASE_SPLIT) {
+        flight.ensureChatWidthLock()
       }
       column.setAttribute('data-sidebar-animating', 'true')
-      applyFrame(nodes, computeSidebarTwoStageFrame(startProgress, metrics))
+      const startFrame = computeSidebarTwoStageFrame(startProgress, metrics)
+      applyFrame(nodes, startFrame)
+      columnGlide?.apply(startFrame.h)
 
       const duration = Math.max(120, distance * FULL_DURATION_MS)
       const startTime = performance.now()
       const step = (now: number): void => {
-        const raw = Math.min(1, (now - startTime) / duration)
+        const raw = Math.max(0, Math.min(1, (now - startTime) / duration))
         progress = startProgress + (target - startProgress) * raw
-        applyFrame(nodes, computeSidebarTwoStageFrame(progress, metrics))
+        const frame = computeSidebarTwoStageFrame(progress, metrics)
+        applyFrame(nodes, frame)
+        columnGlide?.apply(frame.h)
+        if (!open && progress <= SIDEBAR_PHASE_SPLIT) {
+          flight?.releaseChatWidthLock()
+          columnGlide?.clear()
+          columnGlide = null
+        }
         if (raw < 1) {
           rafId = window.requestAnimationFrame(step)
         } else {
@@ -272,9 +307,6 @@ export function createLeftSidebarTwoStageController(
     },
     cancel() {
       stopFlight()
-    },
-    getProgress() {
-      return progress
     }
   }
 }

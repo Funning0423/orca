@@ -1,5 +1,9 @@
 import { useCallback, useLayoutEffect, useRef, useSyncExternalStore, type RefObject } from 'react'
 import {
+  isSidebarAnimationInFlight,
+  onSidebarAnimationSettled
+} from '@/app-shell/chrome/sidebar-animation-flight'
+import {
   NATIVE_CHAT_DOCK_FIT_ATTRIBUTE,
   NATIVE_CHAT_DOCK_INVALIDATE_EVENT,
   NATIVE_CHAT_DOCK_ITEM_SELECTOR,
@@ -45,7 +49,16 @@ function watchNativeChatDock(root: HTMLElement, dock: HTMLElement): () => void {
     }
   }
   // Resize callbacks run after layout and before paint, so a level change never shows a stale frame.
-  const resize = new ResizeObserver(run)
+  const resize = new ResizeObserver(() => {
+    if (!isSidebarAnimationInFlight()) {
+      run()
+    }
+  })
+  const unsubscribeSettled = onSidebarAnimationSettled(() => {
+    if (!disposed) {
+      schedule()
+    }
+  })
   const observed = new WeakSet<Element>()
   const observeNew = (): boolean => {
     let added = false
@@ -92,6 +105,7 @@ function watchNativeChatDock(root: HTMLElement, dock: HTMLElement): () => void {
   dock.addEventListener('input', input)
   return () => {
     disposed = true
+    unsubscribeSettled()
     resize.disconnect()
     mutations.disconnect()
     dock.removeEventListener(NATIVE_CHAT_DOCK_INVALIDATE_EVENT, schedule)

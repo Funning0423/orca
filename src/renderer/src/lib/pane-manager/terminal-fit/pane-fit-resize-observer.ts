@@ -1,3 +1,7 @@
+import {
+  isSidebarAnimationInFlight,
+  onSidebarAnimationSettled
+} from '@/app-shell/chrome/sidebar-animation-flight'
 import type { ManagedPane, ManagedPaneInternal } from '../pane-manager-types'
 import '../pane-layout/pane-tree-ops'
 import { cancelPendingSafeFitContinuations } from './pane-fit-continuation-registry'
@@ -14,6 +18,8 @@ type StableFitPane = ManagedPane &
 const MAX_STABILITY_FRAMES = 8
 const pendingStableFitRafIds = new WeakMap<StableFitPane, number>()
 const stableFitCallbacks = new WeakMap<StableFitPane, Set<() => void>>()
+const deferredFlightFitUnsubscribers = new WeakMap<StableFitPane, () => void>()
+const observerSettledUnsubscribers = new WeakMap<StableFitPane, () => void>()
 
 function getPendingObservedFitRafId(pane: StableFitPane): number | null {
   return pane.pendingObservedFitRafId ?? pendingStableFitRafIds.get(pane) ?? null
@@ -84,6 +90,17 @@ function finishStableFit(pane: StableFitPane): void {
 
 export function requestStablePaneFit(pane: StableFitPane, onSettled?: () => void): void {
   addStableFitCallback(pane, onSettled)
+  if (isSidebarAnimationInFlight()) {
+    if (!deferredFlightFitUnsubscribers.has(pane)) {
+      const unsubscribe = onSidebarAnimationSettled(() => {
+        unsubscribe()
+        deferredFlightFitUnsubscribers.delete(pane)
+        requestStablePaneFit(pane)
+      })
+      deferredFlightFitUnsubscribers.set(pane, unsubscribe)
+    }
+    return
+  }
   if (getPendingObservedFitRafId(pane) !== null) {
     return
   }
@@ -98,6 +115,11 @@ export function requestStablePaneFit(pane: StableFitPane, onSettled?: () => void
     setPendingObservedFitRafId(
       pane,
       requestAnimationFrame(() => {
+        if (isSidebarAnimationInFlight()) {
+          setPendingObservedFitRafId(pane, null)
+          requestStablePaneFit(pane)
+          return
+        }
         if (!hasVisibleFitGeometry(pane)) {
           setPendingObservedFitRafId(pane, null)
           stableFitCallbacks.delete(pane)
@@ -141,9 +163,22 @@ export function attachPaneFitResizeObserver(pane: ManagedPaneInternal): void {
     return
   }
 
+  let deferredDuringFlight = false
   const observer = new ResizeObserver(() => {
+    if (isSidebarAnimationInFlight()) {
+      deferredDuringFlight = true
+      return
+    }
     requestStablePaneFit(pane)
   })
+  const unsubscribeSettled = onSidebarAnimationSettled(() => {
+    if (!deferredDuringFlight) {
+      return
+    }
+    deferredDuringFlight = false
+    requestStablePaneFit(pane)
+  })
+  observerSettledUnsubscribers.set(pane, unsubscribeSettled)
 
   observer.observe(pane.xtermContainer)
   pane.fitResizeObserver = observer
@@ -152,6 +187,10 @@ export function attachPaneFitResizeObserver(pane: ManagedPaneInternal): void {
 export function detachPaneFitResizeObserver(pane: ManagedPaneInternal): void {
   pane.fitResizeObserver?.disconnect()
   pane.fitResizeObserver = null
+  observerSettledUnsubscribers.get(pane)?.()
+  observerSettledUnsubscribers.delete(pane)
+  deferredFlightFitUnsubscribers.get(pane)?.()
+  deferredFlightFitUnsubscribers.delete(pane)
 
   const pendingObservedFitRafId = getPendingObservedFitRafId(pane)
   if (pendingObservedFitRafId !== null) {

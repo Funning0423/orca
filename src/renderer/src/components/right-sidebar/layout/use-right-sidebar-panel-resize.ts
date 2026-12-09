@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useSidebarResize } from '@/hooks/useSidebarResize'
-import { beginSidebarAnimationFlight } from '@/app-shell/chrome/sidebar-animation-flight'
+import {
+  beginSidebarAnimationFlight,
+  type SidebarFlightHandle
+} from '@/app-shell/chrome/sidebar-animation-flight'
 import { useWindowWidth } from './use-window-width'
 import {
   clampRightSidebarPanelWidth,
@@ -51,7 +54,7 @@ export function useRightSidebarPanelResize({
   })
   const previousOpenRef = useRef(isOpen)
   const timerRef = useRef<number | null>(null)
-  const flightReleaseRef = useRef<(() => void) | null>(null)
+  const flightRef = useRef<SidebarFlightHandle | null>(null)
 
   useLayoutEffect(() => {
     const container = containerRef.current
@@ -65,20 +68,20 @@ export function useRightSidebarPanelResize({
     }
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       markRightSidebarContainerAnimating(container, false)
-      flightReleaseRef.current?.()
-      flightReleaseRef.current = null
+      flightRef.current?.release()
+      flightRef.current = null
       return
     }
-    markRightSidebarContainerAnimating(container, true)
-    // Retain the existing flight across rapid reversals so chat columns never prematurely unlock mid-motion.
-    if (!flightReleaseRef.current) {
-      flightReleaseRef.current = beginSidebarAnimationFlight('right')
+    // Read/lock chat column widths BEFORE mutating animating attributes so we avoid a forced reflow on frame 0.
+    if (!flightRef.current) {
+      flightRef.current = beginSidebarAnimationFlight('right')
     }
+    markRightSidebarContainerAnimating(container, true)
     timerRef.current = window.setTimeout(() => {
       timerRef.current = null
       markRightSidebarContainerAnimating(container, false)
-      flightReleaseRef.current?.()
-      flightReleaseRef.current = null
+      flightRef.current?.release()
+      flightRef.current = null
     }, 280)
   }, [containerRef, isOpen])
 
@@ -91,8 +94,8 @@ export function useRightSidebarPanelResize({
       if (containerRef.current) {
         markRightSidebarContainerAnimating(containerRef.current, false)
       }
-      flightReleaseRef.current?.()
-      flightReleaseRef.current = null
+      flightRef.current?.release()
+      flightRef.current = null
     },
     [containerRef]
   )

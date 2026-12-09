@@ -8,6 +8,7 @@ import {
   RIGHT_SIDEBAR_SIDE_ACTIVITY_BAR_WIDTH
 } from '@/components/right-sidebar/layout/right-sidebar-width'
 import { useWindowWidth } from '@/components/right-sidebar/layout/use-window-width'
+import { isSidebarAnimationInFlight, onSidebarAnimationSettled } from './sidebar-animation-flight'
 import { resolveLeftSidebarStyleVariables } from '@/app-shell/appearance/left-sidebar-appearance'
 import { resolveLeftTitlebarChromeLayout } from '@/app-shell/chrome/titlebar-left-chrome'
 import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/worktree-creation-surface'
@@ -136,9 +137,17 @@ export function useAppChromeLayout() {
     sidebarOpen
   })
 
-  // Fit terminals before paint in the width-change frame to avoid transient wrong sizes.
+  // Fit terminals before paint in the width-change frame (or right after an animated sidebar flight settles).
   useLayoutEffect(() => {
-    window.dispatchEvent(new CustomEvent(SYNC_FIT_PANES_EVENT))
+    if (!isSidebarAnimationInFlight()) {
+      window.dispatchEvent(new CustomEvent(SYNC_FIT_PANES_EVENT))
+      return
+    }
+    const unsubscribe = onSidebarAnimationSettled(() => {
+      unsubscribe()
+      window.dispatchEvent(new CustomEvent(SYNC_FIT_PANES_EVENT))
+    })
+    return unsubscribe
   }, [sidebarOpen, rightSidebarOpen, stackRightSidebar])
 
   const titlebarLeftControlsRef = useRef<HTMLDivElement | null>(null)

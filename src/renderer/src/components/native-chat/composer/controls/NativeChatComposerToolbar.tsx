@@ -3,6 +3,10 @@ import { Ellipsis } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useTranslate } from '@/i18n/use-translate'
+import {
+  isSidebarAnimationInFlight,
+  onSidebarAnimationSettled
+} from '@/app-shell/chrome/sidebar-animation-flight'
 import { useDockMagnification } from '@/hooks/use-dock-magnification'
 import { useNativeChatPickerFocusReturn } from '../focus/native-chat-picker-focus-return'
 
@@ -144,7 +148,16 @@ export function NativeChatComposerToolbar({
     if (!bar) {
       return
     }
-    const resize = new ResizeObserver(() => measure())
+    const resize = new ResizeObserver(() => {
+      if (!isSidebarAnimationInFlight()) {
+        measure()
+      }
+    })
+    const unsubscribeSettled = onSidebarAnimationSettled(() => {
+      if (bar.isConnected) {
+        measure()
+      }
+    })
     const observe = (): void => {
       resize.disconnect()
       resize.observe(bar)
@@ -174,6 +187,7 @@ export function NativeChatComposerToolbar({
     document.fonts?.addEventListener('loadingdone', observe)
     observe()
     return () => {
+      unsubscribeSettled()
       resize.disconnect()
       mutations.disconnect()
       document.fonts?.removeEventListener('loadingdone', observe)

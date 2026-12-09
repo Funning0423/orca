@@ -1,4 +1,8 @@
 import { useEffect, type RefObject } from 'react'
+import {
+  isSidebarAnimationInFlight,
+  onSidebarAnimationSettled
+} from '@/app-shell/chrome/sidebar-animation-flight'
 import { geometryOf, type ScrollGeometry } from './native-chat-autoscroll'
 
 export function useNativeChatTranscriptResize({
@@ -23,8 +27,8 @@ export function useNativeChatTranscriptResize({
     if (!element || typeof ResizeObserver === 'undefined') {
       return
     }
-    const observer = new ResizeObserver(() => {
-      if (!isVisibleRef.current) {
+    const handleResize = (): void => {
+      if (!isVisibleRef.current || isSidebarAnimationInFlight()) {
         return
       }
       observeResize(geometryOf(element))
@@ -33,7 +37,8 @@ export function useNativeChatTranscriptResize({
         scrollToEndWhenMeasurable()
       }
       syncScrollState()
-    })
+    }
+    const observer = new ResizeObserver(handleResize)
     // Observe content growth as well as viewport reflows; fixed viewport size misses streaming height changes.
     observer.observe(element)
     if (contentRef.current) {
@@ -44,7 +49,15 @@ export function useNativeChatTranscriptResize({
         observer.observe(frame, { box: 'border-box' })
       }
     }
-    return () => observer.disconnect()
+    const unsubscribeSettled = onSidebarAnimationSettled(() => {
+      if (element.isConnected) {
+        handleResize()
+      }
+    })
+    return () => {
+      unsubscribeSettled()
+      observer.disconnect()
+    }
   }, [
     contentRef,
     scrollRef,

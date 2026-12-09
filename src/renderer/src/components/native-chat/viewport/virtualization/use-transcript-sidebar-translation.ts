@@ -1,4 +1,8 @@
 import { useLayoutEffect, type RefObject } from 'react'
+import {
+  isSidebarAnimationInFlight,
+  onSidebarAnimationSettled
+} from '@/app-shell/chrome/sidebar-animation-flight'
 import { APP_RAIL_WIDTH } from '../../../app-rail/app-rail-layout'
 
 export function useTranscriptSidebarTranslation(
@@ -46,6 +50,9 @@ export function useTranscriptSidebarTranslation(
       column.style.removeProperty('--transcript-closed-inset')
     }
     const measure = (): void => {
+      if (isSidebarAnimationInFlight() || column.hasAttribute('data-orca-anim-width-locked')) {
+        return
+      }
       const expandedWidth = Number(sidebar.dataset.sidebarExpandedWidth)
       const { maxWidth } = getComputedStyle(column)
       const max = maxWidth.endsWith('px') ? Number.parseFloat(maxWidth) : Number.NaN
@@ -112,7 +119,9 @@ export function useTranscriptSidebarTranslation(
       attributes: true,
       attributeFilter: ['data-sidebar-expanded-width', 'data-sidebar-resizing']
     })
+    const unsubscribeSettled = onSidebarAnimationSettled(measure)
     return () => {
+      unsubscribeSettled()
       resize.disconnect()
       settings.disconnect()
       reset()
