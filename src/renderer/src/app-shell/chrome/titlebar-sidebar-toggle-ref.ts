@@ -19,7 +19,11 @@ export function unregisterTitlebarSidebarToggle(node: HTMLButtonElement): void {
 }
 
 export function getTitlebarSidebarToggle(): HTMLButtonElement | null {
-  return toggle?.isConnected ? toggle : null
+  if (!toggle?.isConnected) {
+    return null
+  }
+  const collapsed = toggle.closest('[data-macos-sidebar-row]:not([data-sidebar-open])')
+  return collapsed?.querySelector<HTMLButtonElement>('[data-app-rail-item="workspaces"]') ?? toggle
 }
 
 export function handOffSidebarToggleFocus(

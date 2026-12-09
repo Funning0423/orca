@@ -25,10 +25,7 @@ export default function TabGroupSplitLayout({
           className="flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden"
         >
           <div className="workspace-tab-drag-strip h-[4px] shrink-0 bg-tab-bar">
-            <div
-              className="ml-(--collapsed-sidebar-header-width) h-full"
-              data-terminal-focus-release-surface="true"
-            />
+            <div className="h-full" data-terminal-focus-release-surface="true" />
           </div>
           <div className="flex flex-1 min-w-0 min-h-0 overflow-hidden">
             <TabGroupSplitNodeTree

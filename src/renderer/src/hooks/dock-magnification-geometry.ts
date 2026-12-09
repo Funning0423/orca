@@ -18,8 +18,11 @@ export type DockMagnificationOptions = {
   paintEnvelope?: (
     container: HTMLElement,
     entries: MeasuredEntry[],
-    states: WeakMap<HTMLElement, ItemMotionState>
+    states: WeakMap<HTMLElement, ItemMotionState>,
+    pointerPos: number | null,
+    stepFactor: number
   ) => void
+  scaleAtDistance?: typeof computeDockTargetScale
   amplitude?: number
   influenceRadius?: number
   clusterGapPx?: number

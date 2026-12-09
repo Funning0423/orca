@@ -325,7 +325,7 @@ function Sidebar({
           aria-hidden={!sidebarOpen || hiddenByRailPage || undefined}
           {...dropHandlers}
         >
-          {rowsMounted && (
+          {(rowsMounted || overlayRailMode) && (
             <div
               data-sidebar-motion-stage=""
               className="flex min-h-0 flex-1 flex-col"

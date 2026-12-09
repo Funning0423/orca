@@ -1,3 +1,4 @@
+import { hasMacTrafficLights } from './app-window-chrome'
 import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { SYNC_FIT_PANES_EVENT } from '@/constants/terminal'
@@ -154,9 +155,11 @@ export function useAppChromeLayout() {
   const [collapsedSidebarHeaderWidth, setCollapsedSidebarHeaderWidth] = useState(0)
   useLayoutEffect(() => {
     const controls = titlebarLeftControlsRef.current
-    // Only measure when the collapsed header is actually floating; measuring while open caches the
-    // wider expanded traffic-light pad (80px vs 44px) and causes a stale 36px flash + full-tree restyle on collapse.
-    if (!controls || !leftTitlebarChromeLayout.isFloating) {
+    // With a native Mac rail the traffic lights and history controls keep their width in both states.
+    if (
+      !controls ||
+      !(leftTitlebarChromeLayout.isFloating || (hasMacTrafficLights && appRailVisible))
+    ) {
       return
     }
 
@@ -185,11 +188,11 @@ export function useAppChromeLayout() {
       observer.disconnect()
     }
   }, [
+    appRailVisible,
     isFullScreen,
     settings?.showTitlebarAppName,
     showSidebar,
-    leftTitlebarChromeLayout.isFloating,
-    appRailVisible
+    leftTitlebarChromeLayout.isFloating
   ])
 
   return {
@@ -199,11 +202,9 @@ export function useAppChromeLayout() {
     appRailFoldedIntoSidebar,
     appRailVisible,
     // The collapsed rail column already owns its symmetric 8 + 32 + 4 = 44px slot; only reserve overflow past it.
-    collapsedSidebarHeaderWidth: leftTitlebarChromeLayout.isFloating
-      ? appRailVisible
-        ? Math.max(0, collapsedSidebarHeaderWidth - APP_RAIL_WIDTH)
-        : Math.max(0, collapsedSidebarHeaderWidth + 12)
-      : 0,
+    collapsedSidebarHeaderWidth: appRailVisible
+      ? Math.max(0, collapsedSidebarHeaderWidth - APP_RAIL_WIDTH)
+      : Math.max(0, collapsedSidebarHeaderWidth + 12),
     creationLayoutActive,
     hasActiveWorktree,
     isFullScreen,

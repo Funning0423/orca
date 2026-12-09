@@ -1,3 +1,4 @@
+import { RAIL_MENU_SIDE_OFFSET } from './rail-envelope'
 import React from 'react'
 import { Check } from 'lucide-react'
 import { cn } from '@/lib/class-names'
@@ -52,7 +53,7 @@ export function AppRailCustomizeMenuContent({
     <DropdownMenuContent
       side="right"
       align="start"
-      sideOffset={15}
+      sideOffset={RAIL_MENU_SIDE_OFFSET}
       {...heldInPlace}
       onCloseAutoFocus={() => refocusTriggerIfFocusLost(triggerRef.current)}
     >

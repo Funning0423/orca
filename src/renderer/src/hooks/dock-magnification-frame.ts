@@ -14,6 +14,7 @@ import { applyDockStyles, clearDockStyles } from './dock-magnification-styles'
 const SETTLE_EPSILON = 0.0012
 
 export type DockFrameParams = {
+  scaleAtDistance?: typeof computeDockTargetScale
   activeEntries: MeasuredEntry[]
   pointerPos: number | null
   states: WeakMap<HTMLElement, ItemMotionState>
@@ -32,6 +33,7 @@ export type DockFrameParams = {
 
 export function stepDockClusters(params: DockFrameParams): boolean {
   const {
+    scaleAtDistance = computeDockTargetScale,
     activeEntries,
     pointerPos,
     states,
@@ -69,7 +71,7 @@ export function stepDockClusters(params: DockFrameParams): boolean {
             )
       const preferredScale =
         pointerPos !== null && !entry.disabled
-          ? computeDockTargetScale(distance, amplitude, influenceRadius)
+          ? scaleAtDistance(distance, amplitude, influenceRadius)
           : 1
       const { room, fitsViewport } = resolveEntryScaleBounds(entry, fitViewport)
       const target = Math.min(preferredScale, room)

@@ -6,7 +6,7 @@ import { usePluginViewCaptureStore } from '@/store/plugins/capture/plugin-view-c
 import { useBotShareReceiveRequest } from '@/components/bots/sharing/bot-share-receive-open'
 import { useHandToBotRequest } from '@/components/bots/hand-to-bot/hand-to-bot-open'
 import { pendingCreationOpensNativeChat } from '@/lib/workspace/creation/pending-worktree-creation'
-import { showsFloatingRightSidebarToggle } from '@/components/right-sidebar/visibility/right-sidebar-visibility'
+import { supportsFloatingRightSidebarToggle } from '@/components/right-sidebar/visibility/right-sidebar-visibility'
 import Sidebar from '../components/sidebar/index'
 import { AppRail } from '../components/app-rail/AppRail'
 import { APP_RAIL_WIDTH } from '../components/app-rail/app-rail-layout'
@@ -266,6 +266,7 @@ export function AppWorkspaceShell(props: {
             <div
               className="flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden"
               data-workspace-shell-content=""
+              data-floating-left-header={layout.leftTitlebarChromeLayout.isFloating || undefined}
               data-workspace-chrome={layout.workspaceChromeActive ? '' : undefined}
               data-right-sidebar-open={layout.rightSidebarOpen ? 'true' : 'false'}
               style={workspaceShellContentStyle}
@@ -275,9 +276,12 @@ export function AppWorkspaceShell(props: {
                 <div className="titlebar">{titlebarMainStrip}</div>
               ) : null}
               <div className="relative flex flex-1 min-w-0 min-h-0 overflow-hidden">
-                {/* Isolate mount/unmount from pageColumnRef's parent so toggling the floating button never invalidates chat descendants. */}
-                <div className="pointer-events-none absolute inset-0 z-10">
-                  {showsFloatingRightSidebarToggle(layout) && (
+                {/* Keep the launcher mounted so closing the panel does not mount a new tooltip and badge. */}
+                <div
+                  hidden={layout.rightSidebarOpen}
+                  className="pointer-events-none absolute inset-0 z-10"
+                >
+                  {supportsFloatingRightSidebarToggle(layout) && (
                     <div
                       data-floating-right-sidebar-toggle=""
                       className="pointer-events-auto absolute grid place-items-center"

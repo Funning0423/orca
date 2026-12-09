@@ -4,22 +4,23 @@ import { Button } from '@/components/ui/button'
 import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
-import { activateListRailItem, navigateFromRail } from '@/components/app-rail/app-rail-navigation'
+import { Layers } from 'lucide-react'
 import { WORKSPACE_LIST_REGION_ID } from '@/components/app-rail/app-rail-layout'
 import { Fragment, useLayoutEffect, useRef } from 'react'
 import type React from 'react'
 import { hasMacTrafficLights } from './app-window-chrome'
 import { SidebarTopbarActions } from './SidebarTopbarActions'
-import {
-  hasRecentSidebarToggleSnapshot,
-  registerLeftSidebarPreToggleHook
-} from './sidebar-toggle-snapshot'
+import { registerLeftSidebarPreToggleHook } from './sidebar-toggle-snapshot'
 import {
   createLeftSidebarMorphController,
   type LeftSidebarMorphController
 } from './sidebar-morph-motion'
 import { getUIZoomFactor } from './ui-zoom'
-import { registerTitlebarSidebarToggle } from './titlebar-sidebar-toggle-ref'
+import {
+  getTitlebarSidebarToggle,
+  handOffSidebarToggleFocus,
+  registerTitlebarSidebarToggle
+} from './titlebar-sidebar-toggle-ref'
 import type { AppChromeLayout } from './use-app-chrome-layout'
 
 type LeftColumnLayout = Pick<
@@ -81,9 +82,6 @@ export function AppShellLeftColumn({
       listHiddenByRailPage: layout.listHiddenByRailPage
     }
   }, [layout.listHiddenByRailPage, layout.sidebarOpen, layout.sidebarWidth, overlayRailMode])
-  const cachedSlotBoxRef = useRef<{ x: number; y: number; width: number; height: number } | null>(
-    null
-  )
   const motionControllerRef = useRef<LeftSidebarMorphController | null>(null)
   const nativeRail = hasMacTrafficLights && overlayRailMode && layout.workspaceChromeActive
   const railControls = nativeRail && !layout.isFullScreen
@@ -98,11 +96,6 @@ export function AppShellLeftColumn({
       if (!column) {
         return
       }
-      const slot = column.querySelector('[data-native-close-slot]')
-      if (slot) {
-        const box = slot.getBoundingClientRect()
-        cachedSlotBoxRef.current = { x: box.x, y: box.y, width: box.width, height: box.height }
-      }
       if (cfg.overlayRailMode && !cfg.listHiddenByRailPage) {
         motionControllerRef.current?.prepareSnapshot(!cfg.sidebarOpen, cfg.sidebarWidth)
       }
@@ -110,57 +103,28 @@ export function AppShellLeftColumn({
   }, [])
 
   useLayoutEffect(() => {
-    if (!hasMacTrafficLights) {
-      return
-    }
-    const root = document.documentElement
-    const slot = columnRef.current?.querySelector('[data-native-close-slot]')
-    if (!railControls || !slot) {
+    if (hasMacTrafficLights) {
       window.api.ui.syncTrafficLights(getUIZoomFactor(), null)
+    }
+  }, [])
+
+  useLayoutEffect(() => {
+    const column = columnRef.current
+    const rail = column?.querySelector<HTMLElement>('[data-app-rail-group="primary"]')
+    const outline = column?.querySelector<HTMLElement>('[data-sidebar-glass-outline]')
+    if (!column || !rail || !outline) {
       return
     }
-
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let previous = ''
-    const sync = (allowCachedBox = false): void => {
-      const zoom = getUIZoomFactor()
-      const box =
-        allowCachedBox && cachedSlotBoxRef.current && hasRecentSidebarToggleSnapshot('left')
-          ? cachedSlotBoxRef.current
-          : slot.getBoundingClientRect()
-      cachedSlotBoxRef.current = { x: box.x, y: box.y, width: box.width, height: box.height }
-      const ink = root.dataset.liquidGlassSidebarInk
-      const rail = {
-        collapsed,
-        animate: !motion.matches,
-        x: box.x + box.width / 2,
-        y: box.y + box.height / 2,
-        lightInk: ink ? ink === 'light' : root.classList.contains('dark')
-      }
-      const key = JSON.stringify([zoom, rail])
-      if (key !== previous) {
-        previous = key
-        window.api.ui.syncTrafficLights(zoom, rail)
-      }
+    const sync = (): void => {
+      const pill = rail.getBoundingClientRect()
+      outline.style.setProperty('--rail-top', `${pill.top - column.getBoundingClientRect().top}px`)
+      outline.style.setProperty('--sidebar-rail-height', `${pill.height}px`)
     }
-    sync(true)
-    const syncLive = (): void => sync(false)
-    const observer = new ResizeObserver(syncLive)
-    observer.observe(slot)
-    const theme = new MutationObserver(syncLive)
-    theme.observe(root, {
-      attributeFilter: ['class', 'data-liquid-glass-sidebar-ink'],
-      attributes: true
-    })
-    window.addEventListener('resize', syncLive)
-    motion.addEventListener('change', syncLive)
-    return () => {
-      observer.disconnect()
-      theme.disconnect()
-      window.removeEventListener('resize', syncLive)
-      motion.removeEventListener('change', syncLive)
-    }
-  }, [collapsed, railControls])
+    sync()
+    const observer = new ResizeObserver(sync)
+    observer.observe(rail)
+    return () => observer.disconnect()
+  }, [overlayRailMode, layout.isFullScreen])
 
   useLayoutEffect(() => {
     const column = columnRef.current
@@ -260,7 +224,6 @@ export function AppShellLeftColumn({
         style={layout.sidebarOpen ? layout.leftSidebarStyle : undefined}
       >
         {header}
-        {railControls ? <span data-native-close-slot="" aria-hidden /> : null}
         {nativeRail ? (
           <div data-sidebar-controls-row="">
             {searchAllowed ? <SidebarSearchButton inert={collapsed} /> : null}
@@ -273,15 +236,15 @@ export function AppShellLeftColumn({
               aria-label={collapseLabel}
               aria-expanded={!collapsed}
               aria-controls={WORKSPACE_LIST_REGION_ID}
-              onClick={() => {
-                if (collapsed) {
-                  navigateFromRail(() => activateListRailItem(useAppStore, 'workspaces'))
-                } else {
-                  useAppStore.getState().setSidebarOpen(false)
-                }
+              onClick={(event) => {
+                handOffSidebarToggleFocus(event.currentTarget, getTitlebarSidebarToggle)
+                useAppStore.getState().toggleSidebar()
               }}
             >
-              <SidebarToggleIcon side="left" size={16} />
+              <span data-sidebar-toggle-roll="" aria-hidden>
+                <SidebarToggleIcon side="left" size={16} />
+                <Layers size={16} />
+              </span>
             </Button>
           </div>
         ) : null}

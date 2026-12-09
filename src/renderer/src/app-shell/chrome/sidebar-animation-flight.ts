@@ -268,9 +268,8 @@ export function beginSidebarAnimationFlight(
   activeTokens[side].add(token)
   chatLockHolders.add(token)
   lockVisibleChatColumns(premeasured)
-  if (side === 'right') {
-    document.documentElement.setAttribute('data-right-sidebar-animating', 'true')
-  }
+  const attribute = `data-${side}-sidebar-animating`
+  document.documentElement.setAttribute(attribute, 'true')
   let released = false
   const flushSettled = (): void => {
     settleRafId = null
@@ -297,8 +296,8 @@ export function beginSidebarAnimationFlight(
       released = true
       chatLockHolders.delete(token)
       maybeUnlockChatColumns()
-      if (side === 'right' && activeTokens.right.size === 0) {
-        document.documentElement.removeAttribute('data-right-sidebar-animating')
+      if (activeTokens[side].size === 0) {
+        document.documentElement.removeAttribute(attribute)
       }
       if (!isSidebarAnimationInFlight() && settleRafId === null) {
         const raf = typeof window !== 'undefined' ? window.requestAnimationFrame : undefined

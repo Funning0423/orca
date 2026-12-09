@@ -36,6 +36,7 @@ export function createLeftSidebarMorphController(
     }
     for (const animation of animations) {
       animation.onfinish = null
+      animation.oncancel = null
       animation.cancel()
     }
     column.removeAttribute('data-sidebar-animating')
@@ -117,6 +118,11 @@ export function createLeftSidebarMorphController(
         }
       }
       const lead = active.animations[0]
+      lead.oncancel = () => {
+        if (active?.animations[0] === lead) {
+          finish(open)
+        }
+      }
       lead.onfinish = () => {
         if (active?.animations[0] === lead && lead.playState === 'finished') {
           finish(open)

@@ -13,11 +13,10 @@ export function RightSidebarToggle(): React.JSX.Element {
   const rightSidebarShortcutLabel = useShortcutLabel('sidebar.right.toggle')
   const open = useAppStore((s) => s.rightSidebarOpen)
   const bot = useBotForWorkspace(useAppStore((s) => s.activeWorktreeId))
-  // A bot page's closed panel badges what needs the owner (the open panel's Activity tab counts it); it never opens by itself.
-  const shown = open ? null : bot
-  const needsYou = useBotNeedsYouCount(shown, useBotNow(shown))
+  // Keep the cached Bot subscriptions across a panel handoff so the launcher can show its badge immediately.
+  const needsYou = useBotNeedsYouCount(bot, useBotNow(bot))
   const needsYouLabel =
-    needsYou > 0
+    !open && needsYou > 0
       ? t('bots.panel.showNeedYou', 'Show panel · {{count}} need you', {
           count: needsYou,
           defaultValue_one: 'Show panel · {{count}} needs you'

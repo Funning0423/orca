@@ -38,7 +38,7 @@ import {
   handOffSidebarToggleFocus
 } from '@/app-shell/chrome/titlebar-sidebar-toggle-ref'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
-import { paintRailEnvelope } from './rail-envelope'
+import { paintRailEnvelope, railScaleAtDistance, RAIL_WAVE_RADIUS } from './rail-envelope'
 import { useDockMagnification } from '@/hooks/use-dock-magnification'
 
 /** Icon-only app navigation below the left titlebar; one tab stop, arrow keys move within it. */
@@ -295,10 +295,11 @@ export function AppRail({
   const primaryDockRef = useDockMagnification<HTMLDivElement>({
     axis: 'y',
     anchor: 'center',
-    amplitude: 0.16,
-    influenceRadius: 60,
+    amplitude: 0.27,
+    influenceRadius: RAIL_WAVE_RADIUS,
     liftPx: 0,
     pushFactor: 1,
+    scaleAtDistance: railScaleAtDistance,
     itemSelector: '[data-rail-face]',
     paintEnvelope: paintRailEnvelope
   })

@@ -1,3 +1,4 @@
+import { RAIL_MENU_SIDE_OFFSET } from './rail-envelope'
 import React, { Suspense, useRef, useState } from 'react'
 import { Ellipsis } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -49,7 +50,7 @@ export function AppRailCustomizeMenu({
             />
           </DropdownMenuTrigger>
         </TooltipTrigger>
-        <TooltipContent side="right" sideOffset={15}>
+        <TooltipContent side="right" sideOffset={RAIL_MENU_SIDE_OFFSET}>
           {label}
         </TooltipContent>
       </Tooltip>

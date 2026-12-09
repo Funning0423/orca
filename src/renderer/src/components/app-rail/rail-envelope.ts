@@ -1,11 +1,32 @@
 import type { MeasuredEntry, ItemMotionState } from '@/hooks/dock-magnification-geometry'
 
-// The painting layer has 8px bleed. Slot centers and popper anchors stay in layout coordinates.
+export const RAIL_WAVE_RADIUS = 104
+const MAX_BULGE = 4.8
+// The static slot ends at the resting rim; reserve the protrusion plus 8px of clearance.
+export const RAIL_MENU_SIDE_OFFSET = Math.ceil(8 + MAX_BULGE)
+
+const waves = new WeakMap<HTMLElement, { focus: number; strength: number }>()
+
+function wave(distance: number, radius: number): number {
+  const u = distance / radius
+  return Math.max(0, 1 - u * u) ** 3
+}
+
+export function railScaleAtDistance(
+  distance: number,
+  amplitude = 0.27,
+  radius = RAIL_WAVE_RADIUS
+): number {
+  return 1 + amplitude * wave(distance, radius)
+}
+
 export function paintRailEnvelope(
   container: HTMLElement,
   entries: MeasuredEntry[],
-  states: WeakMap<HTMLElement, ItemMotionState>
-) {
+  states: WeakMap<HTMLElement, ItemMotionState>,
+  pointer: number | null,
+  step: number
+): void {
   const rim = container.querySelector('[data-rail-rim] path')
   if (!rim) {
     return
@@ -14,33 +35,60 @@ export function paintRailEnvelope(
   if (!first || !entries.some(({ item }) => states.has(item))) {
     container.style.removeProperty('--rail-clip')
     rim.removeAttribute('d')
+    for (const { item } of entries) {
+      item.style.removeProperty('--dock-x')
+    }
+    waves.delete(container)
     return
   }
-  const cx = 24
-  const points = entries.map(({ item, restingCenter, baseSize }) => {
-    const state = states.get(item)
-    return {
-      y: cx + restingCenter - first.restingCenter + (state?.shift ?? 0),
-      r: 16 + (baseSize * ((state?.scale ?? 1) - 1)) / 2
-    }
-  })
-  const top = points[0]
-  const bottom = points.at(-1)!
-  const path = [`M ${cx - top.r} ${top.y} a ${top.r} ${top.r} 0 0 1 ${2 * top.r} 0`]
-  const side = (from: typeof top, to: typeof top, sign: number) => {
-    const middle = (from.y + to.y) / 2
+
+  const last = entries.at(-1) ?? first
+  const localCenter = (entry: MeasuredEntry) =>
+    24 + entry.restingCenter - first.restingCenter + (states.get(entry.item)?.shift ?? 0)
+  const top = localCenter(first)
+  const bottom = localCenter(last)
+  const previous = waves.get(container)
+  const targetFocus =
+    pointer === null
+      ? (previous?.focus ?? top)
+      : Math.max(top, Math.min(bottom, 24 + pointer - first.restingCenter))
+  const focus =
+    (previous?.focus ?? targetFocus) + (targetFocus - (previous?.focus ?? targetFocus)) * step
+  const strength =
+    (previous?.strength ?? 0) + (Number(pointer !== null) - (previous?.strength ?? 0)) * step
+  waves.set(container, { focus, strength })
+  const height = MAX_BULGE * strength
+  const bulge = (y: number) => height * wave(y - focus, RAIL_WAVE_RADIUS)
+  const right = (y: number) => 40 + bulge(y)
+  const slope = (y: number) => {
+    const u = (y - focus) / RAIL_WAVE_RADIUS
+    return (-6 * height * u * Math.max(0, 1 - u * u) ** 2) / RAIL_WAVE_RADIUS
+  }
+  for (const entry of entries) {
+    entry.item.style.setProperty('--dock-x', `${(bulge(localCenter(entry)) / 2).toFixed(3)}px`)
+  }
+
+  // Tangent handles connect each elliptical cap to the wave; the outside wall stays at x=8.
+  const left = 8
+  const k = 0.55228475
+  const cap = (y: number, sign: number): string => {
+    const edge = right(y)
+    const rx = (edge - left) / 2
+    const mid = left + rx
+    const ry = 16
+    return sign < 0
+      ? `C ${left} ${y - k * ry} ${mid - k * rx} ${y - ry} ${mid} ${y - ry} C ${mid + k * rx} ${y - ry} ${edge - k * ry * slope(y)} ${y - k * ry} ${edge} ${y}`
+      : `C ${edge + k * ry * slope(y)} ${y + k * ry} ${mid + k * rx} ${y + ry} ${mid} ${y + ry} C ${mid - k * rx} ${y + ry} ${left} ${y + k * ry} ${left} ${y}`
+  }
+  const path = [`M ${left} ${top}`, cap(top, -1)]
+  for (let y = top; y < bottom; y += 8) {
+    const next = Math.min(y + 8, bottom)
+    const h = (next - y) / 3
     path.push(
-      `C ${cx + sign * from.r} ${middle} ${cx + sign * to.r} ${middle} ${cx + sign * to.r} ${to.y}`
+      `C ${right(y) + h * slope(y)} ${y + h} ${right(next) - h * slope(next)} ${next - h} ${right(next)} ${next}`
     )
   }
-  for (let i = 1; i < points.length; i++) {
-    side(points[i - 1], points[i], 1)
-  }
-  path.push(`a ${bottom.r} ${bottom.r} 0 0 1 ${-2 * bottom.r} 0`)
-  for (let i = points.length - 1; i > 0; i--) {
-    side(points[i], points[i - 1], -1)
-  }
-  path.push('Z')
+  path.push(cap(bottom, 1), 'Z')
   const d = path.join(' ')
   container.style.setProperty('--rail-clip', `path("${d}")`)
   rim.setAttribute('d', d)

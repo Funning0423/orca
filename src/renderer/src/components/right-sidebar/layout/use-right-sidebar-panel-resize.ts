@@ -46,7 +46,7 @@ export function useRightSidebarPanelResize({
     windowWidth,
     activityBarSideWidth
   )
-  const timerRef = useRef<number | null>(null)
+  const stopWatching = useRef<(() => void) | null>(null)
   const flightRef = useRef<SidebarFlightHandle | null>(null)
   const flightNodesRef = useRef<HTMLElement[]>([])
 
@@ -72,16 +72,19 @@ export function useRightSidebarPanelResize({
     flightNodesRef.current = nextNodes
   }, [])
 
+  const finishFlight = useCallback(() => {
+    stopWatching.current?.()
+    stopWatching.current = null
+    clearFlightAttributes()
+    flightRef.current?.release()
+    flightRef.current = null
+  }, [clearFlightAttributes])
+
   const handleBeforeOpenChange = useCallback(
     (container: HTMLDivElement) => {
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current)
-        timerRef.current = null
-      }
+      stopWatching.current?.()
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        clearFlightAttributes()
-        flightRef.current?.release()
-        flightRef.current = null
+        finishFlight()
         return
       }
       // Lock chat column widths BEFORE useSidebarResize writes container.style.width (consume clean-DOM pre-read to avoid sync reflow).
@@ -92,14 +95,37 @@ export function useRightSidebarPanelResize({
         )
       }
       applyFlightAttributes(container)
-      timerRef.current = window.setTimeout(() => {
-        timerRef.current = null
-        clearFlightAttributes()
-        flightRef.current?.release()
-        flightRef.current = null
-      }, 460)
+      const events = new AbortController()
+      let pendingFrame = 0
+      const checkEnd = (event: TransitionEvent): void => {
+        if (event.target !== container || event.propertyName !== 'width') {
+          return
+        }
+        if (event.type === 'transitionend') {
+          finishFlight()
+        } else {
+          // A reversal cancels the old transition before its replacement starts.
+          pendingFrame = requestAnimationFrame(() => {
+            if (
+              !container
+                .getAnimations()
+                .some((a) => a instanceof CSSTransition && a.transitionProperty === 'width')
+            ) {
+              finishFlight()
+            }
+          })
+        }
+      }
+      container.addEventListener('transitionend', checkEnd, { signal: events.signal })
+      container.addEventListener('transitioncancel', checkEnd, { signal: events.signal })
+      const fallback = window.setTimeout(finishFlight, 460)
+      stopWatching.current = () => {
+        events.abort()
+        window.clearTimeout(fallback)
+        window.cancelAnimationFrame(pendingFrame)
+      }
     },
-    [applyFlightAttributes, clearFlightAttributes]
+    [applyFlightAttributes, finishFlight]
   )
   const { containerRef, isResizing, onResizeStart } = useSidebarResize<HTMLDivElement>({
     isOpen,
@@ -113,18 +139,7 @@ export function useRightSidebarPanelResize({
     setWidth
   })
 
-  useEffect(
-    () => () => {
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current)
-        timerRef.current = null
-      }
-      clearFlightAttributes()
-      flightRef.current?.release()
-      flightRef.current = null
-    },
-    [clearFlightAttributes]
-  )
+  useEffect(() => finishFlight, [finishFlight])
 
   return {
     renderedRightSidebarWidth,

@@ -244,50 +244,50 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
             </Tooltip>
           )}
         </div>
-        {/* Keep titlebar clean: show history arrows only when there is navigation history to traverse. */}
-        {shouldShowWorktreeHistoryControls(activeView) && hasWorktreeHistory && (
-          // Collapsed headers shrink-wrap, so ml-auto alone cannot leave a history-button gutter.
-          <div className="ml-auto mr-3 flex items-center gap-0.5 pl-2">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  className="sidebar-toggle sidebar-toggle-compact"
-                  data-dock-magnify-item=""
-                  onClick={() => useAppStore.getState().goBackWorktree()}
-                  disabled={!canGoBackWorktree}
-                  ref={backButtonRef}
-                  aria-label={t('auto.App.064bd07810', 'Go back')}
-                >
-                  <ArrowLeft size={16} strokeWidth={1.8} />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" sideOffset={6}>
-                {t('auto.App.fe21e8f6f5', 'Go back ({{value0}})', {
-                  value0: historyBackShortcutLabel
-                })}
-              </TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  className="sidebar-toggle sidebar-toggle-compact"
-                  data-dock-magnify-item=""
-                  onClick={() => useAppStore.getState().goForwardWorktree()}
-                  disabled={!canGoForwardWorktree}
-                  ref={forwardButtonRef}
-                  aria-label={t('auto.App.cf9099fe98', 'Go forward')}
-                >
-                  <ArrowRight size={16} strokeWidth={1.8} />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" sideOffset={6}>
-                {t('auto.App.f7aa73e785', 'Go forward ({{value0}})', {
-                  value0: historyForwardShortcutLabel
-                })}
-              </TooltipContent>
-            </Tooltip>
-          </div>
-        )}
+        {shouldShowWorktreeHistoryControls(activeView) &&
+          (hasWorktreeHistory || (overlayRailHeader && hasMacTrafficLights && !isFullScreen)) && (
+            // Collapsed headers shrink-wrap, so ml-auto alone cannot leave a history-button gutter.
+            <div className="ml-auto mr-3 flex items-center gap-0.5 pl-2">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    className="sidebar-toggle sidebar-toggle-compact"
+                    data-dock-magnify-item=""
+                    onClick={() => useAppStore.getState().goBackWorktree()}
+                    disabled={!canGoBackWorktree}
+                    ref={backButtonRef}
+                    aria-label={t('auto.App.064bd07810', 'Go back')}
+                  >
+                    <ArrowLeft size={16} strokeWidth={1.8} />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" sideOffset={6}>
+                  {t('auto.App.fe21e8f6f5', 'Go back ({{value0}})', {
+                    value0: historyBackShortcutLabel
+                  })}
+                </TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    className="sidebar-toggle sidebar-toggle-compact"
+                    data-dock-magnify-item=""
+                    onClick={() => useAppStore.getState().goForwardWorktree()}
+                    disabled={!canGoForwardWorktree}
+                    ref={forwardButtonRef}
+                    aria-label={t('auto.App.cf9099fe98', 'Go forward')}
+                  >
+                    <ArrowRight size={16} strokeWidth={1.8} />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" sideOffset={6}>
+                  {t('auto.App.f7aa73e785', 'Go forward ({{value0}})', {
+                    value0: historyForwardShortcutLabel
+                  })}
+                </TooltipContent>
+              </Tooltip>
+            </div>
+          )}
       </div>
     </div>
   )

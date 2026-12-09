@@ -1,3 +1,4 @@
+import { RAIL_MENU_SIDE_OFFSET } from './rail-envelope'
 import React from 'react'
 import { cn } from '@/lib/class-names'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -88,7 +89,7 @@ export function RailItem({
   return (
     <Tooltip>
       <TooltipTrigger asChild>{children}</TooltipTrigger>
-      <TooltipContent side="right" sideOffset={15}>
+      <TooltipContent side="right" sideOffset={RAIL_MENU_SIDE_OFFSET}>
         <span className="flex items-center gap-1.5">{tooltip}</span>
       </TooltipContent>
     </Tooltip>

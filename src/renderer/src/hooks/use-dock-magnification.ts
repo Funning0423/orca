@@ -29,6 +29,7 @@ export function useDockMagnification<T extends HTMLElement>(
 ): React.RefObject<T | null> {
   const {
     paintEnvelope,
+    scaleAtDistance,
     amplitude = DEFAULT_AMPLITUDE,
     influenceRadius = DEFAULT_INFLUENCE_RADIUS,
     clusterGapPx,
@@ -88,6 +89,7 @@ export function useDockMagnification<T extends HTMLElement>(
         measuredRef.current = remeasure()
       }
       const needsMoreFrames = stepDockClusters({
+        scaleAtDistance,
         activeEntries: measuredRef.current,
         pointerPos,
         states,
@@ -104,7 +106,7 @@ export function useDockMagnification<T extends HTMLElement>(
         fitViewport
       })
 
-      paintEnvelope?.(container, measuredRef.current, states)
+      paintEnvelope?.(container, measuredRef.current, states, pointerPos, stepFactor)
 
       if (needsMoreFrames) {
         frameRef.current = window.requestAnimationFrame((time) => runFrame(time, container))
@@ -128,7 +130,8 @@ export function useDockMagnification<T extends HTMLElement>(
       pushFactor,
       response,
       wholeItemInfluence,
-      paintEnvelope
+      paintEnvelope,
+      scaleAtDistance
     ]
   )
 
@@ -159,7 +162,7 @@ export function useDockMagnification<T extends HTMLElement>(
         frameRef.current = null
       }
       clearMountedDockStyles(container, itemSelector, statesRef.current, axisOnly)
-      paintEnvelope?.(container, [], statesRef.current)
+      paintEnvelope?.(container, [], statesRef.current, null, 1)
     }
 
     const scrolling = trackDockScroll(container, {

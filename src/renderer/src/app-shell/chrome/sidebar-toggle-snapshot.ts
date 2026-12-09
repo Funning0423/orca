@@ -1,17 +1,54 @@
-import type { SidebarFlightSide } from './sidebar-animation-flight'
+import { isSidebarAnimationInFlight, type SidebarFlightSide } from './sidebar-animation-flight'
 
 const SNAPSHOT_TTL_MS = 80
 const leftPreToggleHooks = new Set<() => void>()
 const primedToggleTs: Record<SidebarFlightSide, number> = { left: 0, right: 0 }
 let premeasuredChatSnapshot: { widths: [HTMLElement, number][]; ts: number } | null = null
 
-export function measureVisibleChatColumnWidths(): [HTMLElement, number][] {
+function rightSidebarExpansion(): number | undefined {
+  const container = document.querySelector('[data-right-sidebar-container]')
+  const panel = container?.querySelector('[data-right-sidebar-shell]')
+  if (!container || !panel) {
+    return undefined
+  }
+  return Math.max(0, panel.getBoundingClientRect().width - container.getBoundingClientRect().width)
+}
+
+function staysAtMaximumWidth(column: HTMLElement, width: number, expansion: number): boolean {
+  const parent = column.parentElement
+  if (
+    !parent?.classList.contains('native-chat-transcript-inset') ||
+    column.closest('[data-split-group]')
+  ) {
+    return false
+  }
+  const maxWidth = getComputedStyle(column).maxWidth
+  if (!maxWidth.endsWith('px') || Math.abs(width - Number.parseFloat(maxWidth)) > 0.1) {
+    return false
+  }
+  const style = getComputedStyle(parent)
+  return (
+    parent.clientWidth -
+      Number.parseFloat(style.paddingLeft) -
+      Number.parseFloat(style.paddingRight) -
+      expansion >=
+    width + 1
+  )
+}
+
+function measureChatWidthsToLock(side: SidebarFlightSide): [HTMLElement, number][] {
   const widths: [HTMLElement, number][] = []
+  const singleFlight = !isSidebarAnimationInFlight()
+  const expansion = singleFlight && side === 'right' ? rightSidebarExpansion() : undefined
   for (const col of document.querySelectorAll<HTMLElement>(
     '[data-native-chat-transcript-column]'
   )) {
+    // A ready glide already proved the narrower left endpoint fits the column at its natural maximum.
+    if (singleFlight && side === 'left' && col.dataset.transcriptSidebarTranslation === 'ready') {
+      continue
+    }
     const width = col.getBoundingClientRect().width
-    if (width > 0) {
+    if (width > 0 && !(expansion !== undefined && staysAtMaximumWidth(col, width, expansion))) {
       widths.push([col, width])
     }
   }
@@ -27,7 +64,7 @@ export function primeSidebarToggleSnapshot(side: SidebarFlightSide): void {
   primedToggleTs[side] = now
   const hasLockedColumn = document.querySelector('[data-orca-anim-width-locked="true"]') !== null
   if (!hasLockedColumn) {
-    premeasuredChatSnapshot = { widths: measureVisibleChatColumnWidths(), ts: now }
+    premeasuredChatSnapshot = { widths: measureChatWidthsToLock(side), ts: now }
   }
   if (side === 'left') {
     for (const hook of leftPreToggleHooks) {

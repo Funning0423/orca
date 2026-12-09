@@ -5375,8 +5375,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   [data-app-left-column]
   [data-sidebar-footer-toolbar] {
-  /* Bottom edge = window.bottom - 20px (8px card gap + 12px inner bottom inset), 0px flush with chat & comment composers. */
-  margin: var(--orca-shell-gap) var(--orca-shell-half-gap) calc(var(--orca-shell-gap) + 12px)
+  margin: var(--orca-shell-gap) var(--orca-shell-half-gap) var(--orca-shell-gap)
     var(--orca-shell-gap);
   padding: 0;
   border-radius: 16px;
@@ -5393,7 +5392,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   [data-app-left-column]
   [data-app-rail-group='account'] {
   padding: 0;
-  margin-bottom: calc(var(--orca-composer-bottom) - 4px);
+  margin-bottom: calc(var(--orca-shell-gap) - 4px);
 }
 
 [data-app-rail-group='account'] > button {
@@ -5850,7 +5849,6 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   --workspace-pane-inset-end: var(--orca-shell-gap);
   --workspace-pane-inset-top: 0px;
   --workspace-pane-inset-bottom: var(--orca-shell-gap);
-  --orca-composer-bottom: calc(var(--orca-shell-gap) + 12px);
 }
 
 [data-workspace-chrome] .group\/tab-group > [data-tab-group-body-id] {
@@ -6577,9 +6575,6 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   display: none;
 }
 
-:has([data-workspace-chrome] [data-native-chat-composer-scope]) + [data-right-sidebar-container] {
-  --right-body-bottom: var(--orca-composer-bottom);
-}
 /* Right sidebar frosted reading card: flush at y = 40px with center chat canvas and uniform 8px margins. */
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   [data-right-sidebar-shell]
@@ -6593,7 +6588,6 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   --git-decoration-ignored: rgb(24 28 38 / 0.68);
   margin: var(--workspace-pane-inset-top) var(--orca-shell-gap) var(--orca-shell-gap)
     var(--orca-shell-half-gap);
-  margin-bottom: var(--right-body-bottom, var(--orca-shell-gap));
   border-radius: calc(var(--radius) + 6px);
   overflow: hidden;
   background: linear-gradient(
@@ -7111,7 +7105,12 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   width: 0;
 }
 
-[data-tab-sidebar-spacer='collapsed'] {
+/* Keep the inherited measurement stable while only the two titlebar spacers change. */
+[data-floating-left-header] .workspace-tab-drag-strip > [data-terminal-focus-release-surface] {
+  margin-inline-start: var(--collapsed-sidebar-header-width);
+}
+
+[data-floating-left-header] [data-tab-sidebar-spacer='collapsed'] {
   width: var(--collapsed-sidebar-header-width);
 }
 
@@ -7139,33 +7138,6 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   }
 }
 
-[data-native-close-slot] {
-  position: absolute;
-  z-index: 20;
-  inset-block-start: var(--orca-shell-gap);
-  inset-inline-start: var(--orca-shell-gap);
-  inline-size: var(--orca-pill-height);
-  block-size: var(--orca-pill-height);
-  border-radius: 9999px;
-  pointer-events: none;
-  opacity: 0;
-}
-
-:root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-  [data-macos-rail-controls]:not([data-sidebar-open])
-  > [data-native-close-slot] {
-  opacity: 1;
-  background: var(--sidebar-plate-control-bg);
-  box-shadow:
-    inset 0 1px 0 var(--sidebar-plate-specular),
-    0 0 0 0.5px var(--sidebar-plate-border),
-    var(--sidebar-plate-control-shadow);
-}
-
-[data-native-close-divider] {
-  display: none;
-}
-
 [data-macos-rail-controls]:not([data-sidebar-open]) .titlebar-left-floating {
   background: transparent;
   backdrop-filter: none;
@@ -7186,7 +7158,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   margin-top: var(--sidebar-body-top);
 }
 [data-macos-sidebar-row] > [data-app-rail-slot='overlay'] {
-  padding-top: var(--sidebar-body-top);
+  padding-top: var(--sidebar-controls-top);
 }
 [data-macos-sidebar-row] > [data-app-rail-slot='overlay'] > :first-child:not(nav) {
   display: none;
@@ -7217,8 +7189,26 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   > [data-sidebar-search-trigger] {
   visibility: hidden;
 }
-[data-macos-rail-controls]:not([data-sidebar-open]) .titlebar-traffic-light-pad {
-  width: var(--orca-rail-column-width);
+[data-macos-sidebar-row]:not([data-sidebar-open], [data-sidebar-animating])
+  > [data-sidebar-controls-row] {
+  visibility: hidden;
+}
+[data-sidebar-toggle-roll] {
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+}
+[data-sidebar-toggle-roll] > svg {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+}
+[data-sidebar-toggle-roll] > svg:last-child {
+  transform: rotateY(180deg);
+}
+[data-macos-sidebar-row][data-sidebar-animating]
+  [data-app-rail-item='workspaces']
+  > [data-rail-face] {
+  visibility: hidden;
 }
 
 [data-sidebar-glass-outline] {
@@ -7229,9 +7219,9 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     [data-sidebar-glass-outline] {
     --rail-start: var(--orca-shell-gap);
-    --rail-top: var(--app-header-height);
+    --rail-top: var(--sidebar-controls-top, var(--app-header-height));
     --rail-right-collapsed: calc(100% - var(--rail-start) - var(--orca-pill-height));
-    --rail-bottom-collapsed: calc(100% - var(--rail-top) - var(--sidebar-rail-height, 182px));
+    --rail-bottom-collapsed: calc(100% - var(--rail-top) - var(--sidebar-rail-height, 0px));
     --rail-radius: calc(var(--orca-pill-height) / 2);
     display: block;
     position: absolute;
@@ -7256,6 +7246,10 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     [data-sidebar-open]:not([data-sidebar-animating])
     > [data-sidebar-glass-outline] {
+    clip-path: inset(
+      var(--sidebar-body-top, var(--app-header-height)) var(--orca-shell-half-gap)
+        var(--orca-shell-gap) var(--orca-shell-gap) round var(--rail-radius)
+    );
     visibility: hidden;
     opacity: 1;
   }
@@ -7359,6 +7353,22 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   }
 }
 
+:root:is([data-left-sidebar-animating], [data-right-sidebar-animating]) {
+  :is(
+    [data-app-rail-item],
+    [data-dock-button-face],
+    [data-right-sidebar-pill-track],
+    [data-right-sidebar-body-card],
+    [data-bot-item-header][data-scrolled-under],
+    .sidebar-toggle,
+    [data-sidebar-collapse]
+  ),
+  :is(.sidebar-toggle, [data-sidebar-collapse], [data-app-rail-group])::after,
+  [data-bot-panel-sticky-header][data-scrolled-under]::before {
+    backdrop-filter: none !important;
+  }
+}
+
 /* Freeze chat transcript column width during sidebar flights so rich-text markdown never reflows mid-frame. */
 [data-native-chat-transcript-column][data-orca-anim-width-locked='true'] {
   width: var(--orca-anim-locked-width) !important;
@@ -7430,8 +7440,8 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 [data-app-left-column]:not([data-sidebar-animating])
   [data-sidebar-content-shell][data-sidebar-open='false']
   [data-sidebar-motion-stage] {
-  visibility: hidden;
-  transform: translate3d(-100%, 0, 0);
+  /* Preserve the cached list's computed styles while the resting rail owns these pixels. */
+  clip-path: inset(0 100% 0 0);
 }
 
 [data-app-rail-slot='overlay'] {
@@ -7600,8 +7610,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   [data-app-left-column]
   [data-app-rail-group='primary'] {
-  padding-block: var(--orca-rail-vertical-padding);
-  padding-inline: 0;
+  padding: 0;
 }
 
 /* Standalone magnified icons (outside a JS proximity strip) get a smooth CSS spring pop. */
@@ -7674,7 +7683,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   transform: none;
 }
 [data-app-rail-group] [data-rail-face] {
-  transform: translateY(var(--dock-y, 0px)) scale(var(--dock-scale, 1));
+  transform: translate(var(--dock-x, 0px), var(--dock-y, 0px)) scale(var(--dock-scale, 1));
 }
 [data-rail-rim] {
   position: absolute;
@@ -7838,27 +7847,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   color: rgb(255 255 255);
 }
 
-/* 3. OpenMenuBar 1:1 hover push-right close ("×") reveal & collapse motion.
-   Layout width expands +22px over 300ms ease-in-out (TabSelectionMotion.duration),
-   while the glyph itself unfolds via scaleX(0.05 -> 1) + opacity over 220ms ease-in-out. */
-[data-tab-strip-slot] {
-  transition:
-    min-width 300ms ease-in-out,
-    max-width 300ms ease-in-out;
-}
-
-[data-tab-strip-slot] > * {
-  transition: max-width 300ms ease-in-out;
-}
-
-[data-tab-strip-slot]:has([data-tab-close-button='true']):is(:hover, :focus-within) {
-  max-width: 262px;
-}
-
-[data-tab-strip-slot]:has([data-tab-close-button='true']):is(:hover, :focus-within) > .group {
-  max-width: 262px;
-}
-
+/* Only the close control consumes additional inline space on hover. */
 [data-tab-pill-track] [data-tab-id]:not(:hover, :focus-within) > .tab-close-reveal-btn {
   margin-inline-start: -6px;
 }
@@ -7905,6 +7894,10 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   opacity: 0.72;
   pointer-events: auto;
   transform: scaleX(1);
+}
+
+[data-tab-pill-track] [data-tab-id]:is(:hover, :focus-within) > .tab-close-reveal-btn {
+  margin-inline-start: -2px;
 }
 
 .tab-close-reveal-btn:focus-visible {
@@ -9011,13 +9004,20 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   initial-value: rgb(212 210 207);
 }
 
-/* The collapsed vertical rail capsule shares the exact top-bar pill width (32px) and concentric 26px inner item size. */
+/* A 32px hit slot holds the 26px face on the same axis as the sidebar toggle. */
 [data-app-rail-group='primary'] > button {
+  block-size: var(--orca-pill-height);
+  inline-size: var(--orca-pill-height);
+}
+
+[data-app-rail-group='primary'] [data-rail-face] {
   block-size: var(--orca-pill-item-height);
   inline-size: var(--orca-pill-item-height);
 }
 
 [data-app-rail-group='primary'] {
+  gap: 0;
+  padding-block: 0;
   inline-size: var(--orca-pill-height);
   flex-shrink: 0;
 }

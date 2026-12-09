@@ -1,3 +1,4 @@
+import { RAIL_MENU_SIDE_OFFSET } from './rail-envelope'
 import React from 'react'
 import { Loader2, LogIn, LogOut, Settings } from 'lucide-react'
 import { useAppStore } from '@/store/index'
@@ -51,7 +52,7 @@ export function AppRailAccountMenuContent({
     <DropdownMenuContent
       side="right"
       align="end"
-      sideOffset={15}
+      sideOffset={RAIL_MENU_SIDE_OFFSET}
       className="w-52"
       onCloseAutoFocus={(event) => {
         // Why: Settings and Keyboard Shortcuts open the settings page, which focuses its search (or the deep-linked

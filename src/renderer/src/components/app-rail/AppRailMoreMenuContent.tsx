@@ -1,3 +1,4 @@
+import { RAIL_MENU_SIDE_OFFSET } from './rail-envelope'
 import React, { useRef, useState } from 'react'
 import { SlidersHorizontal } from 'lucide-react'
 import {
@@ -48,7 +49,7 @@ export function AppRailMoreMenuContent({
     <DropdownMenuContent
       side="right"
       align="start"
-      sideOffset={15}
+      sideOffset={RAIL_MENU_SIDE_OFFSET}
       className="w-52"
       onCloseAutoFocus={(event) => {
         if (yieldCloseFocusRef.current) {

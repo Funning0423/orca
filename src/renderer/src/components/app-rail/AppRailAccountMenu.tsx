@@ -1,3 +1,4 @@
+import { RAIL_MENU_SIDE_OFFSET } from './rail-envelope'
 import React, { useId, useMemo, useRef, useState } from 'react'
 import { Settings } from 'lucide-react'
 import { useAppStore } from '@/store/index'
@@ -151,7 +152,7 @@ export function AppRailAccountMenu({
               />
             </DropdownMenuTrigger>
           </TooltipTrigger>
-          <TooltipContent side="right" sideOffset={15}>
+          <TooltipContent side="right" sideOffset={RAIL_MENU_SIDE_OFFSET}>
             <span className="flex max-w-60 items-center gap-1.5">
               {account ? (
                 <span className="truncate">{account.name}</span>
