@@ -57,7 +57,6 @@ export function RightSidebarTopActivityBar({
     amplitude: 0.16,
     influenceRadius: 108,
     liftPx: 0,
-    pushFactor: 0.9,
     edgeInsetPx: 4,
     crossEdgeInsetPx: 2,
     crossOrigin: 'center',

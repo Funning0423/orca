@@ -76,6 +76,8 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
   return best;
 }
 
+static NSMapTable *controller_registry(void);
+
 @interface OrcaBackdropGlassController : NSObject <CALayerDelegate>
 @property (nonatomic, weak) NSWindow *window;
 @property (nonatomic, weak) CALayer *backdropLayer;
@@ -90,6 +92,7 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
 @property (nonatomic, assign) BOOL stripTint;
 @property (nonatomic, assign) BOOL active;
 @property (nonatomic, assign) BOOL samplingReady;
+@property (nonatomic, assign) BOOL pendingDetach;
 @property (nonatomic, assign) BOOL needsFreshLuma;
 @property (nonatomic, assign) NSUInteger visibilityGeneration;
 @property (nonatomic, strong) id spaceObserver;
@@ -159,7 +162,7 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
                                                  queue:[NSOperationQueue mainQueue]
                                             usingBlock:^(__unused NSNotification *note) {
                                               [weakSelf invalidateSampling];
-                                              [weakSelf detach];
+                                              [weakSelf finishDetach];
                                             }];
   [_observers addObject:closeToken];
 }
@@ -367,6 +370,10 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
 - (void)resumeSampling:(NSUInteger)generation attemptsLeft:(NSUInteger)remaining {
   if (generation != _visibilityGeneration || ![self canSample]) return;
   _samplingReady = YES;
+  if (_pendingDetach) {
+    [self finishDetach];
+    return;
+  }
   if ([self applyNow] || !remaining) return;
   _samplingReady = NO;
   __weak typeof(self) weakSelf = self;
@@ -393,15 +400,16 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
   if (backdrop) {
     [CATransaction begin];
     [CATransaction setDisableActions:YES];
+    BOOL canRestore = [self canSample] && _samplingReady && backdrop.superlayer;
     if (backdrop.delegate == self) {
-      if ([self canSample] && _samplingReady && backdrop.superlayer) {
+      if (canRestore) {
         for (NSString *key in _savedLumaProps) {
           [backdrop setValue:_savedLumaProps[key] forKey:key];
         }
       }
       backdrop.delegate = _previousDelegate;
     }
-    if (_savedFilters) {
+    if (canRestore && _savedFilters) {
       if (_savedBlurRadius) {
         for (id filter in _savedFilters) {
           if ([[filter valueForKey:@"type"] isEqualToString:@"gaussianBlur"]) {
@@ -423,6 +431,18 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
 }
 
 - (void)detach {
+  if (_backdropLayer && (![self canSample] || !_samplingReady)) {
+    _pendingDetach = YES;
+    [self setLumaCallback:NULL];
+    [self invalidateSampling];
+    [self refreshIfNeeded];
+    return;
+  }
+  [self finishDetach];
+}
+
+- (void)finishDetach {
+  _pendingDetach = NO;
   [self unbindBackdropOnly];
   _active = NO;
   [self invalidateSampling];
@@ -434,6 +454,7 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
     [[NSNotificationCenter defaultCenter] removeObserver:token];
   }
   [_observers removeAllObjects];
+  if (_window) [controller_registry() removeObjectForKey:_window];
   [self setLumaCallback:NULL];
 }
 
@@ -482,7 +503,6 @@ static napi_value configure_backdrop(napi_env env, napi_callback_info info) {
   if (!enabled) {
     if (controller) {
       [controller detach];
-      [registry removeObjectForKey:window];
     }
     napi_get_boolean(env, true, &result);
     return result;
@@ -491,6 +511,7 @@ static napi_value configure_backdrop(napi_env env, napi_callback_info info) {
     controller = [[OrcaBackdropGlassController alloc] initWithWindow:window];
     [registry setObject:controller forKey:window];
   }
+  controller.pendingDetach = NO;
   controller.active = YES;
   controller.stripTint = YES;
   controller.blurRadius = blurRadius;

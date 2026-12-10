@@ -133,7 +133,6 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
     amplitude: 0.19,
     influenceRadius: 104,
     liftPx: 0,
-    pushFactor: 0.9,
     edgeInsetPx: 4,
     crossEdgeInsetPx: 2,
     crossOrigin: 'center',

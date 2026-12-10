@@ -9240,6 +9240,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background]) {
     --window-glass-base: rgb(245 247 251);
     --window-glass-ink: rgb(18 21 27);
+    --window-glass-selection-mix: 30%;
     --window-glass-muted-ink: color-mix(
       in srgb,
       var(--window-glass-ink) 78%,
@@ -9257,6 +9258,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
       inset 0.65px 1px 1px rgb(255 255 255 / 0.4), inset -0.65px -1px 1.5px rgb(255 255 255 / 0.24),
       inset 0 0 0 0.75px rgb(120 130 150 / 0.16);
     &:is(.dark, [data-liquid-glass-window-ink='light']) {
+      --window-glass-selection-mix: 58%;
       --window-glass-base: rgb(14 18 26);
       --window-glass-ink: rgb(246 248 252);
     }
@@ -9324,7 +9326,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
       ) !important;
       --sidebar-selection-bg: color-mix(
         in srgb,
-        var(--window-glass-base) 58%,
+        var(--window-glass-base) var(--window-glass-selection-mix),
         transparent
       ) !important;
       --sidebar-selection-foreground: var(--window-glass-ink);
@@ -9567,7 +9569,10 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
       inset: 0 4px;
       border-radius: var(--radius-lg);
       pointer-events: none;
-      background: color-mix(in srgb, var(--window-glass-ink) 8%, transparent);
+      background: var(--sidebar-selection-bg);
+    }
+    & [data-sidebar-bots-split] :is(.worktree-sidebar-card-hover, [data-bot-sidebar-chat]):hover {
+      background: var(--sidebar-selection-bg) !important;
     }
     & [data-sidebar-projects-module] [data-repo-header-id]:has([data-worktree-card-active])::before,
     &
