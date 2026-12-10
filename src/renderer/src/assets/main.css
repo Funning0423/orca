@@ -1018,6 +1018,12 @@ body[data-modal-overlay-open]
     & [data-native-chat-jump-latest]:hover {
       background-color: var(--window-glass-control-hover, var(--accent));
     }
+    & [role='dialog'] [data-cmdk-input-wrapper]:focus-within,
+    & [role='dialog'] [cmdk-input]:focus {
+      outline: none;
+      border-color: transparent;
+      box-shadow: none;
+    }
     & [data-sonner-toaster] {
       --notice-border: transparent;
       --notice-secondary-edge: transparent;
@@ -5396,7 +5402,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   [data-app-left-column]
   [data-sidebar-bots-split] {
-  margin: var(--orca-shell-gap) var(--orca-shell-half-gap) 0 var(--orca-shell-gap);
+  margin: var(--orca-shell-gap) var(--orca-shell-gap) 0;
   padding: 2px 2px 6px 2px;
   border-radius: 16px;
   overflow: hidden;
@@ -5405,7 +5411,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   [data-app-left-column]
   [data-sidebar-projects-module] {
-  margin: var(--orca-shell-gap) var(--orca-shell-half-gap) 0 var(--orca-shell-gap);
+  margin: var(--orca-shell-gap) var(--orca-shell-gap) 0;
   padding: 2px 2px 4px 2px;
   border-radius: 16px;
   overflow: hidden;
@@ -5495,7 +5501,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   [data-app-left-column]
   [data-sidebar-content-viewport]
   > [data-sidebar-bots-split] {
-  margin: var(--orca-shell-gap) var(--orca-shell-half-gap) 0 var(--orca-shell-gap);
+  margin: var(--orca-shell-gap) var(--orca-shell-gap) 0;
   padding: 2px 2px 6px 2px;
 }
 
@@ -7607,7 +7613,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 [data-app-rail-group] [data-rail-face] {
   transform: translate(var(--dock-x, 0px), var(--dock-y, 0px)) scale(var(--dock-scale, 1));
 }
-[data-app-rail-group='primary'][data-sidebar-animating]::after {
+[data-app-rail-group='primary'][data-sidebar-animating]:not([data-sidebar-shared-shell])::after {
   clip-path: inset(24px 8px round 9999px) !important;
 }
 [data-app-rail-group='primary'] > button:focus-visible {

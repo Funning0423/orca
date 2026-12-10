@@ -10,11 +10,15 @@ const smoothstep = (value: number): number => {
 // The common shell easing reaches 0.26 at 30% of opening and 0.625 at 60%.
 const GROWTH_END = 0.26
 const ROLL_OUT_START = 0.625
+const CAP_EXIT = 0.7
 export const railMorphOffsets = [
   ...Array.from({ length: 19 }, (_, i) => (i + 1) / 20),
   GROWTH_END,
   ROLL_OUT_START
 ].sort((a, b) => a - b)
+
+export const railWidthProgress = (open: number): number =>
+  smoothstep((open - GROWTH_END) / (1 - GROWTH_END))
 
 export const railGrowth = (open: number): number => smoothstep(1 - open / GROWTH_END)
 
@@ -96,14 +100,27 @@ export function measureSearchRailMorph(
   const inset = (railBox.width - capSize) / 2
   const rollout = (p: number): number => smoothstep((p - ROLL_OUT_START) / (1 - ROLL_OUT_START))
   const diameter = (p: number): number => capSize + (size - capSize) * rollout(p)
-  const toggleRight = (p: number): number => capRight + (closedRight + travel - capRight) * p * p
-  const width = (p: number): number =>
-    Math.max(railBox.width, toggleRight(p) - row.left + inset - (inset + gap + size) * rollout(p))
+  const outerRight = (p: number): number =>
+    railBox.right + (closedRight + travel - railBox.right) * railWidthProgress(p)
+  const toggleRight = (p: number): number =>
+    outerRight(p) - inset * (1 - smoothstep((p - ROLL_OUT_START) / (CAP_EXIT - ROLL_OUT_START)))
+  const exitRight = outerRight(CAP_EXIT)
+  const exitTravel = outerRight(1) - exitRight
+  const width = (p: number): number => {
+    const right = outerRight(p)
+    return right - row.left - (size + gap) * smoothstep((right - exitRight) / exitTravel)
+  }
   const capHeight = (p: number): number => railBox.width + (size - railBox.width) * rollout(p)
   const height = (p: number): number =>
     capHeight(p) + (railBox.height - railBox.width) * railGrowth(p)
   const top = (p: number): number => closedTop + (openTop - closedTop) * rollout(p)
+  const corners = (p: number): string => {
+    const topRadius = capHeight(p) / 2
+    const bottomRadius = Math.min(width(p), height(p)) / 2
+    return `${topRadius}px ${topRadius}px ${bottomRadius}px ${bottomRadius}px`
+  }
   sample(search, (p) => ({
+    borderRadius: corners(p),
     inlineSize: `${width(p)}px`,
     blockSize: `${height(p)}px`,
     top: `${top(p)}px`,
@@ -115,17 +132,13 @@ export function measureSearchRailMorph(
     const insetY = Number.parseFloat(plate.top) || 0
     sample(
       rail,
-      (p) => {
-        const upperRadius = capHeight(p) / 2
-        const lowerRadius = Math.min(width(p), height(p)) / 2
-        return {
-          width: `${width(p) - 2 * insetX}px`,
-          height: `${height(p) - 2 * insetY}px`,
-          top: `${insetY + top(p) - closedTop}px`,
-          clipPath: `inset(${-insetY}px ${-insetX}px round ${upperRadius}px ${upperRadius}px ${lowerRadius}px ${lowerRadius}px)`,
-          '--sidebar-rail-mix': railGrowth(p)
-        }
-      },
+      (p) => ({
+        width: `${width(p) - 2 * insetX}px`,
+        height: `${height(p) - 2 * insetY}px`,
+        top: `${insetY + top(p) - closedTop}px`,
+        clipPath: `inset(${-insetY}px ${-insetX}px round ${corners(p)})`,
+        '--sidebar-rail-mix': railGrowth(p)
+      }),
       '::after'
     )
   }

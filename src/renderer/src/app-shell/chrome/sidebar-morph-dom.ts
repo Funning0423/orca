@@ -1,4 +1,9 @@
-import { measureSearchRailMorph, railGrowth, railMorphOffsets } from './sidebar-search-rail-morph'
+import {
+  measureSearchRailMorph,
+  railGrowth,
+  railMorphOffsets,
+  railWidthProgress
+} from './sidebar-search-rail-morph'
 import { APP_RAIL_WIDTH } from '@/components/app-rail/app-rail-layout'
 
 export type SidebarMorphTrack = {
@@ -78,7 +83,8 @@ export function measureSidebarMorph(column: HTMLElement, expandedWidth: number) 
       const shape = (p: number): Keyframe => {
         const folded = 1 - p
         const y = movement * folded
-        const right = Math.max(0, box.width - pill.width) * folded
+        const widthProgress = searchTracks.length ? railWidthProgress(p) : p
+        const right = Math.max(0, box.width - pill.width) * (1 - widthProgress)
         const bottomInset = (box.height - targetHeight) * folded
         const railBottom = pill.top + pill.width + (pill.height - pill.width) * railGrowth(p)
         const topInset = searchTracks.length ? Math.max(0, railBottom - box.top - y) : 0
