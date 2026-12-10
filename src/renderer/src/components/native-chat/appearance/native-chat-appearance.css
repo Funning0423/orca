@@ -995,25 +995,14 @@
   position: relative;
 }
 
+/* Keep native text and icon rasterization on the same scrolling surface at both endpoints. */
+[data-native-chat-root],
+[data-native-chat-scroll] {
+  will-change: transform;
+}
+
+[data-chat-bubble-content],
+[data-native-chat-turn-status] [role='img'],
 [data-native-chat-agent-controls] {
-  transform: translateZ(0);
-}
-
-[data-chat-reflow-anchor] {
-  overflow: clip;
-}
-
-[data-chat-reflow-anchor] > [data-chat-bubble-content] {
-  position: absolute;
-  inset-inline-start: auto;
-}
-
-[data-chat-reflow-anchor='bottom'] > [data-chat-bubble-content] {
-  bottom: var(--chat-reflow-bottom-inset);
-}
-
-[data-chat-reflow-snapshot] {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
+  will-change: transform;
 }

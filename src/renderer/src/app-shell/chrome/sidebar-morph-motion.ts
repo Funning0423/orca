@@ -13,7 +13,8 @@ type Geometry = NonNullable<ReturnType<typeof measureSidebarMorph>>
 type Flight = {
   geometry: Geometry
   animations: Animation[]
-  lock: SidebarFlightHandle
+  lock: SidebarFlightHandle | null
+  endpoint: ResizeObserver
 }
 
 export function createLeftSidebarMorphController(
@@ -53,6 +54,25 @@ export function createLeftSidebarMorphController(
   let snapshot: { geometry: Geometry; nextOpen: boolean; time: number } | null = null
   let cached: { geometry: Geometry; windowHeight: number } | null = null
 
+  const effects = new WeakMap<Geometry, KeyframeEffect[]>()
+  function effectsFor(geometry: Geometry): KeyframeEffect[] {
+    const previous = effects.get(geometry)
+    if (previous) {
+      return previous
+    }
+    const prepared = geometry.tracks.map(
+      ({ element, pseudoElement, closed, intermediate = [], open }) =>
+        new KeyframeEffect(element, [closed, ...intermediate, open], {
+          duration: geometry.duration,
+          easing: geometry.easing,
+          fill: 'both',
+          pseudoElement
+        })
+    )
+    effects.set(geometry, prepared)
+    return prepared
+  }
+
   const reusableCachedGeometry = (width: number): Geometry | null =>
     cached &&
     cached.geometry.expandedWidth === width &&
@@ -73,13 +93,14 @@ export function createLeftSidebarMorphController(
     if (!active) {
       return
     }
-    const { animations, geometry, lock } = active
+    const { animations, geometry, lock, endpoint } = active
+    endpoint.disconnect()
     active = null
     if (open !== undefined) {
       settledOpen = open
       geometry.shell.style.width = `${open ? geometry.expandedWidth : APP_RAIL_WIDTH}px`
     }
-    lock.release()
+    lock?.release()
     for (const animation of animations) {
       animation.onfinish = null
       animation.oncancel = null
@@ -90,7 +111,10 @@ export function createLeftSidebarMorphController(
 
   return {
     prepareSnapshot(nextOpen, expandedWidth) {
-      if (nextOpen || preparedGeometry(nextOpen, expandedWidth)) {
+      if (
+        preparedGeometry(nextOpen, expandedWidth) ||
+        (nextOpen && !column.querySelector('[data-sidebar-preparing]'))
+      ) {
         return
       }
       snapshot = null
@@ -100,6 +124,7 @@ export function createLeftSidebarMorphController(
       const time = performance.now()
       const geometry = measureSidebarMorph(column, expandedWidth)
       if (geometry) {
+        effectsFor(geometry)
         snapshot = { geometry, nextOpen, time }
         cached = { geometry, windowHeight: window.innerHeight }
       }
@@ -124,7 +149,7 @@ export function createLeftSidebarMorphController(
         active.geometry.expandedWidth === expandedWidth &&
         active.geometry.shell.isConnected
       ) {
-        active.lock.releaseChatWidthLock()
+        active.lock ??= beginSidebarAnimationFlight('left', consumePremeasuredChatColumnWidths())
         const position = Number(active.animations[0].currentTime)
         reversalStart = now - position / rate
       } else {
@@ -136,10 +161,7 @@ export function createLeftSidebarMorphController(
         }
         cached = { geometry, windowHeight: window.innerHeight }
         const widths = consumePremeasuredChatColumnWidths()
-        const lock = beginSidebarAnimationFlight('left', widths, {
-          element: geometry.shell,
-          width: open ? expandedWidth : APP_RAIL_WIDTH
-        })
+        const lock = beginSidebarAnimationFlight('left', widths)
         markMotionSurfaces(true)
         if (
           geometry.tracks.some(({ element }) => element.hasAttribute('data-sidebar-search-trigger'))
@@ -147,22 +169,24 @@ export function createLeftSidebarMorphController(
           sharedRail = column.querySelector('[data-app-rail-group="primary"]')
           sharedRail?.setAttribute('data-sidebar-shared-shell', '')
         }
-        const options: KeyframeEffectOptions = {
-          duration: geometry.duration,
-          easing: geometry.easing,
-          fill: 'both'
-        }
-        const animations = geometry.tracks.map(
-          ({ element, pseudoElement, closed, intermediate = [], open: expanded }) =>
-            new Animation(
-              new KeyframeEffect(element, [closed, ...intermediate, expanded], {
-                ...options,
-                pseudoElement
-              }),
-              document.timeline
-            )
+        const animations = effectsFor(geometry).map(
+          (effect) => new Animation(effect, document.timeline)
         )
-        active = { geometry, animations, lock }
+        // A paused or reversed document timeline can reach its final layout before its finish event.
+        const endpoint = new ResizeObserver(([entry]) => {
+          const lead = animations[0]
+          if (active?.animations[0] !== lead) {
+            return
+          }
+          const expanding = lead.playbackRate > 0
+          const target = expanding ? expandedWidth : APP_RAIL_WIDTH
+          if (entry.borderBoxSize[0]?.inlineSize === target) {
+            active.lock?.release()
+            active.lock = null
+          }
+        })
+        active = { geometry, animations, lock, endpoint }
+        endpoint.observe(geometry.shell, { box: 'border-box' })
       }
       // Every property uses the same document clock. Reversing preserves its sampled position.
       for (const animation of active.animations) {

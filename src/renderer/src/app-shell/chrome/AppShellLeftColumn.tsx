@@ -202,7 +202,7 @@ export function AppShellLeftColumn({
           if (
             event.button === 0 &&
             event.target instanceof Element &&
-            event.target.closest('[data-sidebar-collapse], [data-app-rail-item="workspaces"]')
+            event.target.closest('[data-sidebar-collapse]')
           ) {
             primeSidebarToggleSnapshot('left')
           }
@@ -231,8 +231,11 @@ export function AppShellLeftColumn({
               aria-expanded={!collapsed}
               aria-controls={WORKSPACE_LIST_REGION_ID}
               onClick={(event) => {
-                handOffSidebarToggleFocus(event.currentTarget, getTitlebarSidebarToggle)
-                useAppStore.getState().toggleSidebar()
+                const trigger = event.currentTarget
+                requestAnimationFrame(() => {
+                  handOffSidebarToggleFocus(trigger, getTitlebarSidebarToggle)
+                  useAppStore.getState().toggleSidebar()
+                })
               }}
             >
               <span data-sidebar-toggle-roll="" aria-hidden>

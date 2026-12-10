@@ -264,7 +264,7 @@ function RightSidebarInner({ stacked = false, windowToggle = false }: RightSideb
           type="button"
           className="sidebar-toggle"
           tabIndex={rightSidebarOpen ? undefined : -1}
-          onClick={toggleRightSidebar}
+          onClick={() => requestAnimationFrame(toggleRightSidebar)}
           {...keepPaneFocusPressProps}
           aria-label={t('auto.components.right.sidebar.index.e8e2e4ce74', 'Toggle right sidebar')}
         >

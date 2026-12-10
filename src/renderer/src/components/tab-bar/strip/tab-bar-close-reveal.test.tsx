@@ -193,12 +193,9 @@ describe('OpenMenuBar glass tab pill & close button reveal contract', () => {
     ).toBe(true)
   })
 
-  it('ref-counts overlapping flights and compensates scroll anchor synchronously on unlock', async () => {
-    const {
-      beginSidebarAnimationFlight,
-      isSidebarAnimationInFlight,
-      unlockColumnsWithScrollAnchor
-    } = await import('../../../app-shell/chrome/sidebar-animation-flight')
+  it('ref-counts overlapping flights and compensates the reader when a mounted row moves', async () => {
+    const { beginSidebarAnimationFlight, isSidebarAnimationInFlight } =
+      await import('../../../app-shell/chrome/sidebar-animation-flight')
 
     // Overlapping rapid reversals must not prematurely end flight when an earlier token releases.
     const flightA = beginSidebarAnimationFlight('right')
@@ -214,8 +211,6 @@ describe('OpenMenuBar glass tab pill & close button reveal contract', () => {
     scroller.style.overflowY = 'auto'
     const col = document.createElement('div')
     col.setAttribute('data-native-chat-transcript-column', '')
-    col.setAttribute('data-orca-anim-width-locked', 'true')
-    col.style.setProperty('--orca-anim-locked-width', '704px')
     const row = document.createElement('div')
     row.setAttribute('data-native-chat-row-key', 'msg-claude-1')
     col.appendChild(row)
@@ -226,14 +221,13 @@ describe('OpenMenuBar glass tab pill & close button reveal contract', () => {
     Object.defineProperty(scroller, 'scrollHeight', { configurable: true, value: 2000 })
     scroller.scrollTop = 400
     scroller.getBoundingClientRect = () => new DOMRect(0, 48, 800, 600)
-    // Simulate rewrap shift occurring the instant data-orca-anim-width-locked is removed.
-    row.getBoundingClientRect = () => {
-      const locked = col.hasAttribute('data-orca-anim-width-locked')
-      return new DOMRect(40, locked ? 248 : 293, 660, 120)
-    }
-
-    unlockColumnsWithScrollAnchor([col])
-    expect(col.hasAttribute('data-orca-anim-width-locked')).toBe(false)
+    const { captureReadingPosition } =
+      await import('../../../app-shell/chrome/sidebar-chat-reading-position')
+    let rowTop = 248
+    row.getBoundingClientRect = () => new DOMRect(40, rowTop, 660, 120)
+    const restore = captureReadingPosition(scroller, row, 92)
+    rowTop += 45
+    restore()
     expect(scroller.scrollTop).toBe(445)
     scroller.remove()
   })

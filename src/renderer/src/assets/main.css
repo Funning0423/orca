@@ -255,12 +255,6 @@
   inherits: false;
 }
 
-/* Why: only the locked transcript column reads its frozen width; inheriting it restyles every markdown node on frame 0. */
-@property --orca-anim-locked-width {
-  syntax: '*';
-  inherits: false;
-}
-
 /* Why: only the translating transcript column reads these insets; keep them off descendant style invalidation. */
 @property --transcript-open-inset {
   syntax: '*';
@@ -7395,21 +7389,6 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   contain: inline-size layout style;
 }
 
-/* Freeze chat transcript column width during sidebar flights so rich-text markdown never reflows mid-frame. */
-[data-native-chat-transcript-column][data-orca-anim-width-locked='true'] {
-  width: var(--orca-anim-locked-width) !important;
-  min-width: var(--orca-anim-locked-width) !important;
-  max-width: var(--orca-anim-locked-width) !important;
-  contain: layout style;
-}
-
-/* Center against the live viewport even when text layout is held at its measured width. */
-.native-chat-transcript-inset > [data-orca-anim-width-locked='true'] {
-  margin-inline: max(0px, calc((100% - var(--chat-content-max-width)) / 2)) 0;
-  min-width: 0 !important;
-  max-width: 100% !important;
-}
-
 [data-right-sidebar-container][data-window-toggle] [data-right-sidebar-pill-track] {
   margin-inline-end: var(--orca-pill-item-gap);
 }
@@ -7450,8 +7429,11 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   will-change: transform;
 }
 
-[data-sidebar-motion-stage='folded']:not([data-sidebar-animating]) {
+[data-sidebar-motion-stage='folded']:not([data-sidebar-animating], [data-sidebar-preparing]) {
   content-visibility: hidden;
+}
+
+[data-sidebar-motion-stage='folded']:not([data-sidebar-animating]) {
   clip-path: inset(0 100% 0 0);
 }
 

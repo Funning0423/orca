@@ -3,6 +3,7 @@
 import { stageBesideStreamedText } from '../../../../../../shared/agent-session/view/structured-agent-session-streamed-text-rows'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { elementScroll, useVirtualizer, type VirtualItem } from '@tanstack/react-virtual'
+import { observeTranscriptHeight } from './native-chat-virtual-viewport'
 import { createProgrammaticScrollMarks } from '@/lib/list-interaction/virtualized-scrolling/programmatic-scroll-marks'
 import {
   NATIVE_CHAT_ROW_GAP_PX,
@@ -133,6 +134,7 @@ export function useNativeChatTranscriptWindow({
     measureElement: measureNativeChatRowElement,
     rangeExtractor,
     overscan: NATIVE_CHAT_WINDOW_OVERSCAN,
+    observeElementRect: observeTranscriptHeight,
     gap: scaledGapPx,
     scrollMargin,
     scrollPaddingStart: jumpDrawnAbovePx, // A jump's row drawn above its top lands by its first line.

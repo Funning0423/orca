@@ -1,3 +1,4 @@
+import { runWorkspaceRailAction } from '@/app-shell/chrome/sidebar-toggle-snapshot'
 import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Blocks, BookOpen, CalendarClock, Files, Layers, List, Smartphone } from 'lucide-react'
 import { useAppStore } from '@/store/index'
@@ -348,14 +349,16 @@ export function AppRail({
               tabStop={tabStopItem === 'workspaces'}
               onClick={(event) => {
                 const trigger = event.currentTarget
-                navigateFromRail(() => {
-                  if (!listVisible) {
-                    handOffSidebarToggleFocus(trigger, () =>
-                      document.querySelector('[data-sidebar-collapse]')
-                    )
-                  }
-                  activateListRailItem(useAppStore, 'workspaces')
-                })
+                runWorkspaceRailAction(trigger, () =>
+                  navigateFromRail(() => {
+                    if (!listVisible) {
+                      handOffSidebarToggleFocus(trigger, () =>
+                        document.querySelector('[data-sidebar-collapse]')
+                      )
+                    }
+                    activateListRailItem(useAppStore, 'workspaces')
+                  })
+                )
               }}
             />
           </RailItem>
