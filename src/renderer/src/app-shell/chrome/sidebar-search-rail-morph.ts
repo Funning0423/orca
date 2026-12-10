@@ -173,7 +173,10 @@ export function measureSearchRailMorph(
       clamp((toggleRight(p) - diameter(p) - row.left - 68) / 16)
     )
   }))
-  reveal(search.querySelector('[data-sidebar-search-shortcut]'), width, 156, 174)
+  // The keycaps sit inside the search edge; clear them before the rolling face crosses it.
+  const shortcutClearance = (p: number): number =>
+    toggleRight(p) - diameter(p) - row.left - width(p)
+  reveal(search.querySelector('[data-sidebar-search-shortcut]'), shortcutClearance, gap * 0.75, gap)
   for (const button of rail.querySelectorAll<HTMLElement>(
     'button:not([data-app-rail-item="workspaces"])'
   )) {
