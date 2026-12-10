@@ -1008,6 +1008,47 @@ body[data-modal-overlay-open]
   border-color: var(--notice-border);
 }
 
+@media (prefers-contrast: no-preference) and (forced-colors: none) {
+  :root:is(.dark, [data-liquid-glass-background='glass'][data-liquid-glass-window-ink='light']) {
+    & [data-native-chat-jump-latest] {
+      border-color: transparent;
+      background-color: var(--window-glass-capsule, var(--secondary));
+      color: var(--window-glass-ink, var(--secondary-foreground));
+    }
+    & [data-native-chat-jump-latest]:hover {
+      background-color: var(--window-glass-control-hover, var(--accent));
+    }
+    & [data-sonner-toaster] {
+      --notice-border: transparent;
+      --notice-secondary-edge: transparent;
+      --notice-shadow: var(--window-glass-module-shadow, var(--shadow-floating));
+    }
+    & [data-sonner-toast][data-styled='true']:is(:not([data-type]), [data-type='normal']) {
+      background: var(--window-glass-portal-bg, var(--notice-surface));
+      color: var(--window-glass-ink, var(--foreground));
+      --popover-foreground: var(--window-glass-ink, var(--foreground));
+      --notice-description: var(--window-glass-muted-ink, var(--muted-foreground));
+    }
+    & [data-sonner-toast][data-styled='true'] [data-button]:not([data-cancel]) {
+      background: var(--window-glass-ink, var(--primary));
+      color: var(--window-glass-base, var(--primary-foreground));
+    }
+    &
+      [data-sonner-toaster][data-sonner-theme]
+      [data-sonner-toast][data-styled='true']
+      :is([data-close-button], [data-button][data-cancel]) {
+      background: var(--window-glass-capsule, var(--secondary));
+      color: var(--popover-foreground);
+    }
+    &
+      [data-sonner-toaster][data-sonner-theme]
+      [data-sonner-toast][data-styled='true']
+      :is([data-close-button], [data-button][data-cancel]):hover {
+      background: var(--window-glass-control-hover, var(--accent));
+    }
+  }
+}
+
 /* Re-evaluate chat colors where the appearance producer supplies their source colors. */
 :root,
 .dark,

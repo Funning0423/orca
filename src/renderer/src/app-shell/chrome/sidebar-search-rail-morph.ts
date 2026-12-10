@@ -1,6 +1,23 @@
 import { APP_RAIL_WIDTH } from '@/components/app-rail/app-rail-layout'
 import type { SidebarMorphTrack } from './sidebar-morph-dom'
 
+const clamp = (value: number): number => Math.max(0, Math.min(1, value))
+const smoothstep = (value: number): number => {
+  const t = clamp(value)
+  return t * t * (3 - 2 * t)
+}
+
+// The common shell easing reaches 0.26 at 30% of opening and 0.625 at 60%.
+const GROWTH_END = 0.26
+const ROLL_OUT_START = 0.625
+export const railMorphOffsets = [
+  ...Array.from({ length: 19 }, (_, i) => (i + 1) / 20),
+  GROWTH_END,
+  ROLL_OUT_START
+].sort((a, b) => a - b)
+
+export const railGrowth = (open: number): number => smoothstep(1 - open / GROWTH_END)
+
 export function measureSearchRailMorph(
   column: HTMLElement,
   shell: HTMLElement,
@@ -30,36 +47,67 @@ export function measureSearchRailMorph(
   const capRight = railBox.left + (railBox.width + capSize) / 2
   const openTop = (row.height - size) / 2
   const closedTop = railBox.top - row.top
-  const clamp = (v: number): number => Math.min(1, Math.max(0, v))
   const tracks: SidebarMorphTrack[] = []
-  function sample(
-    el: Element | null,
-    at: (p: number) => Keyframe,
-    thresholds: number[] = [],
-    pseudoElement?: string
-  ): void {
+  function sample(el: Element | null, at: (p: number) => Keyframe, pseudoElement?: string): void {
     if (el) {
-      const offsets = [
-        ...new Set([...Array.from({ length: 19 }, (_, i) => (i + 1) / 20), ...thresholds])
-      ]
-        .filter((p) => p > 0 && p < 1)
-        .sort((a, b) => a - b)
-      const intermediate = offsets.map((offset) => ({ offset, ...at(offset) }))
+      const intermediate = railMorphOffsets.map((offset) => ({ offset, ...at(offset) }))
       tracks.push({ element: el, pseudoElement, closed: at(0), intermediate, open: at(1) })
     }
   }
-  const width = (p: number): number =>
-    Math.max(railBox.width, travel * p - gap + (railBox.width + gap) * clamp(1 - 2 * p) ** 2)
-  const vertical = (p: number): number => {
-    const t = clamp(1 - p / 0.46)
-    return t * t * (3 - 2 * t)
+
+  // Intersect the actual linearly sampled geometry so a glyph cannot appear ahead of its shell.
+  function reveal(
+    element: Element | null,
+    extent: (p: number) => number,
+    start: number,
+    end: number
+  ) {
+    if (!element) {
+      return
+    }
+    const stops = [0, ...railMorphOffsets, 1].map((offset) => ({ offset, size: extent(offset) }))
+    const intermediate: Keyframe[] = []
+    const opacity = (size: number): number => clamp((size - start) / (end - start))
+    for (const [i, point] of stops.entries()) {
+      const next = stops[i + 1]
+      if (!next) {
+        break
+      }
+      if (i > 0) {
+        intermediate.push({ offset: point.offset, opacity: opacity(point.size) })
+      }
+      for (const boundary of [start, end]) {
+        const t = (boundary - point.size) / (next.size - point.size)
+        if (t > 0 && t < 1) {
+          intermediate.push({
+            offset: point.offset + t * (next.offset - point.offset),
+            opacity: opacity(boundary)
+          })
+        }
+      }
+    }
+    tracks.push({
+      element,
+      closed: { opacity: opacity(extent(0)) },
+      open: { opacity: opacity(extent(1)) },
+      intermediate: intermediate.sort((a, b) => Number(a.offset) - Number(b.offset))
+    })
   }
-  const height = (p: number): number => size + (railBox.height - size) * vertical(p)
+  const inset = (railBox.width - capSize) / 2
+  const rollout = (p: number): number => smoothstep((p - ROLL_OUT_START) / (1 - ROLL_OUT_START))
+  const diameter = (p: number): number => capSize + (size - capSize) * rollout(p)
+  const toggleRight = (p: number): number => capRight + (closedRight + travel - capRight) * p * p
+  const width = (p: number): number =>
+    Math.max(railBox.width, toggleRight(p) - row.left + inset - (inset + gap + size) * rollout(p))
+  const capHeight = (p: number): number => railBox.width + (size - railBox.width) * rollout(p)
+  const height = (p: number): number =>
+    capHeight(p) + (railBox.height - railBox.width) * railGrowth(p)
+  const top = (p: number): number => closedTop + (openTop - closedTop) * rollout(p)
   sample(search, (p) => ({
     inlineSize: `${width(p)}px`,
     blockSize: `${height(p)}px`,
-    top: `${openTop + (closedTop - openTop) * vertical(p)}px`,
-    '--sidebar-rail-mix': vertical(p)
+    top: `${top(p)}px`,
+    '--sidebar-rail-mix': railGrowth(p)
   }))
   const plate = getComputedStyle(rail, '::after')
   if (plate.content !== 'none' && plate.content !== 'normal') {
@@ -67,29 +115,30 @@ export function measureSearchRailMorph(
     const insetY = Number.parseFloat(plate.top) || 0
     sample(
       rail,
-      (p) => ({
-        width: `${width(p) - 2 * insetX}px`,
-        height: `${height(p) - 2 * insetY}px`,
-        top: `${insetY + (openTop - closedTop) * (1 - vertical(p))}px`,
-        '--sidebar-rail-mix': vertical(p)
-      }),
-      [],
+      (p) => {
+        const upperRadius = capHeight(p) / 2
+        const lowerRadius = Math.min(width(p), height(p)) / 2
+        return {
+          width: `${width(p) - 2 * insetX}px`,
+          height: `${height(p) - 2 * insetY}px`,
+          top: `${insetY + top(p) - closedTop}px`,
+          clipPath: `inset(${-insetY}px ${-insetX}px round ${upperRadius}px ${upperRadius}px ${lowerRadius}px ${lowerRadius}px)`,
+          '--sidebar-rail-mix': railGrowth(p)
+        }
+      },
       '::after'
     )
   }
-  const diameter = (p: number): number => size + (capSize - size) * vertical(p)
   sample(toggle, (p) => ({
     inlineSize: `${diameter(p)}px`,
     blockSize: `${diameter(p)}px`,
-    translate: `${(capRight - closedRight) * vertical(p)}px 0`,
-    '--sidebar-rail-mix': vertical(Math.max(0, p - 0.14))
+    position: 'absolute',
+    left: `${toggleRight(p) - row.left - diameter(p)}px`,
+    '--sidebar-rail-mix': 1 - rollout(p)
   }))
   // Once the icon changes, roll the real rail face and its paint into its resting position.
   sample(cap, (p) => ({
-    translate:
-      p === 0
-        ? 'none'
-        : `${travel * p + (closedRight - capRight) * (1 - vertical(p)) + (capSize - diameter(p)) / 2}px 0`,
+    translate: p === 0 ? 'none' : `${toggleRight(p) - capRight + (capSize - diameter(p)) / 2}px 0`,
     scale: p === 0 ? 'none' : String(diameter(p) / capSize)
   }))
   for (const element of [cap, toggle]) {
@@ -106,19 +155,18 @@ export function measureSearchRailMorph(
     })
   }
   sample(search.querySelector('[data-sidebar-search-inner]'), (p) => ({
-    opacity: clamp((width(p) - 65) / 24)
+    opacity: Math.min(
+      clamp((p - 0.5) / 0.1),
+      clamp((toggleRight(p) - diameter(p) - row.left - 68) / 16)
+    )
   }))
-  sample(
-    search.querySelector('[data-sidebar-search-shortcut]'),
-    (p) => ({ opacity: clamp((width(p) - 156) / 18) }),
-    [(156 + gap) / travel, (174 + gap) / travel]
-  )
+  reveal(search.querySelector('[data-sidebar-search-shortcut]'), width, 156, 174)
   for (const button of rail.querySelectorAll<HTMLElement>(
     'button:not([data-app-rail-item="workspaces"])'
   )) {
     const face = button.querySelector<HTMLElement>('[data-rail-face]') ?? button
     const bottom = button.offsetTop + (button.offsetHeight + face.offsetHeight) / 2
-    sample(button, (p) => ({ opacity: clamp((height(p) - bottom + 3) / 3) }))
+    reveal(button, height, bottom - inset, bottom)
   }
   return tracks
 }

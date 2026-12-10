@@ -1,4 +1,4 @@
-import { measureSearchRailMorph } from './sidebar-search-rail-morph'
+import { measureSearchRailMorph, railGrowth, railMorphOffsets } from './sidebar-search-rail-morph'
 import { APP_RAIL_WIDTH } from '@/components/app-rail/app-rail-layout'
 
 export type SidebarMorphTrack = {
@@ -74,13 +74,26 @@ export function measureSidebarMorph(column: HTMLElement, expandedWidth: number) 
     let packedTop = railBodyTop
     for (const { element, box } of modules) {
       const targetHeight = box.height * scaleY
+      const movement = packedTop - box.top
+      const shape = (p: number): Keyframe => {
+        const folded = 1 - p
+        const y = movement * folded
+        const right = Math.max(0, box.width - pill.width) * folded
+        const bottomInset = (box.height - targetHeight) * folded
+        const railBottom = pill.top + pill.width + (pill.height - pill.width) * railGrowth(p)
+        const topInset = searchTracks.length ? Math.max(0, railBottom - box.top - y) : 0
+        return {
+          translate: `0 ${y}px`,
+          clipPath: `inset(${topInset}px ${right}px ${bottomInset}px 0 round 16px)`
+        }
+      }
       tracks.push({
         element,
-        closed: {
-          translate: `0 ${packedTop - box.top}px`,
-          clipPath: `inset(0 ${Math.max(0, box.width - pill.width)}px ${Math.max(0, box.height - targetHeight)}px 0 round 16px)`
-        },
-        open: { translate: '0 0', clipPath: 'inset(0 0px 0px 0 round 16px)' }
+        closed: shape(0),
+        open: shape(1),
+        intermediate: searchTracks.length
+          ? railMorphOffsets.map((offset) => ({ offset, ...shape(offset) }))
+          : undefined
       })
       packedTop += targetHeight
     }
@@ -152,11 +165,13 @@ export function measureSidebarMorph(column: HTMLElement, expandedWidth: number) 
     }
   }
   fade(account, 0.05, 0.18, true)
-  fade(viewport, searchTracks.length ? 0.26 : 0.14, searchTracks.length ? 0.54 : 0.25)
-  for (const { element } of modules) {
-    for (const child of Array.from(element.children)) {
-      if (child instanceof HTMLElement && child.offsetHeight > 0) {
-        fade(child, 0.22, 0.36)
+  if (!searchTracks.length) {
+    fade(viewport, 0.14, 0.25)
+    for (const { element } of modules) {
+      for (const child of Array.from(element.children)) {
+        if (child instanceof HTMLElement && child.offsetHeight > 0) {
+          fade(child, 0.22, 0.36)
+        }
       }
     }
   }
