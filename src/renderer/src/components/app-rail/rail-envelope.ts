@@ -79,18 +79,13 @@ export function paintRailEnvelope(
     entry.item.style.setProperty('--dock-x', `${(bulge(localCenter(entry)) / 2).toFixed(3)}px`)
   }
 
-  // Tangent handles connect each cap to the wave; the outside wall stays at x=8.
   const left = 8
-  const k = 0.55228475
-  const cap = (y: number, sign: number): string => {
+  const cap = (y: number, topCap: boolean): string => {
     const edge = right(y)
     const radius = (edge - left) / 2
-    const mid = left + radius
-    return sign < 0
-      ? `C ${left} ${y - k * radius} ${mid - k * radius} ${y - radius} ${mid} ${y - radius} C ${mid + k * radius} ${y - radius} ${edge - k * radius * slope(y)} ${y - k * radius} ${edge} ${y}`
-      : `C ${edge + k * radius * slope(y)} ${y + k * radius} ${mid + k * radius} ${y + radius} ${mid} ${y + radius} C ${mid - k * radius} ${y + radius} ${left} ${y + k * radius} ${left} ${y}`
+    return `A ${radius} ${radius} 0 0 1 ${topCap ? edge : left} ${y}`
   }
-  const path = [`M ${left} ${top}`, cap(top, -1)]
+  const path = [`M ${left} ${top}`, cap(top, true)]
   for (let y = top; y < bottom; y += 8) {
     const next = Math.min(y + 8, bottom)
     const h = (next - y) / 3
@@ -98,7 +93,7 @@ export function paintRailEnvelope(
       `C ${right(y) + h * slope(y)} ${y + h} ${right(next) - h * slope(next)} ${next - h} ${right(next)} ${next}`
     )
   }
-  path.push(cap(bottom, 1), 'Z')
+  path.push(cap(bottom, false), 'Z')
   const d = path.join(' ')
   container.style.setProperty('--rail-clip', `path("${d}")`)
   container.setAttribute('data-rail-wave', '')

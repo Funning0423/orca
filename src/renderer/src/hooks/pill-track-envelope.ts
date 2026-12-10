@@ -6,11 +6,9 @@ export const paintPillTrackEnvelope: NonNullable<DockMagnificationOptions['paint
   entries,
   states
 ) => {
-  const track = container.matches('[data-pill-envelope]')
-    ? container
-    : container.querySelector<HTMLElement>(
-        '[data-pill-envelope], [data-tab-pill-track], [data-right-sidebar-pill-track]'
-      )
+  const track = container.querySelector<HTMLElement>(
+    '[data-tab-pill-track], [data-right-sidebar-pill-track]'
+  )
   if (!track) {
     return
   }
@@ -33,6 +31,7 @@ export const paintPillTrackEnvelope: NonNullable<DockMagnificationOptions['paint
     strength = Math.max(strength, growth)
   }
   if (!weight) {
+    track.removeAttribute('data-pill-wave')
     track.style.removeProperty('--pill-envelope')
     return
   }
@@ -45,5 +44,6 @@ export const paintPillTrackEnvelope: NonNullable<DockMagnificationOptions['paint
   const edge = (y: number, delta: number) =>
     `L ${left} ${y} C ${(left + x) / 2} ${y} ${(left + x) / 2} ${y + delta} ${x} ${y + delta} S ${(right + x) / 2} ${y} ${right} ${y}`
   const path = `M ${radius} 2 ${edge(2, -lift)} H ${width - radius} a ${radius} ${radius} 0 0 1 0 ${h} H ${right} C ${(right + x) / 2} ${h + 2} ${(right + x) / 2} ${h + 2 + lift} ${x} ${h + 2 + lift} S ${(left + x) / 2} ${h + 2} ${left} ${h + 2} H ${radius} a ${radius} ${radius} 0 0 1 0 ${-h} Z`
+  track.toggleAttribute('data-pill-wave', true)
   track.style.setProperty('--pill-envelope', `path("${path}")`)
 }

@@ -13,11 +13,11 @@ export function RailSpecularRim(): React.JSX.Element {
         </linearGradient>
       </defs>
       <g stroke={`url(#${rimId})`} data-rail-rim-glow="">
-        <rect data-rail-rim-rest="" x="8" y="24" rx="18" />
+        <rect data-rail-rim-rest="" x="8" y="24" />
         <path />
       </g>
       <g stroke={`url(#${rimId})`} data-rail-rim-edge="">
-        <rect data-rail-rim-rest="" x="8" y="24" rx="18" />
+        <rect data-rail-rim-rest="" x="8" y="24" />
         <path />
       </g>
     </svg>

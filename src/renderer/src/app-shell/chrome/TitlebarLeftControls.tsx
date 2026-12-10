@@ -28,7 +28,6 @@ import {
   unregisterTitlebarSidebarToggle
 } from './titlebar-sidebar-toggle-ref'
 import { useLatchedOpen } from '../root-surfaces/use-latched-open'
-import { paintPillTrackEnvelope } from '@/hooks/pill-track-envelope'
 import { useDockMagnification } from '@/hooks/use-dock-magnification'
 
 type TitlebarControlRole = 'menu' | 'toggle' | 'back' | 'forward'
@@ -129,8 +128,7 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
   }, [])
   useTitlebarControlFocusHandoff(controlsRef)
   const dockStripRef = useDockMagnification<HTMLDivElement>({
-    paintEnvelope: paintPillTrackEnvelope,
-    amplitude: 0.19,
+    amplitude: 0.16,
     influenceRadius: 104,
     liftPx: 0,
     edgeInsetPx: 4,
@@ -248,7 +246,7 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
         {shouldShowWorktreeHistoryControls(activeView) &&
           (hasWorktreeHistory || (overlayRailHeader && hasMacTrafficLights && !isFullScreen)) && (
             // Collapsed headers shrink-wrap, so ml-auto alone cannot leave a history-button gutter.
-            <div data-pill-envelope="" className="ml-auto mr-3 flex items-center gap-0.5 px-1">
+            <div data-worktree-history="" className="ml-auto mr-4 flex items-center gap-2">
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button
