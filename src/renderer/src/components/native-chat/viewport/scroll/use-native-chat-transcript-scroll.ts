@@ -1,3 +1,7 @@
+import {
+  releaseSidebarReadingPosition,
+  sidebarOwnsReadingPosition
+} from '@/app-shell/chrome/sidebar-animation-flight'
 import { useNativeChatViewDisconnect } from '../../pane/ownership/use-native-chat-view-disconnect'
 import { useNativeChatReaderReturn } from './use-native-chat-reader-return'
 import { useNativeChatTranscriptResize } from './use-native-chat-transcript-resize'
@@ -98,7 +102,11 @@ export function useNativeChatTranscriptScroll({
   const onScroll = useCallback<UIEventHandler<HTMLDivElement>>(
     (event) => {
       const element = scrollRef.current
-      if (!isVisibleRef.current || !hasMeasurableViewport(element)) {
+      if (
+        !isVisibleRef.current ||
+        sidebarOwnsReadingPosition(element) ||
+        !hasMeasurableViewport(element)
+      ) {
         return
       }
       const geometry = geometryOf(element)
@@ -170,8 +178,13 @@ export function useNativeChatTranscriptScroll({
   })
 
   const committedTranscriptKeyRef = useRef(transcriptKey)
+  const committedCount = useRef(itemCount)
   useLayoutEffect(() => {
     const swapped = committedTranscriptKeyRef.current !== transcriptKey
+    if (swapped || itemCount !== committedCount.current) {
+      releaseSidebarReadingPosition(scrollRef.current)
+    }
+    committedCount.current = itemCount
     committedTranscriptKeyRef.current = transcriptKey
     if (swapped) {
       followingRef.current = true
@@ -212,6 +225,7 @@ export function useNativeChatTranscriptScroll({
     restoreScrollOffset,
     showsTailRow,
     scrollToEndWhenMeasurable,
+    scrollRef,
     syncScrollState,
     transcriptKey
   ])

@@ -1,3 +1,8 @@
+import {
+  isSidebarAnimationInFlight,
+  onSidebarAnimationSettled,
+  sidebarOwnsReadingPosition
+} from '@/app-shell/chrome/sidebar-animation-flight'
 import { useLayoutEffect, useState } from 'react'
 import { measureElement, type VirtualItem, type Virtualizer } from '@tanstack/react-virtual'
 import { useNativeChatViewMemory } from '../../pane/ownership/native-chat-view-memory'
@@ -13,6 +18,7 @@ const virtualizerTranscriptKey = new WeakMap<VirtualizerHandle, string | undefin
 const checkedTranscriptKey = new WeakMap<VirtualizerHandle, string | undefined>()
 const pendingSeededKeys = new WeakMap<VirtualizerHandle, Set<VirtualItem['key']>>()
 const outgoingSwapRows = new WeakMap<VirtualizerHandle, VirtualItem[]>()
+const deferredFlightRows = new WeakMap<VirtualizerHandle, Set<Element>>()
 const lastCommittedWidth = new WeakMap<VirtualizerHandle, number | undefined>()
 const lastCommittedVirtualItems = new WeakMap<VirtualizerHandle, readonly VirtualItem[]>()
 
@@ -59,6 +65,19 @@ export function measureNativeChatRowElement(
   entry: ResizeObserverEntry | undefined,
   instance: VirtualizerHandle
 ): number {
+  if (entry && isSidebarAnimationInFlight() && sidebarOwnsReadingPosition(instance.scrollElement)) {
+    const key = instance.options.getItemKey(instance.indexFromElement(element))
+    const cached = instance.itemSizeCache.get(key)
+    if (cached !== undefined) {
+      let rows = deferredFlightRows.get(instance)
+      if (!rows) {
+        rows = new Set()
+        deferredFlightRows.set(instance, rows)
+      }
+      rows.add(element)
+      return cached
+    }
+  }
   if (entry !== undefined && !instance.options.useCachedMeasurements) {
     const pending = pendingSeededKeys.get(instance)
     if (pending && pending.size > 0) {
@@ -131,6 +150,26 @@ export function useNativeChatKeptRowSizesEffects({
   virtualizer: VirtualizerHandle
   virtualItems: readonly VirtualItem[]
 }): void {
+  useLayoutEffect(
+    () =>
+      onSidebarAnimationSettled(() => {
+        const rows = deferredFlightRows.get(virtualizer)
+        if (!rows) {
+          return
+        }
+        deferredFlightRows.delete(virtualizer)
+        const measured = Array.from(rows)
+          .filter((el) => el.isConnected && scrollRef.current?.contains(el))
+          .map((el) => ({
+            index: virtualizer.indexFromElement(el),
+            height: Math.round(el.getBoundingClientRect().height)
+          }))
+        for (const { index, height } of measured) {
+          virtualizer.resizeItem(index, height)
+        }
+      }),
+    [virtualizer, scrollRef]
+  )
   useLayoutEffect(() => {
     const width = scrollRef.current?.clientWidth
     lastCommittedWidth.set(virtualizer, width)

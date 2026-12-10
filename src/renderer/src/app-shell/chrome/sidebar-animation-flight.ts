@@ -1,21 +1,25 @@
+import {
+  readChatFlightSource,
+  type ChatColumnMeasurement,
+  type ChatFlightSource
+} from './sidebar-chat-flight-source'
 import { smoothBubbleRewrap } from './sidebar-bubble-rewrap'
-import { captureReadingPosition, CHAT_ROW_SELECTOR } from './sidebar-chat-reading-position'
-import { OFFSCREEN_ROW_ATTRIBUTE } from '@/lib/window-activity/offscreen-animation-pause'
+import type { SidebarDestination } from './sidebar-bubble-endpoints'
+import { captureReadingPosition } from './sidebar-chat-reading-position'
 
 export type SidebarFlightSide = 'left' | 'right'
 const activeTokens: Record<SidebarFlightSide, Set<symbol>> = { left: new Set(), right: new Set() }
 const movingBackdrops = new Set<HTMLElement>()
 
 function suspendMovingBackdrops(side: SidebarFlightSide): void {
-  const selectors = [
-    '[data-chat-tab-body]',
-    '[data-tab-group-body-id]',
-    '[data-native-chat-root]',
-    '.native-chat-composer-floating',
-    `${CHAT_ROW_SELECTOR}:not([${OFFSCREEN_ROW_ATTRIBUTE}]) :is(.native-chat-assistant-bubble, .native-chat-user-bubble)`
-  ]
+  const selectors = document.querySelector('[data-chat-reflow]')
+    ? []
+    : ['[data-chat-tab-body]', '[data-tab-group-body-id]']
   if (side === 'right') {
     selectors.push('[data-right-sidebar-body-card]', '[data-right-sidebar-pill-track]')
+  }
+  if (!selectors.length) {
+    return
   }
   for (const el of document.querySelectorAll<HTMLElement>(selectors.join(','))) {
     if (!movingBackdrops.has(el)) {
@@ -29,6 +33,12 @@ const lockedColumns = new Set<HTMLElement>()
 const readerAnchors = new WeakMap<HTMLElement, AbortController>()
 export function sidebarOwnsReadingPosition(scroller: HTMLElement | null): boolean {
   return scroller !== null && readerAnchors.has(scroller)
+}
+
+export function releaseSidebarReadingPosition(scroller: HTMLElement | null): void {
+  if (scroller) {
+    readerAnchors.get(scroller)?.abort()
+  }
 }
 
 const fluidFlightCleanup = new Map<HTMLElement, () => void>()
@@ -47,41 +57,68 @@ function findChatScroller(column: HTMLElement): HTMLElement | null {
   return null
 }
 
-// Rewrap visible bubbles as the card moves; keep overscan rows at their original width.
-function lockOffscreenRows(column: HTMLElement, scroller: HTMLElement, width: number): () => void {
-  const rows = column.querySelectorAll<HTMLElement>(
-    `${CHAT_ROW_SELECTOR}[${OFFSCREEN_ROW_ATTRIBUTE}]`
-  )
-  const restore = captureReadingPosition(scroller, column)
-  const stopSmoothing = smoothBubbleRewrap(column)
-  for (const row of rows) {
-    row.style.inlineSize = `${width}px`
+function beginChatReflow(
+  column: HTMLElement,
+  scroller: HTMLElement,
+  destination?: SidebarDestination,
+  prepared?: ChatFlightSource
+): () => void {
+  const events = new AbortController()
+  const source =
+    destination &&
+    (prepared?.element === destination.element
+      ? prepared
+      : readChatFlightSource(
+          column,
+          scroller,
+          destination.element,
+          column.getBoundingClientRect().width
+        ))
+  const restore = source?.restore ?? captureReadingPosition(scroller, column)
+  let cleanupGeometry =
+    destination && source
+      ? smoothBubbleRewrap(column, source, destination, () => events.abort())
+      : undefined
+  const stopSmoothing = () => {
+    cleanupGeometry?.()
+    cleanupGeometry = undefined
   }
   readerAnchors.get(scroller)?.abort()
   const observer = new ResizeObserver(restore)
   observer.observe(column)
-  const events = new AbortController()
+  observer.observe(scroller)
   readerAnchors.set(scroller, events)
   events.signal.addEventListener(
     'abort',
     () => {
       observer.disconnect()
+      stopSmoothing()
       readerAnchors.delete(scroller)
     },
     { once: true }
   )
   const releaseAnchor = (): void => events.abort()
+  scroller.addEventListener(
+    'pointermove',
+    (event) => {
+      if (event.movementX || event.movementY) {
+        releaseAnchor()
+      }
+    },
+    { signal: events.signal, capture: true, passive: true }
+  )
   for (const event of ['wheel', 'pointerdown', 'keydown', 'touchstart']) {
-    scroller.addEventListener(event, releaseAnchor, { signal: events.signal, passive: true })
+    scroller.addEventListener(event, releaseAnchor, {
+      signal: events.signal,
+      passive: true,
+      capture: true
+    })
   }
   return () => {
     stopSmoothing()
     const restoreAfterUnlock = events.signal.aborted
       ? captureReadingPosition(scroller, column)
       : restore
-    for (const row of rows) {
-      row.style.removeProperty('inline-size')
-    }
     restoreAfterUnlock()
     // Row measurements arrive after layout. Hold the same reader through the virtualizer's commit.
     requestAnimationFrame(() => {
@@ -137,21 +174,27 @@ export function unlockColumnsWithScrollAnchor(columns: Iterable<HTMLElement>): v
   }
 }
 
-function lockVisibleChatColumns(premeasured?: readonly [HTMLElement, number][]): void {
+function lockVisibleChatColumns(
+  premeasured?: readonly ChatColumnMeasurement[],
+  destination?: SidebarDestination
+): void {
   if (lockedColumns.size > 0) {
+    for (const column of lockedColumns) {
+      releaseSidebarReadingPosition(column.closest('[data-native-chat-scroll]'))
+    }
     return
   }
   const cols =
     premeasured ??
     Array.from(
       document.querySelectorAll<HTMLElement>('[data-native-chat-transcript-column]'),
-      (c): [HTMLElement, number] => [c, c.getBoundingClientRect().width]
+      (c): ChatColumnMeasurement => [c, c.getBoundingClientRect().width]
     )
-  for (const [col, w] of cols) {
-    if (col.isConnected && w > 0) {
+  for (const [col, w, takeSource] of cols) {
+    if (col.isConnected && w > 0 && col.checkVisibility?.({ visibilityProperty: true }) !== false) {
       const scroller = col.closest<HTMLElement>('[data-native-chat-scroll]')
-      if (scroller && col.parentElement?.classList.contains('native-chat-transcript-inset')) {
-        fluidFlightCleanup.set(col, lockOffscreenRows(col, scroller, w))
+      if (scroller) {
+        fluidFlightCleanup.set(col, beginChatReflow(col, scroller, destination, takeSource?.()))
       } else {
         col.style.setProperty('--orca-anim-locked-width', `${w}px`)
         col.setAttribute('data-orca-anim-width-locked', 'true')
@@ -180,12 +223,13 @@ export function onSidebarAnimationSettled(listener: () => void): () => void {
 export type SidebarFlightHandle = {
   release: () => void
   releaseChatWidthLock: () => void
-  ensureChatWidthLock: (premeasured?: readonly [HTMLElement, number][]) => void
+  ensureChatWidthLock: (premeasured?: readonly ChatColumnMeasurement[]) => void
 }
 
 export function beginSidebarAnimationFlight(
   side: SidebarFlightSide,
-  premeasured?: readonly [HTMLElement, number][]
+  premeasured?: readonly ChatColumnMeasurement[],
+  destination?: SidebarDestination
 ): SidebarFlightHandle {
   if (settleRafId !== null && typeof window !== 'undefined') {
     window.cancelAnimationFrame(settleRafId)
@@ -194,7 +238,7 @@ export function beginSidebarAnimationFlight(
   const token = Symbol(side)
   activeTokens[side].add(token)
   chatLockHolders.add(token)
-  lockVisibleChatColumns(premeasured)
+  lockVisibleChatColumns(premeasured, destination)
   suspendMovingBackdrops(side)
   let released = false
   const flushSettled = (): void => {
@@ -205,14 +249,17 @@ export function beginSidebarAnimationFlight(
   }
   return {
     releaseChatWidthLock: () => {
+      for (const column of lockedColumns) {
+        releaseSidebarReadingPosition(column.closest('[data-native-chat-scroll]'))
+      }
       if (chatLockHolders.delete(token)) {
         maybeUnlockChatColumns()
       }
     },
-    ensureChatWidthLock: (w?: readonly [HTMLElement, number][]) => {
+    ensureChatWidthLock: (w?: readonly ChatColumnMeasurement[]) => {
       if (!released && !chatLockHolders.has(token)) {
         chatLockHolders.add(token)
-        lockVisibleChatColumns(w)
+        lockVisibleChatColumns(w, destination)
       }
     },
     release: () => {

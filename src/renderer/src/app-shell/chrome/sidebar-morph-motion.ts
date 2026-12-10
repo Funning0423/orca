@@ -31,7 +31,6 @@ export function createLeftSidebarMorphController(
           '[data-sidebar-controls-row]',
           '[data-sidebar-controls-row] > button',
           '[data-sidebar-motion-stage]',
-          '[data-sidebar-footer-toolbar] [data-dock-button-face]',
           '[data-app-rail-item]',
           '[data-app-rail-item="workspaces"] > [data-rail-face]',
           '[data-sidebar-bots-split]',
@@ -125,6 +124,7 @@ export function createLeftSidebarMorphController(
         active.geometry.expandedWidth === expandedWidth &&
         active.geometry.shell.isConnected
       ) {
+        active.lock.releaseChatWidthLock()
         const position = Number(active.animations[0].currentTime)
         reversalStart = now - position / rate
       } else {
@@ -136,7 +136,10 @@ export function createLeftSidebarMorphController(
         }
         cached = { geometry, windowHeight: window.innerHeight }
         const widths = consumePremeasuredChatColumnWidths()
-        const lock = beginSidebarAnimationFlight('left', widths)
+        const lock = beginSidebarAnimationFlight('left', widths, {
+          element: geometry.shell,
+          width: open ? expandedWidth : APP_RAIL_WIDTH
+        })
         markMotionSurfaces(true)
         if (
           geometry.tracks.some(({ element }) => element.hasAttribute('data-sidebar-search-trigger'))

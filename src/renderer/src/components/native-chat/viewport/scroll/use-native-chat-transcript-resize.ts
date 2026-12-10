@@ -3,6 +3,7 @@ import {
   isSidebarAnimationInFlight,
   onSidebarAnimationSettled
 } from '@/app-shell/chrome/sidebar-animation-flight'
+import { observeBubbleEndpoints } from '@/app-shell/chrome/sidebar-bubble-endpoints'
 import { geometryOf, type ScrollGeometry } from './native-chat-autoscroll'
 
 export function useNativeChatTranscriptResize({
@@ -27,6 +28,7 @@ export function useNativeChatTranscriptResize({
     if (!element || typeof ResizeObserver === 'undefined') {
       return
     }
+    const stopPreparing = observeBubbleEndpoints(element, isSidebarAnimationInFlight)
     let deferredDuringFlight = false
     const handleResize = (): void => {
       if (!isVisibleRef.current) {
@@ -61,6 +63,7 @@ export function useNativeChatTranscriptResize({
       }
     })
     return () => {
+      stopPreparing()
       unsubscribeSettled()
       observer.disconnect()
     }

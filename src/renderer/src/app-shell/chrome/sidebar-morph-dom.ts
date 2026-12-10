@@ -5,6 +5,7 @@ import {
   railWidthProgress
 } from './sidebar-search-rail-morph'
 import { APP_RAIL_WIDTH } from '@/components/app-rail/app-rail-layout'
+import { measureSidebarFooterMorph } from './sidebar-footer-morph'
 
 export type SidebarMorphTrack = {
   element: Element
@@ -170,7 +171,13 @@ export function measureSidebarMorph(column: HTMLElement, expandedWidth: number) 
       fade(button, 0.02, 0.13, true)
     }
   }
-  fade(account, 0.05, 0.18, true)
+  const footerTracks = toolbar && account ? measureSidebarFooterMorph(toolbar, account) : []
+  if (footerTracks.length) {
+    tracks.push(...footerTracks)
+  } else {
+    fade(account, 0.05, 0.18, true)
+    fade(toolbar, 0.14, 0.26)
+  }
   if (!searchTracks.length) {
     fade(viewport, 0.14, 0.25)
     for (const { element } of modules) {
@@ -181,14 +188,13 @@ export function measureSidebarMorph(column: HTMLElement, expandedWidth: number) 
       }
     }
   }
-  fade(toolbar, 0.14, 0.26)
   const style = getComputedStyle(column)
-  const duration = style.getPropertyValue('--orca-shell-duration').trim()
+  const duration = style.getPropertyValue('--orca-sidebar-duration').trim()
   return {
     shell,
     tracks,
     expandedWidth,
-    easing: style.getPropertyValue('--orca-shell-ease').trim(),
+    easing: style.getPropertyValue('--orca-sidebar-ease').trim(),
     duration: Number.parseFloat(duration) * (duration.endsWith('ms') ? 1 : 1000)
   }
 }

@@ -13,7 +13,8 @@
   border: 1px solid color-mix(in srgb, var(--popover-foreground) 8%, transparent);
   border-radius: 9999px;
   background: color-mix(in srgb, var(--notice-surface) 82%, transparent);
-  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   color: var(--popover-foreground);
   box-shadow: var(--bot-home-banner-shadow);
   font-family: var(--font-sans);

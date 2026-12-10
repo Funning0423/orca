@@ -45,17 +45,25 @@ export function useRightSidebarPanelResize({
   }, [])
 
   const handleBeforeOpenChange = useCallback(
-    (container: HTMLDivElement) => {
+    (container: HTMLDivElement, nextOpen: boolean) => {
       stopWatching.current?.()
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         finishFlight()
         return
       }
       // Lock chat column widths BEFORE useSidebarResize writes container.style.width (consume clean-DOM pre-read to avoid sync reflow).
-      if (!flightRef.current) {
+      if (flightRef.current) {
+        flightRef.current.releaseChatWidthLock()
+      } else {
         flightRef.current = beginSidebarAnimationFlight(
           'right',
-          consumePremeasuredChatColumnWidths()
+          consumePremeasuredChatColumnWidths(),
+          stacked
+            ? undefined
+            : {
+                element: container,
+                width: nextOpen ? renderedRightSidebarWidth + activityBarSideWidth : 0
+              }
         )
       }
       const events = new AbortController()
@@ -89,7 +97,7 @@ export function useRightSidebarPanelResize({
         window.cancelAnimationFrame(pendingFrame)
       }
     },
-    [finishFlight]
+    [finishFlight, stacked, renderedRightSidebarWidth, activityBarSideWidth]
   )
   const { containerRef, isResizing, onResizeStart } = useSidebarResize<HTMLDivElement>({
     isOpen,

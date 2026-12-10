@@ -1,9 +1,10 @@
+import { measureChatColumn, type ChatColumnMeasurement } from './sidebar-chat-flight-source'
 import { isSidebarAnimationInFlight, type SidebarFlightSide } from './sidebar-animation-flight'
 
 const SNAPSHOT_TTL_MS = 80
 const leftPreToggleHooks = new Set<() => void>()
 const primedToggleTs: Record<SidebarFlightSide, number> = { left: 0, right: 0 }
-let premeasuredChatSnapshot: { widths: [HTMLElement, number][]; ts: number } | null = null
+let premeasuredChatSnapshot: { widths: ChatColumnMeasurement[]; ts: number } | null = null
 
 function leftSidebarExpansion(): number | undefined {
   const shell = document.querySelector<HTMLElement>('[data-sidebar-expanded-width]')
@@ -47,9 +48,14 @@ function staysAtMaximumWidth(column: HTMLElement, width: number, expansion: numb
   )
 }
 
-function measureChatWidthsToLock(side: SidebarFlightSide): [HTMLElement, number][] {
-  const widths: [HTMLElement, number][] = []
+function measureChatWidthsToLock(side: SidebarFlightSide): ChatColumnMeasurement[] {
+  const widths: ChatColumnMeasurement[] = []
   const singleFlight = !isSidebarAnimationInFlight()
+  const panel = singleFlight
+    ? document.querySelector<HTMLElement>(
+        side === 'left' ? '[data-sidebar-content-shell]' : '[data-right-sidebar-container]'
+      )
+    : null
   const expansion = singleFlight
     ? side === 'right'
       ? rightSidebarExpansion()
@@ -60,7 +66,7 @@ function measureChatWidthsToLock(side: SidebarFlightSide): [HTMLElement, number]
   )) {
     const width = col.getBoundingClientRect().width
     if (width > 0 && !(expansion !== undefined && staysAtMaximumWidth(col, width, expansion))) {
-      widths.push([col, width])
+      widths.push(measureChatColumn(col, width, panel))
     }
   }
   return widths
@@ -107,7 +113,7 @@ export function hasRecentSidebarToggleSnapshot(side: SidebarFlightSide): boolean
   )
 }
 
-export function consumePremeasuredChatColumnWidths(): [HTMLElement, number][] | undefined {
+export function consumePremeasuredChatColumnWidths(): ChatColumnMeasurement[] | undefined {
   const snap = premeasuredChatSnapshot
   premeasuredChatSnapshot = null
   if (
