@@ -20,6 +20,7 @@ import {
   RIGHT_SIDEBAR_TOP_ACTIVITY_STRIP_CLASS_NAME,
   RIGHT_SIDEBAR_WINDOWS_TOP_ACTIVITY_STRIP_CLASS_NAME
 } from '../layout/right-sidebar-titlebar-drag-regions'
+import { paintPillTrackEnvelope } from '@/hooks/pill-track-envelope'
 import { useDockMagnification } from '@/hooks/use-dock-magnification'
 
 export function RightSidebarTopActivityBar({
@@ -52,12 +53,13 @@ export function RightSidebarTopActivityBar({
   const contextPlugin = useActivityBarContextPlugin()
   const [contextMenuOpen, setContextMenuOpen] = useState(false)
   const topDockRef = useDockMagnification<HTMLDivElement>({
-    amplitude: 0.34,
+    paintEnvelope: paintPillTrackEnvelope,
+    amplitude: 0.075,
     influenceRadius: 108,
     liftPx: 0,
     pushFactor: 0.9,
     edgeInsetPx: 4,
-    crossEdgeInsetPx: 1,
+    crossEdgeInsetPx: 2,
     crossOrigin: 'center',
     fitViewport: 'cluster',
     anchor: 'center'

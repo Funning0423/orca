@@ -264,9 +264,9 @@ export function ActivityBarButton({
       data-activity-item-id={item.id}
     >
       <span
-        className={isTop && !showLabel ? undefined : 'contents'}
-        data-dock-magnify-item={isTop && !showLabel ? '' : undefined}
-        data-dock-button-face={isTop && !showLabel ? '' : undefined}
+        className={isTop ? 'gap-[inherit]' : 'contents'}
+        data-dock-magnify-item={isTop ? '' : undefined}
+        data-dock-button-face={isTop ? '' : undefined}
       >
         {showLabel ? (
           <>

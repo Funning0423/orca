@@ -7,7 +7,6 @@
 
 typedef struct {
   double brightness;
-  int zone;
 } OrcaLumaPayload;
 
 static void call_luma_js(napi_env env, napi_value js_cb, void *context, void *data) {
@@ -17,19 +16,17 @@ static void call_luma_js(napi_env env, napi_value js_cb, void *context, void *da
     return;
   }
   double value = payload->brightness;
-  int zone = payload->zone;
   free(payload);
   if (env == NULL || js_cb == NULL) {
     return;
   }
   napi_value undefined_val = NULL;
-  napi_value args[2];
+  napi_value args[1];
   if (napi_get_undefined(env, &undefined_val) != napi_ok ||
-      napi_create_double(env, value, &args[0]) != napi_ok ||
-      napi_create_int32(env, zone, &args[1]) != napi_ok) {
+      napi_create_double(env, value, &args[0]) != napi_ok) {
     return;
   }
-  napi_call_function(env, undefined_val, js_cb, 2, args, NULL);
+  napi_call_function(env, undefined_val, js_cb, 1, args, NULL);
 }
 
 static BOOL is_tint_layer_name(NSString *name) {
@@ -82,6 +79,7 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
 @interface OrcaBackdropGlassController : NSObject <CALayerDelegate>
 @property (nonatomic, weak) NSWindow *window;
 @property (nonatomic, weak) CALayer *backdropLayer;
+@property (nonatomic, weak) NSVisualEffectView *effectView;
 @property (nonatomic, weak) id<CALayerDelegate> previousDelegate;
 @property (nonatomic, strong) NSMutableDictionary<NSString *, id> *savedLumaProps;
 @property (nonatomic, strong) NSArray *savedFilters;
@@ -89,13 +87,12 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
 @property (nonatomic, strong) NSMutableArray<id<NSObject>> *observers;
 @property (nonatomic, assign) double blurRadius;
 @property (nonatomic, assign) double appliedBlurRadius;
-@property (nonatomic, assign) double sampleWidth;
 @property (nonatomic, assign) BOOL stripTint;
 @property (nonatomic, assign) BOOL active;
-@property (nonatomic, assign) BOOL retryPending;
-@property (nonatomic, assign) int activeZone;
-@property (nonatomic, assign) CFTimeInterval zoneSwitchTime;
-@property (nonatomic, strong) NSTimer *zoneTimer;
+@property (nonatomic, assign) BOOL samplingReady;
+@property (nonatomic, assign) BOOL needsFreshLuma;
+@property (nonatomic, assign) NSUInteger visibilityGeneration;
+@property (nonatomic, strong) id spaceObserver;
 @property (nonatomic, assign) napi_threadsafe_function lumaTsfn;
 @end
 
@@ -109,7 +106,6 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
     _observers = [NSMutableArray array];
     _blurRadius = 12.0;
     _appliedBlurRadius = -1.0;
-    _sampleWidth = 260.0;
     _stripTint = YES;
     _active = YES;
     [self installObservers];
@@ -140,10 +136,29 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
                                          }];
     [_observers addObject:token];
   }
+  for (NSNotificationName name in @[ NSWindowDidChangeOcclusionStateNotification,
+      NSWindowWillMiniaturizeNotification, NSWindowDidMiniaturizeNotification,
+      NSWindowDidDeminiaturizeNotification, NSApplicationWillHideNotification,
+      NSApplicationDidUnhideNotification ]) {
+    BOOL appEvent = [name isEqual:NSApplicationWillHideNotification] || [name isEqual:NSApplicationDidUnhideNotification];
+    id token = [center addObserverForName:name object:appEvent ? nil : _window queue:NSOperationQueue.mainQueue
+                                usingBlock:^(__unused NSNotification *note) {
+      [weakSelf invalidateSampling];
+      if (![name isEqual:NSApplicationWillHideNotification] && ![name isEqual:NSWindowWillMiniaturizeNotification])
+        [weakSelf refreshIfNeeded];
+    }];
+    [_observers addObject:token];
+  }
+  _spaceObserver = [NSWorkspace.sharedWorkspace.notificationCenter addObserverForName:NSWorkspaceActiveSpaceDidChangeNotification
+      object:nil queue:NSOperationQueue.mainQueue usingBlock:^(__unused NSNotification *note) {
+        [weakSelf invalidateSampling];
+        [weakSelf refreshIfNeeded];
+      }];
   id<NSObject> closeToken = [center addObserverForName:NSWindowWillCloseNotification
                                                 object:_window
                                                  queue:[NSOperationQueue mainQueue]
                                             usingBlock:^(__unused NSNotification *note) {
+                                              [weakSelf invalidateSampling];
                                               [weakSelf detach];
                                             }];
   [_observers addObject:closeToken];
@@ -190,19 +205,30 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
       ((LumaCallbackFn)imp)(previous, selector, layer, brightness);
     }
   }
+  if (![NSThread isMainThread]) {
+    __weak typeof(self) weakSelf = self;
+    dispatch_async(dispatch_get_main_queue(), ^{ [weakSelf publishLuma:brightness fromLayer:layer]; });
+    return;
+  }
+  [self publishLuma:brightness fromLayer:layer];
+}
+
+- (void)publishLuma:(double)brightness fromLayer:(CALayer *)layer {
   @synchronized(self) {
-    if (!_active || _lumaTsfn == NULL) {
+    if (!_samplingReady || ![self canSample] || layer != _backdropLayer ||
+        layer.delegate != self || _effectView.window != _window || !_effectView.layer || _lumaTsfn == NULL) {
       return;
     }
-    if (CACurrentMediaTime() - _zoneSwitchTime < 0.08) {
-      return;
+    CALayer *ancestor = layer;
+    while (ancestor && ancestor != _effectView.layer) {
+      ancestor = ancestor.superlayer;
     }
+    if (!ancestor) return;
     OrcaLumaPayload *payload = (OrcaLumaPayload *)malloc(sizeof(OrcaLumaPayload));
     if (!payload) {
       return;
     }
     payload->brightness = brightness;
-    payload->zone = _activeZone;
     if (napi_call_threadsafe_function(_lumaTsfn, payload, napi_tsfn_nonblocking) != napi_ok) {
       free(payload);
     }
@@ -269,7 +295,7 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
   if (!backdrop) {
     return;
   }
-  NSArray<NSString *> *keys = @[ @"tracksLuma", @"tracksLumaWhileHidden", @"lumaUpdateRate", @"lumaSubrect" ];
+  NSArray<NSString *> *keys = @[ @"tracksLuma", @"tracksLumaWhileHidden", @"lumaUpdateRate" ];
   for (NSString *key in keys) {
     NSString *setter = [NSString stringWithFormat:@"set%@%@:",
                         [[key substringToIndex:1] uppercaseString],
@@ -290,91 +316,36 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
     _backdropLayer = backdrop;
     _previousDelegate = backdrop.delegate;
     backdrop.delegate = self;
+    [backdrop setValue:@(NO) forKey:@"tracksLumaWhileHidden"];
     [backdrop setValue:@(YES) forKey:@"tracksLuma"];
-    [backdrop setValue:@(YES) forKey:@"tracksLumaWhileHidden"];
     [backdrop setValue:@(0.12) forKey:@"lumaUpdateRate"];
-    _activeZone = 0;
-    _zoneSwitchTime = CACurrentMediaTime();
-    [self startZoneTimer];
+  } else if (_needsFreshLuma) {
+    // A change callback may already have fired while this Space was settling.
+    [backdrop setValue:@(NO) forKey:@"tracksLuma"];
+    [backdrop setValue:@(YES) forKey:@"tracksLuma"];
   }
-  [self applyZoneSubrectToBackdrop:backdrop];
+  _needsFreshLuma = NO;
 }
 
-- (void)applyZoneSubrectToBackdrop:(CALayer *)backdrop {
-  if (!backdrop) {
-    return;
-  }
-  CGRect bounds = backdrop.bounds;
-  if (bounds.size.width <= 1 || bounds.size.height <= 1) {
-    return;
-  }
-  CGFloat w = _sampleWidth > 1 ? MIN((CGFloat)_sampleWidth, bounds.size.width) : bounds.size.width;
-  CGFloat headerH = MIN((CGFloat)40.0, bounds.size.height * 0.16);
-  CGFloat searchH = MIN((CGFloat)44.0, MAX((CGFloat)1.0, bounds.size.height * 0.16));
-  CGFloat footerH = MIN((CGFloat)52.0, bounds.size.height * 0.25);
-  BOOL flipped = backdrop.isGeometryFlipped;
-  CGRect targetRect;
-  if (_activeZone == 1) {
-    targetRect = flipped
-      ? CGRectMake(0, bounds.size.height - footerH, w, footerH)
-      : CGRectMake(0, 0, w, footerH);
-  } else if (_activeZone == 2) {
-    /* Sample strictly behind the left titlebar icon controls (right of traffic lights). */
-    CGFloat iconStartX = MIN((CGFloat)76.0, w * 0.35);
-    CGFloat iconW = MAX((CGFloat)1.0, w - iconStartX);
-    targetRect = flipped
-      ? CGRectMake(iconStartX, 0, iconW, headerH)
-      : CGRectMake(iconStartX, bounds.size.height - headerH, iconW, headerH);
-  } else if (_activeZone == 4) {
-    // The tab bar has its own material, independent of the sidebar's titlebar controls.
-    CGFloat tabsStartX = MIN((CGFloat)88.0, bounds.size.width * 0.25);
-    targetRect = CGRectMake(tabsStartX, flipped ? 4.0 : bounds.size.height - headerH - 4.0,
-                            bounds.size.width - tabsStartX, headerH);
-  } else if (_activeZone == 3) {
-    targetRect = flipped
-      ? CGRectMake(0, headerH, w, searchH)
-      : CGRectMake(0, MAX((CGFloat)0.0, bounds.size.height - headerH - searchH), w, searchH);
-  } else {
-    CGFloat topOffset = headerH + searchH;
-    CGFloat bodyH = MAX((CGFloat)1.0, bounds.size.height - topOffset - footerH);
-    targetRect = flipped
-      ? CGRectMake(0, topOffset, w, bodyH)
-      : CGRectMake(0, footerH, w, bodyH);
-  }
-  NSValue *prevVal = [backdrop valueForKey:@"lumaSubrect"];
-  if (!prevVal || !CGRectEqualToRect(prevVal.rectValue, targetRect)) {
-    [backdrop setValue:[NSValue valueWithRect:targetRect] forKey:@"lumaSubrect"];
-  }
+- (BOOL)canSample {
+  NSWindow *window = _window;
+  return _active && window && !NSApp.isHidden && window.isVisible && !window.isMiniaturized && window.isOnActiveSpace &&
+         (window.occlusionState & NSWindowOcclusionStateVisible) && window.contentView.window == window;
 }
 
-- (void)startZoneTimer {
-  if (_zoneTimer) {
-    return;
-  }
-  __weak typeof(self) weakSelf = self;
-  _zoneTimer = [NSTimer scheduledTimerWithTimeInterval:0.3
-                                               repeats:YES
-                                                 block:^(__unused NSTimer *timer) {
-                                                   OrcaBackdropGlassController *strongSelf = weakSelf;
-                                                   if (!strongSelf || !strongSelf.active || !strongSelf.backdropLayer) {
-                                                     return;
-                                                   }
-                                                   strongSelf.activeZone = (strongSelf.activeZone + 1) % 5;
-                                                   strongSelf.zoneSwitchTime = CACurrentMediaTime();
-                                                   [CATransaction begin];
-                                                   [CATransaction setDisableActions:YES];
-                                                   [strongSelf applyZoneSubrectToBackdrop:strongSelf.backdropLayer];
-                                                   [CATransaction commit];
-                                                 }];
+- (void)invalidateSampling {
+  _visibilityGeneration++;
+  _samplingReady = NO;
+  _needsFreshLuma = YES;
 }
 
 - (BOOL)applyNow {
-  if (!_active || !_window) {
+  if (!_samplingReady || ![self canSample]) {
     return NO;
   }
   NSView *frameView = _window.contentView.superview ?: _window.contentView;
   NSVisualEffectView *effectView = find_effect_view(frameView);
-  if (!effectView || !effectView.layer) {
+  if (effectView.window != _window || !effectView.layer) {
     return NO;
   }
   CALayer *backdrop = find_backdrop_layer(effectView.layer);
@@ -383,39 +354,38 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
   }
   [CATransaction begin];
   [CATransaction setDisableActions:YES];
+  [self bindLumaIfNeeded:backdrop];
+  _effectView = effectView;
   if (_stripTint) {
     [self stripTintInLayer:effectView.layer];
     [self applyBlurFilterToBackdrop:backdrop];
   }
-  [self bindLumaIfNeeded:backdrop];
   [CATransaction commit];
   return YES;
 }
 
-- (void)scheduleApplyRetries:(NSInteger)attempt {
-  if (!_active || attempt >= 5) {
-    _retryPending = NO;
-    return;
-  }
-  if ([self applyNow]) {
-    _retryPending = NO;
-    return;
-  }
+- (void)resumeSampling:(NSUInteger)generation attemptsLeft:(NSUInteger)remaining {
+  if (generation != _visibilityGeneration || ![self canSample]) return;
+  _samplingReady = YES;
+  if ([self applyNow] || !remaining) return;
+  _samplingReady = NO;
   __weak typeof(self) weakSelf = self;
-  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)((attempt == 0 ? 20 : 40) * NSEC_PER_MSEC)),
-                 dispatch_get_main_queue(), ^{
-                   [weakSelf scheduleApplyRetries:attempt + 1];
-                 });
+  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 60 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+    [weakSelf resumeSampling:generation attemptsLeft:remaining - 1];
+  });
 }
 
 - (void)refreshIfNeeded {
-  if (!_active) {
+  if (![self canSample]) {
+    [self invalidateSampling];
     return;
   }
-  if (![self applyNow] && !_retryPending) {
-    _retryPending = YES;
-    [self scheduleApplyRetries:0];
-  }
+  if (_samplingReady && [self applyNow]) return;
+  NSUInteger generation = ++_visibilityGeneration;
+  __weak typeof(self) weakSelf = self;
+  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 280 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+    [weakSelf resumeSampling:generation attemptsLeft:4];
+  });
 }
 
 - (void)unbindBackdropOnly {
@@ -424,8 +394,10 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
     [CATransaction begin];
     [CATransaction setDisableActions:YES];
     if (backdrop.delegate == self) {
-      for (NSString *key in _savedLumaProps) {
-        [backdrop setValue:_savedLumaProps[key] forKey:key];
+      if ([self canSample] && _samplingReady && backdrop.superlayer) {
+        for (NSString *key in _savedLumaProps) {
+          [backdrop setValue:_savedLumaProps[key] forKey:key];
+        }
       }
       backdrop.delegate = _previousDelegate;
     }
@@ -442,6 +414,7 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
     [CATransaction commit];
   }
   _backdropLayer = nil;
+  _effectView = nil;
   _previousDelegate = nil;
   [_savedLumaProps removeAllObjects];
   _savedFilters = nil;
@@ -450,16 +423,17 @@ static CALayer *find_backdrop_layer(CALayer *layer) {
 }
 
 - (void)detach {
+  [self unbindBackdropOnly];
   _active = NO;
-  if (_zoneTimer) {
-    [_zoneTimer invalidate];
-    _zoneTimer = nil;
+  [self invalidateSampling];
+  if (_spaceObserver) {
+    [NSWorkspace.sharedWorkspace.notificationCenter removeObserver:_spaceObserver];
+    _spaceObserver = nil;
   }
   for (id<NSObject> token in _observers) {
     [[NSNotificationCenter defaultCenter] removeObserver:token];
   }
   [_observers removeAllObjects];
-  [self unbindBackdropOnly];
   [self setLumaCallback:NULL];
 }
 
@@ -486,22 +460,20 @@ static NSWindow *window_from_handle_arg(napi_env env, napi_value arg) {
 }
 
 static napi_value configure_backdrop(napi_env env, napi_callback_info info) {
-  size_t argc = 5;
-  napi_value args[5];
+  size_t argc = 4;
+  napi_value args[4];
   napi_get_cb_info(env, info, &argc, args, NULL, NULL);
   napi_value result = NULL;
-  if (argc < 4 || ![NSThread isMainThread]) {
+  if (argc < 3 || ![NSThread isMainThread]) {
     napi_get_boolean(env, false, &result);
     return result;
   }
   NSWindow *window = window_from_handle_arg(env, args[0]);
   bool enabled = false;
   double blurRadius = 12.0;
-  double sampleWidth = 260.0;
   if (!window ||
       napi_get_value_bool(env, args[1], &enabled) != napi_ok ||
-      napi_get_value_double(env, args[2], &blurRadius) != napi_ok ||
-      napi_get_value_double(env, args[3], &sampleWidth) != napi_ok) {
+      napi_get_value_double(env, args[2], &blurRadius) != napi_ok) {
     napi_get_boolean(env, false, &result);
     return result;
   }
@@ -522,14 +494,13 @@ static napi_value configure_backdrop(napi_env env, napi_callback_info info) {
   controller.active = YES;
   controller.stripTint = YES;
   controller.blurRadius = blurRadius;
-  controller.sampleWidth = sampleWidth;
-  if (argc >= 5) {
+  if (argc >= 4) {
     napi_valuetype cbType = napi_undefined;
-    if (napi_typeof(env, args[4], &cbType) == napi_ok && cbType == napi_function) {
+    if (napi_typeof(env, args[3], &cbType) == napi_ok && cbType == napi_function) {
       napi_value resourceName = NULL;
       napi_threadsafe_function tsfn = NULL;
       if (napi_create_string_utf8(env, "orca_backdrop_luma", NAPI_AUTO_LENGTH, &resourceName) == napi_ok &&
-          napi_create_threadsafe_function(env, args[4], NULL, resourceName, 0, 1, NULL, NULL, NULL,
+          napi_create_threadsafe_function(env, args[3], NULL, resourceName, 0, 1, NULL, NULL, NULL,
                                           call_luma_js, &tsfn) == napi_ok) {
         napi_unref_threadsafe_function(env, tsfn);
         [controller setLumaCallback:tsfn];

@@ -1,8 +1,8 @@
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import type { UISlice } from '@/store/slices/ui/ui-slice-contract'
 
-/** Collapsed left rail column width = --orca-shell-gap (8) + --orca-pill-height (32) + --orca-shell-half-gap (4). */
-export const APP_RAIL_WIDTH = 44
+/** Collapsed left rail column width = --orca-shell-gap (8) + rail pill (36) + --orca-shell-half-gap (4). */
+export const APP_RAIL_WIDTH = 48
 
 /** The workspace list column; rail items that fill it point here with aria-controls. */
 export const WORKSPACE_LIST_REGION_ID = 'workspace-list-region'

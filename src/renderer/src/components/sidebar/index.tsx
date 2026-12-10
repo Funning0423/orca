@@ -204,7 +204,8 @@ function Sidebar({
   })
 
   useSidebarOverscroll(containerRef, sidebarOpen)
-  useSettledSidebarInert(containerRef, 'left', !sidebarOpen || hiddenByRailPage)
+  const listHidden = !sidebarOpen || hiddenByRailPage
+  useSettledSidebarInert(containerRef, 'left', listHidden && !overlayRailMode)
 
   const drawerCoversSeam =
     workspaceBoardRenderedOpen || (showAgentDashboard && agentDashboardDrawerOpen)
@@ -322,7 +323,7 @@ function Sidebar({
           id={WORKSPACE_LIST_REGION_ID}
           className="relative min-h-0 flex-shrink-0 bg-worktree-sidebar flex flex-col overflow-hidden"
           style={leftSidebarStyle}
-          aria-hidden={!sidebarOpen || hiddenByRailPage || undefined}
+          aria-hidden={listHidden || undefined}
           {...dropHandlers}
         >
           {(rowsMounted || overlayRailMode) && (

@@ -536,7 +536,7 @@
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
   [data-native-chat-root]
   > * {
-  --muted-foreground: rgb(18 22 30 / 0.8);
+  --muted-foreground: var(--window-glass-muted-ink, rgb(18 22 30 / 0.8));
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
@@ -567,7 +567,7 @@
   )
   [data-native-chat-root]
   > * {
-  --muted-foreground: rgb(236 240 248 / 0.84);
+  --muted-foreground: var(--window-glass-muted-ink, rgb(236 240 248 / 0.84));
 }
 
 :root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])

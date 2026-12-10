@@ -53,7 +53,7 @@ export function createLeftSidebarMorphController(
 
   return {
     prepareSnapshot(nextOpen, expandedWidth) {
-      if (preparedGeometry(nextOpen, expandedWidth)) {
+      if (nextOpen || preparedGeometry(nextOpen, expandedWidth)) {
         return
       }
       snapshot = null
@@ -90,14 +90,15 @@ export function createLeftSidebarMorphController(
         reversalStart = now - position / rate
       } else {
         finish()
+        column.setAttribute('data-sidebar-animating', 'true')
         const geometry = prepared ?? measureSidebarMorph(column, expandedWidth)
         if (!geometry) {
+          column.removeAttribute('data-sidebar-animating')
           settledOpen = open
           return
         }
         const widths = consumePremeasuredChatColumnWidths()
         const lock = beginSidebarAnimationFlight('left', widths)
-        column.setAttribute('data-sidebar-animating', 'true')
         const options: KeyframeEffectOptions = {
           duration: geometry.duration,
           easing: geometry.easing,

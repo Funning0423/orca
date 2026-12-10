@@ -87,20 +87,11 @@ export function setupTenFixGlass(
   >
 ): void {
   setupAppleGlassFixture('glass')
-  const root = document.documentElement
-  const attrs: [string, string | undefined][] = [
-    ['data-liquid-glass-header-ink', opts.headerInk],
-    ['data-liquid-glass-search-ink', opts.searchInk],
-    ['data-liquid-glass-sidebar-ink', opts.sidebarInk],
-    ['data-liquid-glass-footer-ink', opts.footerInk],
-    ['data-liquid-glass-tabs-ink', opts.tabsInk]
-  ]
-  for (const [k, v] of attrs) {
-    if (v) {
-      root.setAttribute(k, v)
-    } else {
-      root.removeAttribute(k)
-    }
+  const ink = opts.sidebarInk ?? opts.tabsInk ?? opts.headerInk ?? opts.searchInk ?? opts.footerInk
+  if (ink) {
+    document.documentElement.dataset.liquidGlassWindowInk = ink
+  } else {
+    delete document.documentElement.dataset.liquidGlassWindowInk
   }
 }
 

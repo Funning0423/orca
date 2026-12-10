@@ -1,12 +1,7 @@
-import { ipcMain, nativeTheme, type BrowserWindow, type IpcMainEvent } from 'electron'
+import { nativeTheme, type BrowserWindow } from 'electron'
 import {
   LIQUID_GLASS_BACKGROUND_CHANNEL,
-  LIQUID_GLASS_FOOTER_INK_CHANNEL,
-  LIQUID_GLASS_HEADER_INK_CHANNEL,
-  LIQUID_GLASS_SEARCH_INK_CHANNEL,
-  LIQUID_GLASS_TABS_INK_CHANNEL,
-  LIQUID_GLASS_SIDEBAR_INK_CHANNEL,
-  LIQUID_GLASS_SIDEBAR_WIDTH_CHANNEL,
+  LIQUID_GLASS_WINDOW_INK_CHANNEL,
   liquidGlassTranslucencyPreference,
   resolveLiquidGlassBackground,
   type WindowMaterial
@@ -25,7 +20,6 @@ import {
 } from './window-material-options'
 
 const legacyBlurSuppression = new WeakMap<BrowserWindow, (suppressed: boolean) => void>()
-const DEFAULT_SIDEBAR_SAMPLE_WIDTH = 260
 
 export function opaqueWindowBackground(): string {
   return nativeTheme.shouldUseDarkColors ? '#0a0a0a' : '#ffffff'
@@ -56,32 +50,11 @@ export function installMainWindowMaterial(
   let background =
     initialGlass || legacy !== 'off' ? CLEAR_WINDOW_BACKGROUND : opaqueWindowBackground()
   let legacySuppressed = false
-  let sampleWidth = DEFAULT_SIDEBAR_SAMPLE_WIDTH
   let appliedBlurRadius = -1
-  let appliedSampleWidth = -1
   let backdropControllerActive = false
-  // Keep this order in step with the backdrop addon's sampled regions.
-  const zones = [
-    LIQUID_GLASS_SIDEBAR_INK_CHANNEL,
-    LIQUID_GLASS_FOOTER_INK_CHANNEL,
-    LIQUID_GLASS_HEADER_INK_CHANNEL,
-    LIQUID_GLASS_SEARCH_INK_CHANNEL,
-    LIQUID_GLASS_TABS_INK_CHANNEL
-  ].map(
-    (
-      channel
-    ): {
-      channel: string
-      tracker: ReturnType<typeof createLiquidGlassContrastTracker>
-      brightness: number | null
-      ink: LiquidGlassSidebarInk | null
-    } => ({
-      channel,
-      tracker: createLiquidGlassContrastTracker(),
-      brightness: null,
-      ink: null
-    })
-  )
+  let luminance = 1
+  const contrast = createLiquidGlassContrastTracker()
+  let windowInk: LiquidGlassSidebarInk | null = null
 
   const currentSurface = () => {
     const settings = settingsSource?.getSettings()
@@ -92,44 +65,22 @@ export function installMainWindowMaterial(
     return { settings, profile, themeDark, leftAlpha }
   }
 
-  const publishZoneInk = (
-    zone: (typeof zones)[number],
-    ink: LiquidGlassSidebarInk | null
-  ): void => {
-    zone.ink = ink
-    if (!window.webContents.isDestroyed()) {
-      window.webContents.send(zone.channel, ink)
+  const recomputeInk = (): void => {
+    const { themeDark, leftAlpha } = currentSurface()
+    let ink: LiquidGlassSidebarInk | null = null
+    if (glass) {
+      ink = themeDark ? 'light' : contrast.consume(luminance, leftAlpha, false).ink
+    } else {
+      contrast.reset()
+    }
+    if (ink !== windowInk && !window.webContents.isDestroyed()) {
+      windowInk = ink
+      window.webContents.send(LIQUID_GLASS_WINDOW_INK_CHANNEL, ink)
     }
   }
 
-  const recomputeInks = (): void => {
-    const { leftAlpha, themeDark } = currentSurface()
-    for (const zone of zones) {
-      if (!glass) {
-        if (zone.ink !== null) {
-          zone.tracker.reset()
-          publishZoneInk(zone, null)
-        }
-      } else if (zone.brightness !== null) {
-        const directBackdrop =
-          zone.channel === LIQUID_GLASS_HEADER_INK_CHANNEL ||
-          zone.channel === LIQUID_GLASS_TABS_INK_CHANNEL
-        const { ink, changed } = zone.tracker.consume(
-          zone.brightness,
-          directBackdrop ? 0 : leftAlpha,
-          themeDark
-        )
-        if (changed || zone.ink !== ink) {
-          publishZoneInk(zone, ink)
-        }
-      }
-    }
-  }
-
-  const handleLuma = (brightness: number, zoneIndex = 0): void => {
-    const zone = zones[zoneIndex]
+  const handleLuma = (brightness: number): void => {
     if (
-      !zone ||
       window.isDestroyed() ||
       !glass ||
       !Number.isFinite(brightness) ||
@@ -138,16 +89,14 @@ export function installMainWindowMaterial(
     ) {
       return
     }
-    zone.brightness = brightness
-    recomputeInks()
+    luminance = brightness
+    recomputeInk()
   }
 
   const publish = (): void => {
     if (!window.webContents.isDestroyed()) {
       window.webContents.send(LIQUID_GLASS_BACKGROUND_CHANNEL, glass)
-      for (const zone of zones) {
-        window.webContents.send(zone.channel, glass ? zone.ink : null)
-      }
+      window.webContents.send(LIQUID_GLASS_WINDOW_INK_CHANNEL, glass ? windowInk : null)
     }
   }
 
@@ -156,33 +105,23 @@ export function installMainWindowMaterial(
       if (backdropControllerActive) {
         configureMacBackdropGlass(window, {
           enabled: false,
-          blurRadius,
-          sampleWidth
+          blurRadius
         })
         backdropControllerActive = false
         appliedBlurRadius = -1
-        appliedSampleWidth = -1
-        for (const zone of zones) {
-          zone.brightness = null
-        }
+        luminance = 1
       }
       return
     }
     const needsCallback = !backdropControllerActive
-    if (
-      needsCallback ||
-      Math.abs(appliedBlurRadius - blurRadius) > 0.05 ||
-      Math.abs(appliedSampleWidth - sampleWidth) > 2
-    ) {
+    if (needsCallback || Math.abs(appliedBlurRadius - blurRadius) > 0.05) {
       backdropControllerActive = configureMacBackdropGlass(window, {
         enabled: true,
         blurRadius,
-        sampleWidth,
         onLuma: needsCallback ? handleLuma : undefined
       })
       if (backdropControllerActive) {
         appliedBlurRadius = blurRadius
-        appliedSampleWidth = sampleWidth
       }
     }
   }
@@ -221,25 +160,7 @@ export function installMainWindowMaterial(
     if (nextGlass) {
       syncBackdropController(true, profile.nativeBlurRadius)
     }
-    recomputeInks()
-  }
-
-  const handleSidebarWidth = (event: IpcMainEvent, width: unknown): void => {
-    if (window.isDestroyed() || event.sender !== window.webContents) {
-      return
-    }
-    if (typeof width !== 'number' || !Number.isFinite(width) || width < 80 || width > 800) {
-      return
-    }
-    const rounded = Math.round(width)
-    if (Math.abs(rounded - sampleWidth) <= 2) {
-      return
-    }
-    sampleWidth = rounded
-    if (glass) {
-      const { profile } = currentSurface()
-      syncBackdropController(true, profile.nativeBlurRadius)
-    }
+    recomputeInk()
   }
 
   if (legacy === 'blur') {
@@ -252,14 +173,12 @@ export function installMainWindowMaterial(
     const { profile } = currentSurface()
     syncBackdropController(true, profile.nativeBlurRadius)
   }
-  ipcMain.on(LIQUID_GLASS_SIDEBAR_WIDTH_CHANNEL, handleSidebarWidth)
   const unsubscribe = settingsSource?.onSettingsChanged(sync)
   nativeTheme.on('updated', sync)
   window.on('focus', sync)
   window.webContents.on('dom-ready', publish)
   window.once('closed', () => {
     syncBackdropController(false, 12)
-    ipcMain.removeListener(LIQUID_GLASS_SIDEBAR_WIDTH_CHANNEL, handleSidebarWidth)
     unsubscribe?.()
     nativeTheme.removeListener('updated', sync)
     legacyBlurSuppression.delete(window)

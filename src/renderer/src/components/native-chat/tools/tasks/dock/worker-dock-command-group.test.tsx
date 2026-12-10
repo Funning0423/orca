@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import '@testing-library/jest-dom/vitest'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ComponentProps } from 'react'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -438,7 +438,7 @@ describe('kinds', () => {
     expect(document.activeElement).toBe(chip())
   })
 
-  it('hands focus to the message box when the footer Stop goes with the whole card', () => {
+  it('hands focus to the message box when the footer Stop goes with the whole card', async () => {
     const w = worker('a')
     const props: Props = {
       tasks: [command('shell-1')],
@@ -468,8 +468,8 @@ describe('kinds', () => {
     screen.getByRole('button', { name: 'Stop subagents and commands' }).focus()
     // The chat's last work ends: no rows, nothing unlisted, so the card and its pill go too.
     view.rerender(pane({ tasks: [], workerRows: new Map(), workerIdentities: [] }))
-    expect(chip()).toBeNull()
     expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Message' }))
+    await waitFor(() => expect(chip()).toBeNull())
   })
 
   it('leaves focus the user moved elsewhere when the footer Stop goes away', () => {

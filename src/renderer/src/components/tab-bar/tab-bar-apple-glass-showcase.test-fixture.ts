@@ -124,9 +124,9 @@ export function setupAppleGlassFixture(
   document.documentElement.toggleAttribute('data-reduce-effects', reduceEffects)
   document.documentElement.dataset.liquidGlassBackground = liquidGlass
   if (tabsInk) {
-    document.documentElement.dataset.liquidGlassTabsInk = tabsInk
+    document.documentElement.dataset.liquidGlassWindowInk = tabsInk
   } else {
-    delete document.documentElement.dataset.liquidGlassTabsInk
+    delete document.documentElement.dataset.liquidGlassWindowInk
   }
   useAppStore.setState((state) => ({
     settings: {

@@ -4,12 +4,7 @@ export type WindowMaterial = 'off' | 'translucent' | 'blur'
 const WINDOW_MATERIAL_ARGUMENT_PREFIX = '--orca-window-material='
 export const LIQUID_GLASS_BACKGROUND_ARGUMENT = '--orca-liquid-glass-background'
 export const LIQUID_GLASS_BACKGROUND_CHANNEL = 'window:liquid-glass-background'
-export const LIQUID_GLASS_SIDEBAR_INK_CHANNEL = 'window:liquid-glass-sidebar-ink'
-export const LIQUID_GLASS_FOOTER_INK_CHANNEL = 'window:liquid-glass-footer-ink'
-export const LIQUID_GLASS_HEADER_INK_CHANNEL = 'window:liquid-glass-header-ink'
-export const LIQUID_GLASS_TABS_INK_CHANNEL = 'window:liquid-glass-tabs-ink'
-export const LIQUID_GLASS_SEARCH_INK_CHANNEL = 'window:liquid-glass-search-ink'
-export const LIQUID_GLASS_SIDEBAR_WIDTH_CHANNEL = 'window:liquid-glass-sidebar-width'
+export const LIQUID_GLASS_WINDOW_INK_CHANNEL = 'window:liquid-glass-window-ink'
 export const DEFAULT_LIQUID_GLASS_TRANSLUCENCY = 0.7
 
 export type WindowMaterialSettings = {

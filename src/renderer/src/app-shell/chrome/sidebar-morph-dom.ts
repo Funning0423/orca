@@ -13,16 +13,8 @@ export function measureSidebarMorph(column: HTMLElement, expandedWidth: number) 
     return null
   }
   const rail = column.querySelector<HTMLElement>('[data-app-rail-group="primary"]')
-  const outline = column.querySelector<HTMLElement>('[data-sidebar-glass-outline]')
   const toolbar = shell.querySelector<HTMLElement>('[data-sidebar-footer-toolbar]')
-  const container = column.getBoundingClientRect()
-  const box = shell.getBoundingClientRect()
   const pill = rail?.getBoundingClientRect()
-  const top = box.top - container.top
-  const bottom = (toolbar?.getBoundingClientRect().bottom ?? box.bottom) - container.top
-  const railTop = pill ? pill.top - container.top : top
-  const railBottom = pill ? pill.bottom - container.top : top
-  const railEnd = pill ? pill.right - box.left : 0
   const tracks: SidebarMorphTrack[] = [
     {
       element: shell,
@@ -48,52 +40,62 @@ export function measureSidebarMorph(column: HTMLElement, expandedWidth: number) 
     }
   }
   if (roller) {
+    tracks.push({ element: roller, closed: { rotate: '-360deg' }, open: { rotate: '0deg' } })
     for (const [i, icon] of Array.from(roller.children).entries()) {
-      const closed = { visibility: i === 0 ? 'hidden' : 'visible' }
-      const open = { visibility: i === 0 ? 'visible' : 'hidden' }
+      const closed = { opacity: i === 0 ? 0 : 1 }
+      const open = { opacity: i === 0 ? 1 : 0 }
       tracks.push({
         element: icon,
         closed,
         intermediate: [
-          { ...closed, offset: 0.5 },
-          { ...open, offset: 0.5 }
+          { ...closed, offset: 0.12 },
+          { ...open, offset: 0.14 }
         ],
         open
       })
     }
   }
-  if (outline) {
-    const rim = (y: number, right: number, end: number, split: number) => ({
-      clipPath: `inset(${y}px ${right}px calc(100% - ${end}px) 8px round 16px)`,
-      clip: `rect(${split}px, ${expandedWidth}px, ${container.height}px, 0px)`
-    })
-    tracks.push({
-      element: outline,
-      closed: rim(railTop, expandedWidth - APP_RAIL_WIDTH + 4, railBottom, railTop),
-      open: rim(top, 4, bottom, bottom)
-    })
-  }
-  const viewport = shell.querySelector<HTMLElement>('[data-sidebar-content-viewport]')
-  if (viewport) {
-    const hiddenBottom = Math.max(
-      0,
-      viewport.getBoundingClientRect().bottom - container.top - railBottom
-    )
-    tracks.push({
-      element: viewport,
-      closed: { transform: `translateX(${railEnd}px)`, clipPath: `inset(0 0 ${hiddenBottom}px 0)` },
-      open: { transform: 'translateX(0)', clipPath: 'inset(0)' }
-    })
-  }
-  const account = column.querySelector<HTMLElement>('[data-app-rail-group="account"]')
-  const rest = { transform: 'translateX(0)' }
-  for (const element of [account, rail]) {
-    if (element) {
-      tracks.push({ element, closed: rest, open: { transform: `translateX(-${railEnd}px)` } })
+
+  // Clip fixed-width content at the moving divider so text never reflows during a flight.
+  const modules = Array.from(
+    shell.querySelectorAll<HTMLElement>('[data-sidebar-bots-split], [data-sidebar-projects-module]')
+  )
+    .map((element) => ({ element, box: element.getBoundingClientRect() }))
+    .filter(({ box }) => box.height > 0)
+  if (pill && modules.length) {
+    const top = Math.min(...modules.map(({ box }) => box.top))
+    const bottom = Math.max(...modules.map(({ box }) => box.bottom))
+    const railBodyTop = Math.max(shell.getBoundingClientRect().top, pill.top + pill.width)
+    const ratio = Math.min(1, Math.max(0, pill.bottom - railBodyTop) / (bottom - top))
+    for (const { element, box } of modules) {
+      tracks.push({
+        element,
+        closed: {
+          translate: `0 ${railBodyTop + (box.top - top) * ratio - box.top}px`,
+          clipPath: `inset(0 ${Math.max(0, box.width - pill.width)}px ${box.height * (1 - ratio)}px 0 round 16px)`
+        },
+        open: { translate: '0 0', clipPath: 'inset(0 0px 0px 0 round 16px)' }
+      })
     }
   }
-  if (toolbar) {
-    tracks.push({ element: toolbar, closed: { transform: `translateX(${railEnd}px)` }, open: rest })
+  const viewport = shell.querySelector<HTMLElement>('[data-sidebar-content-viewport]')
+  const account = column.querySelector<HTMLElement>('[data-app-rail-group="account"]')
+  for (const element of [rail, account, viewport, toolbar]) {
+    if (!element) {
+      continue
+    }
+    const compact = element === rail || element === account
+    const closed = { opacity: compact ? 1 : 0 }
+    const open = { opacity: compact ? 0 : 1 }
+    tracks.push({
+      element,
+      closed,
+      intermediate: [
+        { ...closed, offset: 0.035 },
+        { ...open, offset: 0.12 }
+      ],
+      open
+    })
   }
   const style = getComputedStyle(column)
   const duration = style.getPropertyValue('--orca-shell-duration').trim()

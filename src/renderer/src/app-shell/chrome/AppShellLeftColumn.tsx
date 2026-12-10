@@ -110,24 +110,6 @@ export function AppShellLeftColumn({
 
   useLayoutEffect(() => {
     const column = columnRef.current
-    const rail = column?.querySelector<HTMLElement>('[data-app-rail-group="primary"]')
-    const outline = column?.querySelector<HTMLElement>('[data-sidebar-glass-outline]')
-    if (!column || !rail || !outline) {
-      return
-    }
-    const sync = (): void => {
-      const pill = rail.getBoundingClientRect()
-      outline.style.setProperty('--rail-top', `${pill.top - column.getBoundingClientRect().top}px`)
-      outline.style.setProperty('--sidebar-rail-height', `${pill.height}px`)
-    }
-    sync()
-    const observer = new ResizeObserver(sync)
-    observer.observe(rail)
-    return () => observer.disconnect()
-  }, [overlayRailMode, layout.isFullScreen])
-
-  useLayoutEffect(() => {
-    const column = columnRef.current
     const shell = column?.querySelector<HTMLElement>('[data-sidebar-content-shell]') ?? null
     if (!column || !overlayRailMode) {
       motionControllerRef.current?.cancel()
@@ -256,9 +238,6 @@ export function AppShellLeftColumn({
               </span>
             </Button>
           </div>
-        ) : null}
-        {overlayRailMode ? (
-          <div aria-hidden data-sidebar-glass-outline="" style={{ width: layout.sidebarWidth }} />
         ) : null}
         {showVerticalRail ? (
           // One stable position across views so a page switch never remounts the rail and drops keyboard focus.

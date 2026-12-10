@@ -31,6 +31,12 @@ export function useWorkerDockFooterFocus(
     const active = document.activeElement
     const pane = footerPane.current
     const action = footerAction.current
+    if (!shown && pane && (active === action || active === document.body)) {
+      footerPane.current = undefined
+      footerAction.current = null
+      focusWorkerDockPaneEditor(pane)
+      return
+    }
     // Only an action that left (removed, or hidden by a narrower panel), not focus the user moved
     // off a button still there (a press on the card's own chrome).
     const gone = !action?.isConnected || !action.checkVisibility()

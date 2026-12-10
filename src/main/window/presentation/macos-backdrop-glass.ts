@@ -9,8 +9,7 @@ type ConfigureBackdropFn = (
   windowHandle: Buffer,
   enabled: boolean,
   blurRadius: number,
-  sampleWidth: number,
-  onLuma?: (brightness: number, zone: number) => void
+  onLuma?: (brightness: number) => void
 ) => boolean
 
 let cachedFn: ConfigureBackdropFn | null | undefined
@@ -37,8 +36,8 @@ function loadConfigureBackdrop(): ConfigureBackdropFn | null {
       typeof addon.configureBackdrop === 'function'
     ) {
       const fn = addon.configureBackdrop
-      cachedFn = (windowHandle, enabled, blurRadius, sampleWidth, onLuma) =>
-        fn(windowHandle, enabled, blurRadius, sampleWidth, onLuma) === true
+      cachedFn = (windowHandle, enabled, blurRadius, onLuma) =>
+        fn(windowHandle, enabled, blurRadius, onLuma) === true
       return cachedFn
     }
   } catch (error) {
@@ -51,8 +50,7 @@ function loadConfigureBackdrop(): ConfigureBackdropFn | null {
 export type MacBackdropGlassOptions = {
   enabled: boolean
   blurRadius: number
-  sampleWidth: number
-  onLuma?: (brightness: number, zone: number) => void
+  onLuma?: (brightness: number) => void
 }
 
 export function configureMacBackdropGlass(
@@ -71,7 +69,6 @@ export function configureMacBackdropGlass(
       window.getNativeWindowHandle(),
       options.enabled,
       options.blurRadius,
-      options.sampleWidth,
       options.onLuma
     )
   } catch (error) {

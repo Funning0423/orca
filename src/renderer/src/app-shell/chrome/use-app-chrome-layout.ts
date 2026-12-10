@@ -163,24 +163,27 @@ export function useAppChromeLayout() {
       return
     }
 
-    let deferredDuringFlight = false
-    const updateWidth = (): void => {
-      if (isSidebarAnimationInFlight()) {
-        deferredDuringFlight = true
-        return
-      }
+    let pendingWidth: number | undefined
+    if (!isSidebarAnimationInFlight()) {
       setCollapsedSidebarHeaderWidth(controls.getBoundingClientRect().width)
     }
-
-    updateWidth()
-    const observer = new ResizeObserver(() => {
-      updateWidth()
+    const observer = new ResizeObserver(([entry]) => {
+      if (!entry) {
+        return
+      }
+      const width = entry.borderBoxSize[0]?.inlineSize ?? entry.contentRect.width
+      if (isSidebarAnimationInFlight()) {
+        pendingWidth = width
+      } else {
+        setCollapsedSidebarHeaderWidth(width)
+      }
     })
-    observer.observe(controls)
+    observer.observe(controls, { box: 'border-box' })
     const unsubscribeSettled = onSidebarAnimationSettled(() => {
-      if (deferredDuringFlight && controls.isConnected) {
-        deferredDuringFlight = false
-        setCollapsedSidebarHeaderWidth(controls.getBoundingClientRect().width)
+      // ResizeObserver already measured the header before inert changes dirtied the sidebar tree.
+      if (pendingWidth !== undefined && controls.isConnected) {
+        setCollapsedSidebarHeaderWidth(pendingWidth)
+        pendingWidth = undefined
       }
     })
     return () => {
@@ -201,7 +204,7 @@ export function useAppChromeLayout() {
     activeTabCanExpand,
     appRailFoldedIntoSidebar,
     appRailVisible,
-    // The collapsed rail column already owns its symmetric 8 + 32 + 4 = 44px slot; only reserve overflow past it.
+    // The collapsed rail column already owns its symmetric 8 + 36 + 4 = 48px slot; only reserve overflow past it.
     collapsedSidebarHeaderWidth: appRailVisible
       ? Math.max(0, collapsedSidebarHeaderWidth - APP_RAIL_WIDTH)
       : Math.max(0, collapsedSidebarHeaderWidth + 12),

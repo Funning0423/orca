@@ -2,7 +2,6 @@ import type { MeasuredEntry, ItemMotionState } from '@/hooks/dock-magnification-
 
 export const RAIL_WAVE_RADIUS = 104
 const MAX_BULGE = 4.8
-const FIRST_CENTER_Y = 24 + 16 // Paint inset plus the first 32px slot’s radius.
 // The static slot ends at the resting rim; reserve the protrusion plus 8px of clearance.
 export const RAIL_MENU_SIDE_OFFSET = Math.ceil(8 + MAX_BULGE)
 
@@ -43,19 +42,18 @@ export function paintRailEnvelope(
     return
   }
 
+  const width = container.clientWidth
+  const firstCenter = 24 + width / 2
   const last = entries.at(-1) ?? first
   const localCenter = (entry: MeasuredEntry) =>
-    FIRST_CENTER_Y +
-    entry.restingCenter -
-    first.restingCenter +
-    (states.get(entry.item)?.shift ?? 0)
+    firstCenter + entry.restingCenter - first.restingCenter + (states.get(entry.item)?.shift ?? 0)
   const top = localCenter(first)
   const bottom = localCenter(last)
   const previous = waves.get(container)
   const targetFocus =
     pointer === null
       ? (previous?.focus ?? top)
-      : Math.max(top, Math.min(bottom, FIRST_CENTER_Y + pointer - first.restingCenter))
+      : Math.max(top, Math.min(bottom, firstCenter + pointer - first.restingCenter))
   const focus =
     (previous?.focus ?? targetFocus) + (targetFocus - (previous?.focus ?? targetFocus)) * step
   const strength =
@@ -63,7 +61,7 @@ export function paintRailEnvelope(
   waves.set(container, { focus, strength })
   const height = MAX_BULGE * strength
   const bulge = (y: number) => height * wave(y - focus, RAIL_WAVE_RADIUS)
-  const right = (y: number) => 40 + bulge(y)
+  const right = (y: number) => 8 + width + bulge(y)
   const slope = (y: number) => {
     const u = (y - focus) / RAIL_WAVE_RADIUS
     return (-6 * height * u * Math.max(0, 1 - u * u) ** 2) / RAIL_WAVE_RADIUS

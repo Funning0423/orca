@@ -15,6 +15,7 @@ import { useClientHostedBrowserRows } from '@/runtime/browser/client-hosting/cli
 import { resolveClientHostedBrowserRowStripGroupId } from '../../tab-bar/browser-tabs/client-hosted-browser-row-strip-placement'
 import { holdTabStripPointerGestureUntilRelease } from '../../tab-bar/strip/tab-strip-pointer-gesture'
 import { useTabDragActive } from '../drag/tab-drag-context'
+import { paintPillTrackEnvelope } from '@/hooks/pill-track-envelope'
 import { useDockMagnification } from '@/hooks/use-dock-magnification'
 
 const EMPTY_GROUPS: readonly TabGroup[] = []
@@ -52,8 +53,9 @@ export function TabGroupHeaderStrip({
   const reserveRightTitlebarSpace = reserveClosedExplorerToggleSpace && !rightSidebarOpen
   const isTabDragActive = useTabDragActive()
   const topStripDockRef = useDockMagnification<HTMLDivElement>({
+    paintEnvelope: paintPillTrackEnvelope,
     enabled: !isTabDragActive,
-    amplitude: 0.36,
+    amplitude: 0.08,
     influenceRadius: 100,
     response: 0.24,
     anchor: 'start',
@@ -64,7 +66,6 @@ export function TabGroupHeaderStrip({
     crossEdgeInsetPx: 2,
     crossOrigin: 'center',
     fitViewport: 'cluster',
-    freezeOnPress: true,
     itemSelector: '[data-tab-strip-slot]:not(:has([data-tab-rename-input]))'
   })
   const model = useTabGroupWorkspaceModel({ groupId, worktreeId })
