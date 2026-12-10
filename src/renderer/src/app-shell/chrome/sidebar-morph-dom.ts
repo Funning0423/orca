@@ -40,17 +40,22 @@ export function measureSidebarMorph(column: HTMLElement, expandedWidth: number) 
     }
   }
   if (roller) {
-    tracks.push({ element: roller, closed: { rotate: '-360deg' }, open: { rotate: '0deg' } })
     for (const [i, icon] of Array.from(roller.children).entries()) {
-      const closed = { opacity: i === 0 ? 0 : 1 }
-      const open = { opacity: i === 0 ? 1 : 0 }
+      const closed = i === 0 ? { opacity: 0, scale: '0.78' } : { opacity: 1, scale: '1' }
+      const open = i === 0 ? { opacity: 1, scale: '1' } : { opacity: 0, scale: '0.78' }
       tracks.push({
         element: icon,
         closed,
-        intermediate: [
-          { ...closed, offset: 0.12 },
-          { ...open, offset: 0.14 }
-        ],
+        intermediate:
+          i === 0
+            ? [
+                { ...closed, offset: 0.11 },
+                { ...open, offset: 0.2 }
+              ]
+            : [
+                { ...closed, offset: 0.08 },
+                { ...open, offset: 0.17 }
+              ],
         open
       })
     }
@@ -62,41 +67,100 @@ export function measureSidebarMorph(column: HTMLElement, expandedWidth: number) 
   )
     .map((element) => ({ element, box: element.getBoundingClientRect() }))
     .filter(({ box }) => box.height > 0)
-  if (pill && modules.length) {
-    const top = Math.min(...modules.map(({ box }) => box.top))
+  if (pill && rail && modules.length) {
     const bottom = Math.max(...modules.map(({ box }) => box.bottom))
     const railBodyTop = Math.max(shell.getBoundingClientRect().top, pill.top + pill.width)
-    const ratio = Math.min(1, Math.max(0, pill.bottom - railBodyTop) / (bottom - top))
+    const totalModuleHeight = modules.reduce((sum, { box }) => sum + box.height, 0)
+    const availableBody = Math.max(0, pill.bottom - railBodyTop)
+    const scaleY = totalModuleHeight > 0 ? Math.min(1, availableBody / totalModuleHeight) : 1
+    let packedTop = railBodyTop
     for (const { element, box } of modules) {
+      const targetHeight = box.height * scaleY
       tracks.push({
         element,
         closed: {
-          translate: `0 ${railBodyTop + (box.top - top) * ratio - box.top}px`,
-          clipPath: `inset(0 ${Math.max(0, box.width - pill.width)}px ${box.height * (1 - ratio)}px 0 round 16px)`
+          translate: `0 ${packedTop - box.top}px`,
+          clipPath: `inset(0 ${Math.max(0, box.width - pill.width)}px ${Math.max(0, box.height - targetHeight)}px 0 round 16px)`
         },
         open: { translate: '0 0', clipPath: 'inset(0 0px 0px 0 round 16px)' }
       })
+      packedTop += targetHeight
     }
+    const railCap = 0.26
+    const railMid = 0.14
+    const deltaW = Math.max(0, expandedWidth - APP_RAIL_WIDTH)
+    const deltaH = Math.max(0, bottom - pill.top - pill.height)
+    tracks.push({
+      element: rail,
+      closed: {
+        width: `${pill.width}px`,
+        height: `${pill.height}px`,
+        opacity: 1
+      },
+      intermediate: [
+        {
+          offset: railMid,
+          width: `${pill.width + deltaW * railMid}px`,
+          height: `${pill.height + deltaH * railMid}px`,
+          opacity: 1
+        },
+        {
+          offset: railCap,
+          width: `${pill.width + deltaW * railCap}px`,
+          height: `${pill.height + deltaH * railCap}px`,
+          opacity: 0
+        }
+      ],
+      open: {
+        width: `${pill.width + deltaW * railCap}px`,
+        height: `${pill.height + deltaH * railCap}px`,
+        opacity: 0
+      }
+    })
+  } else if (rail) {
+    tracks.push({
+      element: rail,
+      closed: { opacity: 1 },
+      intermediate: [
+        { opacity: 1, offset: 0.14 },
+        { opacity: 0, offset: 0.25 }
+      ],
+      open: { opacity: 0 }
+    })
   }
   const viewport = shell.querySelector<HTMLElement>('[data-sidebar-content-viewport]')
   const account = column.querySelector<HTMLElement>('[data-app-rail-group="account"]')
-  for (const element of [rail, account, viewport, toolbar]) {
+  const search = column.querySelector('[data-sidebar-search-trigger]')
+  function fade(element: Element | null | undefined, from: number, to: number, compact = false) {
     if (!element) {
-      continue
+      return
     }
-    const compact = element === rail || element === account
     const closed = { opacity: compact ? 1 : 0 }
     const open = { opacity: compact ? 0 : 1 }
     tracks.push({
       element,
       closed,
+      open,
       intermediate: [
-        { ...closed, offset: 0.035 },
-        { ...open, offset: 0.12 }
-      ],
-      open
+        { ...closed, offset: from },
+        { ...open, offset: to }
+      ]
     })
   }
+  for (const button of Array.from(rail?.querySelectorAll('button') ?? [])) {
+    fade(button, 0.02, 0.13, true)
+  }
+  fade(account, 0.05, 0.18, true)
+  fade(viewport, 0.14, 0.25)
+  for (const { element } of modules) {
+    for (const child of Array.from(element.children)) {
+      if (child instanceof HTMLElement && child.offsetHeight > 0) {
+        fade(child, 0.22, 0.36)
+      }
+    }
+  }
+  fade(toolbar, 0.14, 0.26)
+  fade(search, 0.27, 0.4)
   const style = getComputedStyle(column)
   const duration = style.getPropertyValue('--orca-shell-duration').trim()
   return {

@@ -54,7 +54,7 @@ export function RightSidebarTopActivityBar({
   const [contextMenuOpen, setContextMenuOpen] = useState(false)
   const topDockRef = useDockMagnification<HTMLDivElement>({
     paintEnvelope: paintPillTrackEnvelope,
-    amplitude: 0.075,
+    amplitude: 0.16,
     influenceRadius: 108,
     liftPx: 0,
     pushFactor: 0.9,

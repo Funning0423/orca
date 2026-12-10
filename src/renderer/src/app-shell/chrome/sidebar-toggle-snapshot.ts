@@ -72,6 +72,14 @@ export function primeSidebarToggleSnapshot(side: SidebarFlightSide): void {
     return
   }
   const now = performance.now()
+  if (
+    primedToggleTs[side] > 0 &&
+    now - primedToggleTs[side] <= 64 &&
+    premeasuredChatSnapshot !== null &&
+    now - premeasuredChatSnapshot.ts <= 64
+  ) {
+    return
+  }
   primedToggleTs[side] = now
   const hasLockedColumn = document.querySelector('[data-orca-anim-width-locked="true"]') !== null
   if (!hasLockedColumn) {

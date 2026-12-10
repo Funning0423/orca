@@ -4,14 +4,12 @@ import { SidebarAppNavigationMenu } from './SidebarAppNavigationMenu'
 import { StatusBar } from '@/components/status-bar/StatusBar'
 import { selectAppRailVisible } from '@/components/app-rail/app-rail-layout'
 import { useAppStore } from '@/store'
-import { paintPillTrackEnvelope } from '@/hooks/pill-track-envelope'
 import { useDockMagnification } from '@/hooks/use-dock-magnification'
 
 const SidebarToolbar = React.memo(function SidebarToolbar(): React.JSX.Element {
   const appRailVisible = useAppStore(selectAppRailVisible)
   const floatingTerminalOpen = useAppStore((s) => s.floatingWorkspacePanelOpen)
   const dockRef = useDockMagnification<HTMLDivElement>({
-    paintEnvelope: paintPillTrackEnvelope,
     itemSelector: '[data-dock-button-face]',
     amplitude: 0.19,
     influenceRadius: 88,
@@ -24,7 +22,6 @@ const SidebarToolbar = React.memo(function SidebarToolbar(): React.JSX.Element {
   return (
     <div
       ref={dockRef}
-      data-pill-envelope=""
       data-sidebar-footer-toolbar=""
       data-dock-magnify-buttons=""
       className="flex items-center justify-between px-4 py-2"

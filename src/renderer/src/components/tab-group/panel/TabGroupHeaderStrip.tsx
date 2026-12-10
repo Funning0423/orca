@@ -55,7 +55,7 @@ export function TabGroupHeaderStrip({
   const topStripDockRef = useDockMagnification<HTMLDivElement>({
     paintEnvelope: paintPillTrackEnvelope,
     enabled: !isTabDragActive,
-    amplitude: 0.08,
+    amplitude: 0.1,
     influenceRadius: 100,
     response: 0.24,
     anchor: 'start',

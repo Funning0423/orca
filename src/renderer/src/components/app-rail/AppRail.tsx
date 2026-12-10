@@ -39,6 +39,7 @@ import {
 } from '@/app-shell/chrome/titlebar-sidebar-toggle-ref'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { paintRailEnvelope, railScaleAtDistance, RAIL_WAVE_RADIUS } from './rail-envelope'
+import { RailSpecularRim } from './RailSpecularRim'
 import { useDockMagnification } from '@/hooks/use-dock-magnification'
 
 /** Icon-only app navigation below the left titlebar; one tab stop, arrow keys move within it. */
@@ -328,9 +329,7 @@ export function AppRail({
           data-dock-magnify-axis="y"
           className="flex flex-col items-center gap-1.5"
         >
-          <svg data-rail-rim="" aria-hidden="true">
-            <path />
-          </svg>
+          <RailSpecularRim />
           <RailItem tooltip={workspacesLabel}>
             <AppRailButton
               itemId="workspaces"

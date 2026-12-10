@@ -10,7 +10,10 @@ import { Fragment, useLayoutEffect, useRef } from 'react'
 import type React from 'react'
 import { hasMacTrafficLights } from './app-window-chrome'
 import { SidebarTopbarActions } from './SidebarTopbarActions'
-import { registerLeftSidebarPreToggleHook } from './sidebar-toggle-snapshot'
+import {
+  primeSidebarToggleSnapshot,
+  registerLeftSidebarPreToggleHook
+} from './sidebar-toggle-snapshot'
 import {
   createLeftSidebarMorphController,
   type LeftSidebarMorphController
@@ -201,7 +204,7 @@ export function AppShellLeftColumn({
             event.target instanceof Element &&
             event.target.closest('[data-sidebar-collapse], [data-app-rail-item="workspaces"]')
           ) {
-            motionControllerRef.current?.prepareSnapshot(!layout.sidebarOpen, layout.sidebarWidth)
+            primeSidebarToggleSnapshot('left')
           }
         }}
         data-macos-sidebar-row={nativeRail ? '' : undefined}
@@ -212,7 +215,7 @@ export function AppShellLeftColumn({
             ? 'relative flex min-h-0 shrink-0 flex-row'
             : `flex min-h-0 flex-col shrink-0${layout.sidebarOpen ? '' : ' relative overflow-visible'}`
         }
-        style={layout.sidebarOpen ? layout.leftSidebarStyle : undefined}
+        style={nativeRail || layout.sidebarOpen ? layout.leftSidebarStyle : undefined}
       >
         {header}
         {nativeRail ? (

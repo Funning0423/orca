@@ -23,14 +23,23 @@ export function createLeftSidebarMorphController(
   let settledOpen = initialOpen
   let active: Flight | null = null
   let snapshot: { geometry: Geometry; nextOpen: boolean; time: number } | null = null
+  let cached: { geometry: Geometry; windowHeight: number } | null = null
+
+  const reusableCachedGeometry = (width: number): Geometry | null =>
+    cached &&
+    cached.geometry.expandedWidth === width &&
+    cached.windowHeight === window.innerHeight &&
+    cached.geometry.tracks.every(({ element }) => element.isConnected)
+      ? cached.geometry
+      : null
 
   const preparedGeometry = (open: boolean, width: number): Geometry | null =>
-    snapshot?.nextOpen === open &&
+    (snapshot?.nextOpen === open &&
     snapshot.geometry.expandedWidth === width &&
     snapshot.geometry.shell.isConnected &&
-    performance.now() - snapshot.time < 80
+    performance.now() - snapshot.time < 120
       ? snapshot.geometry
-      : null
+      : null) ?? (open ? reusableCachedGeometry(width) : null)
 
   const finish = (open?: boolean): void => {
     if (!active) {
@@ -42,13 +51,13 @@ export function createLeftSidebarMorphController(
       settledOpen = open
       geometry.shell.style.width = `${open ? geometry.expandedWidth : APP_RAIL_WIDTH}px`
     }
+    lock.release()
     for (const animation of animations) {
       animation.onfinish = null
       animation.oncancel = null
       animation.cancel()
     }
     column.removeAttribute('data-sidebar-animating')
-    lock.release()
   }
 
   return {
@@ -64,6 +73,7 @@ export function createLeftSidebarMorphController(
       const geometry = measureSidebarMorph(column, expandedWidth)
       if (geometry) {
         snapshot = { geometry, nextOpen, time }
+        cached = { geometry, windowHeight: window.innerHeight }
       }
     },
     transitionTo(open, expandedWidth) {
@@ -97,6 +107,7 @@ export function createLeftSidebarMorphController(
           settledOpen = open
           return
         }
+        cached = { geometry, windowHeight: window.innerHeight }
         const widths = consumePremeasuredChatColumnWidths()
         const lock = beginSidebarAnimationFlight('left', widths)
         const options: KeyframeEffectOptions = {

@@ -5274,10 +5274,14 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   margin-inline-end: 0.125rem;
 }
 
-[data-repo-header-id]:has([data-worktree-card-active='primary']) {
+:root:not([data-liquid-glass-background='glass'])
+  [data-repo-header-id]:has([data-worktree-card-active='primary']) {
   margin-inline: 6px;
   width: calc(100% - 12px);
   padding-inline: 6px !important;
+}
+
+[data-repo-header-id]:has([data-worktree-card-active='primary']) {
   min-height: 30px;
   border-radius: var(--radius-lg);
   background: var(
@@ -7147,6 +7151,15 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     [data-app-rail-nav]
     > [role='toolbar'] {
     padding-top: 0;
+    align-items: flex-start;
+  }
+
+  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
+    [data-app-left-column]
+    [data-app-rail-slot='overlay']
+    [data-app-rail-group='primary'] {
+    align-items: flex-start;
+    contain: layout style;
   }
 }
 
@@ -7155,7 +7168,8 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   width: max-content;
 }
 [data-macos-sidebar-row][data-sidebar-animating] > [data-app-rail-slot] {
-  clip-path: inset(0 -8px 0 0);
+  overflow: visible;
+  clip-path: none;
 }
 
 [data-macos-rail-controls]:not([data-sidebar-open]) .titlebar-left-floating {
@@ -7241,87 +7255,44 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     border-radius: 0;
     clip-path: var(--rail-clip, inset(24px 8px round 16px));
   }
-  /* Native window vibrancy supplies the backdrop while moving regions resize. */
-  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-    [data-app-left-column][data-sidebar-animating]
-    [data-sidebar-bots-split]::after,
-  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-    [data-app-left-column][data-sidebar-animating]
-    [data-sidebar-projects-module]::after,
-  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-    [data-app-left-column][data-sidebar-animating]
-    [data-app-rail-group='primary']::after,
-  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-    [data-app-left-column][data-sidebar-animating]
-    :is(
-      [data-sidebar-search-trigger],
-      [data-sidebar-collapse],
-      [data-app-rail-item='workspaces'],
-      [data-app-rail-item='account'],
-      [data-sidebar-footer-toolbar] [data-dock-button-face],
-      [data-sidebar-footer-toolbar] button
-    ),
-  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-    :is(
-      [data-app-left-column][data-sidebar-animating] + [data-workspace-chrome],
-      [data-workspace-chrome][data-right-sidebar-flight]
-    )
-    :is(
-      [data-chat-tab-body],
-      [data-tab-group-body-id],
-      [data-tab-pill-track],
-      .tab-dock-plus-btn,
-      [data-native-chat-root],
-      [data-native-chat-assistant-bubble],
-      [data-native-chat-user-bubble],
-      [data-native-chat-jump-latest],
-      [data-native-chat-dock-pinned]
-    ),
-  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-    :is(
-      [data-app-left-column][data-sidebar-animating] + [data-workspace-chrome],
-      [data-workspace-chrome][data-right-sidebar-flight]
-    )
-    [data-floating-right-sidebar-toggle]
-    > button::after,
-  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-    [data-right-sidebar-container][data-right-sidebar-flight]
-    [data-right-sidebar-shell]
-    .sidebar-toggle::after,
-  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-    [data-workspace-shell-content][data-right-sidebar-flight]
-    [data-floating-right-sidebar-toggle]
-    > button::after,
-  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-    [data-right-sidebar-container][data-right-sidebar-flight]
-    [data-right-sidebar-shell]
-    [data-bot-panel-sticky-header][data-scrolled-under]::before,
-  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-    [data-right-sidebar-container][data-right-sidebar-flight]
-    :is(
-      [data-right-sidebar-body-card],
-      [data-right-sidebar-pill-track],
-      [data-right-sidebar-shell] [data-bot-item-header][data-scrolled-under]
-    ),
-  :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
-    [data-workspace-shell-content][data-right-sidebar-flight]
-    :is([data-chat-tab-body], [data-tab-group-body-id]) {
-    backdrop-filter: none !important;
-  }
 }
 
-:root:is([data-left-sidebar-animating], [data-right-sidebar-animating]) {
+/* Native vibrancy already samples the desktop below these transparent surfaces. */
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background]) {
   :is(
-    [data-app-rail-item],
-    [data-dock-button-face],
-    [data-right-sidebar-pill-track],
+    [data-chat-tab-body],
+    [data-tab-group-body-id],
+    [data-native-chat-root],
     [data-right-sidebar-body-card],
-    [data-bot-item-header][data-scrolled-under],
-    .sidebar-toggle,
-    [data-sidebar-collapse]
+    [data-sidebar-search-trigger],
+    [data-sidebar-collapse],
+    [data-sidebar-footer-toolbar] [data-dock-button-face],
+    [data-app-rail-item]
   ),
-  :is(.sidebar-toggle, [data-sidebar-collapse], [data-app-rail-group])::after,
-  [data-bot-panel-sticky-header][data-scrolled-under]::before {
+  [data-native-chat-root]
+    :is(
+      .native-chat-assistant-bubble,
+      .native-chat-user-bubble,
+      .native-chat-attachment-pill,
+      .native-chat-composer-card,
+      [data-native-chat-code-block],
+      [data-worker-dock-motion],
+      [data-bot-conversation-recipient-pill],
+      .native-chat-markdown pre
+    ),
+  [data-native-chat-root]
+    :is(.native-chat-composer-floating, [data-native-chat-jump-latest][inert]),
+  :is(
+    [data-tab-pill-track],
+    [data-right-sidebar-pill-track],
+    .tab-dock-plus-btn,
+    .titlebar-left .sidebar-toggle
+  ),
+  :is(
+    [data-floating-right-sidebar-toggle] > button,
+    [data-right-sidebar-shell] .sidebar-toggle
+  )::after,
+  :is([data-sidebar-bots-split], [data-sidebar-projects-module], [data-app-rail-group])::after {
     backdrop-filter: none !important;
   }
 }
@@ -7644,8 +7615,45 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   overflow: visible;
   pointer-events: none;
   fill: none;
-  stroke: var(--sidebar-plate-specular, var(--dock-solid-edge));
-  stroke-width: 1px;
+}
+:root:not([data-liquid-glass-background='glass']) [data-rail-rim],
+:root:is([data-reduce-effects], [data-theme-background]) [data-rail-rim] {
+  display: none;
+}
+[data-rail-rim-stop='hi'] {
+  stop-color: rgb(255 255 255);
+  stop-opacity: 0.9;
+}
+[data-rail-rim-stop='mid'] {
+  stop-color: rgb(255 255 255);
+  stop-opacity: 0.14;
+}
+[data-rail-rim-stop='lo'] {
+  stop-color: rgb(255 255 255);
+  stop-opacity: 0.74;
+}
+[data-rail-rim-glow] {
+  stroke-width: 2.2px;
+  opacity: 0.2;
+}
+[data-rail-rim-edge] {
+  stroke-width: 0.9px;
+}
+[data-rail-rim-rest] {
+  width: calc(100% - 16px);
+  height: calc(100% - 48px);
+}
+[data-app-rail-group='primary'][data-rail-wave] [data-rail-rim-rest] {
+  display: none;
+}
+[data-app-left-column][data-sidebar-animating] [data-app-rail-group='primary']::after {
+  clip-path: inset(24px 8px round 18px) !important;
+}
+[data-app-left-column][data-sidebar-animating] [data-rail-rim] path {
+  display: none;
+}
+[data-app-left-column][data-sidebar-animating] [data-rail-rim-rest] {
+  display: inline;
 }
 [data-app-rail-group='primary'] > button:focus-visible {
   outline: none;
@@ -9292,6 +9300,21 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
       ) {
       --glass-ink: var(--window-glass-ink) !important;
       --foreground: var(--window-glass-ink) !important;
+      --popover-foreground: var(--window-glass-ink) !important;
+      --popover: color-mix(in srgb, var(--window-glass-base) 62%, transparent) !important;
+      --border: color-mix(in srgb, var(--window-glass-ink) 14%, transparent) !important;
+      --input: color-mix(in srgb, var(--window-glass-ink) 16%, transparent) !important;
+      --orca-selection-bg: color-mix(in srgb, var(--window-glass-ink) 12%, transparent) !important;
+      --orca-selection-border: color-mix(
+        in srgb,
+        var(--window-glass-ink) 18%,
+        transparent
+      ) !important;
+      --orca-selection-specular: color-mix(
+        in srgb,
+        var(--window-glass-ink) 14%,
+        transparent
+      ) !important;
       --sidebar-foreground: var(--window-glass-ink) !important;
       --worktree-sidebar-foreground: var(--window-glass-ink) !important;
       --muted-foreground: color-mix(
@@ -9413,7 +9436,6 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
         [data-sidebar-search-trigger],
         [data-sidebar-collapse],
         [data-sidebar-footer-toolbar] [data-dock-button-face],
-        [data-app-rail-item='account'],
         [data-tab-pill-track],
         [data-right-sidebar-pill-track],
         .tab-dock-plus-btn
@@ -9431,7 +9453,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     & :is([data-pill-envelope], [data-tab-pill-track], [data-right-sidebar-pill-track]) {
       position: relative;
       isolation: isolate;
-      overflow: visible;
+      overflow: visible !important;
       background: transparent !important;
       box-shadow: none !important;
       backdrop-filter: none;
@@ -9447,9 +9469,134 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
       background: var(--window-glass-lens);
       box-shadow: var(--window-glass-rim);
     }
-    & [data-app-rail-item='account'] {
+    &
+      :is(
+        [role='menu'],
+        [role='dialog']:not(.plugin-security-chrome),
+        [role='alertdialog'],
+        [data-slot='popover-content'],
+        [data-slot='hover-card-content'],
+        [data-slot='select-content'],
+        [data-slot='tooltip-content']
+      ) {
+      --foreground: var(--window-glass-ink);
+      --popover-foreground: var(--window-glass-ink);
+      --card-foreground: var(--window-glass-ink);
+      --popover: color-mix(in srgb, var(--window-glass-base) 80%, transparent);
+      --card: var(--popover);
+      --background: var(--window-glass-base);
+      --muted-foreground: var(--window-glass-muted-ink);
+      --accent: color-mix(in srgb, var(--window-glass-ink) 12%, transparent);
+      --accent-foreground: var(--window-glass-ink);
+      --secondary: color-mix(in srgb, var(--window-glass-ink) 9%, transparent);
+      --secondary-foreground: var(--window-glass-ink);
+      --muted: var(--secondary);
+      --border: color-mix(in srgb, var(--window-glass-ink) 15%, transparent);
+      --input: color-mix(in srgb, var(--window-glass-ink) 18%, transparent);
+      --floating-border: color-mix(in srgb, var(--window-glass-ink) 22%, transparent);
+      --notice-surface: var(--popover);
+      --notice-border: var(--floating-border);
+      --notice-accent: var(--accent);
+      --notice-muted-foreground: var(--muted-foreground);
+      background: var(--popover);
+      color: var(--foreground);
+      border-color: var(--floating-border);
+      box-shadow: var(--window-glass-rim), var(--shadow-floating);
+      backdrop-filter: blur(22px) saturate(165%);
+    }
+    & [data-slot='tooltip-content'] {
+      --popover: color-mix(in srgb, var(--window-glass-base) 90%, transparent);
+      border: 1px solid var(--floating-border);
+      backdrop-filter: none;
+    }
+    & [data-slot='tooltip-content'] svg.rotate-45 {
+      background: var(--popover);
+      fill: var(--popover);
+    }
+    & [data-tab-strip-scroller]:not([data-tab-strip-overflow]) {
+      overflow: clip;
+      overflow-clip-margin: 8px;
+      padding-inline: 4px;
+    }
+    & :is([data-dock-magnify-strip], .right-sidebar-activity-strip) {
+      overflow: clip;
+      overflow-clip-margin: 8px;
+    }
+    &
+      [data-right-sidebar-pill-track]
+      :is([data-activity-item-id], [data-activity-overflow-trigger]) {
+      padding-inline: 0 !important;
       background: transparent !important;
       box-shadow: none !important;
+    }
+    & [data-right-sidebar-pill-track] [data-dock-button-face] {
+      height: calc(var(--orca-pill-item-height) - 2px);
+      min-width: calc(var(--orca-pill-item-height) - 2px);
+      border-radius: 999px;
+      align-self: center;
+    }
+    & [data-right-sidebar-pill-track] [data-activity-label] {
+      padding-inline: 0.625rem;
+      transform: translateX(var(--dock-x, 0px)) scale(calc(1 + (var(--dock-scale, 1) - 1) * 0.625));
+    }
+    & [data-tab-pill-track] [data-tab-id]:not([data-active='true']):hover,
+    & [data-right-sidebar-pill-track] button:hover [data-dock-button-face] {
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--window-glass-ink) 15%, transparent) !important;
+      box-shadow: var(--window-glass-rim) !important;
+    }
+    & [data-app-left-column] [data-repo-header-actions] {
+      background: transparent !important;
+      backdrop-filter: none !important;
+    }
+    & [data-app-left-column] [data-sidebar-projects-module] [data-worktree-sticky-header-active] {
+      background: transparent;
+      box-shadow: none;
+    }
+    & [data-sidebar-projects-module] [data-repo-header-id] {
+      isolation: isolate;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    &
+      [data-sidebar-projects-module]
+      [data-repo-header-id]:is(:hover, :has([data-worktree-card-active]))::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: 0 4px;
+      border-radius: var(--radius-lg);
+      pointer-events: none;
+      background: color-mix(in srgb, var(--window-glass-ink) 8%, transparent);
+    }
+    & [data-sidebar-projects-module] [data-repo-header-id]:has([data-worktree-card-active])::before,
+    &
+      [data-sidebar-projects-module]
+      [data-worktree-card-surface][data-worktree-card-active='primary']:not(
+        [data-repo-header-id] *
+      ),
+    &
+      [data-sidebar-bots-split]
+      :is(
+        [data-worktree-card-surface][data-worktree-card-active='primary'],
+        [data-bot-sidebar-chat][aria-current='true']
+      ) {
+      background: var(--sidebar-selection-bg) !important;
+      box-shadow: var(--window-glass-rim) !important;
+    }
+    &
+      [data-sidebar-projects-module]
+      [data-repo-header-id]:has([data-worktree-card-active])
+      [data-worktree-card-surface] {
+      --tw-ring-color: transparent;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    & [data-app-left-column] [data-app-rail-group='account'],
+    & [data-app-left-column] [data-app-rail-group='account'] > button {
+      background: transparent !important;
+      box-shadow: none !important;
+      border-color: transparent;
     }
     & [data-app-rail-item='account'] [data-rail-face] {
       background: var(--window-glass-lens);
@@ -9474,7 +9621,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
       box-shadow: var(--window-glass-rim);
     }
     & [data-tab-selection-capsule],
-    & [data-right-sidebar-pill-track] [aria-current='page'],
+    & [data-right-sidebar-pill-track] [aria-current='page'] > [data-dock-button-face],
     & [data-app-rail-group='primary'] [data-rail-face]::before {
       background: color-mix(in srgb, var(--window-glass-ink) 11%, transparent) !important;
       box-shadow: var(--window-glass-rim) !important;

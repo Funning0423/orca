@@ -27,16 +27,25 @@ export function paintRailEnvelope(
   pointer: number | null,
   step: number
 ): void {
-  const rim = container.querySelector('[data-rail-rim] path')
-  if (!rim) {
+  const paths = container.querySelectorAll('[data-rail-rim] path')
+  if (paths.length === 0) {
     return
   }
   const first = entries[0]
-  if (!first || !entries.some(({ item }) => states.has(item))) {
-    container.style.removeProperty('--rail-clip')
-    rim.removeAttribute('d')
-    for (const { item } of entries) {
-      item.style.removeProperty('--dock-x')
+  if (
+    container.closest('[data-sidebar-animating]') ||
+    !first ||
+    !entries.some(({ item }) => states.has(item))
+  ) {
+    if (container.hasAttribute('data-rail-wave')) {
+      container.style.removeProperty('--rail-clip')
+      container.removeAttribute('data-rail-wave')
+      for (const p of paths) {
+        p.removeAttribute('d')
+      }
+      for (const { item } of entries) {
+        item.style.removeProperty('--dock-x')
+      }
     }
     waves.delete(container)
     return
@@ -92,5 +101,8 @@ export function paintRailEnvelope(
   path.push(cap(bottom, 1), 'Z')
   const d = path.join(' ')
   container.style.setProperty('--rail-clip', `path("${d}")`)
-  rim.setAttribute('d', d)
+  container.setAttribute('data-rail-wave', '')
+  for (const p of paths) {
+    p.setAttribute('d', d)
+  }
 }
