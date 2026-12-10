@@ -207,10 +207,10 @@ export default function PendingNativeChatCreation({
         style={appearanceStyle}
         data-native-chat-scheme={appearanceStyle.colorScheme}
       >
-        <div className="relative flex min-h-0 flex-1 flex-col bg-chat-canvas">
+        <div className="@container relative flex min-h-0 flex-1 flex-col bg-chat-canvas">
           {steps ? (
             <div className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable_both-edges]">
-              <div className={nativeChatTranscriptOuterClass(false)}>
+              <div className={nativeChatTranscriptOuterClass()}>
                 <div className={NATIVE_CHAT_TRANSCRIPT_COLUMN_CLASS}>
                   {heldMessage !== null ? (
                     <HeldMessageRow

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import type { Virtualizer } from '@tanstack/react-virtual'
-import { UNSEEN_SCROLL_PX } from './use-native-chat-scroll-margin'
+import { canAnchorTranscriptRows } from './use-native-chat-scroll-margin'
 
 type DrawnRows = {
   keys: readonly string[]
@@ -92,7 +92,7 @@ export function useNativeChatFallbackAnchor({
       currentOffset !== null &&
       container.clientHeight > 0 &&
       !isAlignPending() &&
-      Math.abs(container.scrollTop - currentOffset) <= UNSEEN_SCROLL_PX
+      canAnchorTranscriptRows(container, currentOffset)
     ) {
       const target = fallbackAnchorOffset(
         previous,

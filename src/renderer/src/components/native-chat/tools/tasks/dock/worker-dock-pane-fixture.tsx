@@ -84,19 +84,19 @@ function FixtureTranscript({ overlay, end }: { overlay?: FixtureOverlay; end?: R
   return (
     <div
       ref={rootRef}
-      className="relative flex min-h-[var(--native-chat-worker-chip-room,0px)] flex-1 flex-col"
+      className="@container relative flex min-h-[var(--native-chat-worker-chip-room,0px)] flex-1 flex-col"
     >
       <div
         ref={scroller}
         data-fixture-transcript=""
         data-native-chat-scroll=""
-        className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto"
+        className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable_both-edges]"
         onScroll={(event) => {
           const element = event.currentTarget
           setAway(element.scrollTop + element.clientHeight < element.scrollHeight - 4)
         }}
       >
-        <div className={nativeChatTranscriptOuterClass(false)}>
+        <div className={nativeChatTranscriptOuterClass()}>
           <div
             data-native-chat-transcript-column=""
             className={`${NATIVE_CHAT_TRANSCRIPT_COLUMN_CLASS} text-sm text-chat-foreground`}
@@ -157,7 +157,7 @@ function FixtureQuestionCard() {
 
 function FixtureTasks() {
   return (
-    <div className="shrink-0 px-3 pb-2 sm:px-4 [:is([data-native-chat-worker-dock],[data-native-chat-worker-chip-slot]):has([data-native-chat-background-tasks])+&]:pt-2">
+    <div className="native-chat-dock-inset shrink-0 pb-2 [:is([data-native-chat-worker-dock],[data-native-chat-worker-chip-slot]):has([data-native-chat-background-tasks])+&]:pt-2">
       <div className="mx-auto w-full max-w-(--chat-content-max-width)">
         <NativeChatTaskList list={FIXTURE_TASKS} presentation="composer" />
       </div>
@@ -270,7 +270,7 @@ export function workerDockFixturePane(
         ) : (
           <div
             data-native-chat-composer-scope="fixture"
-            className="shrink-0 px-3 pt-2 pb-4 sm:px-4"
+            className="native-chat-dock-inset shrink-0 pt-2 pb-4"
           >
             <div className="mx-auto max-w-(--chat-content-max-width) rounded-xl border border-chat-composer-border bg-chat-composer-surface p-1.5 shadow-xs">
               <textarea

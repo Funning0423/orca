@@ -116,7 +116,7 @@ export function NativeChatAssistantMessageRow({
       {hasBubbleBody ? (
         <div
           data-native-chat-assistant-bubble=""
-          className="native-chat-assistant-bubble w-fit min-w-0 max-w-[min(92%,740px)] rounded-[20px] px-4.5 py-3 text-sm text-chat-foreground"
+          className="native-chat-assistant-bubble w-fit min-w-0 max-w-[88%] rounded-[20px] px-4.5 py-3 text-sm text-chat-foreground"
         >
           <NativeChatImageAttachments
             blocks={prose}

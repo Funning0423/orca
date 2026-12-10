@@ -16,7 +16,6 @@ export function NativeChatTranscriptColumn({
     <div
       ref={ref}
       data-native-chat-transcript-column
-      // Shares the composer's maximum width; rail clearance and the 5px inner inset narrow constrained panes.
       className={cn(NATIVE_CHAT_TRANSCRIPT_COLUMN_CLASS, className)}
     >
       {children}

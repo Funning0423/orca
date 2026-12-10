@@ -13,7 +13,7 @@ export function NativeChatComposerTabStrip({
   return (
     // A dock row like the queue: the same edges, and its own 8px top gap.
     <div
-      className="relative shrink-0 bg-chat-pane px-3 pt-2 sm:px-4"
+      className="native-chat-dock-inset relative shrink-0 bg-chat-pane pt-2"
       data-native-chat-composer-tab-strip=""
       {...dataAttributes}
     >

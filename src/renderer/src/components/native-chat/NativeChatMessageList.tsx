@@ -374,8 +374,11 @@ export function NativeChatMessageList({
                 loadingEarlier={loadingEarlier}
               />
             )}
-            <div className={nativeChatTranscriptOuterClass(rail.visible, scope.inSheet)}>
-              <NativeChatTranscriptColumn ref={measureContent}>
+            <div className={nativeChatTranscriptOuterClass(scope.inSheet)}>
+              <NativeChatTranscriptColumn
+                ref={measureContent}
+                className={scope.inSheet ? 'px-[5px]' : undefined}
+              >
                 {collaborationHeader}
                 {scope.lead}
                 <NativeChatTranscriptItems

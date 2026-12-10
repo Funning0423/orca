@@ -196,7 +196,10 @@ export function NativeChatQueuedMessageList({
       <span ref={unitRef} aria-hidden className="pointer-events-none absolute h-1 w-0" />
       {/* A paused queue holding only agent mail, which the transcript draws, still offers Resume. */}
       {cards.length > 0 || pause ? (
-        <div ref={queueRef} className="@container shrink-0 bg-chat-pane px-3 pt-2 sm:px-4">
+        <div
+          ref={queueRef}
+          className="native-chat-dock-inset @container shrink-0 bg-chat-pane pt-2"
+        >
           <div className="mx-auto w-full max-w-(--chat-content-max-width) rounded-lg border border-border bg-muted/50 text-xs text-muted-foreground shadow-xs">
             <NativeChatQueueHeader
               foldRef={foldRef}

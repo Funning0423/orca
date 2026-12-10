@@ -19,17 +19,15 @@ import { terminalChatSelectionMix } from '@/app-shell/appearance/chat-selection-
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 
 export const NATIVE_CHAT_APPEARANCE_ROOT_CLASS = 'native-chat-appearance bg-chat-canvas'
-// One fixed bottom gap: the last row never hangs its controls; rail padding covers its 34px macOS overlay.
 /** A subagent sheet's header already tops its transcript, so it pads like the sheet's body. */
-export function nativeChatTranscriptOuterClass(railVisible: boolean, inSheet = false): string {
+export function nativeChatTranscriptOuterClass(inSheet = false): string {
   if (inSheet) {
     return 'overflow-x-clip px-4 py-3'
   }
-  // Symmetric horizontal inset keeps transcript and composer centered in the right main stage.
-  return `native-chat-transcript-inset overflow-x-clip pt-10 pb-[calc(var(--spacing)*6+var(--native-chat-worker-chip-room,0px))] ${railVisible ? 'px-9' : 'px-4 sm:px-6'}`
+  return 'native-chat-transcript-inset overflow-x-clip pt-10 pb-[calc(var(--spacing)*6+var(--native-chat-worker-chip-room,0px))]'
 }
 export const NATIVE_CHAT_TRANSCRIPT_COLUMN_CLASS =
-  'mx-auto flex w-full max-w-(--chat-content-max-width) flex-col gap-5 px-[5px]'
+  'mx-auto flex w-full max-w-(--chat-content-max-width) flex-col gap-5'
 
 export type NativeChatAppearanceStyle = CSSProperties &
   Record<`--${string}`, string | number> & {
@@ -214,7 +212,7 @@ export function nativeChatAppearanceStyle(
     '--chat-ui-font-size': `${uiFontSize}px`,
     '--chat-line-height': `${lineHeightPx}px`,
     '--chat-code-font-size': `${codeFontSize}px`,
-    '--chat-content-max-width': width === 'full' ? 'none' : width === 'wide' ? '60rem' : '44rem',
+    '--chat-content-max-width': width === 'full' ? '100%' : width === 'wide' ? '60rem' : '44rem',
     '--chat-inline-code-ratio': `${codeFontSize / fontSize}em`,
     '--chat-estimated-line-height': lineHeightPx,
     '--chat-estimated-chars-per-line': Math.max(

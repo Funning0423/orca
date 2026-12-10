@@ -1,11 +1,20 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type { ProgrammaticScrollMarks } from '@/lib/list-interaction/virtualized-scrolling/programmatic-scroll-marks'
+import { sidebarOwnsReadingPosition } from '@/app-shell/chrome/sidebar-animation-flight'
 import { nativeChatScrollOffsetWithin } from './use-native-chat-viewport-align'
 
 /** Past this gap the DOM's offset is a write the virtualizer has yet to hear of. */
-export const UNSEEN_SCROLL_PX = 1
+const UNSEEN_SCROLL_PX = 1
 /** Marks the older-history row; a bot chat's transcript makes room for it below the floating pill. */
 const OLDER_HISTORY_ROW_ATTRIBUTE = 'data-native-chat-older-history'
+
+export function canAnchorTranscriptRows(scroller: HTMLElement | null, offset: number): boolean {
+  return (
+    scroller !== null &&
+    !sidebarOwnsReadingPosition(scroller) &&
+    Math.abs(scroller.scrollTop - offset) <= UNSEEN_SCROLL_PX
+  )
+}
 
 /** Where the transcript's rows start inside the scroller, for the virtualizer's scroll margin. */
 export function useNativeChatScrollMargin({

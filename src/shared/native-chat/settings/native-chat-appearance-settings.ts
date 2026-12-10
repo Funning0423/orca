@@ -7,7 +7,7 @@ export type NativeChatAppearanceSettings = {
   fontSize?: number
   /** Code text size in px, 10–18; absent = 12. */
   codeFontSize?: number
-  /** Transcript and composer width; absent = comfortable (44rem). */
+  /** Transcript and composer width; absent = full. */
   width?: 'comfortable' | 'wide' | 'full'
   /** Chat contrast, 50–150; absent = 100. */
   contrast?: number
@@ -110,7 +110,9 @@ export function normalizeNativeChatAppearanceSettings(
   const matchTerminalInterface =
     'matchTerminalInterface' in value && value.matchTerminalInterface === true
   const width =
-    'width' in value && (value.width === 'wide' || value.width === 'full') ? value.width : undefined
+    'width' in value && (value.width === 'wide' || value.width === 'comfortable')
+      ? value.width
+      : undefined
   const normalized: NativeChatAppearanceSettings = {
     ...Object.fromEntries(
       Object.entries(value).filter(
@@ -143,7 +145,7 @@ export function resolveNativeChatAppearanceSettings(
     fontFamily: normalized?.fontFamily ?? '',
     fontSize: normalized?.fontSize ?? DEFAULT_NATIVE_CHAT_FONT_SIZE,
     codeFontSize: normalized?.codeFontSize ?? DEFAULT_NATIVE_CHAT_CODE_FONT_SIZE,
-    width: normalized?.width ?? 'comfortable',
+    width: normalized?.width ?? 'full',
     contrast: normalized?.contrast ?? DEFAULT_NATIVE_CHAT_CONTRAST,
     matchTerminalInterface: normalized?.matchTerminalInterface ?? false
   }

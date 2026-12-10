@@ -298,7 +298,7 @@ export function BotGroupChat({
             >
               <NativeChatTranscriptColumn
                 ref={follow.contentRef}
-                className="space-y-6 overflow-x-clip py-6"
+                className="w-[calc(100cqi-2*var(--chat-column-inset))] space-y-6 overflow-x-clip py-6"
               >
                 {data?.hasEarlier ? (
                   <Button variant="ghost" size="sm" onClick={loadEarlier}>

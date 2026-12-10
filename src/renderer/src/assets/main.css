@@ -336,7 +336,7 @@
   --chat-composer-base: var(--chat-canvas);
   --chat-composer-border-mix: 12%;
   --chat-selection-mix: 30%;
-  --chat-content-max-width: 44rem;
+  --chat-content-max-width: 100%;
   /* Why: unitless so each markdown surface multiplies it by its own font size; zoom keeps characters per line. */
   --markdown-reading-measure-em: 60;
   --card: #fff;
@@ -539,7 +539,7 @@
   --chat-composer-base: transparent;
   --chat-composer-border-mix: 10%;
   --chat-selection-mix: 40%;
-  --chat-content-max-width: 44rem;
+  --chat-content-max-width: 100%;
   --card: #171717;
   --card-foreground: #f0f0f0;
   --brand-mark: #fff;
@@ -7297,6 +7297,10 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   :is([data-sidebar-bots-split], [data-sidebar-projects-module], [data-app-rail-group])::after {
     backdrop-filter: none !important;
   }
+}
+
+.native-chat-transcript-inset > [data-native-chat-transcript-column] {
+  contain: inline-size layout style;
 }
 
 /* Freeze chat transcript column width during sidebar flights so rich-text markdown never reflows mid-frame. */

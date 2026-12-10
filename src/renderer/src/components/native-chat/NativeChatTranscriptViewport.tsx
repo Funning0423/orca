@@ -52,7 +52,7 @@ export function NativeChatTranscriptViewport({
         {/* Never shorter than the worker chip that sits on its end (0 without one). */}
         <div
           className={cn(
-            'relative min-h-[var(--native-chat-worker-chip-room,0px)] flex-1',
+            '@container relative min-h-[var(--native-chat-worker-chip-room,0px)] flex-1',
             reserveTitleSpace && 'pt-[calc(var(--orca-pane-title-height)+var(--spacing))]'
           )}
         >

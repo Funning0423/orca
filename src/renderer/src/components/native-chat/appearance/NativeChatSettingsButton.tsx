@@ -23,7 +23,7 @@ export function NativeChatSettingsButton({
   splitTourTarget?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
-  const width = useAppStore((state) => state.settings?.nativeChatAppearance?.width ?? 'comfortable')
+  const width = useAppStore((state) => state.settings?.nativeChatAppearance?.width ?? 'full')
   const label = t('components.native-chat.settings', 'Chat settings')
 
   return (
