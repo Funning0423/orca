@@ -14,32 +14,32 @@ export function smoothBubbleRewrap(column: HTMLElement): () => void {
   const owner = Symbol()
   const paddingByBubble = new Map<HTMLElement, number>()
   const observer = new ResizeObserver((entries) => {
-    const sizes = new Map<HTMLElement, number>()
     for (const entry of entries) {
       const bubble = entry.target.parentElement
-      if (!bubble) {
-        continue
+      const padding = bubble && paddingByBubble.get(bubble)
+      if (bubble && typeof padding === 'number') {
+        if (owners.get(bubble) !== owner) {
+          owners.set(bubble, owner)
+          bubble.setAttribute('data-chat-bubble-rewrapping', '')
+        }
+        bubble.style.blockSize = `${entry.contentRect.height + padding}px`
       }
-      let padding = paddingByBubble.get(bubble)
-      if (padding === undefined) {
-        const style = getComputedStyle(bubble)
-        padding =
-          Number.parseFloat(style.paddingBlockStart) +
+    }
+  })
+  // Read the insets with the reading anchor, before activating the moving materials.
+  for (const content of contents) {
+    const bubble = content.parentElement
+    if (bubble) {
+      const style = getComputedStyle(bubble)
+      paddingByBubble.set(
+        bubble,
+        Number.parseFloat(style.paddingBlockStart) +
           Number.parseFloat(style.paddingBlockEnd) +
           Number.parseFloat(style.borderBlockStartWidth) +
           Number.parseFloat(style.borderBlockEndWidth)
-        paddingByBubble.set(bubble, padding)
-      }
-      sizes.set(bubble, entry.contentRect.height + padding)
+      )
+      observer.observe(content)
     }
-    for (const [bubble, height] of sizes) {
-      owners.set(bubble, owner)
-      bubble.style.blockSize = `${height}px`
-      bubble.setAttribute('data-chat-bubble-rewrapping', '')
-    }
-  })
-  for (const content of contents) {
-    observer.observe(content)
   }
   return () => {
     observer.disconnect()
@@ -47,14 +47,16 @@ export function smoothBubbleRewrap(column: HTMLElement): () => void {
       bubble.style.removeProperty('block-size')
     }
     // Allow the last wrap to reach its intrinsic height, including when a second flight takes over.
-    for (const bubble of paddingByBubble.keys()) {
-      const transitions = bubble.getAnimations().filter((a) => a instanceof CSSTransition)
-      void Promise.allSettled(transitions.map((a) => a.finished)).then(() => {
-        if (owners.get(bubble) === owner) {
-          bubble.removeAttribute('data-chat-bubble-rewrapping')
-          owners.delete(bubble)
-        }
-      })
-    }
+    requestAnimationFrame(() => {
+      for (const bubble of paddingByBubble.keys()) {
+        const transitions = bubble.getAnimations().filter((a) => a instanceof CSSTransition)
+        void Promise.allSettled(transitions.map((a) => a.finished)).then(() => {
+          if (owners.get(bubble) === owner) {
+            bubble.removeAttribute('data-chat-bubble-rewrapping')
+            owners.delete(bubble)
+          }
+        })
+      }
+    })
   }
 }

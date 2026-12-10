@@ -6,6 +6,11 @@
   scrollbar-color: color-mix(in srgb, var(--muted-foreground, #737373) 34%, transparent) transparent;
 }
 
+/* Hover changes the scrollport's thumb; its content must not inherit that change. */
+:where(.scrollbar-sleek) > :where(:not(.scrollbar-sleek)) {
+  scrollbar-color: auto;
+}
+
 .scrollbar-sleek::-webkit-scrollbar,
 :where([data-orca-scrollbars='sleek'] *)::-webkit-scrollbar {
   width: 12px;

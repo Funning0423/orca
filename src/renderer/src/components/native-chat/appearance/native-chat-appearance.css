@@ -70,7 +70,7 @@
     [data-liquid-glass-background='glass']:not([data-reduce-effects])
   )
   [data-terminal-chat-pane]
-  .pane:has(> .native-chat-pane-shell)
+  .pane[data-native-chat-covered]
   > :is(.xterm-container, .session-restored-banner) {
   opacity: 0;
 }
@@ -82,7 +82,7 @@
     [data-liquid-glass-background='glass']:not([data-reduce-effects])
   )
   [data-terminal-chat-pane]
-  .pane:has(> .native-chat-pane-shell)
+  .pane[data-native-chat-covered]
   > .pane-top-banner {
   display: none;
 }

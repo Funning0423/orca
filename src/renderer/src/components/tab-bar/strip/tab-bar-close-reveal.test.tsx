@@ -204,13 +204,10 @@ describe('OpenMenuBar glass tab pill & close button reveal contract', () => {
     const flightA = beginSidebarAnimationFlight('right')
     const flightB = beginSidebarAnimationFlight('right')
     expect(isSidebarAnimationInFlight()).toBe(true)
-    expect(document.documentElement.getAttribute('data-right-sidebar-animating')).toBe('true')
     flightA.release()
     expect(isSidebarAnimationInFlight()).toBe(true)
-    expect(document.documentElement.getAttribute('data-right-sidebar-animating')).toBe('true')
     flightB.release()
     expect(isSidebarAnimationInFlight()).toBe(false)
-    expect(document.documentElement.getAttribute('data-right-sidebar-animating')).toBeNull()
 
     // Mid-history reading anchor compensation: if text rewrap pushes anchor row down +45px on unlock, scrollTop compensates +45px.
     const scroller = document.createElement('div')

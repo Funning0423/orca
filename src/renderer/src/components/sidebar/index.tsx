@@ -328,7 +328,7 @@ function Sidebar({
         >
           {(rowsMounted || overlayRailMode) && (
             <div
-              data-sidebar-motion-stage=""
+              data-sidebar-motion-stage={overlayRailMode && !sidebarOpen ? 'folded' : ''}
               className="flex min-h-0 flex-1 flex-col"
               style={isResizing ? undefined : { width: sidebarWidth, minWidth: sidebarWidth }}
             >

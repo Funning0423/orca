@@ -89,7 +89,7 @@ export function renderWorktreeItemRow(
       data-worktree-drag-group-index={ctx.groupIndexByRowKey.get(itemRow.rowKey)}
       className={cn(
         // Why: don't transition 'transform' — it lags/flashes when TanStack Virtual repositions adjacent rows.
-        'relative transition-[opacity,filter] duration-150 ease-out',
+        'relative transition-[opacity,filter] duration-150 ease-out [contain:layout_style_paint] [overflow-clip-margin:8px]',
         projectLabel &&
           'min-w-0 flex-1 rounded-md focus-visible:outline-2 focus-visible:outline-ring',
         ctx.worktreeDragState.draggingWorktreeId === worktreeIdentity &&

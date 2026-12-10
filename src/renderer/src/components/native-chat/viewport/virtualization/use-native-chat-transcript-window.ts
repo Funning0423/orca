@@ -9,7 +9,10 @@ import {
   type NativeChatRowTypography,
   DEFAULT_ROW_TYPOGRAPHY
 } from './native-chat-row-height-estimate'
-import { nativeChatPinnedRowIndexes, nativeChatTranscriptRange } from './native-chat-pinned-rows'
+import {
+  nativeChatPinnedRowIndexes,
+  createNativeChatRangeExtractor
+} from './native-chat-pinned-rows'
 import { useNativeChatRowMeasure } from './use-native-chat-row-measure'
 import { nativeChatSlotKey } from '../../conversation/slots/native-chat-transcript-slot-selection'
 import type { NativeChatTranscriptSlot } from '../../conversation/slots/native-chat-transcript-slots'
@@ -103,11 +106,7 @@ export function useNativeChatTranscriptWindow({
   )
   const getItemKey = useCallback((index: number) => itemKeys[index] ?? index, [itemKeys])
   // Pinned-set identity must invalidate cached mounted indexes so reveals mount their row; measurement memoization stays separate.
-  const rangeExtractor = useCallback(
-    (range: { startIndex: number; endIndex: number; overscan: number; count: number }) =>
-      nativeChatTranscriptRange(range, pinned),
-    [pinned]
-  )
+  const rangeExtractor = useMemo(() => createNativeChatRangeExtractor(pinned), [pinned])
 
   const scaledGapPx = NATIVE_CHAT_ROW_GAP_PX * typography.spacingScale
   const [jumpDrawnAboveState, setJumpDrawnAboveState] = useState<{

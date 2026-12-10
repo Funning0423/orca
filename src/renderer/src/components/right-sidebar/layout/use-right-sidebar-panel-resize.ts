@@ -12,19 +12,8 @@ import {
   RIGHT_SIDEBAR_MIN_WIDTH
 } from './right-sidebar-width'
 
-const RIGHT_SIDEBAR_FLIGHT_ATTR = 'data-right-sidebar-flight'
-
 function clearInlinePanelWidth(container: HTMLDivElement): void {
   container.style.width = ''
-}
-
-function collectRightSidebarFlightNodes(container: HTMLDivElement): HTMLElement[] {
-  const nodes: HTMLElement[] = [container]
-  const shellContent = document.querySelector<HTMLElement>('[data-workspace-shell-content]')
-  if (shellContent && shellContent !== container) {
-    nodes.push(shellContent)
-  }
-  return nodes
 }
 
 export function useRightSidebarPanelResize({
@@ -48,37 +37,12 @@ export function useRightSidebarPanelResize({
   )
   const stopWatching = useRef<(() => void) | null>(null)
   const flightRef = useRef<SidebarFlightHandle | null>(null)
-  const flightNodesRef = useRef<HTMLElement[]>([])
-
-  const clearFlightAttributes = useCallback(() => {
-    for (const node of flightNodesRef.current) {
-      node.removeAttribute(RIGHT_SIDEBAR_FLIGHT_ATTR)
-    }
-    flightNodesRef.current = []
-  }, [])
-
-  const applyFlightAttributes = useCallback((container: HTMLDivElement) => {
-    const nextNodes = collectRightSidebarFlightNodes(container)
-    for (const prevNode of flightNodesRef.current) {
-      if (!nextNodes.includes(prevNode)) {
-        prevNode.removeAttribute(RIGHT_SIDEBAR_FLIGHT_ATTR)
-      }
-    }
-    for (const node of nextNodes) {
-      if (node.getAttribute(RIGHT_SIDEBAR_FLIGHT_ATTR) !== 'true') {
-        node.setAttribute(RIGHT_SIDEBAR_FLIGHT_ATTR, 'true')
-      }
-    }
-    flightNodesRef.current = nextNodes
-  }, [])
-
   const finishFlight = useCallback(() => {
     stopWatching.current?.()
     stopWatching.current = null
-    clearFlightAttributes()
     flightRef.current?.release()
     flightRef.current = null
-  }, [clearFlightAttributes])
+  }, [])
 
   const handleBeforeOpenChange = useCallback(
     (container: HTMLDivElement) => {
@@ -94,7 +58,6 @@ export function useRightSidebarPanelResize({
           consumePremeasuredChatColumnWidths()
         )
       }
-      applyFlightAttributes(container)
       const events = new AbortController()
       let pendingFrame = 0
       const finishIfIdle = (): void => {
@@ -126,7 +89,7 @@ export function useRightSidebarPanelResize({
         window.cancelAnimationFrame(pendingFrame)
       }
     },
-    [applyFlightAttributes, finishFlight]
+    [finishFlight]
   )
   const { containerRef, isResizing, onResizeStart } = useSidebarResize<HTMLDivElement>({
     isOpen,

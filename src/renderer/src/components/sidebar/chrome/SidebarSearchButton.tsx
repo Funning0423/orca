@@ -28,16 +28,19 @@ export function SidebarSearchButton({ inert = false }: { inert?: boolean }): Rea
     >
       <span
         data-sidebar-search-inner=""
-        className="flex h-full w-full min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap px-2.5"
+        className="flex h-full w-full min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap ps-2.5"
       >
         <Search
           className={`size-[15px] shrink-0 ${SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME}`}
           strokeWidth={1.85}
         />
-        <span className="min-w-0 flex-1 truncate">
+        <span className="min-w-0 flex-1 overflow-hidden whitespace-nowrap">
           {t('auto.components.sidebar.SidebarNav.80611a8b10', 'Search')}
         </span>
-        <span className="pointer-events-none hidden shrink-0 items-center gap-1 group-hover:flex group-focus-within:flex">
+        <span
+          data-sidebar-search-shortcut=""
+          className="pointer-events-none absolute right-2.5 hidden items-center gap-1 group-hover:flex group-focus-within:flex"
+        >
           {worktreePaletteShortcutCombos.map((combo) => (
             <ShortcutKeyCombo
               key={combo.keys.join('-')}

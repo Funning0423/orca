@@ -1,7 +1,9 @@
+import { measureSearchRailMorph } from './sidebar-search-rail-morph'
 import { APP_RAIL_WIDTH } from '@/components/app-rail/app-rail-layout'
 
 export type SidebarMorphTrack = {
   element: Element
+  pseudoElement?: string
   closed: Keyframe
   intermediate?: Keyframe[]
   open: Keyframe
@@ -41,21 +43,15 @@ export function measureSidebarMorph(column: HTMLElement, expandedWidth: number) 
   }
   if (roller) {
     for (const [i, icon] of Array.from(roller.children).entries()) {
-      const closed = i === 0 ? { opacity: 0, scale: '0.78' } : { opacity: 1, scale: '1' }
-      const open = i === 0 ? { opacity: 1, scale: '1' } : { opacity: 0, scale: '0.78' }
+      const closed = { opacity: i === 0 ? 0 : 1 }
+      const open = { opacity: i === 0 ? 1 : 0 }
       tracks.push({
         element: icon,
         closed,
-        intermediate:
-          i === 0
-            ? [
-                { ...closed, offset: 0.07 },
-                { ...open, offset: 0.14 }
-              ]
-            : [
-                { ...closed, offset: 0.04 },
-                { ...open, offset: 0.12 }
-              ],
+        intermediate: [
+          { ...closed, offset: 0.14 },
+          { ...open, offset: 0.14 }
+        ],
         open
       })
     }
@@ -67,6 +63,8 @@ export function measureSidebarMorph(column: HTMLElement, expandedWidth: number) 
   )
     .map((element) => ({ element, box: element.getBoundingClientRect() }))
     .filter(({ box }) => box.height > 0)
+  const searchTracks = rail ? measureSearchRailMorph(column, shell, rail, expandedWidth) : []
+  tracks.push(...searchTracks)
   if (pill && rail && modules.length) {
     const bottom = Math.max(...modules.map(({ box }) => box.bottom))
     const railBodyTop = Math.max(shell.getBoundingClientRect().top, pill.top + pill.width)
@@ -86,38 +84,40 @@ export function measureSidebarMorph(column: HTMLElement, expandedWidth: number) 
       })
       packedTop += targetHeight
     }
-    const railCap = 0.26
-    const railMid = 0.14
-    const deltaW = Math.max(0, expandedWidth - APP_RAIL_WIDTH)
-    const deltaH = Math.max(0, bottom - pill.top - pill.height)
-    tracks.push({
-      element: rail,
-      closed: {
-        width: `${pill.width}px`,
-        height: `${pill.height}px`,
-        opacity: 1
-      },
-      intermediate: [
-        {
-          offset: railMid,
-          width: `${pill.width + deltaW * railMid}px`,
-          height: `${pill.height + deltaH * railMid}px`,
+    if (!searchTracks.length) {
+      const railCap = 0.26
+      const railMid = 0.14
+      const deltaW = Math.max(0, expandedWidth - APP_RAIL_WIDTH)
+      const deltaH = Math.max(0, bottom - pill.top - pill.height)
+      tracks.push({
+        element: rail,
+        closed: {
+          width: `${pill.width}px`,
+          height: `${pill.height}px`,
           opacity: 1
         },
-        {
-          offset: railCap,
+        intermediate: [
+          {
+            offset: railMid,
+            width: `${pill.width + deltaW * railMid}px`,
+            height: `${pill.height + deltaH * railMid}px`,
+            opacity: 1
+          },
+          {
+            offset: railCap,
+            width: `${pill.width + deltaW * railCap}px`,
+            height: `${pill.height + deltaH * railCap}px`,
+            opacity: 0
+          }
+        ],
+        open: {
           width: `${pill.width + deltaW * railCap}px`,
           height: `${pill.height + deltaH * railCap}px`,
           opacity: 0
         }
-      ],
-      open: {
-        width: `${pill.width + deltaW * railCap}px`,
-        height: `${pill.height + deltaH * railCap}px`,
-        opacity: 0
-      }
-    })
-  } else if (rail) {
+      })
+    }
+  } else if (rail && !searchTracks.length) {
     tracks.push({
       element: rail,
       closed: { opacity: 1 },
@@ -146,11 +146,13 @@ export function measureSidebarMorph(column: HTMLElement, expandedWidth: number) 
       ]
     })
   }
-  for (const button of Array.from(rail?.querySelectorAll('button') ?? [])) {
-    fade(button, 0.02, 0.13, true)
+  if (!searchTracks.length) {
+    for (const button of rail?.querySelectorAll('button') ?? []) {
+      fade(button, 0.02, 0.13, true)
+    }
   }
   fade(account, 0.05, 0.18, true)
-  fade(viewport, 0.14, 0.25)
+  fade(viewport, searchTracks.length ? 0.26 : 0.14, searchTracks.length ? 0.54 : 0.25)
   for (const { element } of modules) {
     for (const child of Array.from(element.children)) {
       if (child instanceof HTMLElement && child.offsetHeight > 0) {

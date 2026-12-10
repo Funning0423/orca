@@ -49,3 +49,28 @@ export function nativeChatTranscriptRange(
   }
   return Array.from(indexes).sort((left, right) => left - right)
 }
+
+export function createNativeChatRangeExtractor(
+  pinned: ReadonlySet<number>
+): (range: NativeChatWindowRange) => number[] {
+  let mounted: { first: number; last: number; indexes: number[]; count: number } | undefined
+  return (range: NativeChatWindowRange): number[] => {
+    // Small rewraps move the visible boundary by one row within the existing overscan.
+    const margin = Math.floor(range.overscan / 2)
+    if (
+      mounted &&
+      mounted.count === range.count &&
+      Math.max(0, range.startIndex - margin) >= mounted.first &&
+      Math.min(range.count - 1, range.endIndex + margin) <= mounted.last
+    ) {
+      return mounted.indexes
+    }
+    mounted = {
+      first: Math.max(0, range.startIndex - range.overscan),
+      last: Math.min(range.count - 1, range.endIndex + range.overscan),
+      indexes: nativeChatTranscriptRange(range, pinned),
+      count: range.count
+    }
+    return mounted.indexes
+  }
+}

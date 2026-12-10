@@ -20,6 +20,35 @@ export function createLeftSidebarMorphController(
   column: HTMLElement,
   initialOpen: boolean
 ): LeftSidebarMorphController {
+  let sharedRail: HTMLElement | null = null
+  let motionSurfaces: NodeListOf<HTMLElement> | undefined
+  function markMotionSurfaces(active: boolean): void {
+    if (active) {
+      motionSurfaces = column.querySelectorAll<HTMLElement>(
+        [
+          '.titlebar-left',
+          '[data-app-rail-slot]',
+          '[data-sidebar-controls-row]',
+          '[data-sidebar-controls-row] > button',
+          '[data-sidebar-motion-stage]',
+          '[data-sidebar-footer-toolbar] [data-dock-button-face]',
+          '[data-app-rail-item]',
+          '[data-app-rail-item="workspaces"] > [data-rail-face]',
+          '[data-sidebar-bots-split]',
+          '[data-sidebar-projects-module]',
+          '[data-app-rail-group]'
+        ].join(',')
+      )
+    }
+    for (const surface of motionSurfaces ?? []) {
+      surface.toggleAttribute('data-sidebar-animating', active)
+    }
+    if (!active) {
+      sharedRail?.removeAttribute('data-sidebar-shared-shell')
+      sharedRail = null
+      motionSurfaces = undefined
+    }
+  }
   let settledOpen = initialOpen
   let active: Flight | null = null
   let snapshot: { geometry: Geometry; nextOpen: boolean; time: number } | null = null
@@ -57,7 +86,7 @@ export function createLeftSidebarMorphController(
       animation.oncancel = null
       animation.cancel()
     }
-    column.removeAttribute('data-sidebar-animating')
+    markMotionSurfaces(false)
   }
 
   return {
@@ -100,25 +129,33 @@ export function createLeftSidebarMorphController(
         reversalStart = now - position / rate
       } else {
         finish()
-        column.setAttribute('data-sidebar-animating', 'true')
         const geometry = prepared ?? measureSidebarMorph(column, expandedWidth)
         if (!geometry) {
-          column.removeAttribute('data-sidebar-animating')
           settledOpen = open
           return
         }
         cached = { geometry, windowHeight: window.innerHeight }
         const widths = consumePremeasuredChatColumnWidths()
         const lock = beginSidebarAnimationFlight('left', widths)
+        markMotionSurfaces(true)
+        if (
+          geometry.tracks.some(({ element }) => element.hasAttribute('data-sidebar-search-trigger'))
+        ) {
+          sharedRail = column.querySelector('[data-app-rail-group="primary"]')
+          sharedRail?.setAttribute('data-sidebar-shared-shell', '')
+        }
         const options: KeyframeEffectOptions = {
           duration: geometry.duration,
           easing: geometry.easing,
           fill: 'both'
         }
         const animations = geometry.tracks.map(
-          ({ element, closed, intermediate = [], open: expanded }) =>
+          ({ element, pseudoElement, closed, intermediate = [], open: expanded }) =>
             new Animation(
-              new KeyframeEffect(element, [closed, ...intermediate, expanded], options),
+              new KeyframeEffect(element, [closed, ...intermediate, expanded], {
+                ...options,
+                pseudoElement
+              }),
               document.timeline
             )
         )

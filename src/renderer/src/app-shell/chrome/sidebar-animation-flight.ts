@@ -4,6 +4,26 @@ import { OFFSCREEN_ROW_ATTRIBUTE } from '@/lib/window-activity/offscreen-animati
 
 export type SidebarFlightSide = 'left' | 'right'
 const activeTokens: Record<SidebarFlightSide, Set<symbol>> = { left: new Set(), right: new Set() }
+const movingBackdrops = new Set<HTMLElement>()
+
+function suspendMovingBackdrops(side: SidebarFlightSide): void {
+  const selectors = [
+    '[data-chat-tab-body]',
+    '[data-tab-group-body-id]',
+    '[data-native-chat-root]',
+    '.native-chat-composer-floating',
+    `${CHAT_ROW_SELECTOR}:not([${OFFSCREEN_ROW_ATTRIBUTE}]) :is(.native-chat-assistant-bubble, .native-chat-user-bubble)`
+  ]
+  if (side === 'right') {
+    selectors.push('[data-right-sidebar-body-card]', '[data-right-sidebar-pill-track]')
+  }
+  for (const el of document.querySelectorAll<HTMLElement>(selectors.join(','))) {
+    if (!movingBackdrops.has(el)) {
+      movingBackdrops.add(el)
+      el.setAttribute('data-sidebar-moving-backdrop', '')
+    }
+  }
+}
 const chatLockHolders = new Set<symbol>()
 const lockedColumns = new Set<HTMLElement>()
 const readerAnchors = new WeakMap<HTMLElement, AbortController>()
@@ -175,8 +195,7 @@ export function beginSidebarAnimationFlight(
   activeTokens[side].add(token)
   chatLockHolders.add(token)
   lockVisibleChatColumns(premeasured)
-  const attribute = `data-${side}-sidebar-animating`
-  document.documentElement.setAttribute(attribute, 'true')
+  suspendMovingBackdrops(side)
   let released = false
   const flushSettled = (): void => {
     settleRafId = null
@@ -203,10 +222,11 @@ export function beginSidebarAnimationFlight(
       released = true
       chatLockHolders.delete(token)
       maybeUnlockChatColumns()
-      if (activeTokens[side].size === 0) {
-        document.documentElement.removeAttribute(attribute)
-      }
       if (!isSidebarAnimationInFlight() && settleRafId === null) {
+        for (const el of movingBackdrops) {
+          el.removeAttribute('data-sidebar-moving-backdrop')
+        }
+        movingBackdrops.clear()
         const raf = typeof window !== 'undefined' ? window.requestAnimationFrame : undefined
         settleRafId = raf ? raf(flushSettled) : (flushSettled(), null)
       }

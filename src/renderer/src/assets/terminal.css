@@ -535,8 +535,8 @@
   box-sizing: border-box;
   position: relative;
   width: calc(100% - 2 * var(--pane-padding-x, 4px));
-  height: calc(100% - 2 * var(--pane-padding-y, 4px));
-  margin-top: var(--pane-padding-y, 4px);
+  height: calc(100% - 2 * var(--pane-padding-y, 4px) - var(--orca-pane-top-banner-height, 0px));
+  margin-top: calc(var(--pane-padding-y, 4px) + var(--orca-pane-top-banner-height, 0px));
   margin-left: var(--pane-padding-x, 4px);
   /* Why (#10481): a blinking cursor otherwise invalidates paint all the way up
      the pane ancestry. The link tooltip and drag handle are .pane siblings, so
@@ -546,8 +546,11 @@
 
 /* Reserve the header row for titles and image chips. */
 .pane:is([data-has-title], [data-has-recent-images]) .xterm-container {
-  margin-top: var(--orca-pane-title-height);
-  height: calc(100% - var(--orca-pane-title-height) - var(--pane-padding-y, 4px));
+  margin-top: calc(var(--orca-pane-title-height) + var(--orca-pane-top-banner-height, 0px));
+  height: calc(
+    100% - var(--orca-pane-title-height) - var(--pane-padding-y, 4px) -
+      var(--orca-pane-top-banner-height, 0px)
+  );
 }
 
 /* A pane-top banner takes real height: the terminal starts below it and refits. */
@@ -582,19 +585,6 @@
 .pane > .pane-top-banner[data-tone='quiet'] > button:is(:hover, :focus-visible) {
   background: color-mix(in srgb, var(--orca-pane-title-button-fg) 10%, transparent);
   color: var(--orca-pane-title-button-hover-fg);
-}
-
-.pane:has(> .pane-top-banner) .xterm-container {
-  margin-top: calc(var(--pane-padding-y, 4px) + var(--orca-pane-top-banner-height, 0px));
-  height: calc(100% - 2 * var(--pane-padding-y, 4px) - var(--orca-pane-top-banner-height, 0px));
-}
-
-.pane:is([data-has-title], [data-has-recent-images]):has(> .pane-top-banner) .xterm-container {
-  margin-top: calc(var(--orca-pane-title-height) + var(--orca-pane-top-banner-height, 0px));
-  height: calc(
-    100% - var(--orca-pane-title-height) - var(--orca-pane-top-banner-height, 0px) -
-      var(--pane-padding-y, 4px)
-  );
 }
 
 /* Ghostty-style URL hover: glued to the pane's true bottom-left corner. */

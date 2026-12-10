@@ -219,7 +219,7 @@ export function AppShellLeftColumn({
       >
         {header}
         {nativeRail ? (
-          <div data-sidebar-controls-row="">
+          <div data-sidebar-controls-row="" data-sidebar-folded={collapsed || undefined}>
             {searchAllowed ? <SidebarSearchButton inert={collapsed} /> : null}
             <Button
               type="button"

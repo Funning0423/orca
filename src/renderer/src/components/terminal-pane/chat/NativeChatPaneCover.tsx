@@ -15,6 +15,10 @@ export function NativeChatPaneCover({
 }): React.JSX.Element {
   const coverRef = useRef<HTMLDivElement>(null)
   useCoveredTerminalFocusHandoff(coverRef, pane.terminal)
+  useLayoutEffect(() => {
+    pane.container.setAttribute('data-native-chat-covered', '')
+    return () => pane.container.removeAttribute('data-native-chat-covered')
+  }, [pane.container])
   // An atlas rebuild leaves covered panes detached; reattach once the terminal shows again.
   useLayoutEffect(() => () => restoreWebglAfterChatCover(pane.terminal), [pane.terminal])
   return (

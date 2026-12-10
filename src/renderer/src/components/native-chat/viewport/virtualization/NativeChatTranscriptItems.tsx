@@ -117,7 +117,11 @@ export function NativeChatTranscriptItems({
                       data-index={item.index}
                       data-native-chat-row-key={rowKeys[item.index]}
                       ref={measureRow}
-                      className={leavesWhole ? 'w-full' : 'flow-root w-full'}
+                      className={
+                        leavesWhole
+                          ? 'w-full'
+                          : 'flow-root w-full [contain:layout_style_paint] [overflow-clip-margin:12px]'
+                      }
                     >
                       <NativeChatTranscriptRow
                         slot={slot}
