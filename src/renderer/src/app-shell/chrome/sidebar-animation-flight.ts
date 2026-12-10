@@ -1,3 +1,4 @@
+import { smoothBubbleRewrap } from './sidebar-bubble-rewrap'
 import { captureReadingPosition, CHAT_ROW_SELECTOR } from './sidebar-chat-reading-position'
 import { OFFSCREEN_ROW_ATTRIBUTE } from '@/lib/window-activity/offscreen-animation-pause'
 
@@ -32,6 +33,7 @@ function lockOffscreenRows(column: HTMLElement, scroller: HTMLElement, width: nu
     `${CHAT_ROW_SELECTOR}[${OFFSCREEN_ROW_ATTRIBUTE}]`
   )
   const restore = captureReadingPosition(scroller, column)
+  const stopSmoothing = smoothBubbleRewrap(column)
   for (const row of rows) {
     row.style.inlineSize = `${width}px`
   }
@@ -53,6 +55,7 @@ function lockOffscreenRows(column: HTMLElement, scroller: HTMLElement, width: nu
     scroller.addEventListener(event, releaseAnchor, { signal: events.signal, passive: true })
   }
   return () => {
+    stopSmoothing()
     const restoreAfterUnlock = events.signal.aborted
       ? captureReadingPosition(scroller, column)
       : restore

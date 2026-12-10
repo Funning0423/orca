@@ -170,25 +170,29 @@ export function NativeChatUserMessageRow({
               </div>
               {hasBubbleText ? (
                 <NativeChatUserBubble>
-                  <NativeChatUserMessageBody
-                    messageId={message.id}
-                    markdown={markdown}
-                    drawnMarkdown={drawn}
-                    structuredAttachments={structuredAttachments}
-                    renderAttachments={false}
-                    runtimeContext={runtimeContext}
-                    onRefolded={onRefolded}
-                  />
+                  <div data-chat-bubble-content="" className="flow-root">
+                    <NativeChatUserMessageBody
+                      messageId={message.id}
+                      markdown={markdown}
+                      drawnMarkdown={drawn}
+                      structuredAttachments={structuredAttachments}
+                      renderAttachments={false}
+                      runtimeContext={runtimeContext}
+                      onRefolded={onRefolded}
+                    />
+                  </div>
                 </NativeChatUserBubble>
               ) : null}
             </>
           ) : (
             <NativeChatUserBubble>
-              <NativeChatImageAttachments
-                blocks={prose}
-                runtimeContext={runtimeContext}
-                enablePreview={runtimeContext !== undefined}
-              />
+              <div data-chat-bubble-content="" className="flow-root">
+                <NativeChatImageAttachments
+                  blocks={prose}
+                  runtimeContext={runtimeContext}
+                  enablePreview={runtimeContext !== undefined}
+                />
+              </div>
             </NativeChatUserBubble>
           )}
         </>

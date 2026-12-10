@@ -8,16 +8,14 @@ import { useTranslate } from '@/i18n/use-translate'
 /** Stacks the pane's banners top to bottom and reserves their total height for the terminal. */
 function layoutPaneTopBanners(pane: HTMLElement, leaving?: HTMLElement): void {
   let offset = 0
-  let count = 0
   for (const banner of pane.querySelectorAll<HTMLElement>(':scope > .pane-top-banner')) {
     if (banner === leaving) {
       continue
     }
     banner.style.setProperty('--orca-pane-top-banner-offset', `${offset}px`)
     offset += banner.offsetHeight
-    count += 1
   }
-  if (count === 0) {
+  if (offset === 0) {
     pane.style.removeProperty('--orca-pane-top-banner-height')
   } else {
     pane.style.setProperty('--orca-pane-top-banner-height', `${offset}px`)

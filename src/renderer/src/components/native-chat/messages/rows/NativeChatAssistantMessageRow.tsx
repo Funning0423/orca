@@ -118,32 +118,34 @@ export function NativeChatAssistantMessageRow({
           data-native-chat-assistant-bubble=""
           className="native-chat-assistant-bubble w-fit min-w-0 max-w-[88%] rounded-[20px] px-4.5 py-3 text-sm text-chat-foreground"
         >
-          <NativeChatImageAttachments
-            blocks={prose}
-            runtimeContext={runtimeContext}
-            enablePreview={runtimeContext !== undefined}
-          />
-          {shownWords ? (
-            <NativeChatPacedMarkdown
-              rowKey={message.id}
-              data-native-chat-find-entry={message.id}
-              savedRevision={message.journalRevision}
-              content={shownWords}
-              variant="document"
-              className="min-w-0 max-w-full text-sm"
-              renderCodeBlock={NativeChatCodeBlock}
-              linkifyFilePaths
-              {...NATIVE_CHAT_QUOTE_SOURCE_PROPS}
-              visualMessageId={message.role === 'assistant' ? message.id : undefined}
-              // Only the live turn’s prose frontier can be mid-sentence; structured rows have no per-row streaming flag.
-              streaming={streaming}
+          <div data-chat-bubble-content="" className="flow-root">
+            <NativeChatImageAttachments
+              blocks={prose}
+              runtimeContext={runtimeContext}
+              enablePreview={runtimeContext !== undefined}
             />
-          ) : null}
-          {quiet.nothingToReport ? (
-            <p className="text-xs text-chat-foreground-faint">
-              {t('bots.chat.nothingToReport', 'Nothing to report')}
-            </p>
-          ) : null}
+            {shownWords ? (
+              <NativeChatPacedMarkdown
+                rowKey={message.id}
+                data-native-chat-find-entry={message.id}
+                savedRevision={message.journalRevision}
+                content={shownWords}
+                variant="document"
+                className="min-w-0 max-w-full text-sm"
+                renderCodeBlock={NativeChatCodeBlock}
+                linkifyFilePaths
+                {...NATIVE_CHAT_QUOTE_SOURCE_PROPS}
+                visualMessageId={message.role === 'assistant' ? message.id : undefined}
+                // Only the live turn’s prose frontier can be mid-sentence; structured rows have no per-row streaming flag.
+                streaming={streaming}
+              />
+            ) : null}
+            {quiet.nothingToReport ? (
+              <p className="text-xs text-chat-foreground-faint">
+                {t('bots.chat.nothingToReport', 'Nothing to report')}
+              </p>
+            ) : null}
+          </div>
         </div>
       ) : (
         <>

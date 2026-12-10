@@ -24,26 +24,31 @@ export function SidebarSearchButton({ inert = false }: { inert?: boolean }): Rea
           ? t('bots.palette.sidebarSearchLabel', 'Search bots, workspaces, and browser tabs')
           : t('auto.components.sidebar.SidebarNav.0c3395fd32', 'Search worktrees and browser tabs')
       }
-      className="group flex min-w-0 flex-1 items-center gap-1.5 rounded-full bg-worktree-sidebar-foreground/[0.05] px-2.5 py-0 text-left text-[12.5px] font-normal tracking-tight text-worktree-sidebar-foreground/65 transition-colors hover:bg-worktree-sidebar-foreground/[0.08] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+      className="group flex min-w-0 flex-1 items-center rounded-full bg-worktree-sidebar-foreground/[0.05] p-0 text-left text-[12.5px] font-normal tracking-tight text-worktree-sidebar-foreground/65 transition-colors hover:bg-worktree-sidebar-foreground/[0.08] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
     >
-      <Search
-        className={`size-[15px] shrink-0 ${SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME}`}
-        strokeWidth={1.85}
-      />
-      <span className="min-w-0 flex-1 truncate">
-        {t('auto.components.sidebar.SidebarNav.80611a8b10', 'Search')}
-      </span>
-      <span className="pointer-events-none hidden shrink-0 items-center gap-1 group-hover:flex group-focus-within:flex">
-        {worktreePaletteShortcutCombos.map((combo) => (
-          <ShortcutKeyCombo
-            key={combo.keys.join('-')}
-            keys={combo.keys}
-            doubleTap={combo.doubleTap}
-            className="inline-flex gap-0.5"
-            keyCapClassName="min-w-4 border-worktree-sidebar-border/80 bg-worktree-sidebar-foreground/8 px-1 py-px text-[9px] text-worktree-sidebar-foreground/55 shadow-none"
-            separatorClassName="text-[9px] text-worktree-sidebar-foreground/45"
-          />
-        ))}
+      <span
+        data-sidebar-search-inner=""
+        className="flex h-full w-full min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap px-2.5"
+      >
+        <Search
+          className={`size-[15px] shrink-0 ${SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME}`}
+          strokeWidth={1.85}
+        />
+        <span className="min-w-0 flex-1 truncate">
+          {t('auto.components.sidebar.SidebarNav.80611a8b10', 'Search')}
+        </span>
+        <span className="pointer-events-none hidden shrink-0 items-center gap-1 group-hover:flex group-focus-within:flex">
+          {worktreePaletteShortcutCombos.map((combo) => (
+            <ShortcutKeyCombo
+              key={combo.keys.join('-')}
+              keys={combo.keys}
+              doubleTap={combo.doubleTap}
+              className="inline-flex gap-0.5"
+              keyCapClassName="min-w-4 border-worktree-sidebar-border/80 bg-worktree-sidebar-foreground/8 px-1 py-px text-[9px] text-worktree-sidebar-foreground/55 shadow-none"
+              separatorClassName="text-[9px] text-worktree-sidebar-foreground/45"
+            />
+          ))}
+        </span>
       </span>
     </button>
   )

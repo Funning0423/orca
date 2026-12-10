@@ -49,12 +49,12 @@ export function measureSidebarMorph(column: HTMLElement, expandedWidth: number) 
         intermediate:
           i === 0
             ? [
-                { ...closed, offset: 0.11 },
-                { ...open, offset: 0.2 }
+                { ...closed, offset: 0.07 },
+                { ...open, offset: 0.14 }
               ]
             : [
-                { ...closed, offset: 0.08 },
-                { ...open, offset: 0.17 }
+                { ...closed, offset: 0.04 },
+                { ...open, offset: 0.12 }
               ],
         open
       })
@@ -130,7 +130,6 @@ export function measureSidebarMorph(column: HTMLElement, expandedWidth: number) 
   }
   const viewport = shell.querySelector<HTMLElement>('[data-sidebar-content-viewport]')
   const account = column.querySelector<HTMLElement>('[data-app-rail-group="account"]')
-  const search = column.querySelector('[data-sidebar-search-trigger]')
   function fade(element: Element | null | undefined, from: number, to: number, compact = false) {
     if (!element) {
       return
@@ -160,7 +159,6 @@ export function measureSidebarMorph(column: HTMLElement, expandedWidth: number) 
     }
   }
   fade(toolbar, 0.14, 0.26)
-  fade(search, 0.27, 0.4)
   const style = getComputedStyle(column)
   const duration = style.getPropertyValue('--orca-shell-duration').trim()
   return {

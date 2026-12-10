@@ -71,8 +71,20 @@
   )
   [data-terminal-chat-pane]
   .pane:has(> .native-chat-pane-shell)
-  > :is(.xterm-container, .session-restored-banner, .pane-top-banner) {
+  > :is(.xterm-container, .session-restored-banner) {
   opacity: 0;
+}
+
+/* Covered banners have no terminal space to reserve while chat is on top. */
+:root:is(
+    [data-theme-background],
+    [data-window-material],
+    [data-liquid-glass-background='glass']:not([data-reduce-effects])
+  )
+  [data-terminal-chat-pane]
+  .pane:has(> .native-chat-pane-shell)
+  > .pane-top-banner {
+  display: none;
 }
 
 :root:is([data-theme-background], [data-window-material])
@@ -322,7 +334,7 @@
 .dark .native-chat-user-bubble,
 .native-chat-appearance[data-native-chat-scheme='dark'] .native-chat-user-bubble {
   background: rgb(46 48 56);
-  border-color: rgb(255 255 255 / 0.08);
+  border-color: transparent;
   box-shadow: none;
   color: rgb(245 247 250);
 }
@@ -353,7 +365,7 @@
 
 .native-chat-assistant-bubble {
   background: rgb(255 255 255);
-  border: 1px solid rgb(0 0 0 / 0.07);
+  border: 1px solid transparent;
   box-shadow:
     0 1px 3px rgb(0 0 0 / 0.035),
     0 6px 18px -12px rgb(15 23 42 / 0.08);
@@ -362,7 +374,7 @@
 .dark .native-chat-assistant-bubble,
 .native-chat-appearance[data-native-chat-scheme='dark'] .native-chat-assistant-bubble {
   background: rgb(30 32 39);
-  border: 1px solid rgb(255 255 255 / 0.09);
+  border: 1px solid transparent;
   box-shadow: 0 2px 10px -4px rgb(0 0 0 / 0.36);
 }
 
@@ -417,19 +429,19 @@
     180deg,
     color-mix(
         in srgb,
-        var(--chat-source-foreground) 7%,
-        color-mix(in srgb, var(--chat-canvas) 88%, transparent)
+        var(--chat-source-foreground) 8%,
+        color-mix(in srgb, var(--chat-canvas) 92%, transparent)
       )
       0%,
     color-mix(
         in srgb,
-        var(--chat-source-foreground) 4%,
-        color-mix(in srgb, var(--chat-canvas) 84%, transparent)
+        var(--chat-source-foreground) 5%,
+        color-mix(in srgb, var(--chat-canvas) 88%, transparent)
       )
       100%
   );
-  border-color: rgb(255 255 255 / 0.11);
-  box-shadow: var(--shadow-xs);
+  border-color: transparent;
+  box-shadow: 0 6px 20px -8px rgb(0 0 0 / 0.44);
 }
 
 .dark .native-chat-composer-floating:focus-within,
@@ -991,4 +1003,10 @@
 
 [data-native-chat-dock-fit~='card'] .native-chat-question-card-footer {
   animation-timeline: --native-chat-question-body;
+}
+
+[data-chat-bubble-rewrapping] {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  transition: block-size 90ms ease-out;
 }
