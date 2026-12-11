@@ -142,6 +142,7 @@ export function TabSelectionCapsule({ activeId }: { activeId: string | null }): 
       }
     }
     const isTabWidthTransition = (event: TransitionEvent): boolean =>
+      event.propertyName === '--tab-close-expansion' ||
       event.propertyName === 'width' ||
       event.propertyName === 'min-width' ||
       event.propertyName === 'max-width'

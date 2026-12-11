@@ -136,7 +136,11 @@ export function useTabStripOverflowNavigation({
     const handleStripResize = (): void => {
       updateTabStripOverflowState()
       // Keep end-pinned strips at the right edge as live labels change scrollWidth.
-      if (stickToEndRef.current && !isTabStripPointerGestureActive()) {
+      if (
+        stickToEndRef.current &&
+        !isTabStripPointerGestureActive() &&
+        !el.matches(':hover, :has(:focus-visible)')
+      ) {
         el.scrollLeft = Math.max(0, el.scrollWidth - el.clientWidth)
       }
       recordScrollAnchor()

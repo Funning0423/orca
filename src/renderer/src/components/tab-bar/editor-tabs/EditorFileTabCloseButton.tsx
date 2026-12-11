@@ -47,6 +47,7 @@ export function EditorFileTabStatusSlot({
 }): React.JSX.Element {
   return (
     <div
+      data-tab-close-slot={isPinned ? undefined : isDirty ? 'dirty' : ''}
       className={
         isDirty
           ? 'relative flex h-[18px] w-[18px] items-center justify-center shrink-0'

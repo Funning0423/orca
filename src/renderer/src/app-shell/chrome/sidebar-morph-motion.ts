@@ -1,6 +1,6 @@
 import { APP_RAIL_WIDTH } from '@/components/app-rail/app-rail-layout'
 import { beginSidebarAnimationFlight, type SidebarFlightHandle } from './sidebar-animation-flight'
-import { consumePremeasuredChatColumnWidths } from './sidebar-toggle-snapshot'
+import { consumePremeasuredChatColumns } from './sidebar-toggle-snapshot'
 import { measureSidebarMorph } from './sidebar-morph-dom'
 
 export type LeftSidebarMorphController = {
@@ -151,8 +151,7 @@ export function createLeftSidebarMorphController(
         active.geometry.expandedWidth === expandedWidth &&
         active.geometry.shell.isConnected
       ) {
-        active.lock ??= beginSidebarAnimationFlight('left', consumePremeasuredChatColumnWidths())
-        active.lock.reverseChat()
+        active.lock ??= beginSidebarAnimationFlight('left', consumePremeasuredChatColumns())
         const position = Number(active.animations[0].currentTime)
         reversalStart = now - position / rate
       } else {
@@ -163,13 +162,8 @@ export function createLeftSidebarMorphController(
           return
         }
         cached = { geometry, windowHeight: window.innerHeight }
-        const widths = consumePremeasuredChatColumnWidths()
-        const lock = beginSidebarAnimationFlight('left', widths, {
-          container: geometry.shell,
-          targetWidth: open ? expandedWidth : APP_RAIL_WIDTH,
-          duration: geometry.duration,
-          easing: geometry.easing
-        })
+        const columns = consumePremeasuredChatColumns()
+        const lock = beginSidebarAnimationFlight('left', columns)
         markMotionSurfaces(true)
         if (
           geometry.tracks.some(({ element }) => element.hasAttribute('data-sidebar-search-trigger'))

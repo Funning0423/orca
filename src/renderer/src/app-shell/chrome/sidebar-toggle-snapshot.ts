@@ -4,7 +4,7 @@ import type { SidebarFlightSide } from './sidebar-animation-flight'
 const SNAPSHOT_TTL_MS = 80
 const leftPreToggleHooks = new Set<() => void>()
 const primedToggleTs: Record<SidebarFlightSide, number> = { left: 0, right: 0 }
-let premeasuredChatSnapshot: { widths: ChatColumnMeasurement[]; ts: number } | null = null
+let premeasuredChatSnapshot: { columns: ChatColumnMeasurement[]; ts: number } | null = null
 
 /** Read layout geometry on the clean DOM BEFORE store state flips so useLayoutEffect never forces a sync reflow. */
 export function primeSidebarToggleSnapshot(side: SidebarFlightSide): void {
@@ -21,7 +21,7 @@ export function primeSidebarToggleSnapshot(side: SidebarFlightSide): void {
     return
   }
   primedToggleTs[side] = now
-  premeasuredChatSnapshot = { widths: measureVisibleChatColumns(), ts: now }
+  premeasuredChatSnapshot = { columns: measureVisibleChatColumns(), ts: now }
   if (side === 'left') {
     for (const hook of leftPreToggleHooks) {
       hook()
@@ -44,7 +44,7 @@ export function hasRecentSidebarToggleSnapshot(side: SidebarFlightSide): boolean
   )
 }
 
-export function consumePremeasuredChatColumnWidths(): ChatColumnMeasurement[] | undefined {
+export function consumePremeasuredChatColumns(): ChatColumnMeasurement[] | undefined {
   const snap = premeasuredChatSnapshot
   premeasuredChatSnapshot = null
   if (
@@ -54,5 +54,5 @@ export function consumePremeasuredChatColumnWidths(): ChatColumnMeasurement[] | 
   ) {
     return undefined
   }
-  return snap.widths
+  return snap.columns
 }

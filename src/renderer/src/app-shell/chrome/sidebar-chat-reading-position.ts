@@ -1,37 +1,11 @@
 export function captureReadingPosition(
   scroller: HTMLElement,
   row: HTMLElement | undefined,
-  guide: number,
-  column?: HTMLElement
-): (smooth?: boolean) => void {
-  let correction = 0
-  const originalTransform = column?.style.transform ?? ''
-  const offset = (value: number): void => {
-    if (!column || value === correction) {
-      return
-    }
-    correction = value
-    column.style.transform = value
-      ? `translateY(${value}px) ${originalTransform}`.trim()
-      : originalTransform
-  }
+  guide: number
+): () => void {
   if (scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop <= 1) {
-    const gap = column
-      ? scroller.getBoundingClientRect().bottom - column.getBoundingClientRect().bottom
-      : 0
-    return (smooth) => {
+    return () => {
       scroller.scrollTop = scroller.scrollHeight
-      if (smooth && column && scroller.scrollHeight > scroller.clientHeight + 1) {
-        const error =
-          scroller.getBoundingClientRect().bottom -
-          column.getBoundingClientRect().bottom -
-          gap +
-          correction
-        // scrollTop is snapped to a device pixel even when the layout's height is fractional.
-        offset(Math.abs(error) <= 1 ? error : 0)
-      } else {
-        offset(0)
-      }
     }
   }
   const anchor =
@@ -41,18 +15,11 @@ export function captureReadingPosition(
     ) ??
       row)
   const top = anchor?.getBoundingClientRect().top ?? 0
-  return (smooth) => {
-    if (!smooth) {
-      offset(0)
-    }
+  return () => {
     if (anchor?.isConnected) {
-      const delta = anchor.getBoundingClientRect().top - top - correction
+      const delta = anchor.getBoundingClientRect().top - top
       if (Math.abs(delta) >= 0.5 / (window.devicePixelRatio || 1)) {
         scroller.scrollTop += delta
-      }
-      if (smooth) {
-        const error = top - anchor.getBoundingClientRect().top + correction
-        offset(Math.abs(error) <= 1 ? error : 0)
       }
     }
   }
