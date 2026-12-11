@@ -44,14 +44,17 @@ function beginChatReflow(
   column: HTMLElement,
   scroller: HTMLElement,
   restore: () => void,
-  reflow?: SidebarChatReflow
+  reflow: SidebarChatReflow | undefined,
+  retire: () => void
 ): () => void {
   const events = new AbortController()
+  let settleFrame: number | undefined
   const release = (): void => events.abort()
   // ResizeObserver runs after the shared document-flow layout and before the frame is painted.
   const observer = new ResizeObserver(() => {
     reflow?.update()
     restore()
+    reflow?.sample()
   })
   observer.observe(column)
   observer.observe(scroller)
@@ -61,9 +64,15 @@ function beginChatReflow(
     'abort',
     () => {
       observer.disconnect()
+      if (settleFrame !== undefined) {
+        cancelAnimationFrame(settleFrame)
+      }
       reflow?.clear()
       reflow = undefined
-      readerAnchors.delete(scroller)
+      retire()
+      if (readerAnchors.get(scroller) === events) {
+        readerAnchors.delete(scroller)
+      }
     },
     { once: true }
   )
@@ -76,10 +85,17 @@ function beginChatReflow(
   }
   window.addEventListener('resize', release, { signal: events.signal })
   reflow?.update()
-  return () => {
-    if (!events.signal.aborted) {
+  const settle = (): void => {
+    if (!events.signal.aborted && !isSidebarAnimationInFlight()) {
+      reflow?.update(true)
+      restore()
+      if (reflow?.sample()) {
+        settleFrame = requestAnimationFrame(settle)
+        return
+      }
       reflow?.clear()
       reflow = undefined
+      retire()
       restore()
       // The virtualizer publishes its final sizes at settlement. Keep its scroll compensation
       // disabled until that commit and its ResizeObserver delivery have both reached paint.
@@ -90,6 +106,12 @@ function beginChatReflow(
         }
       })
     }
+  }
+  return () => {
+    if (settleFrame !== undefined) {
+      cancelAnimationFrame(settleFrame)
+    }
+    settle()
   }
 }
 
@@ -102,7 +124,12 @@ function anchorVisibleChatColumns(
   )
   const reflows = endpoint && prepareSidebarChatReflow(available, endpoint)
   for (const { column, scroller, restore } of available) {
-    fluidFlightCleanup.set(column, beginChatReflow(column, scroller, restore, reflows?.get(column)))
+    const finish = beginChatReflow(column, scroller, restore, reflows?.get(column), () => {
+      if (fluidFlightCleanup.get(column) === finish) {
+        fluidFlightCleanup.delete(column)
+      }
+    })
+    fluidFlightCleanup.set(column, finish)
   }
 }
 
@@ -147,7 +174,6 @@ export function beginSidebarAnimationFlight(
         for (const finish of fluidFlightCleanup.values()) {
           finish()
         }
-        fluidFlightCleanup.clear()
         for (const el of movingBackdrops) {
           el.removeAttribute('data-sidebar-moving-backdrop')
         }

@@ -1,43 +1,40 @@
 import type { ChatColumnMeasurement } from './sidebar-chat-flight-source'
-import type { ReadingAnchor } from './sidebar-chat-reading-position'
+import {
+  blockSize,
+  createReadingReservation,
+  extentReservation,
+  isHoldingExtent,
+  measureReadingExtent,
+  probePositions,
+  releaseExtent
+} from './sidebar-chat-reading-reservation'
 
 export type SidebarChatEndpoint = { panel: HTMLElement; width: number }
-export type SidebarChatReflow = { update: () => void; clear: () => void }
+export type SidebarChatReflow = {
+  update: (settling?: boolean) => void
+  sample: () => boolean
+  clear: () => void
+}
 
 const prose = '.native-chat-markdown :is(p, li, h1, h2, h3, h4, h5, h6, pre, table)'
-const blockSize = '--sidebar-chat-block-size'
-const readingPadding = '--sidebar-chat-reading-padding'
-
-function measureReadingExtent({ block, range }: ReadingAnchor) {
-  const line = range.getClientRects()[0]
-  if (!line) {
-    return undefined
-  }
-  const rect = block.getBoundingClientRect()
-  return { before: line.top - rect.top, after: rect.bottom - line.top }
-}
-
-function reserveExtent(start: number, end: number, progress: number): number {
-  const delta = end - start
-  // Reserve space ahead of longer wraps, and release it after shorter wraps can fit.
-  const lead = progress + Math.sign(delta) * 0.85 * progress * (1 - progress)
-  return start + delta * lead
-}
-
+const rowSelector = '[data-native-chat-row-key]'
 function measureProse({ column, scroller, anchor }: ChatColumnMeasurement) {
   const viewport = scroller.getBoundingClientRect()
-  const rows = Array.from(
-    column.querySelectorAll<HTMLElement>('[data-native-chat-row-key]')
-  ).filter((row) => {
+  const rows = Array.from(column.querySelectorAll<HTMLElement>(rowSelector)).filter((row) => {
     const rect = row.getBoundingClientRect()
     return rect.bottom >= viewport.top - 160 && rect.top <= viewport.bottom + 160
   })
   const blocks = rows
     .flatMap((row) => Array.from(row.querySelectorAll<HTMLElement>(prose)))
     .filter((element) => !element.querySelector('p, li, pre, table'))
+  const row = anchor?.block.closest<HTMLElement>(rowSelector)
+  const readingRow = row && anchor ? { block: row, range: anchor.range } : undefined
   return {
     viewportWidth: viewport.width,
+    columnWidth: column.getBoundingClientRect().width,
     readingExtent: anchor && measureReadingExtent(anchor),
+    readingRow,
+    rowExtent: readingRow && measureReadingExtent(readingRow),
     blocks: blocks.flatMap((element) => {
       const rect = element.getBoundingClientRect()
       return rect.height && rect.bottom >= viewport.top - 160 && rect.top <= viewport.bottom + 160
@@ -139,13 +136,36 @@ export function prepareSidebarChatReflow(
   const localColumn = predicted ? measurements[0].column : undefined
   const previousColumnWidth = localColumn?.style.width ?? ''
   const previousMaxWidth = localColumn?.style.maxWidth ?? ''
+  const intermediateReading: ReturnType<typeof measureReadingExtent>[] = []
+  const intermediateRow: ReturnType<typeof measureReadingExtent>[] = []
   const savedTimes = Array.from(predicted ? [] : marginTracks, (animation) => ({
     animation,
     time: animation.currentTime
   }))
   const originalWidth = panel.style.width
+  const probeReading = (startWidth: number, endWidth: number): void => {
+    if (starts.length !== 1 || Math.abs(endWidth - startWidth) <= 48) {
+      return
+    }
+    const { measurement, readingRow } = starts[0]
+    const { anchor, column } = measurement
+    if (!anchor) {
+      return
+    }
+    const oldWidth = column.style.width
+    const oldMaxWidth = column.style.maxWidth
+    column.style.maxWidth = 'none'
+    for (const position of probePositions) {
+      column.style.width = `${startWidth + (endWidth - startWidth) * position}px`
+      intermediateReading.push(measureReadingExtent(anchor))
+      intermediateRow.push(readingRow && measureReadingExtent(readingRow))
+    }
+    column.style.width = oldWidth
+    column.style.maxWidth = oldMaxWidth
+  }
   // The width probe is restored synchronously, before any frame can paint.
   if (localColumn && predicted) {
+    probeReading(starts[0].columnWidth, predicted.columnWidth)
     localColumn.style.maxWidth = 'none'
     localColumn.style.width = `${predicted.columnWidth}px`
   } else {
@@ -154,77 +174,90 @@ export function prepareSidebarChatReflow(
       animation.currentTime = Number(animation.effect?.getTiming().duration) - 0.001
     }
     panel.style.width = `${width}px`
+    if (starts.length === 1 && starts[0].measurement.anchor) {
+      const { columnWidth, measurement } = starts[0]
+      probeReading(columnWidth, measurement.column.getBoundingClientRect().width)
+    }
   }
-  for (const { measurement, viewportWidth, readingExtent, blocks } of starts) {
+  for (const {
+    measurement,
+    viewportWidth,
+    readingExtent,
+    readingRow,
+    rowExtent,
+    blocks
+  } of starts) {
     const { anchor, column, scroller } = measurement
     const widthDelta =
       (predicted?.viewportWidth ?? scroller.getBoundingClientRect().width) - viewportWidth
     if (Math.abs(widthDelta) < 1) {
       continue
     }
-    const endExtent = anchor && measureReadingExtent(anchor)
-    const readingTrack = anchor &&
+    const readingTrack =
+      anchor &&
       readingExtent &&
-      endExtent && {
-        ...anchor,
-        start: readingExtent,
-        end: endExtent,
-        padding: Number.parseFloat(getComputedStyle(anchor.block).paddingBlockStart) || 0
-      }
+      createReadingReservation(
+        anchor,
+        readingExtent,
+        readingRow,
+        rowExtent,
+        intermediateReading,
+        intermediateRow
+      )
     const tracks = blocks
-      .filter(({ element }) => element !== readingTrack?.block)
+      .filter(({ element }) => !readingTrack?.owns(element))
       .flatMap(({ element, height }) => {
         const delta = element.getBoundingClientRect().height - height
-        return Math.abs(delta) > 0.5 ? [{ element, height, delta }] : []
+        return Math.abs(delta) > 0.5
+          ? [
+              {
+                element,
+                size: extentReservation(height, height + delta, []),
+                floor: { painted: height, target: 0, reserved: 0 }
+              }
+            ]
+          : []
       })
     if (!tracks.length && !readingTrack) {
       continue
     }
     let previous = -1
-    let extraPadding = 0
+    let lastUpdate = performance.now()
     result.set(column, {
-      update: () => {
+      update: (settling) => {
         const progress = Math.min(
           1,
           Math.max(0, (scroller.getBoundingClientRect().width - viewportWidth) / widthDelta)
         )
-        if (progress === previous) {
+        if (!settling && progress === previous) {
           return
         }
-        if (readingTrack) {
-          const current = measureReadingExtent(readingTrack)
-          if (current) {
-            const { block, start, end, padding } = readingTrack
-            const before = current.before - extraPadding
-            extraPadding = Math.max(0, reserveExtent(start.before, end.before, progress) - before)
-            const after = reserveExtent(start.after, end.after, progress)
-            block.style.setProperty(readingPadding, `${padding + extraPadding}px`)
-            block.style.setProperty(blockSize, `${before + extraPadding + after}px`)
-            if (previous === -1) {
-              block.setAttribute('data-sidebar-chat-reading-block', '')
-              block.setAttribute('data-sidebar-chat-reflow-block', '')
-            }
-          }
-        }
-        for (const { element, height, delta } of tracks) {
-          element.style.setProperty(
-            blockSize,
-            `${reserveExtent(height, height + delta, progress)}px`
-          )
+        const now = performance.now()
+        const release = Math.min(32, now - lastUpdate) * 0.16
+        lastUpdate = now
+        readingTrack?.update(progress, release)
+        for (const { element, size, floor } of tracks) {
+          element.style.setProperty(blockSize, `${releaseExtent(floor, size(progress), release)}px`)
           if (previous === -1) {
             element.setAttribute('data-sidebar-chat-reflow-block', '')
           }
         }
         previous = progress
       },
-      clear: () => {
-        if (readingTrack) {
-          const { block } = readingTrack
-          block.style.removeProperty(readingPadding)
-          block.style.removeProperty(blockSize)
-          block.removeAttribute('data-sidebar-chat-reading-block')
-          block.removeAttribute('data-sidebar-chat-reflow-block')
+      sample: () => {
+        let holding = readingTrack?.sample() ?? false
+        for (const { element, floor } of tracks) {
+          if (
+            element.isConnected &&
+            isHoldingExtent(floor, element.getBoundingClientRect().height)
+          ) {
+            holding = true
+          }
         }
+        return holding
+      },
+      clear: () => {
+        readingTrack?.clear()
         for (const { element } of tracks) {
           element.style.removeProperty(blockSize)
           element.removeAttribute('data-sidebar-chat-reflow-block')

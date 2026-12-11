@@ -7513,6 +7513,25 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   padding-block-start: var(--sidebar-chat-reading-padding);
 }
 
+[data-sidebar-chat-wrap-steps] {
+  inline-size: min(
+    100%,
+    calc(
+      clamp(
+          var(--sidebar-chat-wrap-low),
+          var(--sidebar-chat-wrap-low) +
+            round(
+              down,
+              calc(100% - var(--sidebar-chat-wrap-low) + 0.02px),
+              var(--sidebar-chat-wrap-step)
+            ),
+          var(--sidebar-chat-wrap-high)
+        ) +
+        max(0px, 100% - var(--sidebar-chat-wrap-high))
+    )
+  );
+}
+
 [data-sidebar-motion-stage] {
   opacity: 1;
   visibility: visible;
