@@ -1,13 +1,30 @@
 import type { ChatColumnMeasurement } from './sidebar-chat-flight-source'
+import type { ReadingAnchor } from './sidebar-chat-reading-position'
 
 export type SidebarChatEndpoint = { panel: HTMLElement; width: number }
 export type SidebarChatReflow = { update: () => void; clear: () => void }
 
 const prose = '.native-chat-markdown :is(p, li, h1, h2, h3, h4, h5, h6, pre, table)'
 const blockSize = '--sidebar-chat-block-size'
-const anchorWidth = '--sidebar-chat-anchor-width'
+const readingPadding = '--sidebar-chat-reading-padding'
 
-function measureProse({ column, scroller, anchoredBlock }: ChatColumnMeasurement) {
+function measureReadingExtent({ block, range }: ReadingAnchor) {
+  const line = range.getClientRects()[0]
+  if (!line) {
+    return undefined
+  }
+  const rect = block.getBoundingClientRect()
+  return { before: line.top - rect.top, after: rect.bottom - line.top }
+}
+
+function reserveExtent(start: number, end: number, progress: number): number {
+  const delta = end - start
+  // Reserve space ahead of longer wraps, and release it after shorter wraps can fit.
+  const lead = progress + Math.sign(delta) * 0.85 * progress * (1 - progress)
+  return start + delta * lead
+}
+
+function measureProse({ column, scroller, anchor }: ChatColumnMeasurement) {
   const viewport = scroller.getBoundingClientRect()
   const rows = Array.from(
     column.querySelectorAll<HTMLElement>('[data-native-chat-row-key]')
@@ -20,7 +37,7 @@ function measureProse({ column, scroller, anchoredBlock }: ChatColumnMeasurement
     .filter((element) => !element.querySelector('p, li, pre, table'))
   return {
     viewportWidth: viewport.width,
-    readingWidth: anchoredBlock?.getBoundingClientRect().width,
+    readingExtent: anchor && measureReadingExtent(anchor),
     blocks: blocks.flatMap((element) => {
       const rect = element.getBoundingClientRect()
       return rect.height && rect.bottom >= viewport.top - 160 && rect.top <= viewport.bottom + 160
@@ -138,33 +155,35 @@ export function prepareSidebarChatReflow(
     }
     panel.style.width = `${width}px`
   }
-  for (const { measurement, viewportWidth, readingWidth, blocks } of starts) {
-    const { anchoredBlock, column, scroller } = measurement
+  for (const { measurement, viewportWidth, readingExtent, blocks } of starts) {
+    const { anchor, column, scroller } = measurement
     const widthDelta =
       (predicted?.viewportWidth ?? scroller.getBoundingClientRect().width) - viewportWidth
     if (Math.abs(widthDelta) < 1) {
       continue
     }
-    const tracks = blocks.flatMap(({ element, height }) => {
-      const delta = element.getBoundingClientRect().height - height
-      return Math.abs(delta) > 0.5 ? [{ element, height, delta }] : []
-    })
-    const endReadingWidth = anchoredBlock?.getBoundingClientRect().width
-    const stableReadingWidth =
-      readingWidth && endReadingWidth && Math.abs(readingWidth - endReadingWidth) > 0.5
-        ? Math.min(readingWidth, endReadingWidth)
-        : undefined
-    if (!tracks.length && !stableReadingWidth) {
+    const endExtent = anchor && measureReadingExtent(anchor)
+    const readingTrack = anchor &&
+      readingExtent &&
+      endExtent && {
+        ...anchor,
+        start: readingExtent,
+        end: endExtent,
+        padding: Number.parseFloat(getComputedStyle(anchor.block).paddingBlockStart) || 0
+      }
+    const tracks = blocks
+      .filter(({ element }) => element !== readingTrack?.block)
+      .flatMap(({ element, height }) => {
+        const delta = element.getBoundingClientRect().height - height
+        return Math.abs(delta) > 0.5 ? [{ element, height, delta }] : []
+      })
+    if (!tracks.length && !readingTrack) {
       continue
     }
     let previous = -1
+    let extraPadding = 0
     result.set(column, {
       update: () => {
-        // Keep a single set of line breaks in the reading block until the pane arrives.
-        if (previous === -1 && stableReadingWidth) {
-          anchoredBlock?.style.setProperty(anchorWidth, `${stableReadingWidth}px`)
-          anchoredBlock?.setAttribute('data-sidebar-chat-anchor-width', '')
-        }
         const progress = Math.min(
           1,
           Math.max(0, (scroller.getBoundingClientRect().width - viewportWidth) / widthDelta)
@@ -172,11 +191,26 @@ export function prepareSidebarChatReflow(
         if (progress === previous) {
           return
         }
+        if (readingTrack) {
+          const current = measureReadingExtent(readingTrack)
+          if (current) {
+            const { block, start, end, padding } = readingTrack
+            const before = current.before - extraPadding
+            extraPadding = Math.max(0, reserveExtent(start.before, end.before, progress) - before)
+            const after = reserveExtent(start.after, end.after, progress)
+            block.style.setProperty(readingPadding, `${padding + extraPadding}px`)
+            block.style.setProperty(blockSize, `${before + extraPadding + after}px`)
+            if (previous === -1) {
+              block.setAttribute('data-sidebar-chat-reading-block', '')
+              block.setAttribute('data-sidebar-chat-reflow-block', '')
+            }
+          }
+        }
         for (const { element, height, delta } of tracks) {
-          // Reserve space ahead of longer wraps, and release it after shorter wraps can fit.
-          const sizeProgress = progress + Math.sign(delta) * 0.85 * progress * (1 - progress)
-          const bounded = Math.max(0, Math.min(1, sizeProgress))
-          element.style.setProperty(blockSize, `${height + delta * bounded}px`)
+          element.style.setProperty(
+            blockSize,
+            `${reserveExtent(height, height + delta, progress)}px`
+          )
           if (previous === -1) {
             element.setAttribute('data-sidebar-chat-reflow-block', '')
           }
@@ -184,9 +218,12 @@ export function prepareSidebarChatReflow(
         previous = progress
       },
       clear: () => {
-        if (stableReadingWidth) {
-          anchoredBlock?.style.removeProperty(anchorWidth)
-          anchoredBlock?.removeAttribute('data-sidebar-chat-anchor-width')
+        if (readingTrack) {
+          const { block } = readingTrack
+          block.style.removeProperty(readingPadding)
+          block.style.removeProperty(blockSize)
+          block.removeAttribute('data-sidebar-chat-reading-block')
+          block.removeAttribute('data-sidebar-chat-reflow-block')
         }
         for (const { element } of tracks) {
           element.style.removeProperty(blockSize)

@@ -1,6 +1,8 @@
 const readingLines = new WeakMap<HTMLElement, { range: Range; top: number }>()
 
-type ReadingPosition = (() => void) & { anchoredBlock?: HTMLElement }
+export type ReadingAnchor = { block: HTMLElement; range: Range }
+type ReadingPosition = (() => void) & { anchor?: ReadingAnchor }
+export const readingBlockSelector = 'h1,h2,h3,h4,h5,h6,p,li,pre'
 
 function readLine(range: Range): DOMRect | undefined {
   return range.startContainer instanceof Text && range.startContainer.isConnected
@@ -8,11 +10,11 @@ function readLine(range: Range): DOMRect | undefined {
     : undefined
 }
 
-function captureReadingLine(
-  anchor: HTMLElement,
-  bounds: DOMRect,
-  guide: number
-): Range | undefined {
+function containsGuide(rect: DOMRect, guide: number): boolean {
+  return rect.top - 1 <= guide && rect.bottom >= guide
+}
+
+function captureCaretGlyph(anchor: HTMLElement, bounds: DOMRect, guide: number): Range | undefined {
   const direction = getComputedStyle(anchor).direction
   const trailingEdge = direction === 'rtl' ? bounds.left + 1 : bounds.right - 1
   const caret = document.caretPositionFromPoint?.(trailingEdge, guide + 1)
@@ -36,13 +38,52 @@ function captureReadingLine(
   range.setStart(text, end - 1)
   range.setEnd(text, end)
   const rect = readLine(range)
-  return rect && rect.top - 1 <= guide && rect.bottom >= guide ? range : undefined
+  return rect && containsGuide(rect, guide) ? range : undefined
+}
+
+function captureReadingLine(
+  anchor: HTMLElement,
+  bounds: DOMRect,
+  guide: number
+): Range | undefined {
+  const caret = captureCaretGlyph(anchor, bounds, guide)
+  if (caret) {
+    return caret
+  }
+  // The line's ink can end well before the hit-test edge in a narrow pane.
+  const walk = document.createTreeWalker(anchor, NodeFilter.SHOW_TEXT)
+  const fragment = document.createRange()
+  let found: Range | undefined
+  for (let node = walk.nextNode(); node instanceof Text; node = walk.nextNode()) {
+    fragment.selectNodeContents(node)
+    if (!Array.from(fragment.getClientRects()).some((rect) => containsGuide(rect, guide))) {
+      continue
+    }
+    let start = 0
+    let end = node.data.trimEnd().length
+    while (start < end) {
+      const middle = Math.floor((start + end) / 2)
+      fragment.setStart(node, middle)
+      fragment.setEnd(node, middle + 1)
+      const rect = readLine(fragment)
+      if (rect && rect.top - 1 <= guide) {
+        start = middle + 1
+        if (containsGuide(rect, guide) && rect.width && node.data[middle].trim()) {
+          found = fragment.cloneRange()
+        }
+      } else {
+        end = middle
+      }
+    }
+  }
+  return found
 }
 
 export function captureReadingPosition(
   scroller: HTMLElement,
   row: HTMLElement | undefined,
-  guide: number
+  guide: number,
+  visibleBlock?: HTMLElement
 ): ReadingPosition {
   if (scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop <= 1) {
     readingLines.delete(scroller)
@@ -51,11 +92,12 @@ export function captureReadingPosition(
     }
   }
   const anchor =
-    row &&
-    (Array.from(row.querySelectorAll<HTMLElement>('h1,h2,h3,h4,h5,h6,p,li,pre')).find(
-      (el) => el.getBoundingClientRect().bottom > guide
-    ) ??
-      row)
+    visibleBlock ??
+    (row &&
+      (Array.from(row.querySelectorAll<HTMLElement>(readingBlockSelector)).find(
+        (el) => el.getBoundingClientRect().bottom > guide
+      ) ??
+        row))
   const bounds = anchor?.getBoundingClientRect()
   let reading = readingLines.get(scroller)
   const previous = reading && readLine(reading.range)
@@ -93,8 +135,8 @@ export function captureReadingPosition(
       }
     }
   }
-  if (anchoredBlock && !anchoredBlock.querySelector('p, li, pre, table')) {
-    restore.anchoredBlock = anchoredBlock
+  if (reading && anchoredBlock && !anchoredBlock.querySelector('p, li, pre, table')) {
+    restore.anchor = { block: anchoredBlock, range: reading.range }
   }
   return restore
 }

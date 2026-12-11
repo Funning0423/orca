@@ -7509,9 +7509,8 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   min-block-size: var(--sidebar-chat-block-size);
 }
 
-[data-sidebar-chat-anchor-width] {
-  inline-size: var(--sidebar-chat-anchor-width);
-  max-inline-size: 100%;
+[data-sidebar-chat-reading-block] {
+  padding-block-start: var(--sidebar-chat-reading-padding);
 }
 
 [data-sidebar-motion-stage] {
