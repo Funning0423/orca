@@ -31,6 +31,26 @@ import {
 import { isTabStripScrolledToEnd, scrollTabStripByStep } from './tab-strip-scroll-controls'
 import { useRevealFocusedTabStripSlot } from './use-reveal-focused-tab-strip-slot'
 
+function readTabStripNavigation(strip: HTMLElement): TabStripOverflowState {
+  if (!strip.closest('[data-tab-pill-track]')) {
+    return computeTabStripOverflowState(strip)
+  }
+  const { scrollWidth, clientWidth, scrollLeft } = strip
+  const expansion = Array.from(strip.children).reduce(
+    (total, slot) =>
+      total +
+      (Number.parseFloat(getComputedStyle(slot).getPropertyValue('--tab-close-expansion')) || 0),
+    0
+  )
+  strip.toggleAttribute('data-tab-strip-scrollable', scrollWidth - clientWidth > 1)
+  // Close affordances change the paint extent. Navigation describes the resting tabs.
+  return computeTabStripOverflowState({
+    scrollWidth: scrollWidth - expansion,
+    clientWidth,
+    scrollLeft
+  })
+}
+
 export function useTabStripOverflowNavigation({
   activeVisibleTabId,
   activeDockSlotId,
@@ -75,16 +95,17 @@ export function useTabStripOverflowNavigation({
   const [tabStripOverflowState, setTabStripOverflowState] = useState<TabStripOverflowState>(
     EMPTY_TAB_STRIP_OVERFLOW_STATE
   )
-  const updateTabStripOverflowState = useCallback((): void => {
+  const updateTabStripOverflowState = useCallback((): TabStripOverflowState | undefined => {
     const el = tabStripRef.current
     if (!el) {
       return
     }
-    const next = computeTabStripOverflowState(el)
+    const next = readTabStripNavigation(el)
     setTabStripOverflowState((previous) =>
       sameTabStripOverflowState(previous, next) ? previous : next
     )
     updateTabStripDockAttributes(el)
+    return next
   }, [])
   const scrollTabStrip = useCallback(
     (direction: 'start' | 'end', behavior: ScrollBehavior = 'smooth'): void => {
@@ -126,8 +147,7 @@ export function useTabStripOverflowNavigation({
     }
     const onScroll = (): void => {
       // Only keep sticking while the user hasn't intentionally scrolled away.
-      stickToEndRef.current = isTabStripScrolledToEnd(el)
-      updateTabStripOverflowState()
+      stickToEndRef.current = updateTabStripOverflowState()?.canScrollEnd === false
       recordScrollAnchor()
     }
     el.addEventListener('scroll', onScroll, { passive: true })
@@ -139,7 +159,8 @@ export function useTabStripOverflowNavigation({
       if (
         stickToEndRef.current &&
         !isTabStripPointerGestureActive() &&
-        !el.matches(':hover, :has(:focus-visible)')
+        (!el.matches(':hover, :has(:focus-visible)') ||
+          el.lastElementChild?.matches('[data-tab-strip-slot]:is(:hover, :focus-within)'))
       ) {
         el.scrollLeft = Math.max(0, el.scrollWidth - el.clientWidth)
       }

@@ -169,7 +169,9 @@ export function AppShellLeftColumn({
                 isFloating ? ' titlebar-left-floating w-max' : ' right-0'
               }`
             : `titlebar-left${
-                isFloating ? ' titlebar-left-floating absolute top-0 left-0 z-20 w-max' : ''
+                isFloating
+                  ? ' titlebar-left-floating absolute top-0 left-0 z-20 w-max'
+                  : ' min-w-0 [contain:inline-size]'
               }`
         }
         style={

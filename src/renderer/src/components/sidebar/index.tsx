@@ -10,13 +10,12 @@ import {
 } from '@dnd-kit/core'
 import { useAppStore } from '@/store/index'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { useSidebarResize } from '@/hooks/useSidebarResize'
 import { useSidebarOverscroll } from './use-sidebar-overscroll'
 import { useSettledSidebarInert } from '@/app-shell/chrome/use-settled-sidebar-inert'
 import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
 import SidebarHeader from './chrome/SidebarHeader'
 import SidebarNav from './chrome/SidebarNav'
-import { setSidebarLiveWidth } from './chrome/sidebar-live-width'
+import { useWorkspaceSidebarResize } from './chrome/use-workspace-sidebar-resize'
 import SetupScriptPromptCard from './setup-script-prompts/SetupScriptPromptCard'
 import WorktreeList from './worktree-list/listing/WorktreeList'
 import WslMovedProjectsSection from '../wsl-move/WslMovedProjectsSection'
@@ -46,7 +45,6 @@ import { selectActivityInboxEnabled } from '@/lib/activity-center-enabled'
 import { StartupWorktreeRefreshStatus } from './worktree-list/listing/StartupWorktreeRefreshStatus'
 import { WorktreeCardsIntroNotice } from './workspace-card/template/WorktreeCardsIntroNotice'
 import {
-  APP_RAIL_WIDTH,
   selectAppRailVisible,
   selectRailPageHidesWorkspaceList,
   selectWorkspaceListOpen,
@@ -66,8 +64,6 @@ const AgentDashboardSidebarHost = lazyWithRetry(
   () => import('../dashboard/sidebar/AgentDashboardSidebarHost')
 )
 
-const MIN_WIDTH = 220
-const MAX_WIDTH = 500
 const sidebarSectionDragModifiers: Modifier[] = [
   ({ draggingNodeRect, scrollableAncestorRects: [viewport], transform }) => ({
     ...transform,
@@ -192,16 +188,12 @@ function Sidebar({
     }
   }, [agentDashboardDrawerOpen, setAgentDashboardDrawerOpen, showAgentDashboard])
 
-  const { containerRef, onResizeStart, isResizing } = useSidebarResize<HTMLDivElement>({
-    isOpen: sidebarOpen,
-    width: sidebarWidth,
-    minWidth: MIN_WIDTH,
-    maxWidth: MAX_WIDTH,
-    deltaSign: 1,
-    collapsedWidth: overlayRailMode ? APP_RAIL_WIDTH : 0,
-    setWidth: setSidebarWidth,
-    onDraftWidthChange: setSidebarLiveWidth
-  })
+  const { containerRef, onResizeStart, isResizing } = useWorkspaceSidebarResize(
+    sidebarOpen,
+    sidebarWidth,
+    overlayRailMode,
+    setSidebarWidth
+  )
 
   useSidebarOverscroll(containerRef, sidebarOpen)
   const listHidden = !sidebarOpen || hiddenByRailPage

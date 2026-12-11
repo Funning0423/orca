@@ -163,7 +163,10 @@ export function createLeftSidebarMorphController(
         }
         cached = { geometry, windowHeight: window.innerHeight }
         const columns = consumePremeasuredChatColumns()
-        const lock = beginSidebarAnimationFlight('left', columns)
+        const lock = beginSidebarAnimationFlight('left', columns, {
+          panel: geometry.shell,
+          width: open ? expandedWidth : APP_RAIL_WIDTH
+        })
         markMotionSurfaces(true)
         if (
           geometry.tracks.some(({ element }) => element.hasAttribute('data-sidebar-search-trigger'))

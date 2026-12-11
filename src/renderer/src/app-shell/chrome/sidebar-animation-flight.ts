@@ -1,4 +1,9 @@
 import { measureVisibleChatColumns, type ChatColumnMeasurement } from './sidebar-chat-flight-source'
+import {
+  prepareSidebarChatReflow,
+  type SidebarChatEndpoint,
+  type SidebarChatReflow
+} from './sidebar-chat-reflow'
 
 export type SidebarFlightSide = 'left' | 'right'
 const activeTokens: Record<SidebarFlightSide, Set<symbol>> = { left: new Set(), right: new Set() }
@@ -38,12 +43,16 @@ let settleRafId: number | null = null
 function beginChatReflow(
   column: HTMLElement,
   scroller: HTMLElement,
-  restore: () => void
+  restore: () => void,
+  reflow?: SidebarChatReflow
 ): () => void {
   const events = new AbortController()
   const release = (): void => events.abort()
   // ResizeObserver runs after the shared document-flow layout and before the frame is painted.
-  const observer = new ResizeObserver(restore)
+  const observer = new ResizeObserver(() => {
+    reflow?.update()
+    restore()
+  })
   observer.observe(column)
   observer.observe(scroller)
   readerAnchors.get(scroller)?.abort()
@@ -52,6 +61,8 @@ function beginChatReflow(
     'abort',
     () => {
       observer.disconnect()
+      reflow?.clear()
+      reflow = undefined
       readerAnchors.delete(scroller)
     },
     { once: true }
@@ -64,8 +75,11 @@ function beginChatReflow(
     })
   }
   window.addEventListener('resize', release, { signal: events.signal })
+  reflow?.update()
   return () => {
     if (!events.signal.aborted) {
+      reflow?.clear()
+      reflow = undefined
       restore()
       // The virtualizer publishes its final sizes at settlement. Keep its scroll compensation
       // disabled until that commit and its ResizeObserver delivery have both reached paint.
@@ -79,11 +93,16 @@ function beginChatReflow(
   }
 }
 
-function anchorVisibleChatColumns(premeasured?: readonly ChatColumnMeasurement[]): void {
-  for (const { column, scroller, restore } of premeasured ?? measureVisibleChatColumns()) {
-    if (column.isConnected && !fluidFlightCleanup.has(column)) {
-      fluidFlightCleanup.set(column, beginChatReflow(column, scroller, restore))
-    }
+function anchorVisibleChatColumns(
+  premeasured?: readonly ChatColumnMeasurement[],
+  endpoint?: SidebarChatEndpoint
+): void {
+  const available = (premeasured ?? measureVisibleChatColumns()).filter(
+    ({ column }) => column.isConnected && !fluidFlightCleanup.has(column)
+  )
+  const reflows = endpoint && prepareSidebarChatReflow(available, endpoint)
+  for (const { column, scroller, restore } of available) {
+    fluidFlightCleanup.set(column, beginChatReflow(column, scroller, restore, reflows?.get(column)))
   }
 }
 
@@ -100,7 +119,8 @@ export type SidebarFlightHandle = {
 
 export function beginSidebarAnimationFlight(
   side: SidebarFlightSide,
-  premeasured?: readonly ChatColumnMeasurement[]
+  premeasured?: readonly ChatColumnMeasurement[],
+  endpoint?: SidebarChatEndpoint
 ): SidebarFlightHandle {
   if (settleRafId !== null && typeof window !== 'undefined') {
     window.cancelAnimationFrame(settleRafId)
@@ -108,7 +128,7 @@ export function beginSidebarAnimationFlight(
   }
   const token = Symbol(side)
   activeTokens[side].add(token)
-  anchorVisibleChatColumns(premeasured)
+  anchorVisibleChatColumns(premeasured, endpoint)
   suspendMovingBackdrops(side)
   let released = false
   const flushSettled = (): void => {
