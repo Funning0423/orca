@@ -4,7 +4,13 @@ export const bubbleSelector = '.native-chat-assistant-bubble, .native-chat-user-
 const blockContainerSelector = `${bubbleSelector}, [data-chat-bubble-content], .native-chat-markdown`
 
 type Box = { x: number; y: number; width: number; height: number }
-export type Block = { element: HTMLElement; origin: HTMLElement; start: Box; end: Box }
+export type Block = {
+  element: HTMLElement
+  origin: HTMLElement
+  start: Box
+  end: Box
+  inViewport?: boolean
+}
 type Row = { element: HTMLElement; width: number; height: number; blocks: Block[] }
 type PreparedChatGeometry = {
   columns: { column: HTMLElement; rows: Row[] }[]
@@ -29,7 +35,7 @@ function relativeBox(box: DOMRect, origin: DOMRect): Box {
   }
 }
 
-function measureRow(element: HTMLElement, box: DOMRect): Row {
+function measureRow(element: HTMLElement, box: DOMRect, viewport: DOMRect): Row {
   const blocks: Block[] = []
   function visit(parent: HTMLElement, origin: HTMLElement, originBox: DOMRect): void {
     for (const child of parent.children) {
@@ -50,9 +56,11 @@ function measureRow(element: HTMLElement, box: DOMRect): Row {
       ) {
         visit(child, origin, originBox)
       } else {
-        const start = relativeBox(child.getBoundingClientRect(), originBox)
+        const rect = child.getBoundingClientRect()
+        const start = relativeBox(rect, originBox)
         if (start.width && start.height) {
-          blocks.push({ element: child, origin, start, end: start })
+          const inViewport = rect.bottom > viewport.top && rect.top < viewport.bottom
+          blocks.push({ element: child, origin, start, end: start, inViewport })
         }
       }
     }
@@ -117,10 +125,10 @@ export function measureChatEndpoints(
     return undefined
   }
 
-  const columns = measurements.map(({ column, visible }) => ({
-    column,
-    rows: visible.map(({ element, box }) => measureRow(element, box))
-  }))
+  const columns = measurements.map(({ column, scroller, visible }) => {
+    const viewport = scroller.getBoundingClientRect()
+    return { column, rows: visible.map(({ element, box }) => measureRow(element, box, viewport)) }
+  })
   const { container } = motion
   const width = container.style.width
   const marginTracks = new Map<CSSTransition, CSSNumberish | null>()

@@ -16,23 +16,15 @@ function clip(width: number, height: number): string {
 }
 
 function fadeFrames(incoming: boolean, heightDelta: number): Keyframe[] {
-  return Array.from({ length: 21 }, (_, index) => {
-    const t = index / 20
-    const offset = 0.3 + 0.4 * t
-    const mix = t * t * (3 - 2 * t)
-    return { offset, opacity: (incoming ? mix : 1 - mix) ** 0.45 }
-  })
-    .concat([
-      { offset: 0, opacity: incoming ? 0 : 1 },
-      { offset: 1, opacity: incoming ? 1 : 0 }
-    ])
-    .sort((a, b) => a.offset - b.offset)
-    .map((frame) => ({
-      ...frame,
-      '--chat-endpoint-ink-clip': px(
-        Math.max(0, heightDelta * (incoming ? 1 - frame.offset : frame.offset))
-      )
-    }))
+  const from = incoming ? 0 : 1
+  const to = 1 - from
+  const inset = px(Math.max(0, heightDelta))
+  return [
+    { offset: 0, opacity: from, '--chat-endpoint-ink-clip': incoming ? inset : '0px' },
+    { offset: 0.41, opacity: from, easing: 'cubic-bezier(0.333333, 0, 0.666667, 1)' },
+    { offset: 0.59, opacity: to },
+    { offset: 1, opacity: to, '--chat-endpoint-ink-clip': incoming ? '0px' : inset }
+  ]
 }
 
 function cloneChatElement(element: HTMLElement, deep: boolean): HTMLElement {
@@ -87,7 +79,10 @@ function makeReplica(block: Block): HTMLElement {
   }
   layer.inert = true
   layer.setAttribute('aria-hidden', 'true')
-  layer.setAttribute('data-chat-endpoint-layer', '')
+  layer.setAttribute(
+    'data-chat-endpoint-layer',
+    element instanceof HTMLLIElement ? 'list-item' : ''
+  )
   layer.style.width = px(start.width)
   layer.style.left = px(end.x)
   layer.style.top = px(end.y)
@@ -173,7 +168,7 @@ export function prepareChatEndpoints(
             { clipPath: clip(width - start.width, end.height - start.height) },
             { clipPath: clip(width - end.width, 0) }
           ])
-        } else if (Math.abs(end.height - start.height) > 2) {
+        } else if (block.inViewport && Math.abs(end.height - start.height) > 2) {
           const layer = makeReplica(block)
           block.origin.append(layer)
           layers.push(layer)

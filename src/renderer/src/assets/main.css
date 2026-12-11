@@ -7508,12 +7508,20 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 
 [data-chat-endpoint-layer],
 [data-chat-endpoint-incoming] {
+  clip-path: inset(-2px 0 -2px -36px);
   mask-image: linear-gradient(
     to bottom,
     black calc(100% - var(--chat-endpoint-ink-clip) * 1.5),
     transparent calc(100% - var(--chat-endpoint-ink-clip) * 0.5)
   );
   mask-clip: no-clip;
+}
+
+/* Chromium masks omit outside list markers even when mask-clip is no-clip. */
+[data-chat-endpoint-layer='list-item'],
+li[data-chat-endpoint-incoming] {
+  clip-path: inset(-2px 0 calc(var(--chat-endpoint-ink-clip) - 2px) -36px);
+  mask-image: none;
 }
 
 [data-chat-endpoint-copy],
