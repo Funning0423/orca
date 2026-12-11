@@ -3,7 +3,10 @@ import { isEditableTarget } from '@/lib/text-input/focus/editable-target'
 import type { ManagedPane } from '@/lib/pane-manager/pane-manager-types'
 import { useCoveredTerminalFocusHandoff } from './use-covered-terminal-focus-handoff'
 import { requestNativeChatCoverPaste } from '../input/paste/native-chat-cover-paste'
-import { restoreWebglAfterChatCover } from '@/lib/pane-manager/terminal-rendering/pane-webgl-reattach'
+import {
+  restoreWebglAfterChatCover,
+  suspendWebglForChatCover
+} from '@/lib/pane-manager/terminal-rendering/pane-webgl-reattach'
 
 /** The cover owns focus and paste for its pane until a chat input can take them. */
 export function NativeChatPaneCover({
@@ -17,10 +20,12 @@ export function NativeChatPaneCover({
   useCoveredTerminalFocusHandoff(coverRef, pane.terminal)
   useLayoutEffect(() => {
     pane.container.setAttribute('data-native-chat-covered', '')
-    return () => pane.container.removeAttribute('data-native-chat-covered')
-  }, [pane.container])
-  // An atlas rebuild leaves covered panes detached; reattach once the terminal shows again.
-  useLayoutEffect(() => () => restoreWebglAfterChatCover(pane.terminal), [pane.terminal])
+    suspendWebglForChatCover(pane.terminal)
+    return () => {
+      pane.container.removeAttribute('data-native-chat-covered')
+      restoreWebglAfterChatCover(pane.terminal)
+    }
+  }, [pane.container, pane.terminal])
   return (
     <div
       ref={coverRef}

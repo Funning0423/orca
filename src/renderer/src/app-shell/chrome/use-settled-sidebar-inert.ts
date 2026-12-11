@@ -77,13 +77,17 @@ export function useSettledSidebarInert(
       return
     }
     let settled = false
+    let frame = 0
     const unsubscribe = onSidebarAnimationSettled(() => {
       if (settled) {
         return
       }
       settled = true
       unsubscribe()
-      apply()
+      // Let the endpoint paint before changing inherited interactivity across every workspace row.
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(apply)
+      })
     })
     // If a primed toggle did not start a flight (e.g. reduced-motion or non-animated path), sync right after commit.
     let cancelled = false
@@ -96,6 +100,7 @@ export function useSettledSidebarInert(
     })
     return () => {
       cancelled = true
+      cancelAnimationFrame(frame)
       unsubscribe()
     }
   }, [ref, side, inert])

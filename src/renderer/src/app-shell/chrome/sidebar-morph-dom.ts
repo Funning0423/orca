@@ -1,4 +1,5 @@
 import {
+  RAIL_PACKED_OFFSET,
   measureSearchRailMorph,
   railGrowth,
   railMorphOffsets,
@@ -55,8 +56,8 @@ export function measureSidebarMorph(column: HTMLElement, expandedWidth: number) 
         element: icon,
         closed,
         intermediate: [
-          { ...closed, offset: 0.14 },
-          { ...open, offset: 0.14 }
+          { ...closed, offset: RAIL_PACKED_OFFSET },
+          { ...open, offset: RAIL_PACKED_OFFSET }
         ],
         open
       })
@@ -192,6 +193,7 @@ export function measureSidebarMorph(column: HTMLElement, expandedWidth: number) 
   const duration = style.getPropertyValue('--orca-sidebar-duration').trim()
   return {
     shell,
+    search: searchTracks.length ? searchTracks[0].element : null,
     tracks,
     expandedWidth,
     easing: style.getPropertyValue('--orca-sidebar-ease').trim(),

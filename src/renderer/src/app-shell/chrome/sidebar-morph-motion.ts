@@ -73,18 +73,23 @@ export function createLeftSidebarMorphController(
     return prepared
   }
 
+  const hasCurrentControls = (geometry: Geometry): boolean =>
+    geometry.search ===
+      column.querySelector('[data-sidebar-controls-row] [data-sidebar-search-trigger]') &&
+    geometry.tracks.every(({ element }) => element.isConnected)
+
   const reusableCachedGeometry = (width: number): Geometry | null =>
     cached &&
     cached.geometry.expandedWidth === width &&
     cached.windowHeight === window.innerHeight &&
-    cached.geometry.tracks.every(({ element }) => element.isConnected)
+    hasCurrentControls(cached.geometry)
       ? cached.geometry
       : null
 
   const preparedGeometry = (open: boolean, width: number): Geometry | null =>
     (snapshot?.nextOpen === open &&
     snapshot.geometry.expandedWidth === width &&
-    snapshot.geometry.shell.isConnected &&
+    hasCurrentControls(snapshot.geometry) &&
     performance.now() - snapshot.time < 120
       ? snapshot.geometry
       : null) ?? (open ? reusableCachedGeometry(width) : null)
@@ -111,10 +116,7 @@ export function createLeftSidebarMorphController(
 
   return {
     prepareSnapshot(nextOpen, expandedWidth) {
-      if (
-        preparedGeometry(nextOpen, expandedWidth) ||
-        (nextOpen && !column.querySelector('[data-sidebar-preparing]'))
-      ) {
+      if (preparedGeometry(nextOpen, expandedWidth)) {
         return
       }
       snapshot = null

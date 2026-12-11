@@ -27,6 +27,7 @@ import {
 } from './terminal-webgl-addon-loader'
 import { watchTerminalSymbolsFontLoad } from './terminal-symbols-font'
 import {
+  deferWebglUnderChatCover,
   handleTerminalWebglAtlasPage,
   noteTerminalWebglAtlasChange,
   trackTerminalWebglAtlasPane,
@@ -257,6 +258,10 @@ export function attachWebgl(pane: ManagedPaneInternal): void {
     return
   }
   disposeWebgl(pane)
+  if (deferWebglUnderChatCover(pane)) {
+    detachHiddenDomRenderer(pane.terminal)
+    return
+  }
   // Only WebGL atlases cache glyphs drawn before the face loads; DOM panes repaint on their own.
   watchTerminalSymbolsFontLoad()
   const WebglAddonConstructor = getTerminalWebglAddonConstructor()

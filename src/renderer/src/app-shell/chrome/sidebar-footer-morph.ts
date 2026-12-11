@@ -1,5 +1,9 @@
 import type { SidebarMorphTrack } from './sidebar-morph-dom'
-import { railMorphOffsets, railWidthProgress } from './sidebar-search-rail-morph'
+import {
+  RAIL_PACKED_OFFSET,
+  railMorphOffsets,
+  railWidthProgress
+} from './sidebar-search-rail-morph'
 
 /** The rail keeps painting its real account face until the toolbar rolls out of it. */
 export function measureSidebarFooterMorph(
@@ -30,8 +34,8 @@ export function measureSidebarFooterMorph(
       element,
       closed,
       intermediate: [
-        { ...closed, offset: 0.26 },
-        { ...open, offset: 0.26 }
+        { ...closed, offset: RAIL_PACKED_OFFSET },
+        { ...open, offset: RAIL_PACKED_OFFSET }
       ],
       open
     })

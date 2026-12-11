@@ -1,4 +1,4 @@
-import { runWorkspaceRailAction } from '@/app-shell/chrome/sidebar-toggle-snapshot'
+import { keepPaneFocusPressProps } from '@/lib/overlay-interaction/focus-keeping-press'
 import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Blocks, BookOpen, CalendarClock, Files, Layers, List, Smartphone } from 'lucide-react'
 import { useAppStore } from '@/store/index'
@@ -331,6 +331,7 @@ export function AppRail({
         >
           <RailItem tooltip={workspacesLabel}>
             <AppRailButton
+              {...keepPaneFocusPressProps}
               itemId="workspaces"
               icon={
                 <Layers
@@ -349,7 +350,7 @@ export function AppRail({
               tabStop={tabStopItem === 'workspaces'}
               onClick={(event) => {
                 const trigger = event.currentTarget
-                runWorkspaceRailAction(trigger, () =>
+                requestAnimationFrame(() =>
                   navigateFromRail(() => {
                     if (!listVisible) {
                       handOffSidebarToggleFocus(trigger, () =>

@@ -205,7 +205,7 @@ function Sidebar({
 
   useSidebarOverscroll(containerRef, sidebarOpen)
   const listHidden = !sidebarOpen || hiddenByRailPage
-  useSettledSidebarInert(containerRef, 'left', listHidden && !overlayRailMode)
+  useSettledSidebarInert(containerRef, 'left', listHidden)
 
   const drawerCoversSeam =
     workspaceBoardRenderedOpen || (showAgentDashboard && agentDashboardDrawerOpen)

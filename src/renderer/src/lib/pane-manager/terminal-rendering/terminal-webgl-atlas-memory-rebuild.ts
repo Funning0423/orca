@@ -46,13 +46,13 @@ const atlasesWithOutput = new WeakSet<GlyphAtlas>()
 const lastOutputAt = new WeakMap<GlyphAtlas, number>()
 const frameRetryAt = new WeakMap<GlyphAtlas, number>()
 const frameRetries = new WeakMap<GlyphAtlas, number>()
-const attachedPanes = new Map<unknown, ManagedPaneInternal>()
+const attachedPanes = new WeakMap<object, ManagedPaneInternal>()
 // Owners indexed per atlas, so an attempt visits only the due atlases' panes, never every terminal.
 const atlasOwners = new WeakMap<GlyphAtlas, Set<ManagedPaneInternal>>()
 const paneAtlases = new WeakMap<ManagedPaneInternal, GlyphAtlas>()
 // Strong only until rebuilt or ownerless.
 const dueAtlases = new Set<GlyphAtlas>()
-// Chat-covered panes a rebuild left detached; the cover's unmount gives them WebGL back.
+// The cover's unmount gives a detached pane its renderer back.
 const coveredDetachedPanes = new WeakMap<ManagedPaneInternal['terminal'], ManagedPaneInternal>()
 
 function atlasOf(pane: ManagedPaneInternal): GlyphAtlas | undefined {
@@ -258,13 +258,28 @@ function scheduleRebuild(): void {
 /** Tracks an attached WebGL pane for the renderer's lifetime. */
 export function trackTerminalWebglAtlasPane(pane: ManagedPaneInternal): void {
   coveredDetachedPanes.delete(pane.terminal)
+  attachedPanes.set(pane.terminal, pane)
   if (ATLAS_MEMORY_REBUILD_ENABLED) {
-    attachedPanes.set(pane.terminal, pane)
     indexOwner(pane)
   }
 }
 
-/** The pane a rebuild left detached under this chat cover, if it is still shown and should get WebGL back now. */
+export function deferWebglUnderChatCover(pane: ManagedPaneInternal): boolean {
+  if (pane.container?.dataset?.nativeChatCovered === undefined) {
+    return false
+  }
+  coveredDetachedPanes.set(pane.terminal, pane)
+  return true
+}
+
+export function getAttachedPaneUnderChatCover(
+  terminal: ManagedPaneInternal['terminal']
+): ManagedPaneInternal | undefined {
+  const pane = attachedPanes.get(terminal)
+  return pane && deferWebglUnderChatCover(pane) ? pane : undefined
+}
+
+/** Only a shown terminal needs its renderer back immediately. */
 export function takeCoveredDetachedPane(
   terminal: ManagedPaneInternal['terminal']
 ): ManagedPaneInternal | undefined {
@@ -281,6 +296,9 @@ export function untrackTerminalWebglAtlasPane(pane: ManagedPaneInternal): void {
 
 /** Re-files a pane whose renderer swapped atlases (font, zoom or theme change), so a rebuild reaches every owner. */
 export function noteTerminalWebglAtlasChange(pane: ManagedPaneInternal): void {
+  if (!ATLAS_MEMORY_REBUILD_ENABLED) {
+    return
+  }
   // xterm fires this before it assigns the new atlas.
   queueMicrotask(() => {
     if (attachedPanes.get(pane.terminal) === pane) {
@@ -291,6 +309,9 @@ export function noteTerminalWebglAtlasChange(pane: ManagedPaneInternal): void {
 
 /** Marks PTY output for the pane's atlas; repaints, warm-up, reveals and empty parse barriers never come through here. */
 export function noteTerminalWebglAtlasOutput(terminal: ForegroundTerminalOutputTarget): void {
+  if (!ATLAS_MEMORY_REBUILD_ENABLED) {
+    return
+  }
   const pane = attachedPanes.get(terminal)
   const atlas = pane ? indexOwner(pane) : undefined
   if (!atlas) {

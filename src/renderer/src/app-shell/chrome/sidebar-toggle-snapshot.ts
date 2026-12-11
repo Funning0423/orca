@@ -6,37 +6,6 @@ const leftPreToggleHooks = new Set<() => void>()
 const primedToggleTs: Record<SidebarFlightSide, number> = { left: 0, right: 0 }
 let premeasuredChatSnapshot: { widths: ChatColumnMeasurement[]; ts: number } | null = null
 
-/** Lay out the clipped workspace list once before opening it. Its rows stay at their expanded width. */
-export function runWorkspaceRailAction(trigger: HTMLElement, action: () => void): void {
-  const stage = trigger
-    .closest('[data-macos-sidebar-row]:not([data-sidebar-open])')
-    ?.querySelector<HTMLElement>('[data-sidebar-motion-stage="folded"]')
-  if (!stage) {
-    requestAnimationFrame(action)
-    return
-  }
-  stage.dataset.sidebarPreparing = ''
-  const layout = new ResizeObserver(() => {
-    layout.disconnect()
-    if (stage.isConnected) {
-      primeSidebarToggleSnapshot('left')
-    }
-  })
-  layout.observe(stage)
-  requestAnimationFrame(() =>
-    requestAnimationFrame(() => {
-      layout.disconnect()
-      try {
-        if (trigger.isConnected) {
-          action()
-        }
-      } finally {
-        requestAnimationFrame(() => delete stage.dataset.sidebarPreparing)
-      }
-    })
-  )
-}
-
 /** Read layout geometry on the clean DOM BEFORE store state flips so useLayoutEffect never forces a sync reflow. */
 export function primeSidebarToggleSnapshot(side: SidebarFlightSide): void {
   if (typeof document === 'undefined' || typeof performance === 'undefined') {

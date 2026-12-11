@@ -995,6 +995,11 @@
   position: relative;
 }
 
+/* Keep the translucent bubble edge on one surface above the covered terminal canvas. */
+.pane[data-native-chat-covered] :is(.native-chat-assistant-bubble, .native-chat-user-bubble) {
+  will-change: transform;
+}
+
 /* Keep native text and icon rasterization on the same scrolling surface at both endpoints. */
 [data-native-chat-root],
 [data-native-chat-scroll] {

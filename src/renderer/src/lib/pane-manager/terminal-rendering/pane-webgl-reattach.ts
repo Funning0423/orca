@@ -1,7 +1,13 @@
 import type { ManagedPaneInternal } from '../pane-manager-types'
-import { attachWebgl, clearTerminalWebglAttachBackoff, disposeWebgl } from './pane-webgl-renderer'
+import {
+  attachWebgl,
+  attachWebglAfterFitIfMissing,
+  clearTerminalWebglAttachBackoff,
+  disposeWebgl
+} from './pane-webgl-renderer'
 import { canRetryPaneWebglAfterContextLoss } from './pane-webgl-context-loss-policy'
 import {
+  getAttachedPaneUnderChatCover,
   setTerminalWebglAtlasRebuilder,
   takeCoveredDetachedPane,
   type DeferredReattachVerdict
@@ -13,7 +19,10 @@ import {
 } from './terminal-webgl-atlas-rebuild-interaction'
 import { isXtermInstanceDisposed } from '../terminal-output/xterm-instance-disposed'
 import { paintReplacementCanvasNow } from './terminal-render-pause-release'
-import { restoreDomRendererIfMissing } from './terminal-hidden-dom-renderer'
+import {
+  detachHiddenDomRenderer,
+  restoreDomRendererIfMissing
+} from './terminal-hidden-dom-renderer'
 
 export function clearPaneWebglContextLossForRetry(pane: ManagedPaneInternal): boolean {
   if (!pane.webglDisabledAfterContextLoss) {
@@ -51,7 +60,14 @@ export function rebuildAttachedWebgl(pane: ManagedPaneInternal): void {
   reattachDetachedWebgl(pane)
 }
 
-/** Gives WebGL back to a pane an atlas rebuild left detached under a chat cover that is now closing. */
+export function suspendWebglForChatCover(terminal: ManagedPaneInternal['terminal']): void {
+  const pane = getAttachedPaneUnderChatCover(terminal)
+  if (pane) {
+    disposeWebgl(pane)
+    detachHiddenDomRenderer(pane.terminal)
+  }
+}
+
 export function restoreWebglAfterChatCover(terminal: ManagedPaneInternal['terminal']): void {
   const pane = takeCoveredDetachedPane(terminal)
   if (
@@ -60,7 +76,9 @@ export function restoreWebglAfterChatCover(terminal: ManagedPaneInternal['termin
     !isXtermInstanceDisposed(pane.terminal) &&
     pane.container.isConnected
   ) {
-    reattachWebglIfNeeded(pane)
+    if (clearPaneWebglContextLossForRetry(pane)) {
+      attachWebglAfterFitIfMissing(pane)
+    }
     if (!pane.webglAddon) {
       restoreDomRendererIfMissing(pane.terminal)
     }

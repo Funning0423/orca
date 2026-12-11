@@ -8,19 +8,19 @@ const smoothstep = (value: number): number => {
 }
 
 // The common shell easing reaches 0.26 at 30% of opening and 0.625 at 60%.
-const GROWTH_END = 0.26
+export const RAIL_PACKED_OFFSET = 0.26
 const ROLL_OUT_START = 0.625
 const CAP_EXIT = 0.7
 export const railMorphOffsets = [
   ...Array.from({ length: 19 }, (_, i) => (i + 1) / 20),
-  GROWTH_END,
+  RAIL_PACKED_OFFSET,
   ROLL_OUT_START
 ].sort((a, b) => a - b)
 
 export const railWidthProgress = (open: number): number =>
-  smoothstep((open - GROWTH_END) / (1 - GROWTH_END))
+  smoothstep((open - RAIL_PACKED_OFFSET) / (1 - RAIL_PACKED_OFFSET))
 
-export const railGrowth = (open: number): number => smoothstep(1 - open / GROWTH_END)
+export const railGrowth = (open: number): number => smoothstep(1 - open / RAIL_PACKED_OFFSET)
 
 export function measureSearchRailMorph(
   column: HTMLElement,
@@ -161,8 +161,8 @@ export function measureSearchRailMorph(
       element,
       closed,
       intermediate: [
-        { ...closed, offset: 0.14 },
-        { ...open, offset: 0.14 }
+        { ...closed, offset: RAIL_PACKED_OFFSET },
+        { ...open, offset: RAIL_PACKED_OFFSET }
       ],
       open
     })
@@ -176,7 +176,7 @@ export function measureSearchRailMorph(
   // The keycaps sit inside the search edge; clear them before the rolling face crosses it.
   const shortcutClearance = (p: number): number =>
     toggleRight(p) - diameter(p) - row.left - width(p)
-  reveal(search.querySelector('[data-sidebar-search-shortcut]'), shortcutClearance, gap * 0.75, gap)
+  reveal(search.querySelector('[data-sidebar-search-shortcut]'), shortcutClearance, gap * 0.85, gap)
   for (const button of rail.querySelectorAll<HTMLElement>(
     'button:not([data-app-rail-item="workspaces"])'
   )) {

@@ -1,3 +1,4 @@
+import { keepPaneFocusPressProps } from '@/lib/overlay-interaction/focus-keeping-press'
 import { SidebarSearchButton } from '@/components/sidebar/chrome/SidebarSearchButton'
 import { selectActivityInboxEnabled } from '@/lib/activity-center-enabled'
 import { Button } from '@/components/ui/button'
@@ -202,9 +203,16 @@ export function AppShellLeftColumn({
           if (
             event.button === 0 &&
             event.target instanceof Element &&
-            event.target.closest('[data-sidebar-collapse]')
+            event.target.closest('[data-sidebar-collapse], [data-app-rail-item="workspaces"]')
           ) {
-            primeSidebarToggleSnapshot('left')
+            const column = event.currentTarget
+            const wasOpen = layout.sidebarOpen
+            // Measure the pressed controls outside input dispatch, before the click's animation frame.
+            window.setTimeout(() => {
+              if (column.isConnected && useAppStore.getState().sidebarOpen === wasOpen) {
+                primeSidebarToggleSnapshot('left')
+              }
+            }, 0)
           }
         }}
         data-macos-sidebar-row={nativeRail ? '' : undefined}
@@ -226,6 +234,7 @@ export function AppShellLeftColumn({
               variant="ghost"
               size="icon-sm"
               ref={registerTitlebarSidebarToggle}
+              {...keepPaneFocusPressProps}
               data-sidebar-collapse=""
               aria-label={collapseLabel}
               aria-expanded={!collapsed}
