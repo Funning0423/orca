@@ -33,11 +33,7 @@ export function TabHoverCard({
   const interactive = alert !== undefined && alert !== null
   const canOpen = (): boolean => {
     const trigger = triggerRef.current
-    if (
-      !interactive &&
-      trigger?.closest('[data-tab-pill-track]') &&
-      trigger.querySelector('[data-tab-close-button]')
-    ) {
+    if (!interactive && trigger?.closest('[data-tab-pill-track]')) {
       return false
     }
     const label = trigger?.querySelector<HTMLElement>('.tab-label')
