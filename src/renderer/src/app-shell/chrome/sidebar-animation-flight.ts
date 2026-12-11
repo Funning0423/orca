@@ -48,6 +48,7 @@ function beginChatReflow(
   retire: () => void
 ): () => void {
   const events = new AbortController()
+  const following = reflow?.following
   let settleFrame: number | undefined
   const release = (): void => events.abort()
   // ResizeObserver runs after the shared document-flow layout and before the frame is painted.
@@ -55,6 +56,7 @@ function beginChatReflow(
     reflow?.update()
     restore()
     reflow?.sample()
+    following?.advance(!reflow)
   })
   observer.observe(column)
   observer.observe(scroller)
@@ -69,6 +71,7 @@ function beginChatReflow(
       }
       reflow?.clear()
       reflow = undefined
+      following?.clear()
       retire()
       if (readerAnchors.get(scroller) === events) {
         readerAnchors.delete(scroller)
@@ -90,13 +93,18 @@ function beginChatReflow(
       reflow?.update(true)
       restore()
       if (reflow?.sample()) {
+        following?.advance()
         settleFrame = requestAnimationFrame(settle)
         return
       }
       reflow?.clear()
       reflow = undefined
-      retire()
       restore()
+      if (following?.advance(true)) {
+        settleFrame = requestAnimationFrame(settle)
+        return
+      }
+      retire()
       // The virtualizer publishes its final sizes at settlement. Keep its scroll compensation
       // disabled until that commit and its ResizeObserver delivery have both reached paint.
       requestAnimationFrame(() => {

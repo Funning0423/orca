@@ -1,3 +1,4 @@
+import { trackFollowingChatBlocks } from './sidebar-chat-following-motion'
 import type { ChatColumnMeasurement } from './sidebar-chat-flight-source'
 import {
   blockSize,
@@ -12,6 +13,7 @@ import {
 export type SidebarChatEndpoint = { panel: HTMLElement; width: number }
 export type SidebarChatReflow = {
   update: (settling?: boolean) => void
+  following: ReturnType<typeof trackFollowingChatBlocks>
   sample: () => boolean
   clear: () => void
 }
@@ -30,6 +32,7 @@ function measureProse({ column, scroller, anchor }: ChatColumnMeasurement) {
   const row = anchor?.block.closest<HTMLElement>(rowSelector)
   const readingRow = row && anchor ? { block: row, range: anchor.range } : undefined
   return {
+    following: trackFollowingChatBlocks(anchor, scroller, column),
     viewportWidth: viewport.width,
     columnWidth: column.getBoundingClientRect().width,
     readingExtent: anchor && measureReadingExtent(anchor),
@@ -157,6 +160,7 @@ export function prepareSidebarChatReflow(
     column.style.maxWidth = 'none'
     for (const position of probePositions) {
       column.style.width = `${startWidth + (endWidth - startWidth) * position}px`
+      starts[0].following?.measureAt(position)
       intermediateReading.push(measureReadingExtent(anchor))
       intermediateRow.push(readingRow && measureReadingExtent(readingRow))
     }
@@ -185,6 +189,7 @@ export function prepareSidebarChatReflow(
     readingExtent,
     readingRow,
     rowExtent,
+    following,
     blocks
   } of starts) {
     const { anchor, column, scroller } = measurement
@@ -221,9 +226,11 @@ export function prepareSidebarChatReflow(
     if (!tracks.length && !readingTrack) {
       continue
     }
+    following?.measureAt(1)
     let previous = -1
     let lastUpdate = performance.now()
     result.set(column, {
+      following,
       update: (settling) => {
         const progress = Math.min(
           1,
