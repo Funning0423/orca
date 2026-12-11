@@ -1,4 +1,6 @@
 import { measureVisibleChatColumns, type ChatColumnMeasurement } from './sidebar-chat-flight-source'
+import { prepareChatEndpoints, type ChatEndpointFlight } from './sidebar-chat-endpoints'
+import type { ChatEndpointMotion } from './sidebar-chat-endpoint-geometry'
 
 export type SidebarFlightSide = 'left' | 'right'
 const activeTokens: Record<SidebarFlightSide, Set<symbol>> = { left: new Set(), right: new Set() }
@@ -32,7 +34,8 @@ export function releaseSidebarReadingPosition(scroller: HTMLElement | null): voi
   }
 }
 
-const fluidFlightCleanup = new Map<HTMLElement, () => void>()
+type ChatFlight = { finish: () => void; abort: () => void; reverse?: () => void }
+const fluidFlightCleanup = new Map<HTMLElement, ChatFlight>()
 const settleListeners = new Set<() => void>()
 let settleRafId: number | null = null
 function beginChatReflow(
@@ -40,19 +43,26 @@ function beginChatReflow(
   scroller: HTMLElement,
   width: number,
   outside: HTMLElement[],
-  restore: () => void
-): () => void {
+  restore: ChatColumnMeasurement['restore'],
+  endpoints?: ChatEndpointFlight
+): ChatFlight {
   const events = new AbortController()
+  const originalTransform = column.style.transform
   const release = (): void => events.abort()
   // ResizeObserver runs after the shared document-flow layout and before the frame is painted.
-  const observer = new ResizeObserver(restore)
+  const observer = new ResizeObserver(() => restore(endpoints !== undefined))
   observer.observe(column)
   readerAnchors.get(scroller)?.abort()
   readerAnchors.set(scroller, events)
+  if (endpoints) {
+    column.setAttribute('data-chat-endpoint-transcript', '')
+  }
   for (const row of outside) {
     row.style.width = `${width}px`
   }
   const unlockRows = (): void => {
+    endpoints?.cleanup()
+    endpoints = undefined
     for (const row of outside) {
       row.style.removeProperty('width')
     }
@@ -62,14 +72,49 @@ function beginChatReflow(
     'abort',
     () => {
       observer.disconnect()
-      if (outside.length && scroller.isConnected) {
-        unlockRows()
-        restore()
+      mutations?.disconnect()
+      unlockRows()
+      if (column.hasAttribute('data-chat-endpoint-transcript')) {
+        column.style.transform = originalTransform
+        column.removeAttribute('data-chat-endpoint-transcript')
       }
       readerAnchors.delete(scroller)
     },
     { once: true }
   )
+  // A new transcript revision or a removed row invalidates the measured geometry.
+  const mutations =
+    endpoints &&
+    new MutationObserver((records) => {
+      if (
+        records.some(
+          ({ type, addedNodes, removedNodes }) =>
+            type === 'characterData' ||
+            [...addedNodes, ...removedNodes].some(
+              (node) =>
+                !(
+                  node instanceof Element &&
+                  node.matches('[data-chat-endpoint-layer], [data-chat-endpoint-shell]')
+                )
+            )
+        )
+      ) {
+        release()
+      }
+    })
+  mutations?.observe(column, { childList: true, subtree: true, characterData: true })
+  if (endpoints) {
+    document.addEventListener(
+      'pointerdown',
+      ({ target }) => {
+        if (target instanceof Element && target.closest('[data-sidebar-resize-handle]')) {
+          release()
+        }
+      },
+      { signal: events.signal, capture: true }
+    )
+  }
+  window.addEventListener('resize', release, { signal: events.signal })
   for (const event of ['wheel', 'pointerdown', 'keydown', 'touchstart']) {
     scroller.addEventListener(event, release, {
       signal: events.signal,
@@ -77,29 +122,49 @@ function beginChatReflow(
       capture: true
     })
   }
-  return () => {
-    if (!events.signal.aborted) {
-      unlockRows()
-      restore()
-      // The virtualizer publishes its final sizes at settlement. Keep its scroll compensation
-      // disabled until that commit and its ResizeObserver delivery have both reached paint.
-      requestAnimationFrame(() => {
-        if (!events.signal.aborted) {
-          restore()
-          requestAnimationFrame(release)
-        }
-      })
+  return {
+    abort: release,
+    reverse: endpoints?.reverse,
+    finish: () => {
+      if (!events.signal.aborted) {
+        mutations?.disconnect()
+        unlockRows()
+        restore()
+        column.removeAttribute('data-chat-endpoint-transcript')
+        // Keep scroll compensation disabled until the virtualizer's final measurements paint.
+        requestAnimationFrame(() => {
+          if (!events.signal.aborted) {
+            restore()
+            requestAnimationFrame(release)
+          }
+        })
+      }
     }
   }
 }
 
-function anchorVisibleChatColumns(premeasured?: readonly ChatColumnMeasurement[]): void {
-  for (const { column, scroller, width, restore, outside } of premeasured ??
-    measureVisibleChatColumns()) {
-    if (column.isConnected && !fluidFlightCleanup.has(column)) {
-      fluidFlightCleanup.set(column, beginChatReflow(column, scroller, width, outside, restore))
-    }
+function anchorVisibleChatColumns(
+  premeasured?: readonly ChatColumnMeasurement[],
+  motion?: ChatEndpointMotion
+): void {
+  const measurements = premeasured ?? measureVisibleChatColumns()
+  const available = measurements.filter(
+    ({ column }) => column.isConnected && !fluidFlightCleanup.has(column)
+  )
+  const endpoints = motion && prepareChatEndpoints(available, motion)
+  for (const { column, scroller, width, restore, outside } of available) {
+    fluidFlightCleanup.set(
+      column,
+      beginChatReflow(column, scroller, width, outside, restore, endpoints?.get(column))
+    )
   }
+}
+
+export function cancelSidebarChatEndpoints(): void {
+  for (const flight of fluidFlightCleanup.values()) {
+    flight.abort()
+  }
+  fluidFlightCleanup.clear()
 }
 
 export const isSidebarAnimationInFlight = (): boolean =>
@@ -111,19 +176,25 @@ export function onSidebarAnimationSettled(listener: () => void): () => void {
 
 export type SidebarFlightHandle = {
   release: () => void
+  reverseChat: () => void
 }
 
 export function beginSidebarAnimationFlight(
   side: SidebarFlightSide,
-  premeasured?: readonly ChatColumnMeasurement[]
+  premeasured?: readonly ChatColumnMeasurement[],
+  motion?: ChatEndpointMotion
 ): SidebarFlightHandle {
   if (settleRafId !== null && typeof window !== 'undefined') {
     window.cancelAnimationFrame(settleRafId)
     settleRafId = null
   }
   const token = Symbol(side)
+  if (isSidebarAnimationInFlight()) {
+    cancelSidebarChatEndpoints()
+    motion = undefined
+  }
   activeTokens[side].add(token)
-  anchorVisibleChatColumns(premeasured)
+  anchorVisibleChatColumns(premeasured, motion)
   suspendMovingBackdrops(side)
   let released = false
   const flushSettled = (): void => {
@@ -133,6 +204,7 @@ export function beginSidebarAnimationFlight(
     }
   }
   return {
+    reverseChat: () => fluidFlightCleanup.forEach((flight) => flight.reverse?.()),
     release: () => {
       if (released || !activeTokens[side].delete(token)) {
         return
@@ -140,7 +212,7 @@ export function beginSidebarAnimationFlight(
       released = true
       if (!isSidebarAnimationInFlight() && settleRafId === null) {
         for (const finish of fluidFlightCleanup.values()) {
-          finish()
+          finish.finish()
         }
         fluidFlightCleanup.clear()
         for (const el of movingBackdrops) {

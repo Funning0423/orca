@@ -5,7 +5,8 @@ export type ChatColumnMeasurement = {
   scroller: HTMLElement
   width: number
   outside: HTMLElement[]
-  restore: () => void
+  visible: { element: HTMLElement; box: DOMRect }[]
+  restore: (smooth?: boolean) => void
 }
 
 export function measureVisibleChatColumns(): ChatColumnMeasurement[] {
@@ -25,15 +26,15 @@ export function measureVisibleChatColumns(): ChatColumnMeasurement[] {
     const guide = viewport.top + Math.min(44, viewport.height / 2)
     let readingRow: HTMLElement | undefined
     const outside: HTMLElement[] = []
+    const visible: ChatColumnMeasurement['visible'] = []
     for (const row of column.querySelectorAll<HTMLElement>('[data-native-chat-row-key]')) {
       const box = row.getBoundingClientRect()
       if (!readingRow && box.bottom > guide) {
         readingRow = row
       }
-      if (
-        box.bottom < viewport.top - viewport.height ||
-        box.top > viewport.bottom + viewport.height
-      ) {
+      if (box.bottom >= viewport.top - 80 && box.top <= viewport.bottom + 80 && box.height) {
+        visible.push({ element: row, box })
+      } else {
         outside.push(row)
       }
     }
@@ -42,7 +43,8 @@ export function measureVisibleChatColumns(): ChatColumnMeasurement[] {
       scroller,
       width,
       outside,
-      restore: captureReadingPosition(scroller, readingRow, guide)
+      visible,
+      restore: captureReadingPosition(scroller, readingRow, guide, column)
     })
   }
   return measurements

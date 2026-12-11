@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from 'react'
 import { useSidebarResize } from '@/hooks/useSidebarResize'
 import {
   beginSidebarAnimationFlight,
+  cancelSidebarChatEndpoints,
   type SidebarFlightHandle
 } from '@/app-shell/chrome/sidebar-animation-flight'
 import { consumePremeasuredChatColumnWidths } from '@/app-shell/chrome/sidebar-toggle-snapshot'
@@ -45,17 +46,29 @@ export function useRightSidebarPanelResize({
   }, [])
 
   const handleBeforeOpenChange = useCallback(
-    (container: HTMLDivElement) => {
+    (container: HTMLDivElement, nextOpen: boolean) => {
       stopWatching.current?.()
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         finishFlight()
         return
       }
       if (!flightRef.current) {
+        const style = getComputedStyle(container)
+        const duration = style.getPropertyValue('--orca-sidebar-duration').trim()
         flightRef.current = beginSidebarAnimationFlight(
           'right',
-          consumePremeasuredChatColumnWidths()
+          consumePremeasuredChatColumnWidths(),
+          stacked
+            ? undefined
+            : {
+                container,
+                targetWidth: nextOpen ? renderedRightSidebarWidth + activityBarSideWidth : 0,
+                duration: Number.parseFloat(duration) * (duration.endsWith('ms') ? 1 : 1000),
+                easing: style.getPropertyValue('--orca-sidebar-ease').trim()
+              }
         )
+      } else {
+        cancelSidebarChatEndpoints()
       }
       const events = new AbortController()
       let pendingFrame = 0
@@ -88,7 +101,7 @@ export function useRightSidebarPanelResize({
         window.cancelAnimationFrame(pendingFrame)
       }
     },
-    [finishFlight]
+    [activityBarSideWidth, finishFlight, renderedRightSidebarWidth, stacked]
   )
   const { containerRef, isResizing, onResizeStart } = useSidebarResize<HTMLDivElement>({
     isOpen,
@@ -108,6 +121,9 @@ export function useRightSidebarPanelResize({
     renderedRightSidebarWidth,
     containerRef,
     isResizing,
-    onResizeStart
+    onResizeStart: (event: React.MouseEvent) => {
+      cancelSidebarChatEndpoints()
+      onResizeStart(event)
+    }
   }
 }
