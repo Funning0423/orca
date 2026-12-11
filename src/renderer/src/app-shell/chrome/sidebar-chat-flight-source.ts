@@ -20,7 +20,7 @@ function findVisibleReadingBlock(column: HTMLElement, viewport: DOMRect, guide: 
 export type ChatColumnMeasurement = {
   column: HTMLElement
   scroller: HTMLElement
-  restore: () => void
+  restore: ReturnType<typeof captureReadingPosition>
   anchor?: ReadingAnchor
 }
 

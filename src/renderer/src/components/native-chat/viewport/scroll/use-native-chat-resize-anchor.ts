@@ -53,9 +53,9 @@ export function useNativeChatResizeAnchor(
     }
     const rememberWhenIdle = (): void => {
       window.clearTimeout(idle)
-      if (!anchor && !followsEnd()) {
+      if (scroll.isConnected && !anchor && !followsEnd()) {
         idle = window.setTimeout(() => {
-          settled = followsEnd() ? null : readReaderAnchor(scroll)
+          settled = scroll.isConnected && !followsEnd() ? readReaderAnchor(scroll) : null
         }, ANCHOR_IDLE_MS)
       } else if (!anchor) {
         settled = null
@@ -71,7 +71,7 @@ export function useNativeChatResizeAnchor(
       if (!anchor) {
         return
       }
-      if (followsEnd()) {
+      if (!scroll.isConnected || followsEnd()) {
         cancel()
         settled = null
         return
@@ -123,6 +123,9 @@ export function useNativeChatResizeAnchor(
     }
 
     const record = (): void => {
+      if (!scroll.isConnected) {
+        return
+      }
       const beforeResize = settled && settled.width !== scroll.clientWidth ? settled : null
       if (anchor) {
         schedule()
@@ -141,7 +144,7 @@ export function useNativeChatResizeAnchor(
       }
     }
     const resize = new ResizeObserver(() => {
-      if (isSidebarAnimationInFlight()) {
+      if (!scroll.isConnected || isSidebarAnimationInFlight()) {
         return
       }
       if (anchor) {

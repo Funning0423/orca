@@ -1,33 +1,27 @@
 import type { ReadingAnchor } from './sidebar-chat-reading-position'
 
-function textEdges(element: HTMLElement) {
-  if (
-    !element.matches('p, ol, ul, h1, h2, h3, h4, h5, h6') ||
-    element.querySelector('img, video, svg, button, input, pre, table, iframe, canvas')
-  ) {
-    return undefined
-  }
-  const walk = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
-  let first: Text | undefined
-  let last: Text | undefined
-  for (let node = walk.nextNode(); node instanceof Text; node = walk.nextNode()) {
-    if (node.data.trim()) {
-      first ??= node
-      last = node
+function occupiedBounds(element: Element) {
+  const contents = new Range()
+  contents.selectNodeContents(element)
+  const children = element.querySelectorAll('*')
+  return () => {
+    const box = element.getBoundingClientRect()
+    const text = contents.getBoundingClientRect()
+    let top = box.top
+    let bottom = box.bottom
+    for (const child of children) {
+      const rect = child.getBoundingClientRect()
+      if (rect.width || rect.height) {
+        top = Math.min(top, rect.top)
+        bottom = Math.max(bottom, rect.bottom)
+      }
     }
+    if (text.width || text.height) {
+      top = Math.min(top, text.top)
+      bottom = Math.max(bottom, text.bottom)
+    }
+    return { box, top, bottom }
   }
-  if (!first || !last) {
-    return undefined
-  }
-  const start = new Range()
-  const end = new Range()
-  const head = first.data.length - first.data.trimStart().length
-  const tail = last.data.trimEnd().length
-  start.setStart(first, head)
-  start.setEnd(first, head + 1)
-  end.setStart(last, tail - 1)
-  end.setEnd(last, tail)
-  return { start, end }
 }
 
 function sampleTrack(points: { progress: number; y: number }[], progress: number): number {
@@ -48,13 +42,25 @@ function followingBlocks(block: HTMLElement, rows: boolean, limit: number, guide
     }
     elements.push(el)
   }
+  if (!elements.length) {
+    return undefined
+  }
+  const initialBoundary = rows && block.childElementCount === 1 ? block.firstElementChild! : block
+  const next = rows ? null : elements.at(-1)?.nextElementSibling
+  // Dense rows keep their natural layout instead of measuring every descendant on every paint.
+  const footprint = [initialBoundary, ...elements, ...(next ? [next] : [])]
+  if (
+    footprint.reduce((count, element) => count + 1 + element.getElementsByTagName('*').length, 0) >
+    192
+  ) {
+    return undefined
+  }
   const parent = block.parentElement
   const surface =
     !rows &&
     elements.length > 1 &&
     parent &&
     elements.at(-1) === parent.lastElementChild &&
-    !parent.querySelector('img, video, pre, table, iframe, canvas') &&
     !parent.style.blockSize
       ? parent
       : undefined
@@ -68,15 +74,15 @@ function followingBlocks(block: HTMLElement, rows: boolean, limit: number, guide
     return {
       element,
       tail,
-      edges: rows ? undefined : textEdges(element),
+      bounds: occupiedBounds(element),
       original: element.style.translate,
       points: [{ progress: 0, y: top - guide }],
       painted: top,
       offset: 0
     }
   })
-  const leading = rows ? undefined : textEdges(block)
-  const initialBoundary = rows && block.childElementCount === 1 ? block.firstElementChild! : block
+  const leading = occupiedBounds(initialBoundary)
+  const nextBounds = next && occupiedBounds(next)
   return {
     measureAt(progress: number, line: number) {
       for (const { element, tail, points } of tracks) {
@@ -97,15 +103,17 @@ function followingBlocks(block: HTMLElement, rows: boolean, limit: number, guide
       }
     },
     advance(guide: number, progress: number, step: number, settled: boolean): boolean {
-      const leadingEnd = leading?.end.getClientRects()[0]?.bottom
-      let previousBottom = leadingEnd ?? initialBoundary.getBoundingClientRect().bottom
-      const geometry = tracks.map(({ element, tail, edges, offset }) => {
-        const box = element.getBoundingClientRect()
-        const first = edges?.start.getClientRects()[0]?.top ?? box.top
-        const last = edges?.end.getClientRects()[0]?.bottom ?? box.bottom
+      let previousBottom = leading().bottom
+      const geometry = tracks.map(({ tail, bounds, offset }) => {
+        const { box, top: first, bottom: last } = bounds()
         const gap = Math.max(0, first - offset - previousBottom)
         previousBottom = last - offset
-        return { natural: (tail ? box.bottom : box.top) - offset, gap, room: 0 }
+        return {
+          natural: (tail ? box.bottom : box.top) - offset,
+          bottom: previousBottom,
+          gap,
+          room: 0
+        }
       })
       // The final block stays inside its Markdown surface; adjacent ink retains its reading order.
       let room = surface
@@ -114,7 +122,7 @@ function followingBlocks(block: HTMLElement, rows: boolean, limit: number, guide
           ? 0
           : Math.max(
               0,
-              (block.parentElement?.getBoundingClientRect().bottom ?? previousBottom) -
+              (nextBounds?.().top ?? parent?.getBoundingClientRect().bottom ?? previousBottom) -
                 previousBottom
             )
       for (let i = geometry.length - 1; i >= 0; i--) {
@@ -127,11 +135,11 @@ function followingBlocks(block: HTMLElement, rows: boolean, limit: number, guide
         const { natural, gap, room } = geometry[i]
         const target = settled ? natural : guide + sampleTrack(track.points, progress)
         const delta = Math.max(-step, Math.min(step, target - track.painted))
-        const offset = Math.max(
+        const wanted = track.painted + delta - natural
+        previousOffset = Math.max(
           previousOffset - gap,
-          Math.min(room, track.painted + delta - natural)
+          Math.min(room, Math.abs(wanted) < 0.25 ? 0 : wanted)
         )
-        previousOffset = Math.abs(offset) < 0.25 ? 0 : offset
         track.painted = natural + previousOffset
         if (previousOffset !== track.offset) {
           track.offset = previousOffset
@@ -143,7 +151,7 @@ function followingBlocks(block: HTMLElement, rows: boolean, limit: number, guide
       if (surface && geometry.length) {
         const last = geometry.at(-1)!
         const height =
-          last.natural + previousOffset + tailInset - surface.getBoundingClientRect().top
+          last.bottom + previousOffset + tailInset - surface.getBoundingClientRect().top
         surface.style.blockSize = previousOffset ? `${height}px` : ''
       }
       return pending
@@ -169,6 +177,28 @@ export function trackFollowingChatBlocks(
     return undefined
   }
   const { block, range } = anchor
+  // Only retime plain in-flow prose. Keep positioned, replaced and decorated layouts together.
+  const surface = block.parentElement
+  if (
+    !surface ||
+    Array.from(surface.querySelectorAll('*')).some((element) => {
+      const style = getComputedStyle(element)
+      return (
+        (!element.firstElementChild && !element.textContent?.trim()) ||
+        !['block', 'inline', 'list-item'].includes(style.display) ||
+        style.position !== 'static' ||
+        style.float !== 'none' ||
+        style.transform !== 'none' ||
+        style.translate !== 'none' ||
+        style.verticalAlign !== 'baseline' ||
+        style.boxShadow !== 'none' ||
+        style.textShadow !== 'none' ||
+        style.filter !== 'none'
+      )
+    })
+  ) {
+    return undefined
+  }
   const limit = scroller.getBoundingClientRect().bottom + 120
   const start = column.getBoundingClientRect().width
   const line = range.getBoundingClientRect().top
@@ -177,14 +207,6 @@ export function trackFollowingChatBlocks(
   if (row) {
     groups.push(followingBlocks(row, true, limit, line))
   }
-  let cancelled = false
-  const clear = () => {
-    cancelled = true
-    changes.disconnect()
-    groups.forEach((group) => group.clear())
-  }
-  const changes = new MutationObserver(clear)
-  let observing = false
   let end = start
   let previousTime = performance.now()
   return {
@@ -193,23 +215,9 @@ export function trackFollowingChatBlocks(
         end = column.getBoundingClientRect().width
       }
       const line = range.getBoundingClientRect().top
-      groups.forEach((group) => group.measureAt(progress, line))
+      groups.forEach((group) => group?.measureAt(progress, line))
     },
     advance(settled = false): boolean {
-      if (cancelled) {
-        return false
-      }
-      if (!observing && block.parentElement) {
-        changes.observe(block.parentElement, {
-          childList: true,
-          subtree: true,
-          characterData: true
-        })
-        if (row?.parentElement) {
-          changes.observe(row.parentElement, { childList: true })
-        }
-        observing = true
-      }
       const now = performance.now()
       const step = Math.min(now - previousTime, 42) * 0.65
       previousTime = now
@@ -218,12 +226,12 @@ export function trackFollowingChatBlocks(
       const line = range.getBoundingClientRect().top
       let pending = false
       for (const group of groups) {
-        if (group.advance(line, progress, step, settled)) {
+        if (group?.advance(line, progress, step, settled)) {
           pending = true
         }
       }
       return pending
     },
-    clear
+    clear: () => groups.forEach((group) => group?.clear())
   }
 }

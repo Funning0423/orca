@@ -1,7 +1,7 @@
 const readingLines = new WeakMap<HTMLElement, { range: Range; top: number }>()
 
 export type ReadingAnchor = { block: HTMLElement; range: Range }
-type ReadingPosition = (() => void) & { anchor?: ReadingAnchor }
+type ReadingPosition = (() => void) & { anchor?: ReadingAnchor; pinned?: boolean }
 export const readingBlockSelector = 'h1,h2,h3,h4,h5,h6,p,li,pre'
 
 function readLine(range: Range): DOMRect | undefined {
@@ -87,9 +87,11 @@ export function captureReadingPosition(
 ): ReadingPosition {
   if (scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop <= 1) {
     readingLines.delete(scroller)
-    return () => {
+    const pin: ReadingPosition = () => {
       scroller.scrollTop = scroller.scrollHeight
     }
+    pin.pinned = true
+    return pin
   }
   const anchor =
     visibleBlock ??

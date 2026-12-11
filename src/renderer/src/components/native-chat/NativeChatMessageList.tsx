@@ -151,7 +151,7 @@ export function NativeChatMessageList({
     stopping
   })
   const lifecycleWorking = subagentId === null && session.transcriptLifecycle?.state === 'working'
-  const { measureContent, typography } = useNativeChatRowTypography(contentRef)
+  const typography = useNativeChatRowTypography(contentRef, isVisible)
   const transcript = useNativeChatTranscriptSlots({
     typography,
     agentName: session.agent,
@@ -376,7 +376,7 @@ export function NativeChatMessageList({
             )}
             <div className={nativeChatTranscriptOuterClass(scope.inSheet)}>
               <NativeChatTranscriptColumn
-                ref={measureContent}
+                ref={contentRef}
                 className={scope.inSheet ? 'px-[5px]' : undefined}
               >
                 {collaborationHeader}

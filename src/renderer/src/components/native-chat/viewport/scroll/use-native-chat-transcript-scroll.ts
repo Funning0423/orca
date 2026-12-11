@@ -172,6 +172,11 @@ export function useNativeChatTranscriptScroll({
     [alignToViewportTop, clearForwardedScroll, onLeaveEnd]
   )
 
+  useLayoutEffect(() => {
+    const scroller = scrollRef.current
+    return () => releaseSidebarReadingPosition(scroller)
+  }, [scrollRef, transcriptKey, isVisible])
+
   useNativeChatViewDisconnect(() => {
     previousIsVisibleRef.current = isVisibleRef.current = false
     observeVisibility(false, false)
