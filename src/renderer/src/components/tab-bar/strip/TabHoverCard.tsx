@@ -32,7 +32,15 @@ export function TabHoverCard({
   const dismiss = () => flushSync(() => setOpen(false))
   const interactive = alert !== undefined && alert !== null
   const canOpen = (): boolean => {
-    const label = triggerRef.current?.querySelector<HTMLElement>('.tab-label')
+    const trigger = triggerRef.current
+    if (
+      !interactive &&
+      trigger?.closest('[data-tab-pill-track]') &&
+      trigger.querySelector('[data-tab-close-button]')
+    ) {
+      return false
+    }
+    const label = trigger?.querySelector<HTMLElement>('.tab-label')
     return interactive || showWhenUnclipped || !!(label && label.scrollWidth > label.clientWidth)
   }
 

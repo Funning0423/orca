@@ -6104,9 +6104,39 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   initial-value: 0px;
 }
 
+@property --tab-tail-clearance {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
 @media (hover: hover) {
-  [data-tab-pill-track] {
+  [data-tab-dock] {
     --tab-close-room: 22px;
+    transition: --tab-tail-clearance 300ms ease-in-out;
+  }
+
+  [data-tab-dock]:has([data-tab-strip-tail-docked]):not(
+      :has(
+        [data-tab-strip-tail-docked]
+          > [data-tab-strip-slot]:last-child:is(
+            :hover,
+            :has(> :is([data-tab-id], [data-client-hosted-browser-row-id]):focus-visible),
+            :has([data-tab-close-button]:focus)
+          )
+      )
+    ) {
+    --tab-tail-clearance: var(--tab-close-room);
+  }
+
+  [data-tab-dock]:has([data-tab-strip-tail-docked]) > [data-tab-pill-track] {
+    /* Keep scroll geometry stable while the visible pill follows the last tab. */
+    clip-path: inset(0 var(--tab-tail-clearance) 0 0 round 9999px);
+  }
+
+  [data-tab-dock] > .tab-dock-plus-btn {
+    inset-inline-end: var(--tab-tail-clearance);
+    position: relative;
   }
 
   [data-tab-pill-track] [data-tab-strip-scroller] > [data-tab-strip-slot] {

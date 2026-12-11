@@ -70,11 +70,16 @@ export function readTabStripNavigation(strip: HTMLElement): TabStripOverflowStat
   const restingWidth = scrollWidth - expansion - gutter
   strip.toggleAttribute('data-tab-strip-scrollable', scrollWidth - clientWidth > 1)
   // The terminal gutter remains part of the scrollable area as the last tab grows into it.
-  return computeTabStripOverflowState({
+  const navigation = computeTabStripOverflowState({
     scrollWidth: restingWidth - clientWidth > 1 ? restingWidth + tailRoom : restingWidth,
     clientWidth,
     scrollLeft
   })
+  strip.toggleAttribute(
+    'data-tab-strip-tail-docked',
+    Boolean(tailRoom && navigation.hasOverflow && !navigation.canScrollEnd)
+  )
+  return navigation
 }
 
 export function computeTabStripThumbLayout(
