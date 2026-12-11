@@ -63,15 +63,19 @@ export function readTabStripNavigation(strip: HTMLElement): TabStripOverflowStat
       ) || 0),
     0
   )
+  const wasOverflowing = strip.hasAttribute('data-tab-strip-overflow')
   const gutter =
-    tailRoom && strip.hasAttribute('data-tab-strip-overflow')
-      ? Number.parseFloat(tailStyle?.marginInlineEnd ?? '') || 0
-      : 0
+    tailRoom && wasOverflowing ? Number.parseFloat(tailStyle?.marginInlineEnd ?? '') || 0 : 0
   const restingWidth = scrollWidth - expansion - gutter
-  strip.toggleAttribute('data-tab-strip-scrollable', scrollWidth - clientWidth > 1)
-  // The terminal gutter remains part of the scrollable area as the last tab grows into it.
+  strip.toggleAttribute(
+    'data-tab-strip-scrollable',
+    scrollWidth - clientWidth > OVERFLOW_EPSILON_PX
+  )
+  // Use the same compact capacity before and after the gutter enters the scroller.
+  const needsGutter =
+    (wasOverflowing ? restingWidth + tailRoom : scrollWidth) - clientWidth > OVERFLOW_EPSILON_PX
   const navigation = computeTabStripOverflowState({
-    scrollWidth: restingWidth - clientWidth > 1 ? restingWidth + tailRoom : restingWidth,
+    scrollWidth: needsGutter ? restingWidth + tailRoom : clientWidth,
     clientWidth,
     scrollLeft
   })

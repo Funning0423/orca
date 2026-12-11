@@ -6084,6 +6084,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 
 [data-tab-pill-track] [data-tab-strip-scroller] {
   gap: var(--orca-pill-item-gap);
+  border-inline-end-width: 0;
 }
 
 [data-tab-pill-track] [data-pinned-home-with-strip] {
@@ -6113,29 +6114,41 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 @media (hover: hover) {
   [data-tab-dock] {
     --tab-close-room: 22px;
+    padding-inline-end: var(--tab-tail-clearance);
     transition: --tab-tail-clearance 300ms ease-in-out;
   }
 
-  [data-tab-dock]:has([data-tab-strip-tail-docked]):not(
+  [data-tab-dock]:has(
+      :is(
+          [data-tab-strip-scroller]:not([data-tab-strip-overflow]) > [data-tab-strip-slot],
+          [data-tab-strip-tail-docked] > [data-tab-strip-slot]:last-child
+        )
+        [data-tab-close-button]
+    ):not(
       :has(
-        [data-tab-strip-tail-docked]
-          > [data-tab-strip-slot]:last-child:is(
-            :hover,
-            :has(> :is([data-tab-id], [data-client-hosted-browser-row-id]):focus-visible),
-            :has([data-tab-close-button]:focus)
+        :is(
+            [data-tab-strip-scroller]:not([data-tab-strip-overflow]) > [data-tab-strip-slot],
+            [data-tab-strip-tail-docked] > [data-tab-strip-slot]:last-child
           )
+          [data-tab-close-button]:focus,
+        :is(
+            [data-tab-strip-scroller]:not([data-tab-strip-overflow]) > [data-tab-strip-slot],
+            [data-tab-strip-tail-docked] > [data-tab-strip-slot]:last-child
+          )
+          > :is([data-tab-id], [data-client-hosted-browser-row-id]):is(:hover, :focus-visible)
+          [data-tab-close-button]
       )
     ) {
     --tab-tail-clearance: var(--tab-close-room);
   }
 
-  [data-tab-dock]:has([data-tab-strip-tail-docked]) > [data-tab-pill-track] {
-    /* Keep scroll geometry stable while the visible pill follows the last tab. */
-    clip-path: inset(0 var(--tab-tail-clearance) 0 0 round 9999px);
+  [data-tab-pill-track] > div:has(> [data-tab-strip-tail-docked]) {
+    /* The scroll viewport includes the gutter, beyond the painted track. */
+    max-width: calc(100% + var(--tab-tail-clearance));
+    margin-inline-end: calc(-1 * var(--tab-tail-clearance));
   }
 
   [data-tab-dock] > .tab-dock-plus-btn {
-    inset-inline-end: var(--tab-tail-clearance);
     position: relative;
   }
 
@@ -6144,6 +6157,11 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     min-width: calc(68px + var(--tab-close-expansion));
     max-width: calc(100% - var(--tab-close-room) + var(--tab-close-expansion));
     transition: --tab-close-expansion 300ms ease-in-out;
+  }
+
+  [data-tab-pill-track] [data-tab-strip-scroller] > [data-tab-strip-slot]:only-child {
+    /* A percentage deduction here would leave unused space in the intrinsic track width. */
+    max-width: 100%;
   }
 
   [data-tab-pill-track]
@@ -6161,18 +6179,6 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     [data-tab-strip-scroller][data-tab-strip-overflow]
     > [data-tab-strip-slot]:last-child:has([data-tab-close-button]) {
     margin-inline-end: calc(var(--tab-close-room) - var(--tab-close-expansion));
-
-    &:hover {
-      --tab-close-expansion: var(--tab-close-room);
-    }
-
-    &::before {
-      content: '';
-      position: absolute;
-      inset-block: 0;
-      inset-inline-start: 100%;
-      inline-size: calc(var(--tab-close-room) - var(--tab-close-expansion));
-    }
   }
 }
 
@@ -6380,8 +6386,8 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 
   /* Fit the active tab even while the capsule is waiting for valid slot geometry. */
   [data-workspace-chrome] [data-tab-strip-scroller] > [data-active-tab-dock] {
-    min-width: calc(min(144px, 100% - var(--tab-close-room, 0px)) + var(--tab-close-expansion));
-    max-width: calc(100% - var(--tab-close-room, 0px) + var(--tab-close-expansion));
+    min-width: min(calc(144px + var(--tab-close-expansion)), 100%);
+    max-width: 100%;
   }
 
   [data-workspace-chrome]
@@ -8950,6 +8956,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   [data-dock-magnify-item] svg,
   [data-dock-magnify-buttons] button,
   [data-dock-magnify-buttons] button svg,
+  [data-tab-dock],
   [data-tab-dock-icon],
   [data-tab-strip-slot],
   [data-tab-strip-slot] > *,
