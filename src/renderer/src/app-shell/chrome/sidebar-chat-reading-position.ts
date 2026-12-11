@@ -1,5 +1,7 @@
 const readingLines = new WeakMap<HTMLElement, { range: Range; top: number }>()
 
+type ReadingPosition = (() => void) & { anchoredBlock?: HTMLElement }
+
 function readLine(range: Range): DOMRect | undefined {
   return range.startContainer instanceof Text && range.startContainer.isConnected
     ? range.getClientRects()[0]
@@ -41,7 +43,7 @@ export function captureReadingPosition(
   scroller: HTMLElement,
   row: HTMLElement | undefined,
   guide: number
-): () => void {
+): ReadingPosition {
   if (scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop <= 1) {
     readingLines.delete(scroller)
     return () => {
@@ -78,7 +80,10 @@ export function captureReadingPosition(
     }
   }
   const blockTop = bounds?.top ?? 0
-  return () => {
+  const anchoredBlock = reading?.range.startContainer.parentElement?.closest<HTMLElement>(
+    '.native-chat-markdown :is(p, li)'
+  )
+  const restore: ReadingPosition = () => {
     if (anchor?.isConnected) {
       const line = reading && readLine(reading.range)
       const delta =
@@ -88,4 +93,8 @@ export function captureReadingPosition(
       }
     }
   }
+  if (anchoredBlock && !anchoredBlock.querySelector('p, li, pre, table')) {
+    restore.anchoredBlock = anchoredBlock
+  }
+  return restore
 }

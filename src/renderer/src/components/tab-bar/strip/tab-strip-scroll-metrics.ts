@@ -42,6 +42,41 @@ export function computeTabStripOverflowState(el: TabStripScrollBox): TabStripOve
   }
 }
 
+export function readTabStripNavigation(strip: HTMLElement): TabStripOverflowState {
+  if (!strip.closest('[data-tab-pill-track]')) {
+    return computeTabStripOverflowState(strip)
+  }
+  const { scrollWidth, clientWidth, scrollLeft } = strip
+  const tail = strip.lastElementChild
+  const tailStyle = tail?.hasAttribute('data-tab-strip-slot') ? getComputedStyle(tail) : undefined
+  const tailRoom =
+    tail?.querySelector('[data-tab-close-button]') && tailStyle
+      ? Number.parseFloat(tailStyle.getPropertyValue('--tab-close-room')) || 0
+      : 0
+  const expansion = Array.from(strip.children).reduce(
+    (total, slot) =>
+      total +
+      (Number.parseFloat(
+        (slot === tail && tailStyle ? tailStyle : getComputedStyle(slot)).getPropertyValue(
+          '--tab-close-expansion'
+        )
+      ) || 0),
+    0
+  )
+  const gutter =
+    tailRoom && strip.hasAttribute('data-tab-strip-overflow')
+      ? Number.parseFloat(tailStyle?.marginInlineEnd ?? '') || 0
+      : 0
+  const restingWidth = scrollWidth - expansion - gutter
+  strip.toggleAttribute('data-tab-strip-scrollable', scrollWidth - clientWidth > 1)
+  // The terminal gutter remains part of the scrollable area as the last tab grows into it.
+  return computeTabStripOverflowState({
+    scrollWidth: restingWidth - clientWidth > 1 ? restingWidth + tailRoom : restingWidth,
+    clientWidth,
+    scrollLeft
+  })
+}
+
 export function computeTabStripThumbLayout(
   trackWidthPx: number,
   el: TabStripScrollBox

@@ -4,6 +4,7 @@ export type ChatColumnMeasurement = {
   column: HTMLElement
   scroller: HTMLElement
   restore: () => void
+  anchoredBlock?: HTMLElement
 }
 
 export function measureVisibleChatColumns(): ChatColumnMeasurement[] {
@@ -23,10 +24,12 @@ export function measureVisibleChatColumns(): ChatColumnMeasurement[] {
     const readingRow = Array.from(
       column.querySelectorAll<HTMLElement>('[data-native-chat-row-key]')
     ).find((row) => row.getBoundingClientRect().bottom > guide)
+    const restore = captureReadingPosition(scroller, readingRow, guide)
     measurements.push({
       column,
       scroller,
-      restore: captureReadingPosition(scroller, readingRow, guide)
+      restore,
+      anchoredBlock: restore.anchoredBlock
     })
   }
   return measurements
