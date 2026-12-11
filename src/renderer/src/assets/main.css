@@ -2094,6 +2094,11 @@ html.native-shell .app-layout {
   flex-shrink: 0;
 }
 
+/* Keep 28px past the outer edge of the macOS window buttons. */
+[data-workspace-traffic-light-pad] {
+  width: calc(105px / var(--ui-zoom-factor, 1));
+}
+
 /* Divide window-DIP viewport presets by live renderer zoom to match the CDP-emulated page width (STA-7568). */
 .browser-page-preset-viewport {
   width: calc(var(--browser-page-viewport-width) / var(--ui-zoom-factor, 1));
@@ -6617,6 +6622,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   --tab-capsule-shadow: rgb(0 0 0 / 0.1);
   --tab-active-foreground: rgb(15 17 22);
   --tab-inactive-foreground: rgb(32 36 44 / 0.88);
+  flex: 1 1 0;
   height: var(--orca-pill-height);
   padding: var(--orca-pill-inset);
   border-radius: 9999px;
@@ -6627,6 +6633,23 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
     inset 0 1px 0 var(--tab-track-specular),
     0 0 0 0.5px var(--tab-track-border),
     var(--tab-track-shadow);
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-right-sidebar-pill-items] {
+  flex: 1 1 0;
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-right-sidebar-pill-items]
+  > [data-activity-item-id] {
+  flex: 1 1 0;
+}
+
+:root[data-liquid-glass-background='glass']:not([data-reduce-effects]):not([data-theme-background])
+  [data-right-sidebar-pill-items]
+  > [data-activity-item-id]:has([data-activity-label]) {
+  flex-basis: auto;
 }
 
 :root.dark[data-liquid-glass-background='glass']:not(
@@ -7211,6 +7234,19 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   width: var(--collapsed-sidebar-header-width);
 }
 
+[data-floating-left-header] [data-workspace-history-spacer][data-tab-sidebar-spacer='collapsed'] {
+  width: max(0px, calc(var(--collapsed-sidebar-header-width) - var(--workspace-pane-inset-start)));
+}
+
+.workspace-titlebar-history {
+  align-self: center;
+  margin-inline-end: 12px;
+}
+
+[data-workspace-sidebar-seam]:has(> .workspace-tab-drag-strip) .workspace-titlebar-history {
+  margin-block-start: calc(-1 * var(--orca-drag-strip-height));
+}
+
 @media (prefers-reduced-transparency: no-preference) {
   :root[data-liquid-glass-background='glass']:not([data-reduce-effects], [data-theme-background])
     [data-app-left-column]
@@ -7389,10 +7425,6 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 
 .native-chat-transcript-inset > [data-native-chat-transcript-column] {
   contain: inline-size layout style;
-}
-
-[data-right-sidebar-container][data-window-toggle] [data-right-sidebar-pill-track] {
-  margin-inline-end: var(--orca-pill-item-gap);
 }
 
 [data-right-sidebar-container][data-window-toggle] > [data-right-sidebar-shell] {
@@ -7829,29 +7861,15 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   color: rgb(255 255 255);
 }
 
-/* Only the close control consumes additional inline space on hover. */
-[data-tab-pill-track] [data-tab-id]:not(:hover, :focus-within) > .tab-close-reveal-btn {
-  margin-inline-start: -6px;
-}
-
 .tab-close-reveal-btn {
-  width: 0;
-  min-width: 0;
+  width: 20px;
+  flex-shrink: 0;
   height: 20px;
-  margin-left: 0;
   padding: 0;
   opacity: 0;
-  overflow: hidden;
-  pointer-events: none;
   color: inherit;
-  transform: scaleX(0.05);
-  transform-origin: center center;
-  will-change: transform, opacity;
   transition:
-    width 300ms ease-in-out,
-    margin-left 300ms ease-in-out,
-    opacity 220ms ease-in-out,
-    transform 220ms ease-in-out,
+    opacity 150ms ease,
     background-color 150ms ease,
     color 150ms ease;
 }
@@ -7871,15 +7889,7 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 
 .group:hover .tab-close-reveal-btn,
 .group:focus-within .tab-close-reveal-btn {
-  width: 20px;
-  margin-left: 2px;
   opacity: 0.72;
-  pointer-events: auto;
-  transform: scaleX(1);
-}
-
-[data-tab-pill-track] [data-tab-id]:is(:hover, :focus-within) > .tab-close-reveal-btn {
-  margin-inline-start: -2px;
 }
 
 .tab-close-reveal-btn:focus-visible {
@@ -7908,18 +7918,18 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   background-color: rgb(255 255 255 / 0.16);
 }
 
-.group:hover .tab-close-reveal-btn:active,
-.group:focus-within .tab-close-reveal-btn:active {
+.tab-close-reveal-btn:active svg {
   transform: scale(0.9);
+}
+
+.tab-close-reveal-btn svg,
+.tab-dock-plus-btn > [data-tab-dock-icon] {
+  pointer-events: none;
 }
 
 @media (hover: none) {
   .tab-close-reveal-btn {
-    width: 20px;
-    margin-left: 2px;
     opacity: 0.78;
-    pointer-events: auto;
-    transform: none;
   }
 }
 

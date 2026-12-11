@@ -851,11 +851,23 @@ static napi_value configure_window_button_rail(napi_env env, napi_callback_info 
   return result;
 }
 
+static napi_value window_button_height(napi_env env, napi_callback_info info) {
+  size_t argc = 1;
+  napi_value handle, result;
+  napi_get_cb_info(env, info, &argc, &handle, NULL, NULL);
+  NSWindow *window = argc == 1 && [NSThread isMainThread] ? window_from_handle_arg(env, handle) : nil;
+  NSButton *button = [window standardWindowButton:NSWindowCloseButton];
+  napi_create_double(env, button ? NSHeight(button.frame) : 0, &result);
+  return result;
+}
+
 NAPI_MODULE_INIT() {
   napi_value fn = NULL;
   napi_create_function(env, "configureBackdrop", NAPI_AUTO_LENGTH, configure_backdrop, NULL, &fn);
   napi_set_named_property(env, exports, "configureBackdrop", fn);
   napi_create_function(env, "configureWindowButtonRail", NAPI_AUTO_LENGTH, configure_window_button_rail, NULL, &fn);
   napi_set_named_property(env, exports, "configureWindowButtonRail", fn);
+  napi_create_function(env, "windowButtonHeight", NAPI_AUTO_LENGTH, window_button_height, NULL, &fn);
+  napi_set_named_property(env, exports, "windowButtonHeight", fn);
   return exports;
 }

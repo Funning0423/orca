@@ -125,7 +125,12 @@ export function RightSidebarTopActivityBar({
                   )}
                 >
                   {/* Use More for overflow because this narrow titlebar also holds close/window controls. */}
-                  <div className={cn('flex min-w-0 shrink items-center', pillGap)}>{tabs}</div>
+                  <div
+                    data-right-sidebar-pill-items=""
+                    className={cn('flex min-w-0 shrink items-center', pillGap)}
+                  >
+                    {tabs}
+                  </div>
                   {overflowMenu}
                 </div>
               </div>

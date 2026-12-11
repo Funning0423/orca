@@ -1,6 +1,6 @@
 import type { MacWindowButtonRail } from '../../../shared/window/macos-window-button-rail'
 import { ipcMain, type BrowserWindow } from 'electron'
-import { configureMacWindowButtonRail } from '../presentation/macos-backdrop-glass'
+import { positionMacWindowButtons } from '../presentation/macos-backdrop-glass'
 import { isMacosTahoeOrNewer } from '../desktop-integration/macos-tahoe-release'
 
 const activeRepaintJiggles = new WeakSet<BrowserWindow>()
@@ -94,7 +94,7 @@ export function installMacosVisibilityRepaint(window: BrowserWindow): void {
   })
 }
 
-// Center matches --app-header-height / 2 (48 / 2 = 24 CSS px × zoom); 12px traffic lights start 6px above it.
+// Center matches --app-header-height / 2. AppKit supplies the radius after native startup.
 export const TITLEBAR_CSS_CENTER = 24
 export const TRAFFIC_LIGHT_RADIUS = 6
 export const TRAFFIC_LIGHT_X = 16
@@ -147,8 +147,12 @@ export function syncTrafficLightPosition(
     windowButtonRails.set(win, rail)
   }
   const layout = win.isFullScreen() ? undefined : windowButtonRails.get(win)
-  const y = Math.round(TITLEBAR_CSS_CENTER * zoomFactor - TRAFFIC_LIGHT_RADIUS)
-  if (!configureMacWindowButtonRail(win, layout, zoomFactor, TRAFFIC_LIGHT_X, y)) {
-    win.setWindowButtonPosition({ x: TRAFFIC_LIGHT_X, y })
-  }
+  positionMacWindowButtons(
+    win,
+    layout,
+    zoomFactor,
+    TRAFFIC_LIGHT_X,
+    TITLEBAR_CSS_CENTER * zoomFactor,
+    TRAFFIC_LIGHT_RADIUS
+  )
 }

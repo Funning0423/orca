@@ -92,13 +92,16 @@ let configureButtonRail:
   | null
   | undefined
 
-export function configureMacWindowButtonRail(
+let windowButtonHeight: ((handle: Buffer) => number) | undefined
+
+export function positionMacWindowButtons(
   window: BrowserWindow,
   rail: MacWindowButtonRail | undefined,
   zoom: number,
   titleX: number,
-  titleY: number
-): boolean {
+  centerY: number,
+  fallbackRadius: number
+): void {
   if (configureButtonRail === undefined) {
     configureButtonRail = null
     try {
@@ -117,22 +120,30 @@ export function configureMacWindowButtonRail(
         const layout = addon.configureWindowButtonRail
         configureButtonRail = (handle, state, factor, x, y, lightInk, animate, titleX, titleY) =>
           layout(handle, state, factor, x, y, lightInk, animate, titleX, titleY) === true
+        if ('windowButtonHeight' in addon && typeof addon.windowButtonHeight === 'function') {
+          const height = addon.windowButtonHeight
+          windowButtonHeight = (handle) => Number(height(handle))
+        }
       }
     } catch (error) {
       console.warn('[window-material] Could not load the native window button layout:', error)
     }
   }
-  return (
-    configureButtonRail?.(
-      window.getNativeWindowHandle(),
-      rail ? (rail.collapsed ? 1 : 0) : -1,
-      zoom,
-      rail?.x ?? 0,
-      rail?.y ?? 0,
-      rail?.lightInk ?? false,
-      rail?.animate ?? false,
-      titleX,
-      titleY
-    ) ?? false
+  const handle = window.getNativeWindowHandle()
+  const radius = (windowButtonHeight?.(handle) ?? 0) / 2 || fallbackRadius
+  const titleY = Math.round(centerY - radius)
+  const applied = configureButtonRail?.(
+    handle,
+    rail ? (rail.collapsed ? 1 : 0) : -1,
+    zoom,
+    rail?.x ?? 0,
+    rail?.y ?? 0,
+    rail?.lightInk ?? false,
+    rail?.animate ?? false,
+    titleX,
+    titleY
   )
+  if (!applied) {
+    window.setWindowButtonPosition({ x: titleX, y: titleY })
+  }
 }

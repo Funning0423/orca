@@ -34,10 +34,18 @@ export function measureSidebarMorph(column: HTMLElement, expandedWidth: number) 
   const roller = column.querySelector<HTMLElement>('[data-sidebar-toggle-roll]')
   const controls = column.querySelector<HTMLElement>('.titlebar-left > div')
   if (roller && controls) {
-    const reserve = Math.max(0, controls.getBoundingClientRect().width - APP_RAIL_WIDTH)
+    const headerOverflow = controls.getBoundingClientRect().width - APP_RAIL_WIDTH
     for (const spacer of column.nextElementSibling?.querySelectorAll<HTMLElement>(
       '[data-tab-sidebar-spacer]'
     ) ?? []) {
+      const stripInset =
+        spacer.hasAttribute('data-workspace-history-spacer') && spacer.parentElement
+          ? Number.parseFloat(getComputedStyle(spacer.parentElement).paddingInlineStart)
+          : 0
+      const reserve = Math.max(0, headerOverflow - stripInset)
+      if (!reserve) {
+        continue
+      }
       tracks.push({
         element: spacer,
         closed: { width: `${reserve}px` },

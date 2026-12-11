@@ -92,11 +92,7 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
   const t = useTranslate()
   const toggleSidebar = useAppStore((s) => s.toggleSidebar)
   const updateSettings = useAppStore((s) => s.updateSettings)
-  const canGoBackWorktree = useAppStore(canGoBackWorktreeHistory)
-  const canGoForwardWorktree = useAppStore(canGoForwardWorktreeHistory)
   const leftSidebarShortcutLabel = useShortcutLabel('sidebar.left.toggle')
-  const historyBackShortcutLabel = useShortcutLabel('worktree.history.back')
-  const historyForwardShortcutLabel = useShortcutLabel('worktree.history.forward')
   const [appNameMenuOpen, setAppNameMenuOpen] = useState(false)
   const hasOpenedAppNameMenu = useLatchedOpen(appNameMenuOpen)
   // Owned reference for focus fallbacks (the app rail), instead of a shared CSS-class query.
@@ -109,12 +105,6 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
   })
   const menuButtonRef = useCallback((node: HTMLButtonElement | null) => {
     controlsRef.current.menu = node
-  }, [])
-  const backButtonRef = useCallback((node: HTMLButtonElement | null) => {
-    controlsRef.current.back = node
-  }, [])
-  const forwardButtonRef = useCallback((node: HTMLButtonElement | null) => {
-    controlsRef.current.forward = node
   }, [])
   const sidebarToggleRef = useCallback((node: HTMLButtonElement | null) => {
     controlsRef.current.toggle = node
@@ -137,7 +127,6 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
     fitViewport: 'cluster',
     anchor: 'start'
   })
-  const hasWorktreeHistory = canGoBackWorktree || canGoForwardWorktree
   const {
     titlebarLeftControlsRef,
     leftTitlebarChromeLayout,
@@ -151,6 +140,8 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
 
   const overlayRailHeader =
     appRailVisible && showSidebar && !layout.listHiddenByRailPage && layout.workspaceChromeActive
+
+  const historyInWorkspace = overlayRailHeader && hasMacTrafficLights
 
   return (
     // Measure the whole row for tab-strip spacing. w-max prevents the collapsed w-0 wrapper shrinking Windows text to one glyph.
@@ -167,7 +158,10 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
       >
         <div className="flex h-full items-center">
           {hasMacTrafficLights && !isFullScreen ? (
-            <div className="titlebar-traffic-light-pad" />
+            <div
+              className="titlebar-traffic-light-pad"
+              data-workspace-traffic-light-pad={historyInWorkspace ? '' : undefined}
+            />
           ) : hasCustomTitleBar ? (
             /* Replace native Windows/Linux chrome with logo and application-menu access. */
             <>
@@ -243,51 +237,89 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
             </Tooltip>
           )}
         </div>
-        {shouldShowWorktreeHistoryControls(activeView) &&
-          (hasWorktreeHistory || (overlayRailHeader && hasMacTrafficLights && !isFullScreen)) && (
-            // Collapsed headers shrink-wrap, so ml-auto alone cannot leave a history-button gutter.
-            <div data-worktree-history="" className="ml-auto mr-4 flex items-center gap-2">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    className="sidebar-toggle sidebar-toggle-compact"
-                    data-dock-magnify-item=""
-                    onClick={() => useAppStore.getState().goBackWorktree()}
-                    disabled={!canGoBackWorktree}
-                    ref={backButtonRef}
-                    aria-label={t('auto.App.064bd07810', 'Go back')}
-                  >
-                    <ArrowLeft size={16} strokeWidth={1.8} />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="bottom" sideOffset={6}>
-                  {t('auto.App.fe21e8f6f5', 'Go back ({{value0}})', {
-                    value0: historyBackShortcutLabel
-                  })}
-                </TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    className="sidebar-toggle sidebar-toggle-compact"
-                    data-dock-magnify-item=""
-                    onClick={() => useAppStore.getState().goForwardWorktree()}
-                    disabled={!canGoForwardWorktree}
-                    ref={forwardButtonRef}
-                    aria-label={t('auto.App.cf9099fe98', 'Go forward')}
-                  >
-                    <ArrowRight size={16} strokeWidth={1.8} />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="bottom" sideOffset={6}>
-                  {t('auto.App.f7aa73e785', 'Go forward ({{value0}})', {
-                    value0: historyForwardShortcutLabel
-                  })}
-                </TooltipContent>
-              </Tooltip>
-            </div>
-          )}
+        {!historyInWorkspace && shouldShowWorktreeHistoryControls(activeView) ? (
+          <TitlebarWorktreeHistory />
+        ) : null}
       </div>
+    </div>
+  )
+}
+
+export function TitlebarWorktreeHistory({
+  workspace = false
+}: {
+  workspace?: boolean
+}): React.JSX.Element | null {
+  const t = useTranslate()
+  const canGoBackWorktree = useAppStore(canGoBackWorktreeHistory)
+  const canGoForwardWorktree = useAppStore(canGoForwardWorktreeHistory)
+  const historyBackShortcutLabel = useShortcutLabel('worktree.history.back')
+  const historyForwardShortcutLabel = useShortcutLabel('worktree.history.forward')
+  const controlsRef = useRef<TitlebarControls>({
+    menu: null,
+    toggle: null,
+    back: null,
+    forward: null
+  })
+  const backButtonRef = useCallback((node: HTMLButtonElement | null) => {
+    controlsRef.current.back = node
+  }, [])
+  const forwardButtonRef = useCallback((node: HTMLButtonElement | null) => {
+    controlsRef.current.forward = node
+  }, [])
+  useTitlebarControlFocusHandoff(controlsRef)
+
+  if (!workspace && !canGoBackWorktree && !canGoForwardWorktree) {
+    return null
+  }
+
+  return (
+    <div
+      data-worktree-history=""
+      className={
+        workspace
+          ? 'flex shrink-0 items-center gap-2 workspace-titlebar-history'
+          : 'ml-auto mr-4 flex items-center gap-2'
+      }
+    >
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            className="sidebar-toggle sidebar-toggle-compact"
+            data-dock-magnify-item={workspace ? undefined : ''}
+            onClick={() => useAppStore.getState().goBackWorktree()}
+            disabled={!canGoBackWorktree}
+            ref={backButtonRef}
+            aria-label={t('auto.App.064bd07810', 'Go back')}
+          >
+            <ArrowLeft size={16} strokeWidth={1.8} />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" sideOffset={6}>
+          {t('auto.App.fe21e8f6f5', 'Go back ({{value0}})', {
+            value0: historyBackShortcutLabel
+          })}
+        </TooltipContent>
+      </Tooltip>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            className="sidebar-toggle sidebar-toggle-compact"
+            data-dock-magnify-item={workspace ? undefined : ''}
+            onClick={() => useAppStore.getState().goForwardWorktree()}
+            disabled={!canGoForwardWorktree}
+            ref={forwardButtonRef}
+            aria-label={t('auto.App.cf9099fe98', 'Go forward')}
+          >
+            <ArrowRight size={16} strokeWidth={1.8} />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" sideOffset={6}>
+          {t('auto.App.f7aa73e785', 'Go forward ({{value0}})', {
+            value0: historyForwardShortcutLabel
+          })}
+        </TooltipContent>
+      </Tooltip>
     </div>
   )
 }

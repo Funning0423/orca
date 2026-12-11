@@ -14,9 +14,9 @@ import type { ClientHostedBrowserRow } from '../../../../../shared/browser/clien
 import { useClientHostedBrowserRows } from '@/runtime/browser/client-hosting/client-hosted-browser-row-state'
 import { resolveClientHostedBrowserRowStripGroupId } from '../../tab-bar/browser-tabs/client-hosted-browser-row-strip-placement'
 import { holdTabStripPointerGestureUntilRelease } from '../../tab-bar/strip/tab-strip-pointer-gesture'
-import { useTabDragActive } from '../drag/tab-drag-context'
-import { paintPillTrackEnvelope } from '@/hooks/pill-track-envelope'
-import { useDockMagnification } from '@/hooks/use-dock-magnification'
+import { selectAppRailVisible } from '@/components/app-rail/app-rail-layout'
+import { hasMacTrafficLights } from '@/app-shell/chrome/app-window-chrome'
+import { TitlebarWorktreeHistory } from '@/app-shell/chrome/TitlebarLeftControls'
 
 const EMPTY_GROUPS: readonly TabGroup[] = []
 const EMPTY_CLIENT_HOSTED_ROWS: readonly ClientHostedBrowserRow[] = []
@@ -51,23 +51,9 @@ export function TabGroupHeaderStrip({
   const rightSidebarOpen = useAppStore((state) => state.rightSidebarOpen)
   const sidebarOpen = useAppStore((state) => state.sidebarOpen)
   const reserveRightTitlebarSpace = reserveClosedExplorerToggleSpace && !rightSidebarOpen
-  const isTabDragActive = useTabDragActive()
-  const topStripDockRef = useDockMagnification<HTMLDivElement>({
-    paintEnvelope: paintPillTrackEnvelope,
-    enabled: !isTabDragActive,
-    amplitude: 0.1,
-    influenceRadius: 100,
-    response: 0.24,
-    anchor: 'start',
-    clusterGapPx: 40,
-    liftPx: 0,
-    pushFactor: 0.75,
-    edgeInsetPx: 2,
-    crossEdgeInsetPx: 2,
-    crossOrigin: 'center',
-    fitViewport: 'cluster',
-    itemSelector: '[data-tab-strip-slot]:not(:has([data-tab-rename-input]))'
-  })
+  const appRailVisible = useAppStore(selectAppRailVisible)
+  const historyInWorkspace =
+    reserveCollapsedSidebarHeaderSpace && hasMacTrafficLights && appRailVisible
   const model = useTabGroupWorkspaceModel({ groupId, worktreeId })
   const {
     activeTab,
@@ -103,10 +89,8 @@ export function TabGroupHeaderStrip({
 
   return (
     <div
-      ref={topStripDockRef}
       className="flex h-(--workspace-tab-row-height) shrink-0 items-stretch border-b border-border bg-tab-bar"
       data-tab-group-strip-id={groupId}
-      data-whole-tab-dock=""
       data-window-tab-strip={windowTitlebar ? '' : undefined}
       data-worktree-id={worktreeId}
       onPointerDownCapture={holdTabStripPointerGesture}
@@ -114,14 +98,16 @@ export function TabGroupHeaderStrip({
       {reserveCollapsedSidebarHeaderSpace ? (
         <div
           data-tab-sidebar-spacer={sidebarOpen ? 'expanded' : 'collapsed'}
+          data-workspace-history-spacer={historyInWorkspace ? '' : undefined}
           className="shrink-0"
           style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
         />
       ) : null}
+      {historyInWorkspace ? <TitlebarWorktreeHistory workspace /> : null}
       <div className="flex min-w-0 flex-1 items-stretch pr-1">
         {/* Why: the tab-strip container excludes reserved spacers, so width rules see only shared room. */}
         <div className="@container/tab-strip group/tab-strip-row flex min-w-0 flex-1 items-stretch">
-          <div className="min-w-10 flex-1 h-full">
+          <div className="min-w-0 flex-1 h-full">
             <TabBar
               tabs={terminalTabs}
               activeTabId={
