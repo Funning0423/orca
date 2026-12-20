@@ -1,5 +1,7 @@
 > **Funning0423 的个人分支** · [上游项目 stablyai/orca](https://github.com/stablyai/orca) · [个人版演示](https://funnyai.ggff.net/#orca)
 >
+> 界面实验请切换到 [侧栏与布局](https://github.com/Funning0423/orca/tree/Funning0423/chinese-glass-integration)、[标签栏](https://github.com/Funning0423/orca/tree/Funning0423/chat-tabbar-glass-polish) 或 [聊天气泡](https://github.com/Funning0423/orca/tree/Funning0423/glass-sidebar-motion) 分支查看。默认分支保留上游代码。
+>
 > 下方保留上游项目的介绍。其 Star、下载统计和官方发行包均属于上游项目。此分支没有单独发布安装包。
 >
 > This is a personal fork. The badges and official downloads below refer to the upstream project, not a release of this fork.
