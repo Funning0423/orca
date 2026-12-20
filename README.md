@@ -1,3 +1,9 @@
+> **Funning0423 的个人分支** · [上游项目 stablyai/orca](https://github.com/stablyai/orca) · [个人版演示](https://funnyai.ggff.net/#orca)
+>
+> 下方保留上游项目的介绍。其 Star、下载统计和官方发行包均属于上游项目。此分支没有单独发布安装包。
+>
+> This is a personal fork. The badges and official downloads below refer to the upstream project, not a release of this fork.
+
 <h1 align="center">
   <a href="https://orca.dev"><img src="resources/build/icon.png" alt="Orca" width="64" valign="middle" /></a> Orca
 </h1>
